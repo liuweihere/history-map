@@ -1,0 +1,1101 @@
+// PLAN §7A 统一地图舞台：真实 React 组件 + fake MapLibre 行为测试。
+//
+// esbuild 打包真实 HistoryAtlasApp（含 ExplorationStage / ExplorationMapStage /
+// ExplorationDrawer / DynastyTimeline），maplibre-gl 替换为可观测 fake；fetch 由
+// site/public 真实数据文件响应（项羽 approved map_ref、真实 index/manifest/快照）。
+// fake map 不等于 WebGL 验收：真实浏览器验收另行由独立验证者执行（§7A 任务 5）。
+//
+// 运行：cd site && node --import tsx --test test/unified-map-stage.test.mjs
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { build } from "esbuild";
+import { readFileSync, writeFileSync, unlinkSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+import { getChronicleData } from "../lib/history-data.js";
+import { resolveDynasty, resolvePhase } from "../lib/jiangshan-data.js";
+import { loadStoryMapReference, storyMapStatusText } from "../lib/story-map-reference.js";
+import { regionIdForStory } from "../lib/history-regions.js";
+
+const PUBLIC_DIR = fileURLToPath(new URL("../public", import.meta.url));
+const appPath = fileURLToPath(new URL("../components/history-atlas-app.jsx", import.meta.url));
+const drawerPath = fileURLToPath(new URL("../components/exploration-drawer.jsx", import.meta.url));
+const bundleBase = fileURLToPath(
+  new URL(`./.ums-bundle-${process.pid}-${Math.random().toString(36).slice(2, 10)}`, import.meta.url),
+);
+const bundlePaths = [];
+
+// ── fake maplibre-gl（注入 globalThis.__ums 以观察）────────────────────
+const FAKE_MAPLIBRE_SRC = `
+const reg = () => globalThis.__ums;
+class FakeMarker {
+  constructor(opts) {
+    this.opts = opts || {};
+    this._el = (opts && opts.element) || document.createElement("div");
+    this.removed = false;
+    reg().markers.push(this);
+  }
+  setLngLat(c) { this.lngLat = c; return this; }
+  addTo(map) { this.map = map; return this; }
+  remove() { this.removed = true; return this; }
+  getElement() { return this._el; }
+}
+class FakePopup {
+  constructor() { this.removed = false; reg().popups.push(this); }
+  setDOMContent() { return this; }
+  setLngLat() { return this; }
+  addTo() { return this; }
+  remove() { this.removed = true; return this; }
+}
+class FakeMap {
+  constructor(opts) {
+    this.opts = opts || {};
+    this.layers = [];
+    this.sources = new Map();
+    this.handlers = [];
+    this.removeCount = 0;
+    this.removed = false;
+    this.writesAfterRemove = 0;
+    this.cameraCalls = [];
+    this.camera = {
+      center: (opts && opts.center) || [0, 0],
+      zoom: (opts && opts.zoom) ?? 3,
+      bearing: (opts && opts.bearing) ?? 0,
+      pitch: (opts && opts.pitch) ?? 0,
+    };
+    this._loaded = false;
+    reg().instances.push(this);
+    setTimeout(() => {
+      if (this.removed) return;
+      this._loaded = true;
+      this._emit("style.load");
+      this._emit("load");
+      this._emit("idle");
+    }, 0);
+  }
+  _tick() { if (this.removed) this.writesAfterRemove++; }
+  _split(a, b) { return typeof a === "string" ? [a, b] : [null, a]; }
+  on(type, a, b) { const [layer, fn] = this._split(a, b); this.handlers.push({ type, layer, fn }); return this; }
+  once(type, a, b) { const [layer, fn] = this._split(a, b); this.handlers.push({ type, layer, fn, once: true }); return this; }
+  off(type, a, b) {
+    const [layer, fn] = this._split(a, b);
+    const i = this.handlers.findIndex((h) => h.type === type && h.layer === layer && h.fn === fn);
+    if (i >= 0) this.handlers.splice(i, 1);
+    return this;
+  }
+  _emit(type, ev) {
+    for (const h of [...this.handlers]) {
+      if (h.type !== type || h.layer) continue;
+      if (h.once) this.off(type, h.fn);
+      h.fn(ev || {});
+    }
+  }
+  isStyleLoaded() { return this._loaded; }
+  addSource(id, spec) {
+    this._tick();
+    (reg().ops ||= []).push("add:" + id + ":" + (spec && spec.data && spec.data.name));
+    if (this.sources.has(id)) throw new Error("source exists: " + id);
+    this.sources.set(id, spec);
+  }
+  getSource(id) { return this.sources.get(id) || undefined; }
+  removeSource(id) { this._tick(); (reg().ops ||= []).push("rm:" + id); this.sources.delete(id); }
+  addLayer(spec, beforeId) {
+    this._tick();
+    if (this.layers.some((l) => l.id === spec.id)) throw new Error("layer exists: " + spec.id);
+    const i = beforeId ? this.layers.findIndex((l) => l.id === beforeId) : -1;
+    if (i >= 0) this.layers.splice(i, 0, spec); else this.layers.push(spec);
+  }
+  getLayer(id) { return this.layers.find((l) => l.id === id) || undefined; }
+  removeLayer(id) { this._tick(); this.layers = this.layers.filter((l) => l.id !== id); }
+  moveLayer(id, beforeId) {
+    const l = this.getLayer(id); if (!l) return;
+    this.layers = this.layers.filter((x) => x.id !== id);
+    const i = beforeId ? this.layers.findIndex((x) => x.id === beforeId) : -1;
+    if (i >= 0) this.layers.splice(i, 0, l); else this.layers.push(l);
+  }
+  getStyle() { return { layers: this.layers.map((l) => ({ id: l.id, type: l.type, layout: l.layout })) }; }
+  setPaintProperty() { this._tick(); }
+  setLayoutProperty() { this._tick(); }
+  setFilter() { this._tick(); }
+  setFeatureState(target, state) { this._tick(); (reg().featureStates ||= []).push({ target, state }); }
+  getCanvas() { return { style: {} }; }
+  resize() {}
+  getCenter() { return { lng: this.camera.center[0], lat: this.camera.center[1] }; }
+  getZoom() { return this.camera.zoom; }
+  getBearing() { return this.camera.bearing; }
+  getPitch() { return this.camera.pitch; }
+  _cam(kind, o) {
+    this.cameraCalls.push({ kind, o });
+    if (o && o.center) this.camera.center = Array.isArray(o.center) ? o.center : [o.center.lng, o.center.lat];
+    if (o && typeof o.zoom === "number") this.camera.zoom = o.zoom;
+    if (o && typeof o.bearing === "number") this.camera.bearing = o.bearing;
+    if (o && typeof o.pitch === "number") this.camera.pitch = o.pitch;
+    this._emit("moveend");
+  }
+  jumpTo(o) { this._cam("jumpTo", o); return this; }
+  flyTo(o) { this._cam("flyTo", o); return this; }
+  easeTo(o) { this._cam("easeTo", o); return this; }
+  fitBounds(b, o) { this._cam("fitBounds", { bounds: b, ...(o || {}) }); return this; }
+  setCenter(c) { this._cam("setCenter", { center: c }); return this; }
+  setZoom(z) { this._cam("setZoom", { zoom: z }); return this; }
+  // 模拟用户拖动/缩放/旋转（非程序化相机调用，不计入 cameraCalls）
+  _userMove(cam) { Object.assign(this.camera, cam); this._emit("moveend"); }
+  remove() { this.removeCount++; this.removed = true; }
+}
+export default { Map: FakeMap, Marker: FakeMarker, Popup: FakePopup };
+`;
+
+const fakeMaplibrePlugin = {
+  name: "fake-maplibre",
+  setup(b) {
+    b.onResolve({ filter: /^maplibre-gl$/ }, () => ({ path: "fake-maplibre", namespace: "fake-maplibre" }));
+    b.onLoad({ filter: /.*/, namespace: "fake-maplibre" }, () => ({ contents: FAKE_MAPLIBRE_SRC, loader: "js" }));
+  },
+};
+
+const bundles = new Map();
+async function loadBundled(entryPath, tag) {
+  if (!bundles.has(tag)) {
+    const result = await build({
+      entryPoints: [entryPath],
+      bundle: true,
+      format: "esm",
+      jsx: "automatic",
+      write: false,
+      external: ["react", "react/jsx-runtime", "react-dom"],
+      plugins: [fakeMaplibrePlugin],
+      logLevel: "silent",
+    });
+    const p = `${bundleBase}-${tag}.mjs`;
+    writeFileSync(p, result.outputFiles[0].text);
+    bundlePaths.push(p);
+    bundles.set(tag, p);
+  }
+  return import(bundles.get(tag));
+}
+
+test.after(() => {
+  for (const p of bundlePaths) { try { unlinkSync(p); } catch { /* noop */ } }
+});
+process.on("exit", () => {
+  for (const p of bundlePaths) { try { if (existsSync(p)) unlinkSync(p); } catch { /* noop */ } }
+});
+
+// ── jsdom 环境 ────────────────────────────────────────────────────
+async function setupEnv() {
+  const { JSDOM } = await import("jsdom");
+  const dom = new JSDOM("<!DOCTYPE html><html><body><div id='root'></div></body></html>", {
+    url: "https://localhost/", // 安全上下文：crypto.subtle 可用（approved 字节校验）
+    pretendToBeVisual: true,
+  });
+  const w = dom.window;
+  const defs = {
+    window: w, document: w.document, HTMLElement: w.HTMLElement, Element: w.Element, Node: w.Node,
+    getComputedStyle: w.getComputedStyle.bind(w), navigator: w.navigator,
+    MutationObserver: w.MutationObserver,
+  };
+  for (const [k, v] of Object.entries(defs)) {
+    try { Object.defineProperty(globalThis, k, { value: v, writable: true, configurable: true }); } catch { /* noop */ }
+  }
+  globalThis.requestAnimationFrame = (cb) => setTimeout(() => cb(Date.now()), 0);
+  globalThis.cancelAnimationFrame = (id) => clearTimeout(id);
+  globalThis.IS_REACT_ACT_ENVIRONMENT = false;
+  if (!w.HTMLCanvasElement.prototype.getContext) w.HTMLCanvasElement.prototype.getContext = () => null;
+  w.Element.prototype.setPointerCapture = function () {};
+  w.Element.prototype.releasePointerCapture = function () {};
+  globalThis.__ums = { instances: [], markers: [], popups: [] };
+  return dom;
+}
+
+// ── fetch：真实 public 文件 + 可控闸门 + 篡改 ─────────────────────────
+function makeFetch({ tamper = {} } = {}) {
+  const log = [];
+  const gates = [];
+  const respond = (rel) => {
+    const file = `${PUBLIC_DIR}${rel}`;
+    if (!existsSync(file)) return { ok: false, status: 404, json: async () => null, arrayBuffer: async () => new ArrayBuffer(0) };
+    let bytes = new Uint8Array(readFileSync(file));
+    if (tamper[rel]) bytes = tamper[rel](bytes);
+    return {
+      ok: true,
+      status: 200,
+      json: async () => JSON.parse(new TextDecoder().decode(bytes)),
+      arrayBuffer: async () => bytes.slice().buffer,
+    };
+  };
+  const fetchImpl = async (url, opts) => {
+    const u = String(url);
+    const entry = { url: u, signal: opts?.signal ?? null };
+    log.push(entry);
+    globalThis.__umsFetchLog = log;
+    if (u.includes("basemaps.cartocdn.com")) throw new Error("offline basemap");
+    const rel = u.replace(/^https?:\/\/[^/]+/, "");
+    const gate = gates.find((g) => !g.used && g.match(rel));
+    if (gate) {
+      gate.used = true;
+      gate.hit = entry;
+      await gate.promise; // 忽略 signal：复现「abort 后续体仍推进」的竞态，验证版本守卫
+    }
+    return respond(rel);
+  };
+  const addGate = (match) => {
+    let release;
+    const promise = new Promise((r) => { release = r; });
+    const g = { match, promise, release, used: false, hit: null };
+    gates.push(g);
+    return g;
+  };
+  return { fetchImpl, log, addGate };
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function waitFor(pred, msg, timeout = 3000) {
+  const t0 = Date.now();
+  for (;;) {
+    let v = false;
+    try { v = pred(); } catch { v = false; }
+    if (v) return v;
+    if (Date.now() - t0 > timeout) throw new Error(`waitFor timeout: ${typeof msg === "function" ? msg() : msg}`);
+    await sleep(5);
+  }
+}
+
+function click(el) {
+  el.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
+}
+function key(el, k) {
+  el.dispatchEvent(new window.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+}
+function typeInto(input, value) {
+  const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
+  if (input._valueTracker) input._valueTracker.setValue("");
+  setter.call(input, value);
+  input.dispatchEvent(new window.Event("input", { bubbles: true }));
+}
+function byText(selector, re) {
+  return [...document.querySelectorAll(selector)].find((el) => re.test(el.textContent));
+}
+const $ = (s) => document.querySelector(s);
+
+let realEntriesCache = null;
+async function realEntries() {
+  if (!realEntriesCache) realEntriesCache = (await getChronicleData()).entries;
+  return realEntriesCache;
+}
+
+async function mountApp({ entries, fetchOpts } = {}) {
+  await setupEnv();
+  const React = await import("react");
+  const { createRoot } = await import("react-dom/client");
+  const { flushSync } = await import("react-dom");
+  const { HistoryAtlasApp } = await loadBundled(appPath, "app");
+  const f = makeFetch(fetchOpts);
+  globalThis.fetch = f.fetchImpl;
+  const es = entries ?? (await realEntries());
+  const root = createRoot(document.getElementById("root"));
+  flushSync(() => root.render(React.createElement(HistoryAtlasApp, { entries: es, timeline: { milestones: [] } })));
+  await waitFor(() => globalThis.__ums.instances[0]?._loaded && $(".exploration-drawer__toggle"), "map + drawer");
+  await waitFor(() => map().sources.has("jiangshan-polity"), "explore polity");
+  return { root, fetch: f, unmount: () => flushSync(() => root.unmount()) };
+}
+const map = () => globalThis.__ums.instances[0];
+
+async function setExploreYear(y) {
+  const input = $(".dynasty-timeline__input");
+  typeInto(input, String(y));
+  await sleep(5);
+  click($(".dynasty-timeline__go"));
+  await waitFor(() => $(".dynasty-timeline__bubble").textContent.includes(y < 0 ? `前${-y}` : String(y)), `year ${y}`);
+}
+async function openDrawer() {
+  if (!$(".exploration-drawer__body")) click($(".exploration-drawer__toggle"));
+  await waitFor(() => $(".exploration-drawer__body"), "drawer open");
+}
+function storyButton(storyId) {
+  return $(`.exploration-story-list [data-story-id="${storyId}"]`) ||
+    $(`.exploration-story-catalog [data-story-id="${storyId}"]`);
+}
+async function enterStory(storyId) {
+  const btn = storyButton(storyId);
+  assert.ok(btn, `story button ${storyId}`);
+  click(btn);
+  await waitFor(() => $(`.story-reader[data-story-id="${storyId}"]`), `reader ${storyId}`);
+}
+async function exitStory() {
+  const btn = byText("button", /退出故事，继续探索/);
+  assert.ok(btn, "退出按钮「退出故事，继续探索」");
+  click(btn);
+  await waitFor(() => !$(".story-reader"), "reader closed");
+}
+const polityData = () => map().sources.get("jiangshan-polity")?.data ?? null;
+const snapCache = new Map();
+const snapshotJson = (id) => {
+  if (!snapCache.has(id)) snapCache.set(id, JSON.parse(readFileSync(`${PUBLIC_DIR}/data/jiangshan/snapshots/${id}.geojson`, "utf8")));
+  return snapCache.get(id);
+};
+const sameData = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// ═════════════ 只用 HEAD 既有 selector 的行为探针（RED 不依赖新 hook）═════════════
+
+test("探针：点开故事（既有 .exploration-story-list__btn）后仍只有 1 个地图实例、不 remove、相机不动", async () => {
+  const { unmount } = await mountApp();
+  await setExploreYear(199);
+  await openDrawer();
+  map()._userMove({ center: [111, 31], zoom: 5, bearing: 0, pitch: 0 });
+  const calls = map().cameraCalls.length;
+  click(document.querySelector(".exploration-story-list__btn"));
+  await sleep(150);
+  const first = globalThis.__ums.instances[0];
+  assert.equal(globalThis.__ums.instances.length, 1, `地图构造次数应为 1，实际 ${globalThis.__ums.instances.length}`);
+  assert.equal(first.removeCount, 0, "进入故事不得 remove 探索地图");
+  assert.equal(first.cameraCalls.length, calls, "进入故事 0 次相机调用");
+  unmount();
+});
+
+test("探针：真实 index 下探索 220→-202 后政权源为 s_xihan_a（不残留 s_sanguo_a）", async () => {
+  const { unmount } = await mountApp();
+  assert.equal(polityData()?.name, "s_sanguo_a", "初始 220 → s_sanguo_a");
+  await setExploreYear(-202);
+  await waitFor(() => polityData()?.name === "s_xihan_a", () => `got ${polityData()?.name}; ops=${globalThis.__ums.ops}`);
+  unmount();
+});
+
+test("拖拽连续性：跨 phase 在途时保留上一帧疆域（stale-while-revalidate），到达即替换", async () => {
+  // 场景：220(s_sanguo_a 已呈现) → 拖到 -202(s_xihan_a)。用 gate 卡住新快照
+  // 响应，断言在途窗口内旧疆域仍在（不清空），释放 gate 后新疆域替换。
+  const { unmount, fetch } = await mountApp();
+  assert.equal(polityData()?.name, "s_sanguo_a", "初始 220 → s_sanguo_a");
+  // 卡住 s_xihan_a 的首次正式请求（预取可能已完成 → 无 gate 命中也无妨，
+  // 此时走缓存命中路径，同样断言在途/切换期间旧帧不消失）
+  const gate = fetch.addGate((rel) => rel.includes("s_xihan_a"));
+  await setExploreYear(-202);
+  await sleep(60); // 让 effect 发起请求（若未命中缓存）
+  // 在途窗口：旧疆域仍呈现（stale-while-revalidate），绝不清空白屏
+  const during = polityData()?.name;
+  assert.ok(during === "s_sanguo_a" || during === "s_xihan_a",
+    `在途窗口呈现旧帧或缓存命中帧，不得为 null（实际 ${during}）`);
+  gate.release();
+  await waitFor(() => polityData()?.name === "s_xihan_a", () => `got ${polityData()?.name}`);
+  unmount();
+});
+
+test("探针：DynastyTimeline locked 时点击色带 / 键盘 / 年份按钮均不调用 onYearChange", async () => {
+  await setupEnv();
+  const React = await import("react");
+  const { createRoot } = await import("react-dom/client");
+  const { flushSync } = await import("react-dom");
+  const { DynastyTimeline } = await loadBundled(fileURLToPath(new URL("../components/dynasty-timeline.jsx", import.meta.url)), "timeline");
+  const idx = JSON.parse(readFileSync(`${PUBLIC_DIR}/data/jiangshan/index.json`, "utf8"));
+  const changes = []; const steps = [];
+  const root = createRoot(document.getElementById("root"));
+  flushSync(() => root.render(React.createElement(DynastyTimeline, {
+    index: idx, milestones: null, selectedYear: 199, locked: true,
+    onYearChange: (y) => changes.push(y), onPhaseStep: (d) => steps.push(d),
+  })));
+  for (const b of document.querySelectorAll(".dynasty-timeline__band")) click(b);
+  key(document.querySelector(".dynasty-timeline__track"), "ArrowRight");
+  for (const b of document.querySelectorAll(".dynasty-timeline__btn")) click(b);
+  await sleep(10);
+  assert.deepEqual(changes, [], "锁定时不改年");
+  assert.deepEqual(steps, [], "锁定时不切阶段");
+  flushSync(() => root.unmount());
+});
+
+// ═════════════ 任务 1：单地图常驻与状态往返 ═════════════
+
+test("§7A-1 探索→故事→探索：地图仅构造 1 次，退出不 remove，恢复年份/相机/抽屉/滚动/走廊开关", async () => {
+  const { unmount } = await mountApp();
+  await setExploreYear(199);
+  await openDrawer();
+  const list = $(".exploration-drawer__body");
+  assert.ok(list, "抽屉滚动容器");
+  list.scrollTop = 40;
+  // 走廊：关闭长城
+  click([...document.querySelectorAll(".layer-panel__toggle")].find((t) => /长城/.test(t.getAttribute("aria-label"))));
+  await sleep(10);
+  // 用户拖动/旋转/俯仰地图
+  map()._userMove({ center: [111, 31], zoom: 5, bearing: 12, pitch: 20 });
+  await sleep(5);
+  const callsBefore = map().cameraCalls.length;
+
+  await enterStory("story_004_zhu_jiu_lun_ying_xiong");
+  await sleep(40);
+  assert.equal(globalThis.__ums.instances.length, 1, "进入故事不新建地图");
+  assert.equal(map().removeCount, 0, "进入故事不 remove 地图");
+  assert.equal(map().cameraCalls.length, callsBefore, "打开故事不调用 fitBounds/flyTo/jumpTo（视角不变）");
+  assert.deepEqual(map().camera, { center: [111, 31], zoom: 5, bearing: 12, pitch: 20 }, "打开故事相机完全不变");
+
+  // 故事中用户拖地图 + 切换走廊开关：不得污染保存的探索现场
+  map()._userMove({ center: [100, 25], zoom: 3, bearing: 0, pitch: 0 });
+  click([...document.querySelectorAll(".layer-panel__toggle")].find((t) => /海路/.test(t.getAttribute("aria-label"))));
+  await sleep(10);
+
+  await exitStory();
+  await sleep(30);
+  assert.equal(globalThis.__ums.instances.length, 1, "退出故事不新建地图");
+  assert.equal(map().removeCount, 0, "退出故事不 remove 地图");
+  const last = map().cameraCalls.at(-1);
+  assert.equal(last?.kind, "jumpTo", "退出调用同一地图的 jumpTo 恢复相机");
+  assert.deepEqual(map().camera, { center: [111, 31], zoom: 5, bearing: 12, pitch: 20 }, "恢复 center/zoom/bearing/pitch");
+  assert.match($(".dynasty-timeline__bubble").textContent, /199/, "恢复探索年份");
+  assert.ok($(".exploration-drawer__body"), "恢复抽屉展开");
+  assert.match($(".exploration-drawer__tab.is-active").textContent, /历史故事/, "恢复标签");
+  await waitFor(() => $(".exploration-drawer__body")?.scrollTop === 40, "恢复列表滚动");
+  const pressed = Object.fromEntries([...document.querySelectorAll(".layer-panel__toggle")]
+    .map((t) => [t.getAttribute("aria-label"), t.getAttribute("aria-pressed")]));
+  assert.equal(pressed["长城图层"], "false", "长城保持探索时关闭");
+  assert.equal(pressed["海路图层"], "true", "故事中关闭的海路恢复为探索现场的开启");
+
+  unmount();
+  await sleep(5);
+  assert.equal(map().removeCount, 1, "应用卸载恰好释放一次 WebGL");
+});
+
+test("§7A-1 同年三故事按 story_id 分开打开，各自显示自己的正文", async () => {
+  const { unmount } = await mountApp();
+  await setExploreYear(199);
+  await openDrawer();
+  const ids = [...document.querySelectorAll(".exploration-story-list [data-story-id]")].map((b) => b.dataset.storyId);
+  const at199 = ["story_004_zhu_jiu_lun_ying_xiong", "story_005_wang_mei_zhi_ke", "story_015_yang_xiu_jue_miao_hao_ci"];
+  for (const id of at199) assert.ok(ids.includes(id), `199 列表含 ${id}`);
+  const titles = new Set();
+  for (const id of at199) {
+    await enterStory(id);
+    const reader = $(".story-reader");
+    assert.equal(reader.dataset.storyId, id);
+    titles.add(reader.querySelector(".story-reader__title").textContent);
+    await exitStory();
+  }
+  assert.equal(titles.size, 3, "三故事标题互不相同（未按年份串线）");
+  assert.equal(globalThis.__ums.instances.length, 1);
+  unmount();
+});
+
+test("§7A-1 连续进入/退出/切故事 10 次：构造 1 次，无残留 marker/图层/监听/popup", async () => {
+  const { unmount } = await mountApp();
+  await setExploreYear(199);
+  await openDrawer();
+  const ids = ["story_004_zhu_jiu_lun_ying_xiong", "story_005_wang_mei_zhi_ke", "story_015_yang_xiu_jue_miao_hao_ci"];
+  await enterStory(ids[0]);
+  await exitStory();
+  await sleep(30);
+  const baseHandlers = map().handlers.length;
+  const baseLayers = map().layers.map((l) => l.id).join(",");
+  for (let i = 0; i < 10; i++) {
+    await enterStory(ids[i % 3]);
+    await waitFor(() => map().getLayer("story-route-line"), "story route layer");
+    await exitStory();
+    await sleep(15);
+  }
+  assert.equal(globalThis.__ums.instances.length, 1, "10 次往返仍只构造 1 次");
+  assert.equal(map().removeCount, 0, "往返不 remove");
+  const storyMarkersAlive = globalThis.__ums.markers.filter((m) =>
+    !m.removed && m._el.classList?.contains("map-marker"));
+  assert.equal(storyMarkersAlive.length, 0, "退出后无残留故事地点 marker");
+  assert.ok(!map().getLayer("story-route-line") && !map().getSource("story-overlay"), "退出后无故事路线层/源");
+  assert.equal(map().layers.map((l) => l.id).join(","), baseLayers, "图层集合与首轮退出后一致（无累积）");
+  assert.equal(map().handlers.length, baseHandlers, "监听数有界（无重复注册）");
+  assert.equal(globalThis.__ums.popups.filter((p) => !p.removed).length, 0, "无残留 popup");
+  unmount();
+  await sleep(5);
+  assert.equal(map().removeCount, 1);
+});
+
+// ═════════════ 任务 2：故事快照与图层安全迁移 ═════════════
+
+test("§7A-2 项羽 approved：字节校验后使用 s_qin_chuhan；通用 -202 仍解析 s_xihan_a；图层顺序正确", async () => {
+  const idx = JSON.parse(readFileSync(`${PUBLIC_DIR}/data/jiangshan/index.json`, "utf8"));
+  assert.equal(resolvePhase(resolveDynasty(idx, -202), -202).snapshot, "s_xihan_a", "通用前202 → s_xihan_a");
+  const { unmount } = await mountApp();
+  await setExploreYear(-202);
+  await waitFor(() => sameData(polityData(), snapshotJson("s_xihan_a")), () => `explore -202 = s_xihan_a (got ${polityData()?.name}; n=${globalThis.__ums.instances.length}; card=${document.querySelector('.exploration-phase-card')?.textContent}; ops=${globalThis.__ums.ops}; srcs=${[...map().sources.keys()]})`);
+  await openDrawer();
+  await enterStory("story_000_xiang_yu_wujiang");
+  await waitFor(() => sameData(polityData(), snapshotJson("s_qin_chuhan")), "story polity = s_qin_chuhan");
+  const status = $(".story-map-ref-status");
+  assert.ok(status && /近似/.test(status.textContent), `故事参考说明为近似参考：${status?.textContent}`);
+  assert.ok(!/s_qin_chuhan|s_xihan/.test(status.textContent), "主界面不显示内部 snapshot key");
+  const order = map().layers.map((l) => l.id);
+  const pos = (id) => order.indexOf(id);
+  assert.ok(pos("regions-fill") >= 0 && pos("polity-fill") > pos("regions-fill"), "大区 → 政权");
+  assert.ok(pos("corridor-line-wall") > pos("polity-fill"), "政权 → 走廊");
+  assert.ok(pos("story-route-line") > pos("corridor-label"), "走廊 → 故事路线（最上）");
+  const placeMarkers = globalThis.__ums.markers.filter((m) => !m.removed && m._el.classList?.contains("map-marker"));
+  assert.equal(placeMarkers.length, 2, "项羽两处可信地点各一标记");
+  await exitStory();
+  await waitFor(() => sameData(polityData(), snapshotJson("s_xihan_a")), "退出恢复探索快照");
+  unmount();
+});
+
+test("§7A-2 无 map_ref 故事按故事年份解析快照", async () => {
+  const idx = JSON.parse(readFileSync(`${PUBLIC_DIR}/data/jiangshan/index.json`, "utf8"));
+  const expected = resolvePhase(resolveDynasty(idx, 190), 190).snapshot;
+  const { unmount } = await mountApp();
+  await setExploreYear(190);
+  await openDrawer();
+  map()._userMove({ center: [120, 20], zoom: 4, bearing: 0, pitch: 0 });
+  await setExploreYear(220); // 探索换到三国，故事仍按自己的 190 年解析
+  await openDrawer();
+  const catalog = $(".exploration-story-catalog");
+  assert.ok(catalog, "全部故事目录入口");
+  catalog.open = true;
+  await enterStory("story_009_guan_ning_ge_xi");
+  await waitFor(() => sameData(polityData(), snapshotJson(expected)), `story polity = ${expected}`);
+  assert.match($(".dynasty-timeline__bubble").textContent, /190/, "时间轴显示故事年份");
+  await exitStory();
+  assert.match($(".dynasty-timeline__bubble").textContent, /220/, "退出恢复探索年份 220");
+  unmount();
+});
+
+test("§7A-2 approved 快照字节被篡改 → 明示不可用并用手绘回退，不静默按年份替换", async () => {
+  const tamper = { "/data/jiangshan/snapshots/s_qin_chuhan.geojson": (b) => { const c = b.slice(); c[c.length - 2] ^= 1; return c; } };
+  const { unmount, fetch } = await mountApp({ fetchOpts: { tamper } });
+  await setExploreYear(-202);
+  await waitFor(() => sameData(polityData(), snapshotJson("s_xihan_a")), "explore -202");
+  await openDrawer();
+  const mark = fetch.log.length;
+  await enterStory("story_000_xiang_yu_wujiang");
+  await waitFor(() => map().getSource("story-historical"), "手绘回退层");
+  await sleep(30);
+  assert.equal(polityData(), null, "失败时不展示任何政权快照（不残留探索 s_xihan_a）");
+  const after = fetch.log.slice(mark).map((e) => e.url);
+  assert.ok(!after.some((u) => u.includes("s_xihan_a")), "不按故事年份改用通用快照");
+  const status = $(".story-map-ref-status").textContent;
+  assert.match(status, /不可用|回退|手绘/, `明示不可用：${status}`);
+  await exitStory();
+  await waitFor(() => !map().getSource("story-historical"), "退出移除手绘回退层");
+  unmount();
+});
+
+test("§7A-2 超出地图覆盖的故事年份：显示真实年份与「这个年代暂无参考地图」，不钳制", async () => {
+  const base = await realEntries();
+  const src = base.find((e) => e.story.story_id === "story_009_guan_ning_ge_xi");
+  const fake = {
+    event: { ...src.event, title: "测试远古故事" },
+    story: { ...src.story, story_id: "story_test_out_of_range", timeline: { ...src.story.timeline, year: -500 }, map_plan: {} },
+  };
+  const { unmount } = await mountApp({ entries: [fake, ...base] });
+  await openDrawer();
+  $(".exploration-story-catalog").open = true;
+  await enterStory("story_test_out_of_range");
+  await sleep(40);
+  assert.match($(".dynasty-timeline__bubble").textContent, /前500/, "显示真实故事年份，不钳为前403");
+  assert.match(document.body.textContent, /这个年代暂无参考地图/);
+  assert.equal(polityData(), null, "无政权快照");
+  assert.ok($(".story-reader__title"), "故事仍可阅读");
+  await exitStory();
+  unmount();
+});
+
+test("§7A-2 竞态：审定快照 fetch 暂停期间退出并进入另一故事 → 旧请求不写地图/徽章，Abort 生效", async () => {
+  const { unmount, fetch } = await mountApp();
+  await setExploreYear(-202);
+  await openDrawer();
+  const gate = fetch.addGate((u) => u.includes("snapshots/s_qin_chuhan.geojson"));
+  await enterStory("story_000_xiang_yu_wujiang");
+  await waitFor(() => gate.hit, "qin snapshot requested");
+  await exitStory();
+  $(".exploration-story-catalog").open = true;
+  await enterStory("story_009_guan_ning_ge_xi");
+  const idx = JSON.parse(readFileSync(`${PUBLIC_DIR}/data/jiangshan/index.json`, "utf8"));
+  const expected = resolvePhase(resolveDynasty(idx, 190), 190).snapshot;
+  await waitFor(() => sameData(polityData(), snapshotJson(expected)), "new story polity");
+  gate.release();
+  await sleep(80);
+  assert.ok(gate.hit.signal?.aborted, "旧故事请求已 Abort");
+  assert.ok(sameData(polityData(), snapshotJson(expected)), "旧审定快照不覆盖新故事");
+  assert.equal($(".story-reader").dataset.storyId, "story_009_guan_ning_ge_xi");
+  assert.ok(!/楚汉|审定/.test($(".story-map-ref-status")?.textContent ?? ""), "旧故事徽章不污染新故事");
+  await exitStory();
+  unmount();
+});
+
+test("§7A-2 竞态：index 校验与手绘回退 fetch 暂停期间退出 → 旧续体不写地图", async () => {
+  // (a) index 字节读取暂停
+  {
+    const { unmount, fetch } = await mountApp();
+    await setExploreYear(-202);
+    await waitFor(() => sameData(polityData(), snapshotJson("s_xihan_a")), "explore");
+    await openDrawer();
+    const gate = fetch.addGate((u) => u.endsWith("/data/jiangshan/index.json"));
+    await enterStory("story_000_xiang_yu_wujiang");
+    await waitFor(() => gate.hit, "index requested");
+    await exitStory();
+    gate.release();
+    await sleep(80);
+    assert.ok(gate.hit.signal?.aborted, "index 请求已 Abort");
+    assert.ok(sameData(polityData(), snapshotJson("s_xihan_a")), "旧故事 index 续体不写入审定快照");
+    assert.ok(!$(".story-map-ref-status"), "无故事徽章残留");
+    unmount();
+  }
+  // (b) 手绘回退 fetch 暂停（审定失败路径）
+  {
+    const tamper = { "/data/jiangshan/snapshots/s_qin_chuhan.geojson": (b) => { const c = b.slice(); c[c.length - 2] ^= 1; return c; } };
+    const { unmount, fetch } = await mountApp({ fetchOpts: { tamper } });
+    await setExploreYear(-202);
+    await openDrawer();
+    const gate = fetch.addGate((u) => u.includes("/data/historical/"));
+    await enterStory("story_000_xiang_yu_wujiang");
+    await waitFor(() => gate.hit, "hand-drawn requested");
+    await exitStory();
+    gate.release();
+    await sleep(80);
+    assert.ok(gate.hit.signal?.aborted, "手绘请求已 Abort");
+    assert.ok(!map().getSource("story-historical"), "旧手绘回退不写入地图");
+    unmount();
+  }
+});
+
+// ═════════════ 任务 3：右侧故事、事件与显式定位 ═════════════
+
+test("§7A-3 抽屉：入口「故事与事件」，标签「历史故事 / 历史事件」，故事正文含亲子问题、经典语句、讲述状态", async () => {
+  const { unmount } = await mountApp();
+  assert.match($(".exploration-drawer").textContent, /故事与事件/, "收起入口");
+  await setExploreYear(-202);
+  await openDrawer();
+  const tabs = [...document.querySelectorAll(".exploration-drawer__tab")].map((t) => t.textContent.trim());
+  assert.deepEqual(tabs, ["历史故事", "历史事件"]);
+  await enterStory("story_000_xiang_yu_wujiang");
+  const r = $(".story-reader");
+  assert.match(r.textContent, /为什么大家会一直记得一个失败的英雄/, "亲子问题");
+  assert.match(r.textContent, /不肯过江东/, "经典语句");
+  assert.match(r.textContent, /讲述状态/, "讲述状态显示");
+  assert.match(r.textContent, /史记/, "来源署名");
+  assert.ok(!/已学完|已完成学习/.test(r.textContent), "不把可打开当已学完");
+  await exitStory();
+  assert.ok($(".exploration-story-list"), "关闭还原探索列表");
+  unmount();
+});
+
+test("§7A-3 显式定位：打开故事不移动；点击「在地图上看故事地点」才 fitBounds/定位；无效坐标不显示按钮", async () => {
+  const base = await realEntries();
+  const src = base.find((e) => e.story.story_id === "story_005_wang_mei_zhi_ke");
+  const bad = {
+    event: { ...src.event, title: "坐标缺失测试" },
+    story: { ...src.story, story_id: "story_test_bad_places",
+      places: src.story.places.map((p) => ({ ...p, lat: Number.NaN, lng: undefined })) },
+  };
+  const { unmount } = await mountApp({ entries: [bad, ...base] });
+  await setExploreYear(-202);
+  await openDrawer();
+  const before = map().cameraCalls.length;
+  await enterStory("story_000_xiang_yu_wujiang");
+  await sleep(40);
+  assert.equal(map().cameraCalls.length, before, "打开故事 0 次相机调用");
+  const locate = byText("button", /在地图上看故事地点/);
+  assert.ok(locate, "有可信地点时提供定位按钮");
+  click(locate);
+  await sleep(10);
+  const call = map().cameraCalls.at(-1);
+  assert.equal(call?.kind, "fitBounds", "多个地点以留白一起显示");
+  assert.ok(call.o.padding, "fitBounds 带留白");
+  await exitStory();
+
+  $(".exploration-story-catalog").open = true;
+  await enterStory("story_005_wang_mei_zhi_ke");
+  const n = map().cameraCalls.length;
+  click(byText("button", /在地图上看故事地点/));
+  await sleep(10);
+  assert.equal(map().cameraCalls.length, n + 1);
+  assert.ok(["flyTo", "easeTo", "jumpTo"].includes(map().cameraCalls.at(-1).kind), "单点定位");
+  await exitStory();
+
+  $(".exploration-story-catalog").open = true;
+  await enterStory("story_test_bad_places");
+  await sleep(20);
+  assert.ok(!byText("button", /在地图上看故事地点/), "无效坐标不显示定位按钮");
+  const markers = globalThis.__ums.markers.filter((m) => !m.removed && m._el.classList?.contains("map-marker"));
+  assert.equal(markers.length, 0, "无可靠地点不生成标记");
+  await exitStory();
+  unmount();
+});
+
+test("§7A-3 事件：点击条目只选年并显示说明，不调用 onFocusSite；仅独立按钮且坐标有效才定位；仅 approved 桥接显示查看故事", async () => {
+  await setupEnv();
+  const React = await import("react");
+  const { createRoot } = await import("react-dom/client");
+  const { flushSync } = await import("react-dom");
+  const { ExplorationDrawer } = await loadBundled(drawerPath, "drawer");
+  const dyn = { key: "chuhan", title: "楚汉", from: -203, to: -202, phases: [] };
+  const ms = [
+    { geometry: { type: "Point", coordinates: [118.4, 31.7] }, properties: { dynasty: "chuhan", year: -202, headline: "项羽乌江", site: "乌江", source_key: "sk_001" } },
+    { geometry: null, properties: { dynasty: "chuhan", year: -203, headline: "楚汉开战", site: "荥阳", source_key: "sk_002" } },
+  ];
+  const bridge = { entries: [
+    { source_key: "sk_001", story_ids: ["story_000"], status: "approved" },
+    { source_key: "sk_002", story_ids: ["story_x"], status: "proposed" },
+  ] };
+  const years = []; const focus = []; const opened = [];
+  const root = createRoot(document.getElementById("root"));
+  const props = {
+    open: true, onToggle() {}, tab: "events", onTabChange() {}, dynasty: dyn,
+    dynastyStories: [], allStories: [], dynastyMilestones: ms, selectedYear: -202, bridge,
+    onSelectStory: (s) => opened.push(s), onSelectYear: (y) => years.push(y), onFocusSite: (c) => focus.push(c),
+  };
+  flushSync(() => root.render(React.createElement(ExplorationDrawer, props)));
+  const items = [...document.querySelectorAll(".exploration-event-list__item")];
+  const wu = items.find((li) => /项羽乌江/.test(li.textContent));
+  const kai = items.find((li) => /楚汉开战/.test(li.textContent));
+  click(wu.querySelector(".exploration-event-list__btn"));
+  click(kai.querySelector(".exploration-event-list__btn"));
+  await sleep(10);
+  assert.deepEqual(years, [-202, -203], "条目点击选择事件年份");
+  assert.equal(focus.length, 0, "条目点击不调用 onFocusSite");
+  assert.ok($(".exploration-event-detail") && /荥阳/.test($(".exploration-event-detail").textContent), "显示简短说明");
+  assert.ok(!kai.querySelector(".exploration-event-list__locate"), "无坐标不显示定位按钮");
+  assert.match(kai.textContent, /楚汉开战/, "无坐标仍可读");
+  const loc = wu.querySelector(".exploration-event-list__locate");
+  assert.ok(loc && /在地图上看地点/.test(loc.textContent), "有可信坐标显示独立定位按钮");
+  click(loc);
+  assert.deepEqual(focus, [[118.4, 31.7]], "仅独立按钮点击才定位");
+  const links = [...document.querySelectorAll(".exploration-event-list__link")];
+  assert.equal(links.length, 1, "仅 approved 桥接显示查看故事");
+  assert.match(links[0].textContent, /查看故事/);
+  click(links[0]);
+  assert.deepEqual(opened, ["story_000"]);
+  flushSync(() => root.unmount());
+});
+
+test("§7A-3 舞台级：事件条目点击不移动地图，定位按钮才移动", async () => {
+  const { unmount } = await mountApp();
+  await setExploreYear(-202);
+  await openDrawer();
+  click(byText(".exploration-drawer__tab", /历史事件/));
+  await waitFor(() => document.querySelector(".exploration-event-list__btn"), "events");
+  const withCoord = [...document.querySelectorAll(".exploration-event-list__item")]
+    .find((li) => li.querySelector(".exploration-event-list__locate"));
+  assert.ok(withCoord, "存在有坐标事件");
+  const n = map().cameraCalls.length;
+  click(withCoord.querySelector(".exploration-event-list__btn"));
+  await sleep(20);
+  assert.equal(map().cameraCalls.length, n, "条目点击 0 次相机调用");
+  click(withCoord.querySelector(".exploration-event-list__locate"));
+  await sleep(10);
+  assert.equal(map().cameraCalls.length, n + 1, "定位按钮触发一次相机调用");
+  unmount();
+});
+
+// ═════════════ 任务 4：紧凑阶段信息与可锁定时间轴 ═════════════
+
+test("§7A-4 故事态时间轴锁定：拖动/色带/键盘/输入/阶段与年份按钮均不改年；读屏可读锁定说明；退出恢复", async () => {
+  const { unmount } = await mountApp();
+  await setExploreYear(199);
+  await openDrawer();
+  await enterStory("story_004_zhu_jiu_lun_ying_xiong");
+  const tl = $(".dynasty-timeline");
+  assert.equal(tl.dataset.locked, "true");
+  const note = $(".dynasty-timeline__lock-note");
+  assert.ok(note && /故事发生的时间/.test(note.textContent), "锁定说明");
+  const describedBy = $(".dynasty-timeline__track").getAttribute("aria-describedby");
+  assert.ok(describedBy && document.getElementById(describedBy) === note, "滑杆 aria-describedby 指向锁定说明");
+  assert.equal($(".dynasty-timeline__track").getAttribute("aria-disabled"), "true");
+  const track = $(".dynasty-timeline__track");
+  track.getBoundingClientRect = () => ({ left: 0, width: 1000, top: 0, height: 34 });
+  const yearText = () => $(".dynasty-timeline__bubble").textContent;
+  const t0 = yearText();
+  key(track, "ArrowRight"); key(track, "ArrowLeft");
+  track.dispatchEvent(new window.PointerEvent("pointerdown", { bubbles: true, clientX: 900, pointerId: 1, buttons: 1 }));
+  for (const b of document.querySelectorAll(".dynasty-timeline__band")) { click(b); key(b, "Enter"); key(b, " "); }
+  for (const b of document.querySelectorAll(".dynasty-timeline__btn")) click(b);
+  const input = $(".dynasty-timeline__input");
+  assert.ok(input.disabled, "年份输入禁用");
+  typeInto(input, "300"); key(input, "Enter"); click($(".dynasty-timeline__go"));
+  await sleep(30);
+  assert.equal(yearText(), t0, "故事态任何入口都不改年");
+  assert.match(t0, /199/);
+  await exitStory();
+  assert.ok(!$(".dynasty-timeline").dataset.locked || $(".dynasty-timeline").dataset.locked === "false");
+  key($(".dynasty-timeline__track"), "ArrowRight");
+  await waitFor(() => /200/.test(yearText()), "退出后键盘恢复");
+  unmount();
+});
+
+test("§7A-4 阶段信息一行 + ⓘ：主界面无内部 key/长括号；展开显示起止、近似与来源；Esc 关闭", async () => {
+  const { unmount } = await mountApp();
+  const line = $(".exploration-phase-line");
+  assert.ok(line, "一行阶段信息");
+  assert.match(line.textContent, /三国 · 公元220年/);
+  const card = $(".exploration-phase-card");
+  assert.ok(!/s_[a-z]/.test(card.textContent), "不显示内部 snapshot key");
+  assert.ok(!/（地图按参考阶段/.test(card.textContent), "无常驻长括号说明");
+  const btn = $(".exploration-phase-info-btn");
+  assert.equal(btn.getAttribute("aria-expanded"), "false");
+  click(btn);
+  await waitFor(() => $(".exploration-phase-details"), "details");
+  const d = $(".exploration-phase-details").textContent;
+  assert.match(d, /220/); assert.match(d, /237/); assert.match(d, /近似/); assert.match(d, /来源/);
+  assert.ok(!/s_sanguo/.test(d), "详情也不暴露内部 key");
+  key($(".exploration-phase-details"), "Escape");
+  await waitFor(() => !$(".exploration-phase-details"), "Esc 关闭");
+  unmount();
+});
+
+test("§7A-4 手柄：红色白心圆点，触控命中区 ≥44×44 CSS px（globals.css）；探索态拖动手柄可改年", async () => {
+  const css = readFileSync(fileURLToPath(new URL("../app/globals.css", import.meta.url)), "utf8");
+  const block = css.match(/\.dynasty-timeline__handle\s*\{[^}]*\}/s)?.[0] ?? "";
+  const w = Number(block.match(/(?:^|[\s;{])width:\s*(\d+)px/)?.[1]);
+  const h = Number(block.match(/(?:^|[\s;{])height:\s*(\d+)px/)?.[1]);
+  assert.ok(w >= 44 && h >= 44, `命中区 ${w}×${h}`);
+  const dot = css.match(/\.dynasty-timeline__handle::after\s*\{[^}]*\}/s)?.[0] ?? "";
+  assert.match(dot, /border-radius:\s*50%/, "圆点");
+  assert.match(dot, /#fff|white/i, "白心");
+  const { unmount } = await mountApp();
+  const track = $(".dynasty-timeline__track");
+  track.getBoundingClientRect = () => ({ left: 0, width: 1000, top: 0, height: 34 });
+  $(".dynasty-timeline__handle").dispatchEvent(new window.PointerEvent("pointerdown", { bubbles: true, clientX: 10, pointerId: 1, buttons: 1 }));
+  await waitFor(() => !/220/.test($(".dynasty-timeline__bubble").textContent), "拖动手柄改年");
+  unmount();
+});
+
+test("§7A-4 无零年：探索态 -1 下一年为 1；故事态锁定时显示真实年份", async () => {
+  const { unmount } = await mountApp();
+  await setExploreYear(-1);
+  key($(".dynasty-timeline__track"), "ArrowRight");
+  await waitFor(() => /^1 ·|^1$/.test($(".dynasty-timeline__bubble").textContent.trim()), () => `got ${$(".dynasty-timeline__bubble").textContent}`);
+  key($(".dynasty-timeline__track"), "ArrowLeft");
+  await waitFor(() => /^前1/.test($(".dynasty-timeline__bubble").textContent.trim()), "1 → 前1，无 0 年");
+  unmount();
+});
+
+test("§7A-2 竞态：同一地图上 storyA→storyB（不经探索）期间 A 的审定快照暂停 → A 不写地图，旧 marker 全部移除；退出后清空", async () => {
+  await setupEnv();
+  const React = await import("react");
+  const { createRoot } = await import("react-dom/client");
+  const { flushSync } = await import("react-dom");
+  const stagePath = fileURLToPath(new URL("../components/exploration-stage.jsx", import.meta.url));
+  const { ExplorationStage } = await loadBundled(stagePath, "stage");
+  const f = makeFetch();
+  globalThis.fetch = f.fetchImpl;
+  const es = await realEntries();
+  const A = es.find((e) => e.story.story_id === "story_000_xiang_yu_wujiang");
+  const B = es.find((e) => e.story.story_id === "story_009_guan_ning_ge_xi");
+  const root = createRoot(document.getElementById("root"));
+  const renderWith = (activeStory, restoreRequest = null) => flushSync(() => root.render(
+    React.createElement(ExplorationStage, { entries: es, activeStory, onEnterStory() {}, onExitStory() {}, restoreRequest }),
+  ));
+  renderWith(null);
+  await waitFor(() => map()?._loaded && map().sources.has("jiangshan-polity"), "explore ready");
+  const exploreData = polityData();
+  const camBefore = { ...map().camera };
+  const gate = f.addGate((u) => u.includes("snapshots/s_qin_chuhan.geojson"));
+  renderWith(A);
+  await waitFor(() => gate.hit, "A snapshot requested");
+  const storyMarkers = () => globalThis.__ums.markers.filter((m) => !m.removed && m._el.classList?.contains("map-marker"));
+  await waitFor(() => storyMarkers().length === 2, "A markers");
+  renderWith(B);
+  const idx = JSON.parse(readFileSync(`${PUBLIC_DIR}/data/jiangshan/index.json`, "utf8"));
+  const expected = resolvePhase(resolveDynasty(idx, 190), 190).snapshot;
+  await waitFor(() => sameData(polityData(), snapshotJson(expected)), "B polity");
+  gate.release();
+  await sleep(80);
+  assert.ok(gate.hit.signal?.aborted, "A 请求已 Abort");
+  assert.ok(sameData(polityData(), snapshotJson(expected)), "A 的审定快照不覆盖 B");
+  assert.equal(storyMarkers().length, 1, "仅 B 的 1 个地点标记存活（A 的已移除）");
+  assert.match(storyMarkers()[0]._el.textContent, /北海/);
+  assert.match($(".story-map-ref-status").textContent, /按故事年份/, "B 状态为按年份解析，未被 A 污染");
+  assert.equal(globalThis.__ums.instances.length, 1, "仍是同一地图");
+  assert.equal(map().cameraCalls.length, 0, "A→B 切换不调用任何相机方法");
+  assert.deepEqual(map().camera, camBefore, "相机保持用户原视角");
+  renderWith(null, { state: { selectedYear: 220, drawerOpen: false, drawerTab: "stories", enabledKinds: null, camera: null }, nonce: 1 });
+  await waitFor(() => sameData(polityData(), exploreData), "退出恢复探索快照");
+  assert.equal(storyMarkers().length, 0, "退出后无故事 marker");
+  assert.ok(!map().getLayer("story-route-line"), "退出后无故事路线");
+  flushSync(() => root.unmount());
+  assert.equal(map().removeCount, 1, "卸载释放一次");
+});
+
+
+// ═════════════ 修复轮：loader 安全退化闭环（直接测新 story-map-reference.js）═════════════
+// 说明：以下 loader 用例针对既有实现补测，若首跑即通过则为「新增覆盖（非 RED）」。
+
+function loaderFetch({ tamper = {}, missing = [] } = {}) {
+  const log = [];
+  const impl = async (url, opts) => {
+    const rel = String(url).replace(/^https?:\/\/[^/]+/, "");
+    log.push(rel);
+    const file = `${PUBLIC_DIR}${rel}`;
+    if (missing.includes(rel) || !existsSync(file)) {
+      return { ok: false, status: 404, json: async () => null, arrayBuffer: async () => new ArrayBuffer(0) };
+    }
+    let bytes = new Uint8Array(readFileSync(file));
+    if (tamper[rel]) bytes = tamper[rel](bytes);
+    void opts;
+    return { ok: true, status: 200, json: async () => JSON.parse(new TextDecoder().decode(bytes)), arrayBuffer: async () => bytes.slice().buffer };
+  };
+  return { impl, log };
+}
+const flipByte = (b) => { const c = b.slice(); c[c.length - 2] ^= 1; return c; };
+
+async function xiangYuWith(mutate) {
+  const base = (await realEntries()).find((e) => e.story.story_id === "story_000_xiang_yu_wujiang").story;
+  const story = JSON.parse(JSON.stringify(base));
+  mutate?.(story.map_plan.map_ref, story);
+  return story;
+}
+
+async function runLoader(story, fetchOpts) {
+  const idx = JSON.parse(readFileSync(`${PUBLIC_DIR}/data/jiangshan/index.json`, "utf8"));
+  const f = loaderFetch(fetchOpts);
+  const orig = globalThis.fetch;
+  globalThis.fetch = f.impl;
+  try {
+    const res = await loadStoryMapReference(story, { index: idx, signal: new AbortController().signal });
+    return { res, log: f.log, text: storyMapStatusText(res, story.timeline.year).text };
+  } finally {
+    globalThis.fetch = orig;
+  }
+}
+
+function assertHandDrawnFallback({ res, log, text }, reasonRe, label) {
+  assert.equal(res.kind, "fallback", `${label}: kind=fallback`);
+  assert.equal(res.snapshot, null, `${label}: 不加载任何政权快照`);
+  assert.ok(res.handDrawn && Array.isArray(res.handDrawn.features), `${label}: 保留既有手绘回退`);
+  assert.ok(!log.some((u) => u.includes("snapshots/s_xihan_a")), `${label}: 不按故事年份改用 s_xihan_a`);
+  assert.match(text, reasonRe, `${label}: 状态明示：${text}`);
+  assert.ok(!/s_[a-z]/.test(text), `${label}: 状态不显示内部 key：${text}`);
+}
+
+test("修复轮 loader：真实项羽 approved 基线 → approved + 两次字节校验通过", async () => {
+  const r = await runLoader(await xiangYuWith());
+  assert.equal(r.res.kind, "approved");
+  assert.equal(r.res.snapshot.name, "s_qin_chuhan");
+  assert.equal(r.res.handDrawn, null, "approved 成功不加载手绘");
+});
+
+test("修复轮 loader：index 字节篡改 → 不解析未校验 index，手绘回退 + 「参考数据加载失败」", async () => {
+  const r = await runLoader(await xiangYuWith(), { tamper: { "/data/jiangshan/index.json": flipByte } });
+  assertHandDrawnFallback(r, /参考数据加载失败/, "index 篡改");
+  assert.equal(r.res.status.reason, "data_load_failed");
+  assert.ok(!r.log.some((u) => u.includes("snapshots/")), "未请求任何快照");
+});
+
+test("修复轮 loader：proposed → 待审，手绘回退，不加载候选快照", async () => {
+  const r = await runLoader(await xiangYuWith((ref) => { ref.status = "proposed"; }));
+  assertHandDrawnFallback(r, /待人工审定/, "proposed");
+  assert.equal(r.res.status.kind, "proposed");
+  assert.ok(!r.log.some((u) => u.includes("snapshots/")), "未请求候选快照");
+});
+
+test("修复轮 loader：无效 status → 「审定状态无效」手绘回退", async () => {
+  const r = await runLoader(await xiangYuWith((ref) => { ref.status = "draft"; }));
+  assertHandDrawnFallback(r, /审定状态无效/, "invalid status");
+  assert.equal(r.res.status.reason, "invalid_status");
+});
+
+test("修复轮 loader：approved 空理由 → 「审定理由缺失」手绘回退", async () => {
+  const r = await runLoader(await xiangYuWith((ref) => { ref.rationale = "   "; }));
+  assertHandDrawnFallback(r, /审定理由缺失/, "空理由");
+  assert.equal(r.res.status.reason, "approved_rationale_missing");
+});
+
+test("修复轮 loader：data_version sha 失配 / 缺失 → 「快照版本不符」手绘回退", async () => {
+  const bad = await runLoader(await xiangYuWith((ref) => { ref.data_version.snapshot_sha256 = "0".repeat(64); }));
+  assertHandDrawnFallback(bad, /版本不符/, "sha 失配");
+  const none = await runLoader(await xiangYuWith((ref) => { delete ref.data_version; }));
+  assertHandDrawnFallback(none, /版本不符/, "无 data_version");
+});
+
+test("修复轮 loader：snapshot_id 不在 index → 「参考快照缺失」手绘回退", async () => {
+  const r = await runLoader(await xiangYuWith((ref) => { ref.snapshot_id = "s_not_exist"; }));
+  assertHandDrawnFallback(r, /参考快照缺失/, "snapshot not found");
+});
+
+test("修复轮 loader：审定快照 404 / 字节篡改 → 「审定快照加载失败」手绘回退", async () => {
+  const miss = await runLoader(await xiangYuWith(), { missing: ["/data/jiangshan/snapshots/s_qin_chuhan.geojson"] });
+  assertHandDrawnFallback(miss, /审定快照加载失败/, "404");
+  assert.equal(miss.res.status.kind, "none", "失败后不保留 approved");
+  const bad = await runLoader(await xiangYuWith(), { tamper: { "/data/jiangshan/snapshots/s_qin_chuhan.geojson": flipByte } });
+  assertHandDrawnFallback(bad, /审定快照加载失败/, "字节篡改");
+});
+
+test("修复轮 loader：manifest 404 → 「参考数据加载失败」；手绘文件也缺失 → 仍明示，handDrawn=null 不虚构", async () => {
+  const r = await runLoader(await xiangYuWith(), { missing: ["/data/jiangshan/manifest.json"] });
+  assertHandDrawnFallback(r, /参考数据加载失败/, "manifest 404");
+  const r2 = await runLoader(await xiangYuWith(), {
+    missing: ["/data/jiangshan/manifest.json", "/data/historical/chuhan.geojson"],
+  });
+  assert.equal(r2.res.kind, "fallback");
+  assert.equal(r2.res.handDrawn, null, "手绘缺失不虚构");
+  assert.equal(r2.res.snapshot, null);
+  assert.match(r2.text, /参考数据加载失败/);
+});
+
+test("修复轮 舞台级：proposed 项羽 → 手绘层 + 待审状态，无政权快照、相机不动", async () => {
+  const base = await realEntries();
+  const src = base.find((e) => e.story.story_id === "story_000_xiang_yu_wujiang");
+  const story = JSON.parse(JSON.stringify(src.story));
+  story.story_id = "story_test_proposed";
+  story.map_plan.map_ref.status = "proposed";
+  const { unmount } = await mountApp({ entries: [{ event: src.event, story }, ...base] });
+  await openDrawer();
+  $(".exploration-story-catalog").open = true;
+  const n = map().cameraCalls.length;
+  await enterStory("story_test_proposed");
+  await waitFor(() => map().getSource("story-historical"), "手绘层");
+  await sleep(20);
+  assert.equal(polityData(), null, "无政权快照");
+  assert.match($(".story-map-ref-status").textContent, /待人工审定/);
+  assert.equal(map().cameraCalls.length, n, "相机不动");
+  await exitStory();
+  unmount();
+});
+
+// ═════════════ 修复轮：故事说明内容不丢失（RED 预期）═════════════
+
+test("修复轮 内容：故事正文含可折叠「故事地图说明」（deck / map_headline / caption / legend / annotations）", async () => {
+  const { unmount } = await mountApp();
+  await setExploreYear(-202);
+  await openDrawer();
+  await enterStory("story_000_xiang_yu_wujiang");
+  const scene = (await realEntries()).find((e) => e.story.story_id === "story_000_xiang_yu_wujiang").story.scene;
+  const notes = $(".story-reader details.story-reader__scene");
+  assert.ok(notes, "可折叠故事地图说明");
+  const t = notes.textContent;
+  for (const s of [scene.deck, scene.map_headline, scene.caption]) assert.ok(t.includes(s), `含：${s.slice(0, 12)}`);
+  for (const l of scene.legend) assert.ok(t.includes(l.label), `图例：${l.label}`);
+  for (const a of scene.annotations) assert.ok(t.includes(a.label), `标注：${a.label}`);
+  await exitStory();
+  unmount();
+});
+
+test("修复轮 内容：无亲子问题但有历史结果/意义的故事仍显示「给家长」内容", async () => {
+  const base = await realEntries();
+  const src = base.find((e) => e.story.story_id === "story_009_guan_ning_ge_xi");
+  const story = JSON.parse(JSON.stringify(src.story));
+  story.story_id = "story_test_no_prompts";
+  story.panel.parent_prompt = [];
+  const event = { ...src.event, questions: [] };
+  const { unmount } = await mountApp({ entries: [{ event, story }, ...base] });
+  await openDrawer();
+  $(".exploration-story-catalog").open = true;
+  await enterStory("story_test_no_prompts");
+  const r = $(".story-reader");
+  assert.ok(r.textContent.includes(event.result), "历史结果仍显示");
+  assert.ok(r.textContent.includes(story.event.importance), "为什么重要仍显示");
+  await exitStory();
+  unmount();
+});
+
+// ═════════════ 修复轮：大区高亮（非自动移动，RED 预期）═════════════
+
+test("修复轮 大区：故事态高亮故事所在大区（feature-state），0 次相机调用；退出取消高亮", async () => {
+  const regions = JSON.parse(readFileSync(`${PUBLIC_DIR}/data/static/regions.geojson`, "utf8"));
+  const src = (await realEntries()).find((e) => e.story.story_id === "story_004_zhu_jiu_lun_ying_xiong");
+  const rid = regionIdForStory(regions, src.story);
+  assert.ok(rid, "真实数据可解析大区");
+  const fid = regions.features.find((f) => f.properties.id === rid).id;
+  const { unmount } = await mountApp();
+  await setExploreYear(199);
+  await openDrawer();
+  const n = map().cameraCalls.length;
+  await enterStory("story_004_zhu_jiu_lun_ying_xiong");
+  const lastFor = () => (globalThis.__ums.featureStates ?? []).filter((x) => x.target.source === "history-regions" && x.target.id === fid).at(-1);
+  await waitFor(() => lastFor()?.state.highlight === true, "高亮所在大区");
+  assert.equal(map().cameraCalls.length, n, "高亮不移动相机");
+  const fill = map().getLayer("regions-fill");
+  assert.match(JSON.stringify(fill.paint["fill-opacity"]), /feature-state/, "regions-fill 透明度随 highlight");
+  await exitStory();
+  await waitFor(() => lastFor()?.state.highlight === false, "退出取消高亮");
+  unmount();
+});

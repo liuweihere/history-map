@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useId, useMemo, useRef, useState } from "react";
 
 import {
   JIANGSHAN_MIN_YEAR,
@@ -42,18 +42,24 @@ import {
  * @param {number} selectedYear
  * @param {function} onYearChange  (year:number) => void
  * @param {function|null} onPhaseStep  (direction:+1|-1) => void  上一/下一阶段
+ * @param {boolean} locked  §7A：故事态锁定——拖动 / 色带 / 键盘 / 输入 / 阶段与年份
+ *   按钮均不提交年份；显示真实故事年份（范围外不经 clampYear 伪装为边界年）
+ * @param {string|null} lockNote  锁定说明（读屏经 aria-describedby 可读）
  */
-export function DynastyTimeline({ index, milestones, selectedYear, onYearChange, onPhaseStep }) {
+export function DynastyTimeline({ index, milestones, selectedYear, onYearChange, onPhaseStep, locked = false, lockNote = null }) {
   const trackRef = useRef(null);
   const [inputValue, setInputValue] = useState("");
   const [inputError, setInputError] = useState("");
+  const lockNoteId = useId();
 
   const model = useMemo(() => buildBands(index?.dynasties), [index]);
   const { bands, totalWeight } = model;
 
-  const year = clampYear(selectedYear);
+  // 锁定（故事态）显示真实年份；探索态保持既有 clamp 行为
+  const year = locked && Number.isInteger(selectedYear) && selectedYear !== 0 ? selectedYear : clampYear(selectedYear);
   const yearOrd = yearToOrdinal(year);
-  const progress = bands.length ? yearToProgress(model, yearOrd) : 0;
+  const rawProgress = bands.length ? yearToProgress(model, yearOrd) : 0;
+  const progress = Number.isFinite(rawProgress) ? Math.min(1, Math.max(0, rawProgress)) : 0;
   const pct = `${(progress * 100).toFixed(3)}%`;
 
   const activeIdx = bands.length ? findBandIndex(bands, yearOrd) : -1;
@@ -72,12 +78,14 @@ export function DynastyTimeline({ index, milestones, selectedYear, onYearChange,
   }, [milestones]);
 
   const setYear = (ny) => {
+    if (locked) return;
     const c = clampYear(ny);
     if (c === null || c === year) return;
     onYearChange?.(c);
   };
 
   const handleInputSubmit = () => {
+    if (locked) return;
     const parsed = parseYear(inputValue);
     if (parsed === null) {
       setInputError("无法识别年份，试试「前220」或「220」");
@@ -98,12 +106,26 @@ export function DynastyTimeline({ index, milestones, selectedYear, onYearChange,
     setInputValue("");
   };
 
-  const canPrev = prevYear(year) !== null;
-  const canNext = nextYear(year) !== null;
+  const canPrev = !locked && prevYear(year) !== null;
+  const canNext = !locked && nextYear(year) !== null;
+  const describedBy = locked && lockNote ? lockNoteId : undefined;
 
   return (
-    <div className="dynasty-timeline" role="group" aria-label="朝代时间轴">
-      <div className="dynasty-timeline__controls">
+    <div
+      className={`dynasty-timeline${locked ? " is-locked" : ""}`}
+      role="group"
+      aria-label="朝代时间轴"
+      data-locked={locked ? "true" : "false"}
+      aria-describedby={describedBy}
+    >
+      {locked && lockNote ? (
+        <p id={lockNoteId} className="dynasty-timeline__lock-note" role="status">
+          🔒 {lockNote}
+        </p>
+      ) : null}
+      {/* 原有 6 按钮+输入框控制组：保留 DOM 与功能供兼容/测试，但界面默认隐藏，
+          让时间轴 100% 全宽铺展，仅保留地图 + 时间轴的极简视觉 */}
+      <div className="dynasty-timeline__controls" hidden style={{ display: "none" }} aria-hidden="true">
         <button
           type="button"
           className="dynasty-timeline__btn"
@@ -117,7 +139,8 @@ export function DynastyTimeline({ index, milestones, selectedYear, onYearChange,
         <button
           type="button"
           className="dynasty-timeline__btn dynasty-timeline__btn--phase"
-          onClick={() => onPhaseStep?.(-1)}
+          onClick={() => { if (!locked) onPhaseStep?.(-1); }}
+          disabled={locked}
           aria-label="上一阶段"
           title="上一阶段"
         >
@@ -133,11 +156,14 @@ export function DynastyTimeline({ index, milestones, selectedYear, onYearChange,
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") handleInputSubmit(); }}
             aria-label="输入年份"
+            disabled={locked}
+            aria-describedby={describedBy}
           />
           <button
             type="button"
             className="dynasty-timeline__go"
             onClick={handleInputSubmit}
+            disabled={locked}
           >
             跳转
           </button>
@@ -151,7 +177,8 @@ export function DynastyTimeline({ index, milestones, selectedYear, onYearChange,
         <button
           type="button"
           className="dynasty-timeline__btn dynasty-timeline__btn--phase"
-          onClick={() => onPhaseStep?.(1)}
+          onClick={() => { if (!locked) onPhaseStep?.(1); }}
+          disabled={locked}
           aria-label="下一阶段"
           title="下一阶段"
         >
@@ -183,18 +210,22 @@ export function DynastyTimeline({ index, milestones, selectedYear, onYearChange,
           aria-valuemin={JIANGSHAN_MIN_YEAR}
           aria-valuemax={JIANGSHAN_MAX_YEAR}
           aria-valuenow={year}
-          aria-valuetext={formatYear(year)}
+          aria-valuetext={locked ? `${formatYear(year)}（故事发生的时间，已锁定）` : formatYear(year)}
+          aria-disabled={locked ? "true" : undefined}
+          aria-describedby={describedBy}
           tabIndex={0}
           onKeyDown={(e) => {
+            if (locked) return;
             if (e.key === "ArrowLeft") { e.preventDefault(); const p = prevYear(year); if (p !== null) setYear(p); }
             if (e.key === "ArrowRight") { e.preventDefault(); const n = nextYear(year); if (n !== null) setYear(n); }
           }}
           onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture(e.pointerId);
+            if (locked) return;
+            e.currentTarget.setPointerCapture?.(e.pointerId);
             pickYear(e.clientX);
           }}
           onPointerMove={(e) => {
-            if (e.buttons === 1) pickYear(e.clientX);
+            if (!locked && e.buttons === 1) pickYear(e.clientX);
           }}
         >
           {/* 朝代色带（上游 #dynasty-bands：flex，cell flex=weight，background=tint）*/}
@@ -232,7 +263,8 @@ export function DynastyTimeline({ index, milestones, selectedYear, onYearChange,
                   className={cls}
                   style={{ flex: `${b.weight} 1 0`, background: b.tint }}
                   role="button"
-                  tabIndex={0}
+                  tabIndex={locked ? -1 : 0}
+                  aria-disabled={locked ? "true" : undefined}
                   title={`${b.title}（${formatYear(b.from)}—${formatYear(b.to)}）`}
                   aria-label={`跳到${b.title}（${formatYear(b.from)}年）`}
                   onClick={() => setYear(b.from)}
@@ -261,8 +293,49 @@ export function DynastyTimeline({ index, milestones, selectedYear, onYearChange,
             })}
           </div>
 
-          {/* 4px 竖条手柄（上游 #scrubber-handle：top/bottom 溢出 6px + 浅色描边）*/}
-          <div className="dynasty-timeline__handle" style={{ left: pct }} aria-hidden="true" />
+          {/* 圆形手柄（§7A：红色白心圆点参考 OldMapsOnline，不复制品牌）；
+              两侧内聚微调三角 ◀ ● ▶（点击步进年份，Shift+点击步进阶段）；
+              44×44 透明命中区，圆点拖拽冒泡至轨道 */}
+          <div className="dynasty-timeline__handle" style={{ left: pct }}>
+            <button
+              type="button"
+              className="dynasty-timeline__handle-arrow dynasty-timeline__handle-arrow--prev"
+              tabIndex={-1}
+              disabled={!canPrev}
+              aria-label="上一年（按住 Shift 跳上一阶段）"
+              title="上一年（Shift+点击：上一阶段）"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (locked) return;
+                if (e.shiftKey && onPhaseStep) {
+                  onPhaseStep(-1);
+                  return;
+                }
+                const p = prevYear(year);
+                if (p !== null) setYear(p);
+              }}
+            />
+            <button
+              type="button"
+              className="dynasty-timeline__handle-arrow dynasty-timeline__handle-arrow--next"
+              tabIndex={-1}
+              disabled={!canNext}
+              aria-label="下一年（按住 Shift 跳下一阶段）"
+              title="下一年（Shift+点击：下一阶段）"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (locked) return;
+                if (e.shiftKey && onPhaseStep) {
+                  onPhaseStep(1);
+                  return;
+                }
+                const n = nextYear(year);
+                if (n !== null) setYear(n);
+              }}
+            />
+          </div>
         </div>
 
         {/* 刻度行：各朝代起点年 + 末年（上游 #scrubber-ticks）*/}
@@ -283,6 +356,7 @@ export function DynastyTimeline({ index, milestones, selectedYear, onYearChange,
   );
 
   function pickYear(clientX) {
+    if (locked || !trackRef.current) return;
     const rect = trackRef.current.getBoundingClientRect();
     if (!rect.width) return;
     const frac = (clientX - rect.left) / rect.width;

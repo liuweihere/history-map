@@ -84,6 +84,41 @@ export function phaseCacheKey(dynasty, phase) {
 }
 
 /**
+ * 相邻阶段预取解析（时间轴拖拽连续性）：
+ * 拖拽/步进是沿时间轴连续穿过相邻 phase 的，提前把「下一个」和「上一个」
+ * phase 拉进快照缓存，拖到时直接命中缓存（缓存命中不走网络、不可被
+ * cancelOthers abort），疆域即时上屏，不再等 pointerup 后重新 fetch。
+ *
+ * 邻居定义（沿时间轴，index.dynasties 已按时间排序）：
+ * - 同朝代内：当前 phase 的前/后 phase；
+ * - 跨朝代：时间轴上的前一朝代最后一个 phase / 后一朝代第一个 phase。
+ * 返回 [{ dynasty, phase }]（0–2 个），供 phaseCacheKey + cache.load 预取。
+ */
+export function neighborPhases(index, dynasty, phase) {
+  if (!index || !Array.isArray(index.dynasties) || !dynasty || !phase) return [];
+  const di = index.dynasties.findIndex((d) => d === dynasty || d?.key === dynasty.key);
+  if (di < 0) return [];
+  const phases = Array.isArray(dynasty.phases) ? dynasty.phases : [];
+  const pi = phases.indexOf(phase);
+  const out = [];
+  // 时间轴「下一个」：同朝代后一 phase，或后一朝代首 phase
+  const nextInDynasty = pi >= 0 && pi + 1 < phases.length ? phases[pi + 1] : null;
+  const nextDynasty = di + 1 < index.dynasties.length ? index.dynasties[di + 1] : null;
+  const nextPhase = nextInDynasty
+    ?? (nextDynasty && Array.isArray(nextDynasty.phases) && nextDynasty.phases.length ? nextDynasty.phases[0] : null);
+  if (nextPhase) out.push({ dynasty: nextInDynasty ? dynasty : nextDynasty, phase: nextPhase });
+  // 时间轴「上一个」：同朝代前一 phase，或前一朝代末 phase
+  const prevInDynasty = pi >= 1 ? phases[pi - 1] : null;
+  const prevDynasty = di >= 1 ? index.dynasties[di - 1] : null;
+  const prevPhase = prevInDynasty
+    ?? (prevDynasty && Array.isArray(prevDynasty.phases) && prevDynasty.phases.length
+      ? prevDynasty.phases[prevDynasty.phases.length - 1]
+      : null);
+  if (prevPhase) out.push({ dynasty: prevInDynasty ? dynasty : prevDynasty, phase: prevPhase });
+  return out;
+}
+
+/**
  * corridor 在某年是否活跃（from/to 两端包含）。
  * 当 from/to 任一缺失（无 span）时，按上游定义「一直显示」返回 true。
  * WGS84 经纬度坐标由 feature.geometry 承载，年份过滤在此纯按 from/to。
@@ -233,6 +268,15 @@ export function createSnapshotCache(maxEntries = 5) {
     }
   }
 
+  /**
+   * 只读查看 key 是否已有完成值（不触发加载、不淘汰）。
+   * 拖拽 stale-while-revalidate 用：预取命中时立即取缓存值呈现。
+   */
+  function peek(key) {
+    const entry = cache.get(key);
+    return entry?.value ?? null;
+  }
+
   async function load(key, loader) {
     const existing = cache.get(key);
     if (existing) {
@@ -257,7 +301,7 @@ export function createSnapshotCache(maxEntries = 5) {
     return promise;
   }
 
-  return { load, cancelOthers, _cache: cache };
+  return { load, cancelOthers, peek, _cache: cache };
 }
 
 /**

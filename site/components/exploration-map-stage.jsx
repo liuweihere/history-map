@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 
-import { REGION_GEOJSON_PATH } from "../lib/history-regions";
+import { REGION_GEOJSON_PATH, regionIdForStory } from "../lib/history-regions";
 import { buildBasemapAttribution } from "../lib/basemap-attribution";
 import {
   clearPolityLayers,
@@ -15,6 +15,15 @@ import {
   CORRIDOR_KIND_COLORS,
   CORRIDOR_KIND_STYLES,
 } from "../lib/exploration-map-layers";
+import {
+  applyStoryRoutes,
+  clearStoryRoutes,
+  keepStoryRoutesOnTop,
+  applyStoryHandDrawn,
+  clearStoryHandDrawn,
+  storyFocusTarget,
+  createStoryMarkerNode,
+} from "../lib/story-map-layers.js";
 
 // ── 现成矢量底图（与 history-map-stage 一致：CartoDB Positron）─────────
 const BASEMAP_STYLE_URL =
@@ -37,6 +46,16 @@ async function loadBasemapStyle() {
     console.warn("[exploration-map] basemap unavailable, fallback:", error);
     return { style: FALLBACK_BASEMAP_STYLE, online: false };
   }
+}
+
+function readCamera(map) {
+  const center = map.getCenter();
+  return {
+    center: [center.lng, center.lat],
+    zoom: map.getZoom(),
+    bearing: typeof map.getBearing === "function" ? map.getBearing() : 0,
+    pitch: typeof map.getPitch === "function" ? map.getPitch() : 0,
+  };
 }
 
 function createPolityLabelNode(props) {
@@ -69,8 +88,19 @@ function createPolityLabelNode(props) {
  *   null/undefined = 全开，与旧版行为一致）
  * @param {function|null} onLayersChange  (enabledKinds:string[]) => void
  *   分组开关变化上报（父级可持久化供往返恢复）
+ * @param {object|null} apiRef  §7A：命令式相机 API（getCamera / restoreCamera /
+ *   focusPlaces），写入 apiRef.current；仅在用户显式操作或退出故事时调用。
+ * @param {object|null} storyRoutes  当前故事已有路线 FeatureCollection（无故事 = null）
+ * @param {array|null} storyPlaces  当前故事可信地点（trustedStoryPlaces）
+ * @param {object|null} storyHandDrawn  审定参考不可用时的既有手绘回退 GeoJSON
+ * @param {string|null} storyYearLabel  地点标记上的故事年份标签
+ * @param {object|null} highlightStory  故事态：仅以 feature-state 高亮所在大区，不移动相机
  */
-export function ExplorationMapStage({ snapshot, phaseKey, corridors, selectedYear, initialCamera, onCameraChange, enabledKinds, onLayersChange }) {
+export function ExplorationMapStage({
+  snapshot, phaseKey, corridors, selectedYear, initialCamera, onCameraChange, enabledKinds, onLayersChange,
+  apiRef, storyRoutes = null, storyPlaces = null, storyHandDrawn = null, storyYearLabel = null,
+  highlightStory = null,
+}) {
   const mapNodeRef = useRef(null);
   const mapRef = useRef(null);
   const maplibreglRef = useRef(null); // init 中保存模块，供 effect createMarker 使用
@@ -80,6 +110,8 @@ export function ExplorationMapStage({ snapshot, phaseKey, corridors, selectedYea
   // mapReady：map "load" 后置 true，纳入 snapshot/corridors effect deps，
   // 解决 map 异步 init 与 snapshot fetch 竞态——map ready 后重触 effect 应用待挂快照。
   const [mapReady, setMapReady] = useState(false);
+  const regionsDataRef = useRef(null);
+  const [regionsReady, setRegionsReady] = useState(false);
   const [basemapOnline, setBasemapOnline] = useState(null);
   const [error, setError] = useState(null);
   const cameraCbRef = useRef(onCameraChange);
@@ -127,6 +159,8 @@ export function ExplorationMapStage({ snapshot, phaseKey, corridors, selectedYea
           "'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif",
         center: initialCamera?.center ?? [108.5, 35.5],
         zoom: initialCamera?.zoom ?? 3.4,
+        bearing: initialCamera?.bearing ?? 0,
+        pitch: initialCamera?.pitch ?? 0,
         minZoom: 2.8,
         maxZoom: 7.2,
         attributionControl: false,
@@ -139,11 +173,7 @@ export function ExplorationMapStage({ snapshot, phaseKey, corridors, selectedYea
       // 视角变化上报（往返恢复：进入故事前捕获，返回时恢复）
       const reportCamera = () => {
         if (!mapRef.current) return;
-        const center = mapRef.current.getCenter();
-        cameraCbRef.current?.({
-          center: [center.lng, center.lat],
-          zoom: mapRef.current.getZoom(),
-        });
+        cameraCbRef.current?.(readCamera(mapRef.current));
       };
       map.on("moveend", reportCamera);
       map.on("zoomend", reportCamera);
@@ -175,15 +205,21 @@ export function ExplorationMapStage({ snapshot, phaseKey, corridors, selectedYea
           .then((regions) => {
             if (cancelled || !mapRef.current || !regions) return;
             map.addSource("history-regions", { type: "geojson", data: regions });
+            // 明确图层顺序：大区始终在政权 / 走廊 / 故事层之下（不依赖异步完成顺序）
+            const regionsBefore = ["polity-fill", "story-historical-fill", "corridor-line-wall", "story-route-line"]
+              .find((id) => map.getLayer(id));
             map.addLayer({
               id: "regions-fill",
               type: "fill",
               source: "history-regions",
               paint: {
                 "fill-color": ["get", "color"],
-                "fill-opacity": 0.22,
+                // 故事所在大区以 feature-state 高亮（不移动相机）
+                "fill-opacity": ["case", ["boolean", ["feature-state", "highlight"], false], 0.45, 0.22],
               },
-            });
+            }, regionsBefore);
+            regionsDataRef.current = regions;
+            setRegionsReady(true);
           });
         // 标记 map ready：触发 snapshot/corridors effect 重跑，应用待挂数据
         // （解决 fetch 比 init 快、mapRef null 时 effect 早退的竞态）
@@ -208,6 +244,89 @@ export function ExplorationMapStage({ snapshot, phaseKey, corridors, selectedYea
     };
   }, []);
 
+  // ── §7A 命令式相机 API（同一地图实例；不以 initialCamera 作运行时恢复）──
+  // 打开故事不调用任何相机方法；只有退出恢复（restoreCamera）与用户点击
+  // 定位按钮（focusPlaces）才移动视角。
+  useEffect(() => {
+    if (!apiRef) return undefined;
+    apiRef.current = {
+      getCamera: () => (mapRef.current ? readCamera(mapRef.current) : null),
+      restoreCamera: (cam) => {
+        const map = mapRef.current;
+        if (!map || !cam || !Array.isArray(cam.center)) return false;
+        map.jumpTo({ center: cam.center, zoom: cam.zoom, bearing: cam.bearing ?? 0, pitch: cam.pitch ?? 0 });
+        return true;
+      },
+      focusPlaces: (places) => {
+        const map = mapRef.current;
+        const target = storyFocusTarget(places);
+        if (!map || !target) return false;
+        if (target.type === "point") {
+          map.flyTo({ center: target.center, zoom: Math.max(map.getZoom(), 5.5), duration: 900 });
+        } else {
+          map.fitBounds(target.bounds, { padding: { top: 80, right: 80, bottom: 80, left: 80 }, maxZoom: 6.5, duration: 900 });
+        }
+        return true;
+      },
+    };
+    return () => { if (apiRef.current) apiRef.current = null; };
+  }, [apiRef]);
+
+  // ── §7A 故事路线（最上层）+ 可信地点标记：随故事替换，退出全部移除 ─────
+  const storyMarkersRef = useRef([]);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map) return undefined;
+    const apply = () => {
+      if (mapRef.current !== map) return;
+      applyStoryRoutes(map, storyRoutes);
+      const ml = maplibreglRef.current;
+      storyMarkersRef.current = ml && Array.isArray(storyPlaces)
+        ? storyPlaces.map((place) => new ml.Marker({
+            element: createStoryMarkerNode(place, storyYearLabel),
+            anchor: "left",
+          }).setLngLat([place.lng, place.lat]).addTo(map))
+        : [];
+    };
+    const cancel = storyRoutes || storyPlaces ? scheduleOnIdle(map, apply) : () => {};
+    return () => {
+      cancel();
+      storyMarkersRef.current.forEach((m) => m.remove());
+      storyMarkersRef.current = [];
+      if (mapRef.current === map) clearStoryRoutes(map);
+    };
+  }, [storyRoutes, storyPlaces, storyYearLabel, mapReady]);
+
+  // ── §7A 故事所在大区高亮（显式覆盖表优先，PIP 回退）；只改 feature-state ──
+  useEffect(() => {
+    const map = mapRef.current;
+    const regions = regionsDataRef.current;
+    if (!regionsReady || !map || !regions || !highlightStory) return undefined;
+    const rid = regionIdForStory(regions, highlightStory);
+    const feature = rid ? regions.features.find((f) => f.properties?.id === rid) : null;
+    if (!feature || !Number.isInteger(feature.id)) return undefined;
+    const target = { source: "history-regions", id: feature.id };
+    map.setFeatureState(target, { highlight: true });
+    return () => {
+      if (mapRef.current === map) map.setFeatureState(target, { highlight: false });
+    };
+  }, [highlightStory, regionsReady]);
+
+  // ── §7A 既有手绘回退（仅审定参考不可用时由父级传入）──────────────────
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map || !storyHandDrawn) return undefined;
+    const cancel = scheduleOnIdle(map, () => {
+      if (mapRef.current !== map) return;
+      applyStoryHandDrawn(map, storyHandDrawn);
+      keepStoryRoutesOnTop(map);
+    });
+    return () => {
+      cancel();
+      if (mapRef.current === map) clearStoryHandDrawn(map);
+    };
+  }, [storyHandDrawn, mapReady]);
+
   // ── 政权快照：随 snapshot / phaseKey / mapReady 更新 ───────────────
   // 竞态修复：mapReady 纳入 deps——map 异步 init 完成后重触本 effect，
   // 应用在 map 未就绪期间到达的快照（否则地图无疆域）。
@@ -228,7 +347,7 @@ export function ExplorationMapStage({ snapshot, phaseKey, corridors, selectedYea
     // map 已就绪且 style 已加载：直接应用；否则等 idle 后应用。
     // （mapReady 来自 "load"，style 通常已加载；但大区 addSource 可能仍在排队，
     //  isStyleLoaded() 为 false 时延迟到 idle，避免 addSource 抛错。）
-    const apply = () => applyPolityToMap(map, snapshot, phaseKey, {
+    const apply = () => { applyPolityToMap(map, snapshot, phaseKey, {
       versionRef: polityVersionRef,
       labelsRef: polityLabelsRef,
       createMarker: (props, anchor) => {
@@ -239,7 +358,7 @@ export function ExplorationMapStage({ snapshot, phaseKey, corridors, selectedYea
           .setLngLat(anchor)
           .addTo(map);
       },
-    });
+    }); keepStoryRoutesOnTop(map); };
     if (map.isStyleLoaded()) {
       apply();
     } else {
@@ -272,6 +391,7 @@ export function ExplorationMapStage({ snapshot, phaseKey, corridors, selectedYea
       // 初始 / 重建 / 切年 / 关组均经此路径；事件监听 target 仍为 corridor-hit-{kind}。
       const m = mapRef.current;
       if (m) applyCorridorFilters(m, selectedYear, effectiveKinds);
+      if (applied && m) keepStoryRoutesOnTop(m);
       return applied;
     };
     if (map.isStyleLoaded()) {

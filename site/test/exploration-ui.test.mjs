@@ -148,7 +148,7 @@ test("抽屉默认收起：不渲染标签内容，但入口可见", async () =>
   assert.ok(!document.querySelector(".exploration-drawer__body"), "收起时不渲染内容");
 });
 
-test("抽屉展开后双标签：默认「我们的故事」，另一标签「重大事件」", async () => {
+test("抽屉展开后双标签：默认「历史故事」，另一标签「历史事件」（§7A 契约 1 取代 V3 旧文案）", async () => {
   const { createElement } = await import("react");
   const { ExplorationDrawer } = await import("../components/exploration-drawer.jsx");
   const { document } = await render(
@@ -168,7 +168,7 @@ test("抽屉展开后双标签：默认「我们的故事」，另一标签「�
     }),
   );
   const tabs = [...document.querySelectorAll(".exploration-drawer__tab")].map((t) => t.textContent.trim());
-  assert.deepEqual(tabs, ["我们的故事", "重大事件"]);
+  assert.deepEqual(tabs, ["历史故事", "历史事件"]);
   assert.ok(document.querySelector(".exploration-drawer__tab.is-active"), "有激活标签");
 });
 
@@ -491,7 +491,7 @@ test("restoredState 恢复年份/抽屉/标签，onStateChange 仅在实际变�
     assert.ok(document.querySelector(".exploration-drawer__body"), "抽屉按 saved.drawerOpen=true 展开");
     const activeTab = document.querySelector(".exploration-drawer__tab.is-active");
     assert.ok(activeTab, "存在激活标签");
-    assert.match(activeTab.textContent, /重大事件/, "恢复 saved.drawerTab=milestones");
+    assert.match(activeTab.textContent, /历史事件/, "恢复 saved.drawerTab=events");
 
     // 3) 上报的首个快照含恢复值（父级据此可再次保存现场）
     const first = emissions[0];
@@ -531,6 +531,81 @@ test("无 restoredState 时默认 220 年、抽屉收起（首次进入探索）
     await new Promise((r) => setTimeout(r, 150));
     assert.match(document.body.textContent || "", /220/, "默认年份 220");
     assert.ok(!document.querySelector(".exploration-drawer__body"), "默认抽屉收起");
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+});
+
+// ── 时间轴拖拽连续性：相邻 phase 预取（疆域不冻结到 pointerup）────────
+//
+// 复现用户报告：拖拽时间轴时走廊线实时变化，但疆域填充不更新，直到释放
+// 鼠标才出现。机制：走廊是纯客户端 setFilter（同步）；疆域按 phase fetch，
+// 主 effect 每次切 phase 都 cancelOthers abort 在途请求，快速拖拽经过多个
+// phase 时没有任何快照能完成 → 冻结。修复：预取时间轴相邻 phase 进缓存，
+// 拖到时命中缓存（不走网络、不可被 abort），疆域即时上屏。
+
+test("相邻 phase 预取：初始阶段挂载后即预取下一/上一 phase（拖到时免网络）", async () => {
+  const { createElement } = await import("react");
+  const { ExplorationStage } = await import("../components/exploration-stage.jsx");
+  const origFetch = globalThis.fetch;
+  const snapshotBodies = {
+    "snapshots/sanguo.geojson": { type: "FeatureCollection", features: [] },
+    "snapshots/sanguo_b.geojson": { type: "FeatureCollection", features: [] },
+    "snapshots/chuhan.geojson": { type: "FeatureCollection", features: [] },
+  };
+  const fetchLog = [];
+  globalThis.fetch = async (url) => {
+    const json = (body) => ({ ok: true, json: async () => body });
+    const u = String(url);
+    fetchLog.push(u);
+    if (u.includes("index.json")) return json(MOCK_INDEX);
+    if (u.includes("corridors")) return json({ features: [] });
+    if (u.includes("milestones")) return json(MOCK_MILESTONES);
+    if (u.includes("bridge")) return json(MOCK_BRIDGE);
+    // 快照带网络延迟，模拟真实 fetch 耗时（在途请求因此可被取消）
+    await new Promise((r) => setTimeout(r, 30));
+    for (const [file, body] of Object.entries(snapshotBodies)) {
+      if (u.includes(file)) return json(body);
+    }
+    return json({ features: [] });
+  };
+
+  try {
+    // 默认 220 年 → sanguo 首 phase（220–240）
+    // 邻居：next=sanguo_b(241–265)，prev=跨朝代 chuhan(-203~-202)
+    const { document } = await render(
+      createElement(ExplorationStage, {
+        entries: MOCK_STORIES,
+        onEnterStory: () => {},
+        onStateChange: () => {},
+      }),
+    );
+    await new Promise((r) => setTimeout(r, 250)); // index + 当前快照 + 邻居预取
+
+    assert.ok(
+      fetchLog.some((u) => u.includes("snapshots/sanguo_b.geojson")),
+      "同朝代下一 phase（sanguo_b）已被预取",
+    );
+    assert.ok(
+      fetchLog.some((u) => u.includes("snapshots/chuhan.geojson")),
+      "跨朝代上一 phase（楚汉）已被预取",
+    );
+
+    // 模拟快速拖拽到 245（sanguo_b）：两次连续年份提交，间隔远小于快照延迟。
+    // 预取命中缓存 → setSnapState 立即拿到数据，不依赖第二次网络往返。
+    const nextPhaseBtn = [...document.querySelectorAll("button")]
+      .find((b) => /阶段 ›/.test(b.textContent || ""));
+    assert.ok(nextPhaseBtn, "存在「阶段 ›」按钮");
+    const mark = fetchLog.length;
+    nextPhaseBtn.click(); // 220 → 241（sanguo_b，走 cacheKey 变化路径）
+    await new Promise((r) => setTimeout(r, 80)); // < 快照网络延迟 30ms*往返余量
+    assert.match(document.body.textContent || "", /241/, "年份已切到 241");
+    // 主 effect 会调 cache.load(currentKey)：若缓存已命中则不再发 fetch
+    const snapshotFetchesAfter = fetchLog.slice(mark).filter((u) => u.includes("snapshots/sanguo_b.geojson"));
+    assert.equal(
+      snapshotFetchesAfter.length, 0,
+      "切到预取过的 phase 不再走网络（缓存命中，拖拽即时上屏）",
+    );
   } finally {
     globalThis.fetch = origFetch;
   }
@@ -834,4 +909,39 @@ test("走廊获取因 AbortError（卸载/切换）不显示降级提示（区�
   } finally {
     globalThis.fetch = origFetch;
   }
+});
+
+test("极简时间轴（方案 A）：隐藏左侧冗余控件组，手柄内聚 ◀ ● ▶ 微调三角支持逐年/Shift 跨阶段步进", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const css = readFileSync(fileURLToPath(new URL("../app/globals.css", import.meta.url)), "utf8");
+  const controlsBlock = css.match(/\.dynasty-timeline__controls\s*\{[^}]*\}/s)?.[0] ?? "";
+  assert.match(controlsBlock, /display:\s*none/, "左侧 6 按钮+输入框默认隐藏，释放全宽给时间轴");
+
+  const { createElement } = await import("react");
+  const { DynastyTimeline } = await import("../components/dynasty-timeline.jsx");
+  const years = [];
+  const phaseSteps = [];
+  const { document } = await render(
+    createElement(DynastyTimeline, {
+      index: MOCK_INDEX,
+      milestones: MOCK_MILESTONES,
+      selectedYear: 220,
+      onYearChange: (y) => years.push(y),
+      onPhaseStep: (dir) => phaseSteps.push(dir),
+    }),
+  );
+  const prevArrow = document.querySelector(".dynasty-timeline__handle-arrow--prev");
+  const nextArrow = document.querySelector(".dynasty-timeline__handle-arrow--next");
+  assert.ok(prevArrow && nextArrow, "手柄两侧渲染 ◀ ● ▶ 微调三角");
+
+  prevArrow.click();
+  nextArrow.click();
+  assert.deepEqual(years, [219, 221], "点击左右微调三角分别步进上一年/下一年");
+
+  const MouseEventCtor = document.defaultView.MouseEvent;
+  prevArrow.dispatchEvent(new MouseEventCtor("click", { bubbles: true, shiftKey: true }));
+  nextArrow.dispatchEvent(new MouseEventCtor("click", { bubbles: true, shiftKey: true }));
+  await new Promise((r) => setTimeout(r, 20));
+  assert.deepEqual(phaseSteps, [-1, 1], "Shift+点击左右微调三角触发上一阶段/下一阶段");
 });

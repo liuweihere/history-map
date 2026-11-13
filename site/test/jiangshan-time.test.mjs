@@ -40,6 +40,7 @@ import {
   polityColor,
   polityAnchor,
   createSnapshotCache,
+  neighborPhases,
 } from "../lib/jiangshan-data.js";
 
 test("区间覆盖前403—1948，无 0 年", () => {
@@ -291,6 +292,69 @@ test("createSnapshotCache：LRU 超上限逐出最旧（完成后逐出，缓存
   const r = await cache.load("b", counting);
   assert.equal(reloads, 1, "逐出后的 key 重新 load");
   assert.deepEqual(r, { ok: "fresh" });
+});
+
+test("neighborPhases：同朝代相邻与跨朝代首尾（拖拽预取邻居解析）", () => {
+  const index = {
+    dynasties: [
+      { key: "qin", title: "秦", from: -221, to: -202, phases: [
+        { snapshot: "s_qin_b", from: -210, to: -203, file: "snapshots/s_qin_b.geojson" },
+        { snapshot: "s_qin_chuhan", from: -203, to: -202, file: "snapshots/s_qin_chuhan.geojson" },
+      ] },
+      { key: "xihan", title: "西汉", from: -202, to: 8, phases: [
+        { snapshot: "s_xihan_a", from: -202, to: -141, file: "snapshots/s_xihan_a.geojson" },
+        { snapshot: "s_xihan_b", from: -140, to: -87, file: "snapshots/s_xihan_b.geojson" },
+      ] },
+    ],
+  };
+  // 朝代中段：邻居是同朝代前后 phase
+  const mid = neighborPhases(index, index.dynasties[1], index.dynasties[1].phases[0]);
+  assert.deepEqual(
+    mid.map((n) => n.phase.snapshot),
+    ["s_xihan_b", "s_qin_chuhan"],
+    "西汉首 phase：next=同朝代 b，prev=跨朝代秦末 phase",
+  );
+  assert.equal(mid[1].dynasty.key, "qin", "prev 邻居携带所属朝代");
+  // 朝代末 phase：next 跨到下一朝代首 phase（此例已是最后朝代则无）
+  const last = neighborPhases(index, index.dynasties[1], index.dynasties[1].phases[1]);
+  assert.deepEqual(
+    last.map((n) => n.phase.snapshot),
+    ["s_xihan_a"],
+    "最后一个 phase 无 next，只有 prev",
+  );
+  // 首朝代首 phase：无 prev
+  const first = neighborPhases(index, index.dynasties[0], index.dynasties[0].phases[0]);
+  assert.deepEqual(
+    first.map((n) => n.phase.snapshot),
+    ["s_qin_chuhan"],
+    "首个 phase 无 prev，只有 next",
+  );
+  // 容错：index/dynasty/phase 缺失返回空数组
+  assert.deepEqual(neighborPhases(null, index.dynasties[0], index.dynasties[0].phases[0]), []);
+  assert.deepEqual(neighborPhases(index, null, index.dynasties[0].phases[0]), []);
+  assert.deepEqual(neighborPhases(index, index.dynasties[0], null), []);
+  assert.deepEqual(neighborPhases(index, { key: "unknown" }, { snapshot: "x", from: 1, to: 2 }), []);
+});
+
+test("neighborPhases + createSnapshotCache：预取命中缓存不可被 cancelOthers abort", async () => {
+  // 拖拽场景复现：主 effect cancelOthers(当前 key) 会 abort 其它在途请求；
+  // 已完成（命中缓存）的邻居不受影响 —— 这是疆域即时上屏的关键性质。
+  const index = {
+    dynasties: [
+      { key: "a", title: "A", from: 1, to: 20, phases: [
+        { snapshot: "p1", from: 1, to: 10, file: "snapshots/p1.geojson" },
+        { snapshot: "p2", from: 11, to: 20, file: "snapshots/p2.geojson" },
+      ] },
+    ],
+  };
+  const cache = createSnapshotCache(5);
+  const loader = async () => ({ features: [] });
+  // 模拟预取完成
+  await cache.load("a::p2::11::20", loader);
+  // 快速拖拽经过 p1：主 effect cancelOthers(p1) 不影响已缓存的 p2
+  cache.cancelOthers("a::p1::1::10");
+  const hit = await cache.load("a::p2::11::20", loader);
+  assert.deepEqual(hit, { features: [] }, "缓存命中的邻居快照在 cancelOthers 后仍可用");
 });
 
 test("inRange 两端包含且拒绝非整数", () => {

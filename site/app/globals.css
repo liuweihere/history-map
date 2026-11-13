@@ -2540,15 +2540,16 @@ button {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 10px 18px 12px;
+  padding: 8px 18px 10px;
   border-radius: 16px;
   background:
-    linear-gradient(180deg, rgba(255, 252, 246, 0.92), rgba(244, 233, 214, 0.86)),
+    linear-gradient(180deg, rgba(255, 252, 246, 0.88), rgba(244, 233, 214, 0.82)),
     var(--card-strong);
-  border: 1px solid rgba(72, 48, 28, 0.12);
+  border: 1px solid rgba(72, 48, 28, 0.1);
+  backdrop-filter: blur(8px);
 }
 .dynasty-timeline__controls {
-  display: flex;
+  display: none; /* 方案 A：隐藏左侧 6 按钮+输入框表单组，保留 DOM 兼容，全宽留给时间轴 */
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
@@ -2615,15 +2616,17 @@ button {
   position: absolute;
   top: 0;
   transform: translateX(-50%);
-  background: var(--ink);
-  color: #f8f3e8;
+  background: #b52724;
+  color: #ffffff;
   font-family: "Songti SC", "Noto Serif SC", serif;
   font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
   padding: 2px 9px;
   border-radius: 6px;
   white-space: nowrap;
   pointer-events: none;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 2px 6px rgba(181, 39, 36, 0.28);
   z-index: 5;
 }
 .dynasty-timeline__bubble::after {
@@ -2633,7 +2636,7 @@ button {
   bottom: -4px;
   transform: translateX(-50%);
   border: 4px solid transparent;
-  border-top-color: var(--ink);
+  border-top-color: #b52724;
   border-bottom: 0;
 }
 
@@ -2728,17 +2731,95 @@ button {
   pointer-events: none;
 }
 
-/* 4px 竖条手柄（上游 #scrubber-handle：上下溢出 6px + 浅色描边）*/
+/* §7A 圆形手柄：红色白心圆点（参考 OldMapsOnline，不复制品牌）；
+   外层 48×44 透明触控命中区，两侧带 ◀ ● ▶ 微调三角 */
 .dynasty-timeline__handle {
   position: absolute;
-  top: -6px;
-  bottom: -6px;
-  width: 4px;
-  margin-left: -2px;
-  background: var(--ink);
-  border-radius: 2px;
-  box-shadow: 0 0 0 2px rgba(243, 238, 228, 0.9);
+  top: 50%;
+  width: 48px;
+  height: 44px;
+  margin-left: -24px;
+  margin-top: -22px;
+  border-radius: 50%;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+  pointer-events: auto;
+  z-index: 2;
+}
+.dynasty-timeline__handle::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 6px solid #b52724;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.38);
   pointer-events: none;
+}
+.dynasty-timeline__handle-arrow {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 24px;
+  margin-top: -12px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.92;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+  z-index: 3;
+}
+.dynasty-timeline__handle-arrow--prev {
+  left: -3px;
+}
+.dynasty-timeline__handle-arrow--next {
+  right: -3px;
+}
+.dynasty-timeline__handle-arrow::before {
+  content: "";
+  display: block;
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
+.dynasty-timeline__handle-arrow--prev::before {
+  border-right: 6px solid #b52724;
+}
+.dynasty-timeline__handle-arrow--next::before {
+  border-left: 6px solid #b52724;
+}
+.dynasty-timeline__handle-arrow:hover:not(:disabled) {
+  opacity: 1;
+  transform: scale(1.18);
+}
+.dynasty-timeline__handle-arrow:disabled,
+.dynasty-timeline.is-locked .dynasty-timeline__handle-arrow {
+  opacity: 0;
+  pointer-events: none;
+}
+.dynasty-timeline.is-locked .dynasty-timeline__handle {
+  cursor: not-allowed;
+}
+.dynasty-timeline.is-locked .dynasty-timeline__track,
+.dynasty-timeline.is-locked .dynasty-timeline__band {
+  cursor: not-allowed;
+}
+.dynasty-timeline__lock-note {
+  margin: 0 0 6px;
+  font-size: 0.82rem;
+  color: var(--capital);
 }
 
 /* 刻度行（上游 #scrubber-ticks：朝代起点年 + 末年）*/
@@ -2855,4 +2936,234 @@ button {
   .dynasty-timeline__controls {
     justify-content: center;
   }
+}
+
+
+/* ── §7A 统一地图舞台：阶段信息一行 + ⓘ、故事阅读、事件说明 ───────── */
+.exploration-phase-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.exploration-phase-info-btn,
+.exploration-phase-details {
+  pointer-events: auto;
+}
+.exploration-phase-info-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.exploration-phase-details {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.exploration-phase-details p {
+  margin: 0 0 4px;
+}
+.exploration-phase-details__overview {
+  display: block;
+  color: var(--ink-faint);
+}
+.exploration-phase-details__close {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(72, 48, 28, 0.18);
+  background: rgba(255, 250, 244, 0.9);
+  cursor: pointer;
+}
+.story-map-ref-status {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.story-map-ref-status--fallback,
+.story-map-ref-status--empty {
+  color: var(--capital);
+}
+.story-reader__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.story-reader__exit,
+.story-reader__locate,
+.exploration-event-list__locate {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(72, 48, 28, 0.18);
+  background: rgba(255, 250, 244, 0.95);
+  color: var(--ink);
+  cursor: pointer;
+}
+.story-reader__title {
+  margin: 4px 0 6px;
+  font-size: 1.15rem;
+}
+.story-reader__narration,
+.story-reader__map-note,
+.story-reader__meta {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.story-reader__section {
+  margin-top: 14px;
+}
+.story-reader__questions {
+  margin: 0 0 8px;
+  padding-left: 1.2em;
+}
+.exploration-story-catalog {
+  margin-top: 12px;
+  font-size: 0.85rem;
+}
+.exploration-story-catalog summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.exploration-story-catalog__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.exploration-event-detail {
+  margin: 4px 0 6px;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.story-reader__scene {
+  margin-top: 10px;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+.story-reader__scene summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.story-reader__scene-headline {
+  font-weight: 600;
+  color: var(--ink);
+}
+.story-reader__legend {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+/* ── 右侧「故事与事件」改为覆盖式（2026-11-13 修复：收起时不再整列留白）──
+   地图始终占满舞台宽度；抽屉叠在地图右上角，收起时只是 44px 按钮 + 文字的
+   紧凑入口，展开为覆盖侧栏。开合不改变地图容器尺寸 → 不触发 resize、相机不变。
+   放在文件末尾以覆盖上方桌面 / ≤900px 的两列 / 堆叠布局。 */
+.exploration-stage {
+  grid-template-columns: minmax(0, 1fr);
+}
+.exploration-stage__map {
+  grid-column: 1;
+  grid-row: 1;
+}
+.exploration-drawer {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
+  align-self: start;
+  position: relative;
+  z-index: 20;
+  margin: 12px;
+  min-width: 0;
+  max-width: calc(100% - 24px);
+  box-shadow: 0 10px 28px rgba(72, 48, 28, 0.18);
+}
+.exploration-drawer:not(.is-open) {
+  min-height: 0;
+  border-radius: 14px;
+}
+.exploration-drawer:not(.is-open) .exploration-drawer__head {
+  padding: 4px 12px 4px 4px;
+}
+.exploration-drawer.is-open {
+  align-self: stretch;
+  width: min(420px, max(300px, 30%), calc(100% - 24px));
+  max-height: calc(100% - 24px);
+}
+.exploration-drawer__collapsed-label {
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .exploration-stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+  }
+  .exploration-drawer {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .dynasty-timeline {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+
+/* ── 长故事正文不得撑高地图（2026-11-13 修复「地图跑到蒙古/俄罗斯」）──
+   根因：展开抽屉的内容高度参与 grid 行尺寸计算 → 地图容器被撑到 ~1600px，
+   MapLibre resize 保持 center，屏幕只露出地图北半部。相机本身未动。
+   修复：展开抽屉 contain:size（不向行贡献内容高度），由 stretch 填满地图区域，
+   正文在 .exploration-drawer__body 内部滚动；不调用任何相机方法。 */
+.exploration-drawer.is-open {
+  contain: size;
+  align-self: stretch;
+  max-height: none;
+}
+.exploration-drawer.is-open .exploration-drawer__body {
+  min-height: 0;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+/* 故事态锁定说明叠在时间轴上沿，不改变时间轴（进而地图）高度 */
+.dynasty-timeline {
+  position: relative;
+}
+.dynasty-timeline__lock-note {
+  position: absolute;
+  left: 12px;
+  bottom: calc(100% + 4px);
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: rgba(255, 250, 244, 0.95);
+  border: 1px solid rgba(72, 48, 28, 0.16);
+  z-index: 15;
+  pointer-events: none;
+}
+/* 顶栏标题随故事切换（探索标题 ↔ 故事标题）时长度不同，换行会改变顶栏高度、
+   进而改变地图高度（390px 实测 472→505）。统一舞台顶栏不换行，标题单行省略。 */
+.atlas-topbar--explore {
+  flex-wrap: nowrap;
+}
+.atlas-topbar--explore .atlas-kicker {
+  flex: none;
+  white-space: nowrap;
+}
+.atlas-topbar--explore .atlas-topbar__title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.atlas-topbar--explore .atlas-topbar__title h1 {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
