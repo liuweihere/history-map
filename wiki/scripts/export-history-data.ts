@@ -43,6 +43,10 @@ const PERSON_FILE_BY_ID: Record<string, string> = {
   person_zu_ti: "wiki/entities/people/祖逖.md",
   person_wang_huizhi: "wiki/entities/people/王徽之.md",
   person_yang_xiu: "wiki/entities/people/杨修.md",
+  person_han_he_di: "wiki/entities/people/汉和帝.md",
+  person_zhang_xiu: "wiki/entities/people/张绣.md",
+  person_lv_ma_tong: "wiki/entities/people/吕马童.md",
+  person_cao_e: "wiki/entities/people/曹娥.md",
 };
 
 const FACTION_FILE_BY_ID: Record<string, string> = {
