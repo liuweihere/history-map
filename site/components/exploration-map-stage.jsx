@@ -126,6 +126,27 @@ export function ExplorationMapStage({
   const layersCbRef = useRef(onLayersChange);
   layersCbRef.current = onLayersChange;
 
+  // 图层面板收纳（2026-11-18 UX 重设计，参照 jiangshan-map layers-popover）：
+  // 常驻仅一个小「图层」按钮，点开弹出 chip 面板；点外部/ESC 收起。
+  const [layersOpen, setLayersOpen] = useState(false);
+  const layersBtnRef = useRef(null);
+  const layersPanelRef = useRef(null);
+  useEffect(() => {
+    if (!layersOpen) return undefined;
+    const onDocDown = (e) => {
+      if (layersPanelRef.current?.contains(e.target)) return;
+      if (layersBtnRef.current?.contains(e.target)) return; // 按钮自身由 onClick 切换
+      setLayersOpen(false);
+    };
+    const onKey = (e) => { if (e.key === "Escape") setLayersOpen(false); };
+    document.addEventListener("pointerdown", onDocDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDocDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [layersOpen]);
+
   const toggleKind = (kind) => {
     const current = effectiveKinds ?? CORRIDOR_KINDS;
     const next = current.includes(kind)
@@ -450,44 +471,71 @@ export function ExplorationMapStage({
 
   return (
     <div className="exploration-map-canvas" ref={mapNodeRef}>
-      {/* P4 走廊分组开关：左上角图层面板（触控 ≥44px） */}
-      <div className="layer-panel" role="group" aria-label="走廊图层分组">
-        {CORRIDOR_KINDS.map((kind) => {
-          const on = (effectiveKinds ?? CORRIDOR_KINDS).includes(kind);
-          return (
-            <button
-              key={kind}
-              type="button"
-              className={`layer-panel__toggle${on ? " is-on" : ""}`}
-              aria-pressed={on}
-              aria-label={`${KIND_META[kind].label}图层`}
-              title={`${KIND_META[kind].label}路线开关`}
-              onClick={() => toggleKind(kind)}
-            >
-              {/* 图例线样与标签对应：SVG 线段 = 本类真实 color + dasharray + width
-                  （上游 jiangshan-map 图例对照：app.js <line stroke-dasharray>） */}
-              <svg
-                className="layer-panel__swatch"
-                width="20"
-                height="8"
-                viewBox="0 0 20 8"
-                aria-hidden="true"
-              >
-                <line
-                  x1="0"
-                  y1="4"
-                  x2="20"
-                  y2="4"
-                  stroke={KIND_META[kind].color}
-                  strokeWidth={Math.max(1.4, KIND_META[kind].width)}
-                  strokeDasharray={KIND_META[kind].dash.join(" ")}
-                  strokeLinecap="round"
-                />
-              </svg>
-              {KIND_META[kind].label}
-            </button>
-          );
-        })}
+      {/* 图层面板（2026-11-18 UX 重设计）：常驻一个小「图层」按钮，弹出 chip
+          面板（参照 jiangshan-map #layers-popover：小 chip + 勾选态强调，
+          替代旧版 4 个 44px 按钮常驻堆叠的笨重面板） */}
+      <div className="layer-panel">
+        <button
+          ref={layersBtnRef}
+          type="button"
+          className={`layer-panel__trigger${layersOpen ? " is-active" : ""}`}
+          aria-expanded={layersOpen}
+          aria-haspopup="dialog"
+          aria-label="地图图层开关"
+          title="展开或收起图层开关"
+          onClick={() => setLayersOpen((v) => !v)}
+        >
+          {/* 三层叠线图标：地图图层语义 */}
+          <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 1.8 14.2 5.2 8 8.6 1.8 5.2Z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+            <path d="m3.4 8-1.6.9 6.2 3.4 6.2-3.4-1.6-.9" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round" />
+            <path d="m3.4 11-1.6.9L8 15.3l6.2-3.4-1.6-.9" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round" />
+          </svg>
+          图层
+          <span className="layer-panel__caret" aria-hidden="true">▾</span>
+        </button>
+        {layersOpen ? (
+          <div ref={layersPanelRef} className="layer-panel__pop" role="dialog" aria-label="走廊图层分组">
+            <div className="layer-panel__heading">走廊路线</div>
+            <div className="layer-panel__grid">
+              {CORRIDOR_KINDS.map((kind) => {
+                const on = (effectiveKinds ?? CORRIDOR_KINDS).includes(kind);
+                return (
+                  <button
+                    key={kind}
+                    type="button"
+                    className={`layer-panel__chip${on ? " is-on" : ""}`}
+                    aria-pressed={on}
+                    aria-label={`${KIND_META[kind].label}图层`}
+                    title={`${KIND_META[kind].label}路线开关`}
+                    onClick={() => toggleKind(kind)}
+                  >
+                    {/* 图例线样与标签对应：SVG 线段 = 本类真实 color + dasharray + width */}
+                    <svg
+                      className="layer-panel__swatch"
+                      width="20"
+                      height="8"
+                      viewBox="0 0 20 8"
+                      aria-hidden="true"
+                    >
+                      <line
+                        x1="0"
+                        y1="4"
+                        x2="20"
+                        y2="4"
+                        stroke={KIND_META[kind].color}
+                        strokeWidth={Math.max(1.4, KIND_META[kind].width)}
+                        strokeDasharray={KIND_META[kind].dash.join(" ")}
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                    {KIND_META[kind].label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
       </div>
       {basemapOnline !== null ? (
         <div className="history-map-attribution" role="contentinfo">

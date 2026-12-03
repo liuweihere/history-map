@@ -628,7 +628,14 @@ test("图层面板：默认渲染 4 组开关（长城/运河/道路/海路）�
       }),
     );
     await new Promise((r) => setTimeout(r, 30));
-    const toggles = [...document.querySelectorAll(".layer-panel__toggle")];
+    // 收纳式面板：默认收起，先点开「图层」触发按钮
+    const win = document.defaultView;
+    const trigger = document.querySelector(".layer-panel__trigger");
+    assert.ok(trigger, "图层触发按钮存在");
+    assert.equal(trigger.getAttribute("aria-expanded"), "false", "默认收起");
+    trigger.dispatchEvent(new win.MouseEvent("click", { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 20));
+    const toggles = [...document.querySelectorAll(".layer-panel__chip")];
     assert.equal(toggles.length, 4, "恰好 4 组开关");
     const labels = toggles.map((t) => t.getAttribute("aria-label") || t.textContent.trim());
     assert.ok(labels.some((l) => l.includes("长城")), "有长城组");
@@ -666,10 +673,13 @@ test("图层面板：点击开关触发 onLayersChange，关闭组从列表移�
       }),
     );
     await new Promise((r) => setTimeout(r, 30));
-    const wallToggle = [...document.querySelectorAll(".layer-panel__toggle")]
+    const win = document.defaultView;
+    // 展开收纳面板再操作 chip
+    document.querySelector(".layer-panel__trigger").dispatchEvent(new win.MouseEvent("click", { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 20));
+    const wallToggle = [...document.querySelectorAll(".layer-panel__chip")]
       .find((t) => (t.getAttribute("aria-label") || "").includes("长城"));
     assert.ok(wallToggle, "找到长城开关");
-    const win = document.defaultView;
     wallToggle.dispatchEvent(new win.MouseEvent("click", { bubbles: true }));
     await new Promise((r) => setTimeout(r, 20));
     assert.ok(Array.isArray(received), "onLayersChange 收到数组");
@@ -698,7 +708,11 @@ test("图层状态可由外部恢复（restored layers 经 props 传入）", asy
       }),
     );
     await new Promise((r) => setTimeout(r, 30));
-    const toggles = [...document.querySelectorAll(".layer-panel__toggle")];
+    // 受控状态下恢复值也应体现在收纳面板（先展开）
+    const win2 = document.defaultView;
+    document.querySelector(".layer-panel__trigger").dispatchEvent(new win2.MouseEvent("click", { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 20));
+    const toggles = [...document.querySelectorAll(".layer-panel__chip")];
     assert.equal(toggles.length, 4, "仍渲染 4 组");
     const pressed = {};
     for (const t of toggles) {
@@ -738,8 +752,11 @@ test("P4 往返恢复：enabledKinds 纳入探索现场快照，onStateChange �
       }),
     );
     await new Promise((r) => setTimeout(r, 150));
-    // 恢复的分组状态反映在开关上（受控模式）
-    const wallToggle = [...document.querySelectorAll(".layer-panel__toggle")]
+    // 恢复的分组状态反映在开关上（受控模式；收纳面板先展开）
+    const win = document.defaultView;
+    document.querySelector(".layer-panel__trigger").dispatchEvent(new win.MouseEvent("click", { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 20));
+    const wallToggle = [...document.querySelectorAll(".layer-panel__chip")]
       .find((t) => (t.getAttribute("aria-label") || "").includes("长城"));
     assert.ok(wallToggle, "图层面板已渲染");
     assert.equal(wallToggle.getAttribute("aria-pressed"), "true", "长城按恢复值开启");
@@ -748,8 +765,7 @@ test("P4 往返恢复：enabledKinds 纳入探索现场快照，onStateChange �
     assert.ok(first, "onStateChange 至少上报一次");
     assert.deepEqual(first.enabledKinds, ["wall", "sea"], "上报快照含 enabledKinds");
     // 切换一组（wall 开→关）→ 上报更新且 wall 被移除
-    const win = document.defaultView;
-    const wallToggle2 = [...document.querySelectorAll(".layer-panel__toggle")]
+    const wallToggle2 = [...document.querySelectorAll(".layer-panel__chip")]
       .find((t) => (t.getAttribute("aria-label") || "").includes("长城"));
     const before = emissions.length;
     wallToggle2.dispatchEvent(new win.MouseEvent("click", { bubbles: true }));

@@ -220,8 +220,14 @@ function StoryReader({ entry, onExit, mapStatus, onLocate }) {
           ◂ 退出故事，继续探索
         </button>
         {onLocate ? (
-          <button type="button" className="story-reader__locate" onClick={() => onLocate()}>
-            📍 在地图上看故事地点
+          <button
+            type="button"
+            className="story-reader__locate"
+            onClick={() => onLocate()}
+            aria-label="在地图上看故事地点"
+            title="在地图上看故事地点"
+          >
+            📍
           </button>
         ) : null}
       </div>
@@ -400,8 +406,10 @@ function EventsTab({
                     type="button"
                     className="exploration-event-list__locate"
                     onClick={() => onFocusSite?.(coord)}
+                    aria-label="在地图上看地点"
+                    title="在地图上看地点"
                   >
-                    📍 在地图上看地点
+                    📍
                   </button>
                 ) : null}
                 {linked.map((sid) => (

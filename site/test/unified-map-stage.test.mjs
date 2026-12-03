@@ -264,6 +264,28 @@ async function waitFor(pred, msg, timeout = 3000) {
 function click(el) {
   el.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
 }
+// 图层面板（2026-11-18 收纳式重设计）：chip 收在「图层」按钮后的 popover 里，
+// 操作前先展开。重复展开幂等（已开再点会收起 → 仅当未开时点）。
+async function openLayerPanel() {
+  const trigger = document.querySelector(".layer-panel__trigger");
+  if (trigger && trigger.getAttribute("aria-expanded") !== "true") {
+    click(trigger);
+    await sleep(10);
+  }
+  return document.querySelector(".layer-panel__chip");
+}
+async function clickLayerChip(labelRe) {
+  await openLayerPanel();
+  const chip = [...document.querySelectorAll(".layer-panel__chip")]
+    .find((t) => labelRe.test(t.getAttribute("aria-label") || ""));
+  assert.ok(chip, `图层 chip 未找到：${labelRe}`);
+  click(chip);
+  await sleep(10);
+}
+function layerPressedMap() {
+  return Object.fromEntries([...document.querySelectorAll(".layer-panel__chip")]
+    .map((t) => [t.getAttribute("aria-label"), t.getAttribute("aria-pressed")]));
+}
 function key(el, k) {
   el.dispatchEvent(new window.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
 }
@@ -275,6 +297,10 @@ function typeInto(input, value) {
 }
 function byText(selector, re) {
   return [...document.querySelectorAll(selector)].find((el) => re.test(el.textContent));
+}
+// 图标化定位按钮（2026-11-18）：语义在 aria-label 而非 textContent
+function byAriaLabel(selector, re) {
+  return [...document.querySelectorAll(selector)].find((el) => re.test(el.getAttribute("aria-label") || ""));
 }
 const $ = (s) => document.querySelector(s);
 
@@ -411,8 +437,8 @@ test("§7A-1 探索→故事→探索：地图仅构造 1 次，退出不 remove
   const list = $(".exploration-drawer__body");
   assert.ok(list, "抽屉滚动容器");
   list.scrollTop = 40;
-  // 走廊：关闭长城
-  click([...document.querySelectorAll(".layer-panel__toggle")].find((t) => /长城/.test(t.getAttribute("aria-label"))));
+  // 走廊：关闭长城（图层面板收纳式：先展开再点 chip）
+  await clickLayerChip(/长城/);
   await sleep(10);
   // 用户拖动/旋转/俯仰地图
   map()._userMove({ center: [111, 31], zoom: 5, bearing: 12, pitch: 20 });
@@ -428,7 +454,7 @@ test("§7A-1 探索→故事→探索：地图仅构造 1 次，退出不 remove
 
   // 故事中用户拖地图 + 切换走廊开关：不得污染保存的探索现场
   map()._userMove({ center: [100, 25], zoom: 3, bearing: 0, pitch: 0 });
-  click([...document.querySelectorAll(".layer-panel__toggle")].find((t) => /海路/.test(t.getAttribute("aria-label"))));
+  await clickLayerChip(/海路/);
   await sleep(10);
 
   await exitStory();
@@ -442,8 +468,7 @@ test("§7A-1 探索→故事→探索：地图仅构造 1 次，退出不 remove
   assert.ok($(".exploration-drawer__body"), "恢复抽屉展开");
   assert.match($(".exploration-drawer__tab.is-active").textContent, /历史故事/, "恢复标签");
   await waitFor(() => $(".exploration-drawer__body")?.scrollTop === 40, "恢复列表滚动");
-  const pressed = Object.fromEntries([...document.querySelectorAll(".layer-panel__toggle")]
-    .map((t) => [t.getAttribute("aria-label"), t.getAttribute("aria-pressed")]));
+  const pressed = layerPressedMap();
   assert.equal(pressed["长城图层"], "false", "长城保持探索时关闭");
   assert.equal(pressed["海路图层"], "true", "故事中关闭的海路恢复为探索现场的开启");
 
@@ -683,7 +708,7 @@ test("§7A-3 显式定位：打开故事不移动；点击「在地图上看故�
   await enterStory("story_000_xiang_yu_wujiang");
   await sleep(40);
   assert.equal(map().cameraCalls.length, before, "打开故事 0 次相机调用");
-  const locate = byText("button", /在地图上看故事地点/);
+  const locate = byAriaLabel("button", /在地图上看故事地点/);
   assert.ok(locate, "有可信地点时提供定位按钮");
   click(locate);
   await sleep(10);
@@ -695,7 +720,7 @@ test("§7A-3 显式定位：打开故事不移动；点击「在地图上看故�
   $(".exploration-story-catalog").open = true;
   await enterStory("story_005_wang_mei_zhi_ke");
   const n = map().cameraCalls.length;
-  click(byText("button", /在地图上看故事地点/));
+  click(byAriaLabel("button", /在地图上看故事地点/));
   await sleep(10);
   assert.equal(map().cameraCalls.length, n + 1);
   assert.ok(["flyTo", "easeTo", "jumpTo"].includes(map().cameraCalls.at(-1).kind), "单点定位");
@@ -704,7 +729,7 @@ test("§7A-3 显式定位：打开故事不移动；点击「在地图上看故�
   $(".exploration-story-catalog").open = true;
   await enterStory("story_test_bad_places");
   await sleep(20);
-  assert.ok(!byText("button", /在地图上看故事地点/), "无效坐标不显示定位按钮");
+  assert.ok(!byAriaLabel("button", /在地图上看故事地点/), "无效坐标不显示定位按钮");
   const markers = globalThis.__ums.markers.filter((m) => !m.removed && m._el.classList?.contains("map-marker"));
   assert.equal(markers.length, 0, "无可靠地点不生成标记");
   await exitStory();
@@ -746,7 +771,7 @@ test("§7A-3 事件：点击条目只选年并显示说明，不调用 onFocusSi
   assert.ok(!kai.querySelector(".exploration-event-list__locate"), "无坐标不显示定位按钮");
   assert.match(kai.textContent, /楚汉开战/, "无坐标仍可读");
   const loc = wu.querySelector(".exploration-event-list__locate");
-  assert.ok(loc && /在地图上看地点/.test(loc.textContent), "有可信坐标显示独立定位按钮");
+  assert.ok(loc && /在地图上看地点/.test(loc.getAttribute("aria-label") || ""), "有可信坐标显示独立定位按钮（图标钮，语义在 aria-label）");
   click(loc);
   assert.deepEqual(focus, [[118.4, 31.7]], "仅独立按钮点击才定位");
   const links = [...document.querySelectorAll(".exploration-event-list__link")];
