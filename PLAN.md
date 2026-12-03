@@ -1525,3 +1525,91 @@ jsx loader（建议改用 next/jest 或 tsx --loader，Phase 1 顺手修）。
 - 环境记录：Git 命令安全分类器先前暂时超时；重试后设计与基线已提交
   `a4596b2`，不再阻碍写码。Phase 0 同年选择实现代理已启动（2/15）；
   本记录并非验收通过或 morning report 最终结果。
+
+---
+
+# §9 · 知识库 Ingest 管线 agent 化（2026-11-27 立项，Phase A 已落盘）
+
+## 9.0 目标与非目标
+
+**目标**（2026-11-27 第三次修订，统一 ingest 入口）：本项目是 wiki 知识编译器，
+**一切内容进入系统的唯一入口是 ingest 管线**（raw 落盘 → source 页 → story
+bundle → 导出）。默认正规方法是**材料导入**：用户或其他 agent 从外部把原始
+资料（口述转写/少儿图书摘录/视频转述/史料）导入 `raw/sources/`，agent 按规范
+补齐专业侧内容（历史学家考订史实、地理学家考证坐标与场景数据、儿童教育编辑
+写叙事与追问、软件工程师注册导出），产出通过全部导出校验、网站无缝渲染的
+完整 story bundle。便捷变体是**故事名触发**（"录入谢道韫咏雪"/"两晋故事清单"）：
+无现成材料时 agent 以历史学家角色代笔 L1 史料提要 raw，仍走同一条分层管线
+（不绕过 raw/source 分层，只是 agent 成为 L1 作者）。孩子看着 web 讲述后的
+真实口述，作为**回填反馈**（占位口述页 → 真实转写），不是生成前提。
+
+**非目标**：不改 `site/` 渲染代码；不动 exporter 校验逻辑；不追求免人工审定
+（`review_status` 仍走 draft → human_reviewed 人工关卡）；不自动判定史实真伪。
+
+## 9.1 架构：AGENTS.md 入口 + 3 个项目级 skill
+
+```
+用户材料 → [AGENTS.md（agent 必读入口）] → 分发
+   ├─ history-story-ingest（主编排：9 步 agent 版 SOP）
+   │    ├─ 内部调 history-map-geodata（地理学家：坐标/场景标记/几何/bounds）
+   │    └─ 末步转 history-export-verify（工程师：导出/同步/测试/验收/排障）
+   └─ 既有 exporter（零改动）→ L4 JSON → sync → 网站渲染
+```
+
+落盘文件（均已创建，2026-11-27）：
+
+| 文件 | 角色 |
+|---|---|
+| `AGENTS.md`（仓库根） | agent 入口知识：仓库分工、L1-L4、skill 索引、编号实况规则、10 条硬约束 |
+| `.cursor/skills/history-story-ingest/SKILL.md` | 9 步编排 + 四件套 frontmatter 全字段模板 + 小节硬清单 |
+| `.cursor/skills/history-map-geodata/SKILL.md` | 坐标考证法、route-only 场景几何、map_bounds、自查清单 |
+| `.cursor/skills/history-export-verify/SKILL.md` | 命令序列、15 项校验门故障对照表、浏览器验收、完成判据 |
+
+（本节即"新增 markdown"授权边界：管线资产 4 件 + 本 PLAN 更新，无其他散文档。）
+
+## 9.2 用户裁决记录（2026-11-27）
+
+1. **入口模式（第三次修订，取代前两版触发表述）**：统一 ingest 入口。
+   **默认正规方法 = 材料导入**——外部原始资料（口述/图书摘录/视频转述/史料）
+   先落 `raw/sources/` 再进管线（即 wiki 项目自身的 canonical 使用方法，
+   `schema.md` Ingest Workflow 第一步永远是补 raw source）。**便捷变体 =
+   故事名触发**——无材料时 agent 代笔 L1 史料提要，仍走同一条分层管线；
+   口述是看 web 后的回填反馈。两条触发路径最终走同一条 L1→L4 管线。
+2. raw 目录：**复用现有四类**（儿童侧材料统一进 kids-narration，靠 source 页
+   content_mode 与题名区分类型），不新增 book-excerpts/media-transcripts。
+3. skill 详细度：**完整版**（内嵌字段模板与实例，引用与模板并存）。
+
+批量录入的合法先例（本仓库已验证）：2026-10-07 魏晋 12 故事批量
+录入——`sourcePageFiles` 仅 2 页（史料提要 + 占位口述页），无 teaching-notes
+raw；谢道韫咏雪（story_010）即该批次产物。最小闭环 = 1 份史料提要 raw +
+2 个 source 页 + 四件套 + 注册点亮；孩子真实讲述后回填占位口述页，
+`narration_status` 从 placeholder 升为 recorded/unknown 待人工。
+
+## 9.3 数据形状硬契约（skill 中已固化，此处为约束摘要）
+
+- 编号：开工前实测 `STORY_CONFIGS`/导出 JSON/milestone 最大值，文档写死的
+  编号一律不信（story_017 起为 2026-11-27 实况，ms_095 为当前上限）。
+- id 族：`event_<拼音>_<年>_<bce|ce>` / `map_plan_<年>_<ce|bce>_<拼音>` /
+  `story_<拼音>_age7` / `note_<拼音>_<年>` /
+  `source_<拼音>_{historical_digest,reading_note,child_retelling,shiji_primary}`。
+- 坐标：place 页 lat（18-54）在前、lng（73-135）在后；GeoJSON 坐标 [lng, lat]。
+- 场景几何 route-only（LineString 3-6 顶点），**禁 Polygon**（渲染分工定稿
+  强约束，套娃色块根因）。
+- `讲述脉络` 6-8 行全角 `｜`；marker kind 仅 capital/uprising。
+- 新故事不带 map_ref（走年份解析降级）；时间线先占位复用后点亮；
+  口述状态与完成语言双诚实约束。
+
+## 9.4 校验门与验收（沿既有 exporter，零改动）
+
+编译期 15+ 硬校验（交叉引用闭合、小节完整性、marker 枚举、GeoJSON、时间线
+年份、frontmatter zod）+ 原子锁发布。验收序列：`export:history` → `sync:data`
+→ `npm test`（297 项基线）→ `build` → `curl | grep 故事名` → 新标签页浏览器
+目视（WebGL 耗尽坑：勿复用老标签页）。
+
+## 9.5 分期与状态
+
+| Phase | 内容 | 状态 |
+|---|---|---|
+| A | spec 落盘：AGENTS.md + 3 skills + PLAN §9 | ✅ 2026-11-27 完成（含 9.0 入口模式两轮修订：故事先行 → 统一 ingest 入口） |
+| B | 端到端试跑（材料导入或故事名/列表触发皆可），暴露 skill 缺口后修订 | 待触发启动 |
+| C（可选） | 坐标范围硬校验疑仅存在于文档（exporter 无 lat/lng 范围断言），可加前置 lint；raw 目录自动发现等 | 未启动，不阻塞 |
