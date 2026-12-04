@@ -1,0 +1,54 @@
+{
+  "id": "event_wu_zhang_yuan_234_ce",
+  "title": "五丈原",
+  "year": 234,
+  "period": "三国",
+  "era": "三国篇",
+  "type": "march",
+  "review_status": "draft",
+  "source_refs": [
+    "source_wu_zhang_yuan_historical_digest",
+    "source_wu_zhang_yuan_child_retelling",
+    "三国志",
+    "晋书",
+    "资治通鉴"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_wu_zhang_yuan_child_retelling",
+      "source_wu_zhang_yuan_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/234-五丈原-史料提要.md",
+      "kids-narration/234-五丈原-小星星讲述.md"
+    ],
+    "bibliography": [
+      "晋书",
+      "女儿口述",
+      "三国志",
+      "资治通鉴"
+    ]
+  },
+  "people": [
+    "person_si_ma_yi",
+    "person_zhuge_liang"
+  ],
+  "factions": [],
+  "places": [
+    "place_hanzhong",
+    "place_wu_zhang_yuan",
+    "place_xie_gu"
+  ],
+  "result": "诸葛亮病逝，蜀军退回汉中，第五次北伐无果而终。蜀汉由蒋琬、费祎等人接续执政，大规模北伐暂告一段落。司马懿因坚守保存了魏军主力，也因这场对峙进一步巩固了自己的声望。",
+  "importance": "因为它让孩子看到：认真和负责是了不起的品质，但「什么事都自己扛」也会把人累垮。诸葛亮不是输给司马懿的计谋，而是输给了时间和自己的身体。司马懿的「等」也不是懦弱，而是看清了对手最怕什么。两种做法都值得和孩子讨论。",
+  "child_summary": "诸葛亮带着蜀军走过长长的斜谷，来到渭水南边的五丈原。他分兵种田，想在这里住久一点。对面的司马懿却关起营门，怎么也不出来打。诸葛亮派人去挑战，司马懿只问使者：你们丞相睡得好吗？吃得多不多？听说诸葛亮起得早、睡得晚、饭量又小，司马懿摇摇头说：这样下去撑不了多久啊。那年八月，诸葛亮在军营里病倒了，把后面的事一件件交待好，就再也没有醒来。蜀军悄悄退回汉中，司马懿追来，蜀军反旗鸣鼓，把他吓了回去。百姓笑着说：死诸葛吓走了活仲达。",
+  "questions": [
+    "司马懿为什么怎么也不肯出来打？",
+    "诸葛亮每天连小事都要自己看，这样好不好？为什么？",
+    "司马懿只问吃饭睡觉，怎么就猜出诸葛亮撑不了多久？",
+    "如果你是诸葛亮身边的人，你会怎么劝他休息？"
+  ],
+  "map_plan_id": "map_plan_234_ce_wu_zhang_yuan",
+  "child_story_id": "story_wu_zhang_yuan_age7",
+  "parent_note_id": "note_wu_zhang_yuan_234"
+}

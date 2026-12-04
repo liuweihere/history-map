@@ -51,6 +51,10 @@ const PERSON_FILE_BY_ID: Record<string, string> = {
   person_zhuge_liang: "wiki/entities/people/诸葛亮.md",
   person_zhang_he: "wiki/entities/people/张郃.md",
   person_wang_ping: "wiki/entities/people/王平.md",
+  person_si_ma_yi: "wiki/entities/people/司马懿.md",
+  person_si_ma_zhao: "wiki/entities/people/司马昭.md",
+  person_cao_shuang: "wiki/entities/people/曹爽.md",
+  person_cao_mao: "wiki/entities/people/曹髦.md",
 };
 
 const FACTION_FILE_BY_ID: Record<string, string> = {
@@ -80,6 +84,8 @@ const PLACE_FILE_BY_ID: Record<string, string> = {
   place_jieting: "wiki/entities/places/街亭.md",
   place_qishan: "wiki/entities/places/祁山.md",
   place_hanzhong: "wiki/entities/places/汉中.md",
+  place_wu_zhang_yuan: "wiki/entities/places/五丈原.md",
+  place_xie_gu: "wiki/entities/places/斜谷.md",
 };
 
 const STORY_CONFIGS: StoryCompileConfig[] = [
@@ -383,6 +389,54 @@ const STORY_CONFIGS: StoryCompileConfig[] = [
     ],
     outputEventFile: "event_ma_su_shi_jieting_228_ce.json",
     outputStoryFile: "story-017-ma-su-shi-jieting.json",
+  },
+  {
+    storyId: "story_018_wu_zhang_yuan",
+    eventFile: "wiki/entities/events/234-五丈原.md",
+    childStoryFile: "wiki/synthesis/child-stories/234-五丈原-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/234-五丈原-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/234-五丈原-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/234-五丈原-史料提要.md",
+      "wiki/sources/234-五丈原-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_wu_zhang_yuan_historical_digest",
+    ],
+    outputEventFile: "event_wu_zhang_yuan_234_ce.json",
+    outputStoryFile: "story-018-wu-zhang-yuan.json",
+  },
+  {
+    storyId: "story_019_si_ma_yi_zhuang_bing",
+    eventFile: "wiki/entities/events/248-司马懿装病.md",
+    childStoryFile: "wiki/synthesis/child-stories/248-司马懿装病-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/248-司马懿装病-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/248-司马懿装病-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/248-司马懿装病-史料提要.md",
+      "wiki/sources/248-司马懿装病-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_si_ma_yi_zhuang_bing_historical_digest",
+    ],
+    outputEventFile: "event_si_ma_yi_zhuang_bing_248_ce.json",
+    outputStoryFile: "story-019-si-ma-yi-zhuang-bing.json",
+  },
+  {
+    storyId: "story_020_si_ma_zhao_de_ye_xin",
+    eventFile: "wiki/entities/events/260-司马昭的野心.md",
+    childStoryFile: "wiki/synthesis/child-stories/260-司马昭的野心-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/260-司马昭的野心-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/260-司马昭的野心-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/260-司马昭的野心-史料提要.md",
+      "wiki/sources/260-司马昭的野心-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_si_ma_zhao_de_ye_xin_historical_digest",
+    ],
+    outputEventFile: "event_si_ma_zhao_de_ye_xin_260_ce.json",
+    outputStoryFile: "story-020-si-ma-zhao-de-ye-xin.json",
   },
 ];
 

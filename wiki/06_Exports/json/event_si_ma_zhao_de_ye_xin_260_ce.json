@@ -1,0 +1,54 @@
+{
+  "id": "event_si_ma_zhao_de_ye_xin_260_ce",
+  "title": "司马昭的野心",
+  "year": 260,
+  "period": "三国",
+  "era": "三国篇",
+  "type": "court",
+  "review_status": "draft",
+  "source_refs": [
+    "source_si_ma_zhao_de_ye_xin_historical_digest",
+    "source_si_ma_zhao_de_ye_xin_child_retelling",
+    "三国志",
+    "晋书",
+    "资治通鉴",
+    "汉晋春秋"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_si_ma_zhao_de_ye_xin_child_retelling",
+      "source_si_ma_zhao_de_ye_xin_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/260-司马昭的野心-史料提要.md",
+      "kids-narration/260-司马昭的野心-小星星讲述.md"
+    ],
+    "bibliography": [
+      "汉晋春秋",
+      "晋书",
+      "女儿口述",
+      "三国志",
+      "资治通鉴"
+    ]
+  },
+  "people": [
+    "person_cao_mao",
+    "person_si_ma_zhao"
+  ],
+  "factions": [],
+  "places": [
+    "place_luoyang"
+  ],
+  "result": "曹髦死，曹奂立，司马昭继续掌权；263 年魏灭蜀；265 年司马炎建立晋朝，曹魏灭亡。",
+  "importance": "它让孩子理解「名义」和「实权」不是一回事：坐在皇位上的人，不一定说了算。也可以和孩子讨论曹髦的勇气——他明知力量不够，仍不愿装作看不见；同时讨论「光有勇气还不够，还要看清形势」。",
+  "child_summary": "三国后期，魏国的皇帝一个比一个没有实权，真正管事的是司马昭。年轻的皇帝曹髦心里明白，自己只是名义上的皇帝。有一天他忍不住了，把几位大臣叫来，说：司马昭的心思，路上的人都知道，我不能坐着等他来废掉我。他带着几百个宫里的侍从冲出宫门，可有两位大臣转身就去报信。司马昭的部下拦在南阙下面，年轻的皇帝倒在乱军里，再也没有起来。后来司马昭另立了皇帝，又灭掉蜀国；他的儿子司马炎干脆自己当了皇帝，建立晋朝。",
+  "questions": [
+    "「司马昭之心，路人皆知」是什么意思？",
+    "曹髦为什么明知道危险还要冲出去？",
+    "王沈、王业去告密，你觉得他们为什么这么做？",
+    "一个人权力很大、又没人管得住，会发生什么？"
+  ],
+  "map_plan_id": "map_plan_260_ce_si_ma_zhao_de_ye_xin",
+  "child_story_id": "story_si_ma_zhao_de_ye_xin_age7",
+  "parent_note_id": "note_si_ma_zhao_de_ye_xin_260"
+}

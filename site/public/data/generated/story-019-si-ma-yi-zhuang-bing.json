@@ -1,0 +1,215 @@
+{
+  "story_id": "story_019_si_ma_yi_zhuang_bing",
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 248,
+    "label": "司马懿装病",
+    "lesson": "看到别人突然示弱，先别急着下结论；装病骗人不是好办法"
+  },
+  "event": {
+    "id": "event_si_ma_yi_zhuang_bing_248_ce",
+    "title": "司马懿装病",
+    "type": "court",
+    "year": 248,
+    "result": "曹爽交权后被杀，何晏等人也被清除。司马懿父子掌握魏国军政，为后来司马昭专权、司马炎代魏建晋铺平了道路。",
+    "importance": "它让孩子看到「轻信」的代价：曹爽不是没有机会防备，而是听到一句「不用担心」就真的不担心了。同时也要说清楚：装病骗人不是值得学习的聪明，司马懿的做法是权力斗争里的权谋，不该被当成榜样。故事真正要讨论的是：别人突然示弱时，我们该不该马上相信。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_si_ma_yi_zhuang_bing_child_retelling",
+      "source_si_ma_yi_zhuang_bing_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/248-司马懿装病-史料提要.md",
+      "kids-narration/248-司马懿装病-小星星讲述.md"
+    ],
+    "bibliography": [
+      "晋书",
+      "女儿口述",
+      "三国志",
+      "资治通鉴"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_cao_shuang",
+      "name": "曹爽",
+      "role": "魏国大将军"
+    },
+    {
+      "id": "person_si_ma_yi",
+      "name": "司马懿",
+      "role": "魏国大将"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_luoyang",
+      "name": "洛阳",
+      "certainty": "high",
+      "lat": 34.66,
+      "lng": 112.45,
+      "map_label": "洛阳"
+    }
+  ],
+  "child_story": {
+    "id": "story_si_ma_yi_zhuang_bing_age7",
+    "title": "司马懿装病：一碗洒出来的粥"
+  },
+  "panel": {
+    "child_spotlight": "先在洛阳城里找到司马懿的府邸，再看那条从府门通向城门的小路。",
+    "year_tags": [
+      "正始九年",
+      "高平陵之变前夜"
+    ],
+    "map_focus": [
+      "先在图上找到洛阳，这是魏国的都城。",
+      "城里的那一点，是司马懿称病不出的府邸。",
+      "沿着短路线看向城门：第二年，变局就从这里开始。",
+      "想一想：一个人躲在城里装病，为什么能改变整个朝廷？"
+    ],
+    "reading_keys": [
+      {
+        "label": "闭门称病",
+        "value": "司马懿关起门来，不见客人"
+      },
+      {
+        "label": "一碗热粥",
+        "value": "粥从嘴角流下，沾湿了胸口"
+      },
+      {
+        "label": "一句放心",
+        "value": "李胜回报「不足虑」，曹爽不再防备"
+      },
+      {
+        "label": "城门一变",
+        "value": "第二年正月，司马懿突然起兵"
+      }
+    ],
+    "memory_anchors": [
+      "洛阳",
+      "装病喝粥",
+      "高平陵之变"
+    ],
+    "parent_prompt": [
+      "曹爽为什么相信李胜带回来的话？",
+      "司马懿装病，是聪明还是骗人？你怎么看？",
+      "如果曹爽多留一个心眼，事情会不一样吗？",
+      "生活里听到「放心吧，没事」的时候，你会不会也先想一想？"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "朝堂失衡",
+      "value": "曹爽排挤司马懿，一个人抓权"
+    },
+    {
+      "label": "闭门称病",
+      "value": "司马懿告病回家，不见客人"
+    },
+    {
+      "label": "使者探病",
+      "value": "李胜看见老将军连粥都喝不稳"
+    },
+    {
+      "label": "一句放心",
+      "value": "曹爽听说「不足虑」，从此不再防备"
+    },
+    {
+      "label": "城门忽闭",
+      "value": "第二年正月，司马懿起兵控制洛阳"
+    },
+    {
+      "label": "大局已定",
+      "value": "曹爽交出兵权，魏国大权换了主人"
+    }
+  ],
+  "scene": {
+    "deck": "一座洛阳城，一间安静的病房。地图把镜头拉近到城里：有人在装病，有人在放心，城门外的变局正在等着。",
+    "map_headline": "病榻之上 城门之外",
+    "map_headline_en": "The Sickbed and the City Gate",
+    "meta_label": "一场装病",
+    "caption": "示意图：故事集中在洛阳城内，府邸与城门为示意位置，不表示精确的里坊与门址。",
+    "overlay_boundary": "sanguo",
+    "bounds": [
+      111.9,
+      34.1,
+      113,
+      35.2
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "洛阳城内 · 司马府",
+        "left": "42%",
+        "top": "34%"
+      },
+      {
+        "kind": "disturbance",
+        "label": "曹爽派人探病",
+        "right": "46px",
+        "top": "132px"
+      },
+      {
+        "kind": "disturbance",
+        "label": "高平陵之变前夜",
+        "left": "58%",
+        "top": "62%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "洛阳 · 装病的府邸"
+      },
+      {
+        "key": "route",
+        "label": "从府门到城门的一步"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_luoyang",
+        "subtitle": "装病的府邸",
+        "kind": "capital"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "From the Mansion to the City Gate"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                112.44,
+                34.67
+              ],
+              [
+                112.455,
+                34.665
+              ],
+              [
+                112.47,
+                34.66
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_248_ce_si_ma_yi_zhuang_bing",
+    "display_type": "place_story",
+    "certainty": "high"
+  }
+}
