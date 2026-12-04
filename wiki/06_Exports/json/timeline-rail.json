@@ -1233,6 +1233,22 @@
       "duplicate_count": 1
     },
     {
+      "milestone_id": "ms_096",
+      "render_key": "ms_096",
+      "year": 228,
+      "period": "三国",
+      "label": "马谡失街亭",
+      "note": "只背兵书的人，把大营扎上了没水的山",
+      "lesson": "会背兵书不等于会打仗：看清地形、听得进劝告，才守得住要道",
+      "story_id": "story_017_ma_su_shi_jieting",
+      "story_status": "recorded",
+      "narration_status": "placeholder",
+      "region_id": null,
+      "duplicate": false,
+      "duplicate_index": 0,
+      "duplicate_count": 1
+    },
+    {
       "milestone_id": "ms_078",
       "render_key": "ms_078",
       "year": 245,

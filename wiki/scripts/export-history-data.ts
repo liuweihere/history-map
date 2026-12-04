@@ -47,6 +47,10 @@ const PERSON_FILE_BY_ID: Record<string, string> = {
   person_zhang_xiu: "wiki/entities/people/张绣.md",
   person_lv_ma_tong: "wiki/entities/people/吕马童.md",
   person_cao_e: "wiki/entities/people/曹娥.md",
+  person_ma_su: "wiki/entities/people/马谡.md",
+  person_zhuge_liang: "wiki/entities/people/诸葛亮.md",
+  person_zhang_he: "wiki/entities/people/张郃.md",
+  person_wang_ping: "wiki/entities/people/王平.md",
 };
 
 const FACTION_FILE_BY_ID: Record<string, string> = {
@@ -73,6 +77,9 @@ const PLACE_FILE_BY_ID: Record<string, string> = {
   place_shanxian: "wiki/entities/places/剡县.md",
   place_lanting: "wiki/entities/places/兰亭.md",
   place_shangyu: "wiki/entities/places/上虞.md",
+  place_jieting: "wiki/entities/places/街亭.md",
+  place_qishan: "wiki/entities/places/祁山.md",
+  place_hanzhong: "wiki/entities/places/汉中.md",
 };
 
 const STORY_CONFIGS: StoryCompileConfig[] = [
@@ -360,6 +367,22 @@ const STORY_CONFIGS: StoryCompileConfig[] = [
     ],
     outputEventFile: "event_wang_xizhi_lan_ting_ya_ji_353_ce.json",
     outputStoryFile: "story-016-wang-xizhi-lan-ting-ya-ji.json",
+  },
+  {
+    storyId: "story_017_ma_su_shi_jieting",
+    eventFile: "wiki/entities/events/228-马谡失街亭.md",
+    childStoryFile: "wiki/synthesis/child-stories/228-马谡失街亭-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/228-马谡失街亭-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/228-马谡失街亭-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/228-马谡失街亭-史料提要.md",
+      "wiki/sources/228-马谡失街亭-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_ma_su_shi_jieting_historical_digest",
+    ],
+    outputEventFile: "event_ma_su_shi_jieting_228_ce.json",
+    outputStoryFile: "story-017-ma-su-shi-jieting.json",
   },
 ];
 
