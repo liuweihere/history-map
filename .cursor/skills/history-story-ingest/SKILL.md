@@ -133,15 +133,18 @@ ls wiki/wiki/entities/{people,places,factions}/ | grep "<人名或地名>"
 先查实况（不要信文档写死的编号）：
 
 ```bash
-grep -c "storyId" wiki/scripts/export-history-data.ts      # 现有故事数
-ls wiki/06_Exports/json/ | grep story-                      # 实际导出
-grep -o "ms_[0-9]*" wiki/wiki/synthesis/curriculum/小星星历史时间线.md | tail -1  # milestone 最大值
+# ⚠️ 不要用 grep -c "storyId"：会数到类型定义/日志引用，偏大（实测 26，实际只有 21 个故事）
+grep -c 'storyId: "story_' wiki/scripts/export-history-data.ts   # 现有故事数（正确）
+ls wiki/06_Exports/json/story-*.json | wc -l                      # 实际导出数（应与上一行相等，交叉核对）
+grep -o "ms_[0-9]*" wiki/wiki/synthesis/curriculum/小星星历史时间线.md | sort -V | tail -1  # milestone 最大值（必须 sort -V！）
 ```
+
+**⚠️ 时间线不是全局按年份排序**：最大 milestone_id 可能出现在表格中段（实测 `ms_096` 在 228 年那条），`tail -1` 会拿到最后一行的旧号（实测 `ms_095`），直接触发 `milestone_id "ms_0XX" 重复` 导出硬失败。必须 `sort -V | tail -1` 取真实最大值再 +1。
 
 定死这组值并全程沿用：
 
 ```text
-story id    : story_<NNN>_<拼音全拼下划线>       # NNN = 当前最大编号+1（story_017 起）
+story id    : story_<NNN>_<拼音全拼下划线>       # NNN = 当前故事数量（从 000 连续编号，数量即下一个编号）
 主年份      : <负数=公元前>                        # 必须已存在于时间线（Step 2 核对）
 文件前缀    : 前<N>-故事名（公元前）/ <N>-故事名（公元后）
 event id    : event_<拼音>_<年份>_<bce|ce>
@@ -152,6 +155,7 @@ source ids  : source_<拼音>_historical_digest / _reading_note / _child_retelli
 输出文件    : event_<拼音>_<年份>_<bce|ce>.json / story-<NNN>-<拼音>.json
 ```
 
+- **NNN = 当前故事数量**（`story_000` 起连续编号 → 下一个编号 = 数量）。不要把它当成"最大编号"：最大是 `story_017` 时其实已有 18 个故事，新故事是 `story_018`。本次踩坑正是把"最大 017 → 已有 18 个"误当成"17 个"，导致新编号与导出 bundle 数一起算错。
 - 拼音按**音节**下划线分隔（如 `ma_su_shi_jieting`、`yang_xiu_jue_miao_hao_ci`），不要整名连写。`verify-story-export.mjs` 注释里的 `story_017_masu_shi_jieting` 是笔误，以本条为准。
 
 ## Step 2 · 时间线占位（先占坑，不点亮）
@@ -212,85 +216,47 @@ sources:
 
 ### 4a · event 页 `wiki/wiki/entities/events/前XXX-故事名.md`
 
-frontmatter（过 `eventFrontmatterSchema`）：
+frontmatter **结构照抄「附录 · event 页」**（唯一结构来源，别在这里另记一份）。这里只记它必须自洽的语义：
 
-```yaml
----
-type: event
-id: event_<拼音>_<年份>_<bce|ce>
-title: <故事名>
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
-review_status: draft
-source_refs:            # 必须包含 Step 3 全部 source 页 id
-  - source_<拼音>_historical_digest
-  - source_<拼音>_child_retelling
-  - source_<拼音>_reading_note
-year: <整数，负数=公元前>
-period: <如 东汉末>
-era: <如 三国篇>        # 现行取值：楚汉篇/两汉篇/三国篇/魏晋篇
-event_type: <一个词>     # 现行取值：war/collapse/court/daily/dialogue/gathering/invention/march/medicine/cultural_exchange
-factions: []             # faction id 数组（无则空）
-people: [person_xxx]     # person id 数组，至少 1
-places: [place_xxx]      # place id 数组（场景标记的 place_id 必须都在这里）
-content_mode: 正史改写
-child_ready: true
-map_required: true
-certainty: high|medium|low
-sources:                # raw 相对路径数组（每条必须被某 source 页 sources: 暴露）
-  - kids-narration/<前缀>-小星星讲述.md     # 占位口述 raw（最小闭环必含）
-  - historical-digests/<前缀>-史料提要.md
-causes: [<成因一句>]    # 可选
-effects: [<后果一句>]   # 可选
----
-```
+- `source_refs` 必须包含 Step 3 的**全部** source 页 id（漏一个报 `missing canonical source page`）。
+- `people` ≥1；`places` 必须覆盖 `场景标记` 的每个 place_id。
+- `sources` 是 raw 相对路径数组，**每条都必须被某个 source 页的 `sources:` 暴露**（否则报 `no source page exposes it`）。
+- `era` 现行取值：楚汉篇/两汉篇/三国篇/魏晋篇；`event_type` 取一个词：war / collapse / court / daily / dialogue / gathering / invention / march / medicine / cultural_exchange。
+- `certainty` 反映**史料分歧程度**，不是"我有多大把握把它写好"：正史明确=high，细节有异说=medium，年份/地点推定=low。
 
 正文必备小节（exporter 硬校验，缺一即挂）：`# 标题`、`## 事件经过`、`## 历史意义`、`## 结果`、`## 为什么重要`、`## 亲子问题`（列表 ≥1）、`## 儿童讲述`（正文段落）。
 
 ### 4b · map-layer 页 `wiki/wiki/entities/map-layers/前XXX-地图计划.md`
 
-frontmatter（过 `mapLayerFrontmatterSchema`）：
+frontmatter **结构照抄「附录 · map-layer 页 · frontmatter」**。语义要点：
 
-```yaml
----
-type: map_layer
-id: map_plan_<年份>_<ce|bce>_<拼音>
-title: <N> <故事名> 地图计划
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
-review_status: draft
-source_refs:
-  - source_<拼音>_historical_digest      # requiredMapSourceIds 对应项必须在此
-year: <同 event>
-event: event_<拼音>_<年份>_<bce|ce>
-display_type: place_story  # 按 geodata skill「display_type 选择表」取值，别造新词
-certainty: high|medium|low
-geojson_file: ""
-map_bounds: [west, south, east, north]   # 覆盖全部落点+缓冲；缺省会用中国全景
-related_factions: []
-related_places: [place_xxx]
----
-```
+- `source_refs` 必须含 `requiredMapSourceIds` 里列的每一项（通常是该故事的 `_historical_digest`）。
+- `map_bounds: [west, south, east, north]` 要覆盖**全部落点 + 场景几何顶点**，外扩 2-3°；缺省会用中国全景（相机打开就切掉落点）。
+- `display_type` 按 geodata skill 的「display_type 选择表」取值，别造新词。
+- 正文：**17 节的完整骨架在「附录 · map-layer 页 · 正文 17 节骨架」**，直接抄。
 
-17 个必备小节：`地图目标`、`页首导语`、`地图标题`、`地图标题英文`、`焦点标签`、`先看地图`、`阅读抓手`、`地图阅读步骤`、`年度标签`、`记忆锚点`、`讲述脉络`、`地图注脚`、`图例`、`地图注记`、`显示元素`、`不显示`、`儿童提示语` + 2 个数据小节：`场景标记`、`场景几何`。
+**哪些节真被机检**（其余是编辑完整性要求，不是机检——不要为"要不要机检"反复试探）：儿童提示语（或 `先看地图`）、年度标签、地图阅读步骤、阅读抓手、记忆锚点、讲述脉络、页首导语、地图标题、地图标题英文、焦点标签、地图注脚、图例、场景标记、场景几何。`地图目标`、`显示元素`、`不显示` 不进机检。
 
-**`讲述脉络`（硬格式，6-8 行）**：
+**`## 政权叠加`（可选，exporter 会读）**：取值仅 `chuhan` / `sanguo`。判据是**地图上是否需要区分两方以上势力**——需要（蜀魏、楚汉、司马氏 vs 曹爽/曹髦）就填；单一势力或个人轶事（曹操单军望梅、曹刘对话、一家人雅集）不填。缺省导出 `overlay_boundary: null`，地图只剩 8 大区底色。现有 21 页里 6 页有 overlay，全部符合这条判据。
+
+**`讲述脉络`（硬格式，新故事 6-8 行）**：
 
 ```markdown
 ## 讲述脉络
 
 - 困境开局｜<一句话>
+- 形势转变｜<一句话>
 - 转折出现｜<一句话>
 - 高潮时刻｜<一句话>
 - 收尾定格｜<一句话>
 - 成语点题｜<一句话>
 ```
 
-（全角 `｜`，标签建议四字；按孩子复述顺序：困境 → 高潮 → 收尾 → 成语点题）
+（全角 `｜`，标签建议四字；按孩子复述顺序：困境 → 高潮 → 收尾 → 成语点题。**新故事必须 6-8 行**；5 行仅 `story_008` 起的历史遗留，`verify:story --strict` 会把 5 行判 warn→FAIL，不要照抄 5 行。）
 
 **`场景标记`**：`- place_<拼音>｜<副标题>｜capital|uprising`，place_id 必须在 event 页 `places` 列表。
 
-**`场景几何`**：内嵌 ```json 代码块，GeoJSON FeatureCollection，只放 `route`（详见 history-map-geodata skill）。
+**`场景几何`**：内嵌一个 `json` 代码块（围栏标记为三个反引号 + json），GeoJSON FeatureCollection，只放 `route`（详见 history-map-geodata skill）。
 
 `图例` 行格式：`- key｜label`（如 `- route｜行军路线`）。`地图注记` 行格式：`- kind｜文本｜lng, lat`（kind 现行取值：context/route/label/place——参考既有故事页）。
 
@@ -308,13 +274,13 @@ frontmatter（过 `parentNoteFrontmatterSchema`）：`type: parent_note`、`id: 
 
 门槛（`wiki/schema.md` Entity Creation Threshold）：跨两个以上故事复用 / 当前故事的关键理解节点 / 被地图或导出字段直接引用。三者皆无 → 留在事件页，不建页。
 
-**person 页** `wiki/wiki/entities/people/<人名>.md`（过 `personFrontmatterSchema`）：`type: person`、`id: person_<拼音>`、`name: <人名>`、`roles: [<首要身份>]`，`source_refs` 至少 1 项（可用 source 页 id 或书目）。
-已存在的人物页：`events` 列表加新 event id、`keywords` 补关键词、正文事件列表补 `[[文件名]]` 链接（见 `wiki/README.md` Step 5）。
+**person 页** `wiki/wiki/entities/people/<人名>.md` —— 结构见「附录 · person 页」。语义：`roles` 填首要身份（如 `参军`、`丞相`）；`source_refs` 至少 1 项（source 页 id 或书目）。
+已存在的人物页：`events` 加新 event id、`keywords` 补关键词、正文事件列表补 `[[文件名]]`、**`source_refs` 加新 source 页 id、`sources` 加 raw 路径**——否则旧页的出处与新事件脱节。
 
-**place 页** `wiki/wiki/entities/places/<地名>.md`（过 `placeFrontmatterSchema`）：`type: place`、`id: place_<拼音>`、`name: <地名>`、`certainty: high|medium|low`、`lat: <纬度，中国 18-54>`、`lng: <经度，中国 73-135>`、`map_label: <地图短名>`，加 `modern_location: <今地名>`。**lat 纬度在前、lng 经度在后，写反必挂。**
-已存在的地点页：补齐缺失坐标字段；「历史事件」小节补新事件 `[[链接]]`。
+**place 页** `wiki/wiki/entities/places/<地名>.md` —— 结构见「附录 · place 页」。语义：`lat` 在前 `lng` 在后（写反不报错，地图飞出中国）；`map_label` 是地图上显示的短名；`certainty` + `modern_location` 说明考证把握（拿不准用城市级精度 + `low`）。
+已存在的地点页：补齐缺失坐标；「历史事件」补 `[[链接]]`；`source_refs`/`sources` 同步补。
 
-**faction 页** `wiki/wiki/entities/factions/<势力名>.md`（过 `factionFrontmatterSchema`）：`type: faction`、`id: faction_<拼音>`、`name: <势力名>`、`color: "<hex>"`，`source_refs` 至少 1 项。
+**faction 页** `wiki/wiki/entities/factions/<势力名>.md` —— 结构见「附录 · faction 页」。语义：`color` 用 `"#rrggbb"`；**只在 story bundle 真的引用 faction 时才建页**（本仓库绝大多数故事 `factions: []`，别顺手造）。
 
 ## Step 6 · 注册导出器（最易漏）
 
@@ -392,6 +358,263 @@ cd ../site && npm run build                                           # 构建�
 
 **红线**：不得为了"看起来完成"把占位页改成 recorded 措辞——exporter 靠
 「占位状态/待回填/儿童口述记录位」三个关键词判定，改措辞等于伪造口述状态。
+
+## 附录 · 可复制骨架（照抄字段，别通读既有故事反推）
+
+用途：下列骨架覆盖 exporter / `verify:story` 会读的全部字段与小节。新故事从这里起步、只替换占位符即可，不必逐份通读既有 story 文件反推结构。
+
+### source 页 · 史料提要
+
+```yaml
+---
+type: source
+id: source_<拼音>_historical_digest
+title: <N> <故事名> 史料提要
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+review_status: draft
+source_refs:
+  - <书目，如 三国志>
+content_mode: 正史改写
+child_ready: false
+sources:
+  - historical-digests/<前缀>-史料提要.md
+---
+```
+
+### source 页 · 占位口述
+
+```yaml
+---
+type: source
+id: source_<拼音>_child_retelling
+title: <N> <故事名> 小星星讲述
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+review_status: draft
+source_refs:
+  - <书目，如 三国志>
+content_mode: 儿童口述
+child_ready: true
+sources:
+  - kids-narration/<前缀>-小星星讲述.md
+---
+```
+
+正文固定写：「儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。」
+
+### event 页
+
+```yaml
+---
+type: event
+id: event_<拼音>_<年份>_<bce|ce>
+title: <故事名>
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+review_status: draft
+source_refs:
+  - source_<拼音>_historical_digest
+  - source_<拼音>_child_retelling
+year: <整数，负数=公元前>
+period: <如 东汉末>
+era: <楚汉篇|两汉篇|三国篇|魏晋篇>
+event_type: <war|collapse|court|daily|dialogue|gathering|invention|march|medicine|cultural_exchange>
+factions: []
+people: [person_<拼音>]
+places: [place_<拼音>]
+content_mode: 正史改写
+child_ready: true
+map_required: true
+certainty: high|medium|low
+sources:
+  - kids-narration/<前缀>-小星星讲述.md
+  - historical-digests/<前缀>-史料提要.md
+---
+```
+
+正文必备：`## 事件经过`、`## 历史意义`、`## 结果`、`## 为什么重要`、`## 亲子问题`（≥1）、`## 儿童讲述`。
+
+### map-layer 页 · frontmatter
+
+```yaml
+---
+type: map_layer
+id: map_plan_<年份>_<ce|bce>_<拼音>
+title: <N> <故事名> 地图计划
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+review_status: draft
+source_refs:
+  - source_<拼音>_historical_digest
+year: <同 event>
+event: event_<拼音>_<年份>_<bce|ce>
+display_type: place_story
+certainty: high|medium|low
+geojson_file: ""
+map_bounds: [west, south, east, north]
+related_factions: []
+related_places: [place_<拼音>]
+---
+```
+
+### map-layer 页 · 正文 17 节骨架
+
+```markdown
+## 地图目标
+<一句话：孩子要在地图上看到什么>
+## 页首导语
+<一句话>
+## 地图标题
+<标题>
+## 地图标题英文
+<English Title>
+## 焦点标签
+<焦点>
+## 先看地图
+<一句话>
+## 阅读抓手
+- <抓手｜一句话>
+## 地图阅读步骤
+- <第一步>
+## 年度标签
+- <年份标签>
+## 记忆锚点
+- <锚点>
+## 讲述脉络
+- <四字标签>｜<一句话>（共 6-8 行）
+## 地图注脚
+<一句话>
+## 图例
+- route｜<中文标签>
+## 地图注记
+- region｜<区域注记>｜left: 56%; top: 26%
+## 显示元素
+- <说明>
+## 不显示
+- <说明>
+## 儿童提示语
+<一句话>
+## 政权叠加
+sanguo
+## 场景标记
+- place_<拼音>｜<副标题>｜capital
+## 场景几何
+（内嵌下面这个 json 代码块）
+```
+
+### 场景几何 · 最小合法 JSON（可直接改用）
+
+以落点 `(lng, lat)` 为锚取三点折线：`[lng-0.015, lat+0.002]`、`[lng, lat-0.005]`、`[lng+0.015, lat-0.012]`（保证 3 顶点、有方向感、落在 bounds 内；首尾不必是真实道路）。下例锚定洛阳 (112.45, 34.615)：
+
+```json
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "id": "story-route", "kind": "route", "title": "Luoyang Palace Night" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[112.435, 34.617], [112.45, 34.61], [112.465, 34.603]]
+      }
+    }
+  ]
+}
+```
+
+⚠️ JSON 字符串里**不能换行**：`title` 等字段必须写成单行（本次误在 title 里加换行，直接破坏 JSON）。
+
+### child-story 页
+
+```yaml
+---
+type: child_story
+id: story_<拼音>_age7
+title: <故事名>：<副题>
+event: event_<拼音>_<年份>_<bce|ce>
+age_level: 7
+content_mode: 儿童改写
+child_ready: true
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+review_status: draft
+source_refs:
+  - source_<拼音>_historical_digest
+  - source_<拼音>_child_retelling
+---
+```
+
+### parent-note 页
+
+```yaml
+---
+type: parent_note
+id: note_<拼音>_<年份>
+title: <故事名> 家长说明
+event: event_<拼音>_<年份>_<bce|ce>
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+review_status: draft
+source_refs:
+  - source_<拼音>_historical_digest
+---
+```
+
+正文必备：`## 本节学习目标`、`## 建议讲法`、`## 正史支点`、`## 正史与文学区分`、`## 地图提示`、`## 适合追问孩子的问题`（**至少 3 条**，`verify:story` 硬性检查条数）。
+
+### place 页
+
+```yaml
+---
+type: place
+id: place_<拼音>
+title: <地名>
+name: <地名>
+review_status: draft
+certainty: high|medium|low
+modern_location: <今地名>
+lat: <纬度，18-54>
+lng: <经度，73-135>
+map_label: <地图短名>
+source_refs:
+  - source_<拼音>_historical_digest
+---
+```
+
+### person 页
+
+```yaml
+---
+type: person
+id: person_<拼音>
+title: <人名>
+name: <人名>
+review_status: draft
+roles: [<首要身份>]
+source_refs:
+  - source_<拼音>_historical_digest
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+---
+```
+
+### faction 页
+
+```yaml
+---
+type: faction
+id: faction_<拼音>
+title: <势力名>
+name: <势力名>
+review_status: draft
+color: "#rrggbb"
+source_refs:
+  - source_<拼音>_historical_digest
+---
+```
+
+（绝大多数故事 `factions: []`，没有 faction 页就不需要这段。）
 
 ## 完成报告格式（诚实状态语言）
 

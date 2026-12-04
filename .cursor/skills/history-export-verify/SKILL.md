@@ -37,7 +37,8 @@ cd ../site && npm run build         # 5 构建成功（退出 0；内部会先�
 
 | 输出 | 含义 | 处理 |
 |---|---|---|
-| `注意：讲述脉络行数 — 5 行` | 能渲染但偏薄 | 补到 6-8 行 |
+| `注意：讲述脉络行数 — 5 行` | 能渲染但偏薄；`--strict` 会 warn→FAIL | 补到 6-8 行 |
+| `亲子追问 — N 条（至少 3）` | parent-note 的 `## 适合追问孩子的问题` 少于 3 条（skill 原文没写最小条数） | 补到至少 3 条列表 |
 | `经纬度写反` 或 `超出中国范围` | lat/lng 或 [lng,lat] 反了 | 改 place 页 / 场景几何 |
 | `map_bounds 覆盖 ... 之外` | 相机打开会切掉落点 | 按落点外扩 2-3° 重设 bounds |
 | `place_id 不在 story.places` | 标记与 event 页 places 不一致 | event `places:` 补 id |
@@ -56,8 +57,9 @@ cd ../site && npm run build         # 5 构建成功（退出 0；内部会先�
 | `Map layer page missing 讲述脉络 list` | 讲述脉络写了纯文本 | 改回列表行 `标签｜句子`（全角竖线） |
 | `Parent note page missing 适合追问孩子的问题 list` | parent-note 缺该小节 | 补 `## 适合追问孩子的问题` 列表 |
 | `Scene marker place_id X is not listed in event places` | 标记与 event 页 places 不一致 | event `places:` 加该 id 或删标记 |
-| `Scene geojson ... failed / must be a FeatureCollection` | ```json 块不合法 | 修 JSON（注意 [lng, lat] 顺序） |
+| `Scene geojson ... failed / must be a FeatureCollection` | json 代码块不合法 | 修 JSON（注意 [lng, lat] 顺序） |
 | `Timeline is missing year <Y>` | event 主年份不在时间线 | 时间线补/改占位行年份（Step 2 本应预防） |
+| `milestone_id "ms_0XX" 重复` | 新增行复用了已占用号（常见于用 `grep -o "ms_[0-9]*" ... \| tail -1` 取值） | 用 `grep -o "ms_[0-9]*" 时间线 \| sort -V \| tail -1` 取真实最大值再 +1 |
 | `No file mapping configured for person/faction/place <id>` | 三张映射表漏登 | `PERSON_FILE_BY_ID`/`FACTION_FILE_BY_ID`/`PLACE_FILE_BY_ID` 补一行 |
 | `Event/Child story/Parent note source_refs is missing canonical source page X` | 四件套 source_refs 未含全部 source 页 id | 对应页 frontmatter 补 id |
 | `Map layer source_refs is missing required source page X` | requiredMapSourceIds 不在 map-layer source_refs | 同上 |
@@ -72,6 +74,8 @@ cd ../site && npm run build         # 5 构建成功（退出 0；内部会先�
 - `site npm test` 含 Puppeteer 浏览器测试。在受限沙箱里 Chrome 启动会假失败（`Failed to launch the browser process: Code: null`）——需在非沙箱终端跑，或视为环境问题而非代码回归。
 - `basemap unavailable, fallback: Error: offline basemap` 是测试内置的离线降级路径日志，不是失败。
 - **新增故事不需要手改测试计数**：导出/里程碑测试已从 `STORY_CONFIGS.length` 与课程时间线表格行数派生（2026-12-04）。若新增断言，请同样派生，别写死 `17`/`95` 这类数字——历史上每录一个故事要手改 4 个文件的 8 处断言。
+
+**降低排查成本**：本 skill 的对照表 + ingest skill 的「可复制骨架」已覆盖常见报错。排障时**不要**通读 `wiki/scripts/verify-story-export.mjs` 全文或 exporter 的 zod schema 段；只有出现对照表里没有的新报错时，才去读源码定位。
 
 ## 网站验收（数据侧终验）
 

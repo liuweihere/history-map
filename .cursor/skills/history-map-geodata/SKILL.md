@@ -20,7 +20,7 @@ description: >-
 | `lat`/`lng`/`map_label`/`certainty`/`modern_location` | 每个 place 页 frontmatter | zod 必填；中国范围 lat 18-54、lng 73-135 |
 | `map_bounds: [west, south, east, north]` | map-layer 页 frontmatter | 长度 4 数字数组；缺省=中国全景 |
 | 场景标记 | map-layer 页 `## 场景标记` 小节 | kind 枚举 capital/uprising；place_id ∈ event.places |
-| 场景几何 | map-layer 页 `## 场景几何` 内嵌 ```json | 合法 GeoJSON FeatureCollection |
+| 场景几何 | map-layer 页 `## 场景几何` 内嵌 json 代码块 | 合法 GeoJSON FeatureCollection |
 | 图例 | map-layer 页 `## 图例` | 非空列表 |
 | 地图注记 | map-layer 页 `## 地图注记` | 可选，格式见下 |
 
@@ -32,6 +32,7 @@ description: >-
 | 故事形态 | display_type | 既有例子 |
 |---|---|---|
 | 单点轶事 / 对话 / 一个人在某地发生的事 | `place_story` | 管宁割席、杨修绝妙好辞、谢道韫咏雪、兰亭雅集 |
+| 宫廷政变 / 朝堂权谋 / 单点权力事件 | `place_story` | 司马懿装病、司马昭的野心（判据：地图上没有位移，只有城内一两个点） |
 | 双方交谈、口舌交锋 | `dialogue_scene` | 曹操煮酒论英雄 |
 | 行军赶路、找水找粮 | `march_corridor` | 望梅止渴 |
 | 战败撤退、失守退却 | `retreat_corridor` | 项羽乌江自刎、**马谡失街亭** |
@@ -94,7 +95,8 @@ description: >-
 - 顶点 3-6 个，可微弯（模拟路径感）；GeoJSON 坐标顺序 **[lng, lat]**（与 place 页 frontmatter 相反，注意别弄混）
 - 端点应对齐场景标记的落点坐标
 - **多段不相连的行程**才用 `MultiLineString`（如蔡伦造纸：洛阳 ⇄ 桂阳两段，现有 story_001 即此形态）；能连成一条就别拆
-- 单点故事（如管宁割席只有北海一个落点）：用极短线段表达"门口马车经过"意象（参考 story-009：3 顶点 0.06° 线段）
+- **单点故事**（管宁割席、司马懿装病、司马昭的野心：地图上没有位移，只有城内一两个点）：以落点 `(lng, lat)` 为锚，直接套三点折线 `[[lng-0.015, lat+0.002], [lng, lat-0.005], [lng+0.015, lat-0.012]]`——保证 3 顶点、有方向感、落在 bounds 内。首尾不必是真实道路，表达"城门口一带发生的事"即可。
+- **`## 政权叠加` 的判据是「地图上是否需要区分两方以上势力」**，不是"单点故事就要填"：需要（蜀魏、楚汉、司马氏 vs 曹爽/曹髦）→ 填 `sanguo`/`chuhan`；单一势力或个人轶事（曹操单军望梅、曹刘对话、一家人雅集）→ 不填。缺省则 `overlay_boundary: null`，只剩 8 大区底色。现有 21 个地图计划页中 6 页有 overlay，全部符合此判据。
 - 英文 `title` 用于图例/悬停
 - 生成后**用 `npm run verify:story -- <story_id>` 复查**：它会检查几何类型、坐标范围、bounds 覆盖，比肉眼可靠
 

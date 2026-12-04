@@ -11,6 +11,8 @@ content_mode: 正史改写
 
 # Story Bundle Completion Contract
 
+> ⚠️ **已被取代（2026-12-04）**：完成定义与流程以 `.cursor/skills/history-story-ingest` 为准；硬约束见仓库根 `AGENTS.md`。本文保留为设计缘起，其中"最小来源闭环"等表述可能已过期。
+
 这份文件不是内容页，而是给 LLM 的完成定义。
 
 在 `little-star-history-wiki` 中，用户说“录入一个历史故事”“把一个故事做进系统”，默认不是完成 source ingest，而是完成 story bundle ingest。
