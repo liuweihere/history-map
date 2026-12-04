@@ -8,6 +8,8 @@
 
 **铁律：故事内容永不写进 `site/`。任何新故事 = 只改 `wiki/` + 跑导出同步，`site/` 代码一行不动。**
 
+**领域语言**：时间、空间、人物、事件、地点、势力、朝代疆域、政权并立等术语以 `GLOSSARY.md` 为准；本文件不复述定义。
+
 ## 唯一入口：ingest 管线
 
 任何内容进入系统都走同一条 L1→L4 管线，**没有捷径**：
@@ -70,8 +72,6 @@ grep -o "ms_[0-9]*" wiki/wiki/synthesis/curriculum/小星星历史时间线.md |
 8. 导出锁 fail-closed：残留 `.export-lock` 不自动删，按 ownerTag 人工核查。
 
 **两轮导出**（只跑一轮 = 假上线，`verify:story` 必挂）：`export` → 点亮时间线 → `export` → `sync:data` → `verify:story --strict`。
-
-**术语**：点亮 = rail 里 `story_status=recorded`；上线 = 三条硬指标全过；占位 = `narration_status=placeholder`。
 
 ## 自动驾驶
 
