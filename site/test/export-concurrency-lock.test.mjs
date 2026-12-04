@@ -9,7 +9,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { runExport } from "../../wiki/scripts/export-history-data.ts";
+import { runExport, STORY_CONFIGS } from "../../wiki/scripts/export-history-data.ts";
 import {
   cp,
   rm,
@@ -120,7 +120,7 @@ test("并发锁：发布失败但回滚完整后锁释放（允许重试）", as
   // 重试应成功。
   await runExport({ rootDir, outputDir });
   const files = await readdir(outputDir);
-  assert.equal(files.filter((f) => f.startsWith("event_")).length, 17);
+  assert.equal(files.filter((f) => f.startsWith("event_")).length, STORY_CONFIGS.length);
   await rm(rootDir, { recursive: true, force: true });
 });
 
@@ -208,8 +208,8 @@ test("RED→GREEN: 两个真实 runExport 同目标并发，仅一个获得锁�
     const files = await readdir(outputDir);
     assert.equal(
       files.filter((f) => f.startsWith("event_")).length,
-      17,
-      "成功者应输出 17 个 event",
+       STORY_CONFIGS.length,
+      "成功者应输出全部 story 对应的 event",
     );
     assert.ok(files.includes("timeline-rail.json"), "成功者应输出 timeline-rail.json");
     assert.ok(files.includes("README-keep.txt"), "非生成物应保留");
@@ -248,8 +248,8 @@ test("不同目标锁相互独立：两个不同父级输出目录并发导出�
       const files = await readdir(od);
       assert.equal(
         files.filter((f) => f.startsWith("event_")).length,
-        17,
-        `${od} 应输出 17 个 event`,
+        STORY_CONFIGS.length,
+        `${od} 应输出全部 story 对应的 event`,
       );
     }
   } finally {
@@ -381,8 +381,8 @@ test("故障注入：open 成功后 writeFile 抛错 → 清理残留锁，后�
     const files = await readdir(outputDir);
     assert.equal(
       files.filter((f) => f.startsWith("event_")).length,
-      17,
-      "恢复后应输出 17 个 event",
+      STORY_CONFIGS.length,
+      "恢复后应输出全部 story 对应的 event",
     );
   } finally {
     await rm(rootDir, { recursive: true, force: true });
@@ -415,8 +415,8 @@ test("故障注入：open 成功后 close 抛错 → 清理残留锁，后续导
     const files = await readdir(outputDir);
     assert.equal(
       files.filter((f) => f.startsWith("event_")).length,
-      17,
-      "恢复后应输出 17 个 event",
+      STORY_CONFIGS.length,
+      "恢复后应输出全部 story 对应的 event",
     );
   } finally {
     await rm(rootDir, { recursive: true, force: true });

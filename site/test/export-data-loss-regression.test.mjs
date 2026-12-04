@@ -12,7 +12,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { runExport } from "../../wiki/scripts/export-history-data.ts";
+import { runExport, STORY_CONFIGS } from "../../wiki/scripts/export-history-data.ts";
 import {
   cp,
   rm,
@@ -172,11 +172,12 @@ test("SUCCESS 路径：全量输出且旧生成物被清理，非生成物保留
   await runExport({ rootDir, outputDir });
 
   const files = await readdir(outputDir);
-  // 17 events + 17 stories + timeline-rail.json = 35
+  // 期望数量从 STORY_CONFIGS 派生：新增故事后无需手改测试。
+  const expected = STORY_CONFIGS.length;
   const events = files.filter((f) => f.startsWith("event_"));
   const stories = files.filter((f) => f.startsWith("story-"));
-  assert.equal(events.length, 17, "应输出 17 个 event 文件");
-  assert.equal(stories.length, 17, "应输出 17 个 story 文件");
+  assert.equal(events.length, expected, `应输出 ${expected} 个 event 文件`);
+  assert.equal(stories.length, expected, `应输出 ${expected} 个 story 文件`);
   assert.ok(files.includes("timeline-rail.json"), "应输出 timeline-rail.json");
   // stale story- 旧文件应被清理。
   assert.ok(!files.includes("story-OLD-STALE.json"), "旧 stale story 文件应被清理");

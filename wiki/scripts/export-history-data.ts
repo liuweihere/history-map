@@ -1861,7 +1861,7 @@ async function main() {
   await runExport();
 }
 
-export { runExport };
+export { runExport, STORY_CONFIGS };
 
 // 仅在直接执行时运行 main()（import 时不自动执行）
 const isMainModule = fileURLToPath(import.meta.url) === path.resolve(process.argv[1] ?? "");

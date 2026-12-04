@@ -3,8 +3,8 @@
  * verify-story-export.mjs · 单故事「Web 数据完整性」验收器
  *
  * 用法：
- *   cd wiki && npm run verify:story -- story_017_masu_shi_jieting
- *   cd wiki && node scripts/verify-story-export.mjs story_017_masu_shi_jieting --strict
+ *   cd wiki && npm run verify:story -- story_017_ma_su_shi_jieting
+ *   cd wiki && node scripts/verify-story-export.mjs story_017_ma_su_shi_jieting --strict
  *
  * 职责边界：exporter（export-history-data.ts）负责「结构合法性」（zod / 必备小节 /
  * 映射表 / 时间线年份）；本脚本负责「喂给网站的字段是否真的齐全且自洽」——即

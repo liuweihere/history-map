@@ -61,6 +61,7 @@ description: >-
 - 每故事 1 个 `capital`（故事高潮/主落点）+ 0-2 个 `uprising`（起源/次要落点）
 - 副标题是孩子在地图卡片上读到的短句（如「被围困之地」「最后选择点」）
 - place_id 必须出现在 event 页 frontmatter `places:` 列表，否则导出报错
+- ⚠️ `uprising` 是**唯一可用的次要落点 kind**，但它的字面意思是「起义」：标「主力等待之处」「退军大本营」这类落点时只是占位语义，图例里用文字把含义说清即可（真要加强语义需站点新增 kind，属 site 改动，另开任务）。三个落点以上时，克制的写法是只留 1 个 `uprising`，其余并入正文。
 
 ## 场景几何（route-only，强约束）
 
@@ -112,11 +113,13 @@ description: >-
 
 ## 地图注记
 
-- context｜<氛围注记文本>｜<lng, lat>
-- route｜<路线注记>｜<lng, lat>
+- region｜<区域 / 气氛注记>｜left: 56%; top: 26%
+- disturbance｜<战事压力注记>｜right: 48px; top: 168px
 ```
 
-注记 kind 现行取值：`context`（气氛背景）、`route`（路线说明）、`label`（地名强调）、`place`（落点旁注）。文本经渲染挂在坐标处。
+- **图例 key 用闭合词表**（对齐 `场景标记` 与 `场景几何` 的 kind，别造新词）：`capital`、`uprising`、`route`、`backdrop`（政权/大区底色）、`river`（水系示意）。同一 story 内 key 不要重复——重复说明语义没想清（站点用 label 渲染，不会崩，但数据不干净）。
+- **地图注记 kind 只有两个**：`region`（区域/气氛背景）、`disturbance`（战事/压力）。`extractAnnotationItems` 只认这两个，写 `context / route / label / place` 会直接抛 `Unsupported annotation kind` —— 旧版本本 skill 曾这么写，是错的，2026-12-04 修正。
+- **位置是 CSS 定位，不是经纬度**：`left: 56%; top: 26%` 或 `right: 48px; top: 168px`（多个键用 `;` 分隔）。注记文本挂在坐标处的旧描述作废。
 
 ## 质量自查清单（生成后逐项过）
 
@@ -127,6 +130,7 @@ description: >-
 - [ ] lat/lng 没写反（lat 18-54 / lng 73-135）；GeoJSON 坐标 [lng, lat] 顺序正确（机检）
 - [ ] 场景几何只有 route LineString/MultiLineString，无 Polygon（机检）
 - [ ] map_bounds 覆盖全部落点（机检）
-- [ ] 图例/注记 key 与 kind 与现行取值一致（图例机检；注记需人工核对）
+- [ ] 图例 key 在闭合词表内且不重复；地图注记只看 region/disturbance，位置写成 `left: 56%; top: 26%`（人工）
 - [ ] route 端点 ≈ 场景标记落点（人工：机检只看范围不看语义）
+- [ ] **大区高亮命中**（人工）：站点按「排序后第一个落点」做 PIP 判定大区（`regionIdForStory`），多落点故事若首个落点落在 8 大区之外会静默失去高亮；打开故事确认常驻大区确实亮着
 - [ ] 坐标拿不准处已标 `certainty: low` + 推定说明（不虚构精度）（人工）

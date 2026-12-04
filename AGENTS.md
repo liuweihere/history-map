@@ -51,11 +51,14 @@ L4 Product Data    wiki/06_Exports/json/（脚本生成，禁止手改）
 网站的字段是否齐全自洽（讲述脉络条数、亲子追问条数、标记与图例、经纬度是否写反、
 bounds 是否覆盖落点、导出产物与 `site/public/data/generated` 是否一致）。
 改完故事数据后重跑 export → sync → verify，`RESULT: PASS` 才算网站数据完整。
+**新故事首次上线要两轮导出**：`export`（结构校验）→ 点亮时间线 → `export`（把 recorded 编进
+`timeline-rail.json`）→ `sync` → `verify`；只跑一轮会得到 `story_status=planned` 的假上线，
+且 `verify:story` 会因 rail 里缺 `story_id` 直接 fail。
 
 ## 编号与命名事实（防过时提示）
 
-- `story_000`–`story_016` 已占用（项羽 → 王羲之兰亭雅集）。**新故事取当前最大编号+1，开工前先数 `STORY_CONFIGS`/导出 JSON 实况，不要信任何文档里写死的"下一个是 story_00X"**（`wiki/README.md` SOP 示例已过时）。
-- 时间线 milestone 已用至 `ms_095`，新占位行递增。
+- `story_000`–`story_017` 已占用（项羽 → 马谡失街亭）。**新故事取当前最大编号+1，开工前先数 `STORY_CONFIGS`/导出 JSON 实况，不要信任何文档里写死的"下一个是 story_00X"**（`wiki/README.md` SOP 示例已过时）。本行是活计数器，每次录入后更新。
+- 时间线 milestone 已用至 `ms_096`，新占位行递增（同样是活计数器，以 `grep -o "ms_[0-9]*" 时间线 | tail -1` 实况为准）。
 - id 命名惯例：`event_<pinyin>_<year>_<bce|ce>`、`map_plan_<year>_<ce|bce>_<pinyin>`、`story_<pinyin>_age7`、`note_<pinyin>_<year>`、`source_<pinyin>_{historical_digest,shiji_primary,reading_note,child_retelling}`、`person_/faction_/place_<拼音>`。
 - 输出文件名：`event_<拼音>_<year>_<bce|ce>.json` / `story-<NNN>-<pinyin>.json`（NNN = story 编号三位零填充）。
 

@@ -16,12 +16,17 @@ description: >-
 ## 命令序列（固定顺序，前一失败不进下一）
 
 ```bash
-cd wiki && npm run export:history   # 1 编译+校验+发布（输出 "Exported N history story bundle(s) successfully."）
+cd wiki && npm run export:history   # 1a 第 1 轮：编译+校验+发布（未点亮时间线也能过）
+# → 回 ingest skill Step 7 点亮时间线（recorded + story_id）
+cd wiki && npm run export:history   # 1b 第 2 轮：把 recorded 重编进 timeline-rail（漏了这步 = 假上线）
 cd ../site && npm run sync:data     # 2 同步到 public/data/generated
-cd ../wiki && npm run verify:story -- <story_id> --strict   # 3 Web 数据完整性（新故事必跑）
+cd ../wiki && npm run verify:story -- <story_id> --strict   # 3 Web 数据完整性
 cd ../site && npm test              # 4 回归测试全绿
-cd ../site && npm run build         # 5 构建成功（退出 0）
+cd ../site && npm run build         # 5 构建成功（退出 0；内部会先跑 sync:data）
 ```
+
+**为什么是两轮导出**：`verify:story` 要求 `timeline-rail.json` 里已有该 `story_id`（未点亮必定 fail），
+而点亮时间线又会改变 rail 的 `story_status`。只跑一轮导出 → rail 里仍是 `planned`，站点假上线、verify 必挂。
 
 **第 3 步是本 skill 的核心判据**：它检查站点渲染器真正读取的字段是否齐全自洽
 （`narration_flow` 行数与标签、`panel` 各列表条数、`scene` 标记/图例/几何、
@@ -37,7 +42,10 @@ cd ../site && npm run build         # 5 构建成功（退出 0）
 | `map_bounds 覆盖 ... 之外` | 相机打开会切掉落点 | 按落点外扩 2-3° 重设 bounds |
 | `place_id 不在 story.places` | 标记与 event 页 places 不一致 | event `places:` 补 id |
 | `site 同步副本 ... 不一致` | 忘了 sync 或 sync 失败 | 重跑 `sync:data` |
+| `✗ 时间线点亮 / 时间线状态 = planned` | 漏了第 2 轮 export，或时间线行还没填 `story_id` | 点亮时间线 → 再跑一次 `export:history` → `sync` → `verify` |
 | `时间线 lesson 一致` | 时间线行与事件页串行 | 查 Step 2 的「事件」列是否等于标题 |
+| `listen EPERM ... /tsx-501/*.pipe` | 沙箱禁止 tsx 建 IPC 管道，**不是代码问题** | 在非沙箱终端重跑 `export:history` |
+| `Failed to launch the browser process: Code: null` | 同上，Puppeteer 在沙箱里起不来 | 非沙箱终端跑 `npm test` |
 
 ## 校验门故障对照表（按报错速查）
 
@@ -63,6 +71,7 @@ cd ../site && npm run build         # 5 构建成功（退出 0）
 
 - `site npm test` 含 Puppeteer 浏览器测试。在受限沙箱里 Chrome 启动会假失败（`Failed to launch the browser process: Code: null`）——需在非沙箱终端跑，或视为环境问题而非代码回归。
 - `basemap unavailable, fallback: Error: offline basemap` 是测试内置的离线降级路径日志，不是失败。
+- **新增故事不需要手改测试计数**：导出/里程碑测试已从 `STORY_CONFIGS.length` 与课程时间线表格行数派生（2026-12-04）。若新增断言，请同样派生，别写死 `17`/`95` 这类数字——历史上每录一个故事要手改 4 个文件的 8 处断言。
 
 ## 网站验收（数据侧终验）
 
@@ -75,10 +84,10 @@ site 是单页应用，无独立故事路由：
 
 ## 完成判据（全过才算"网站已更新"）
 
-- [ ] `export:history` 输出 N+1 个 bundle（N = 录入前数量）
+- [ ] `export:history` 输出 N+1 个 bundle（N = 录入前数量），且**点亮后跑过第 2 轮**（`timeline-rail.json` 里该 `milestone_id` 的 `story_status=recorded`）
 - [ ] `sync:data` 同步文件数增加（新 event_*.json + story-*.json + timeline-rail.json 更新）
 - [ ] `verify:story <story_id> --strict` → `RESULT: PASS`
-- [ ] `npm test` 全绿
+- [ ] `npm test` 全绿（不需要手改计数；若挂了先看是不是派生逻辑被绕过）
 - [ ] `npm run build` 退出 0
 - [ ] `curl | grep 故事名` 命中
 - [ ] 浏览器：节点可点、故事可读、地图渲染（或明确报告降级原因）

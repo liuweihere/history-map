@@ -152,6 +152,8 @@ source ids  : source_<拼音>_historical_digest / _reading_note / _child_retelli
 输出文件    : event_<拼音>_<年份>_<bce|ce>.json / story-<NNN>-<拼音>.json
 ```
 
+- 拼音按**音节**下划线分隔（如 `ma_su_shi_jieting`、`yang_xiu_jue_miao_hao_ci`），不要整名连写。`verify-story-export.mjs` 注释里的 `story_017_masu_shi_jieting` 是笔误，以本条为准。
+
 ## Step 2 · 时间线占位（先占坑，不点亮）
 
 `wiki/wiki/synthesis/curriculum/小星星历史时间线.md`（表格 10 列，表头：`年份|时代|事件|时间轴提示|地图变化|结果|孩子要理解|故事状态|story_id|milestone_id`）：
@@ -164,6 +166,7 @@ source ids  : source_<拼音>_historical_digest / _reading_note / _child_retelli
 ```
 
 - **主年份若时间线里没有行**：加占位行（这本身就是导出硬校验要求的 `Timeline is missing year` 预防）
+- **插入位置按相邻行的年代分组**：这张表不是全局按年份严格排序（199/200 交错、280/200/207/280 跳回），把新行放进它所属年代块里、块内保持年份递增即可，不要为了「排序好看」整表重排（重排会搅乱 milestone 顺序与既有 diff）
 - **同年已有别的故事时必须注意**：「事件」列尽量与 event 页标题**逐字一致**。
   exporter 按 `年份 + 事件列 == event 标题` 定位行；对不上时会退化为按 `story_id` 找，
   再退化为"该年唯一未点亮行"。三者都失配就报
@@ -339,28 +342,40 @@ frontmatter（过 `parentNoteFrontmatterSchema`）：`type: parent_note`、`id: 
 
 2. 顶部三张映射表补登新 id：`PERSON_FILE_BY_ID` / `FACTION_FILE_BY_ID` / `PLACE_FILE_BY_ID`，格式 `<id>: "wiki/entities/<子目录>/<中文名>.md"`。漏登报错 `No file mapping configured`。
 
-## Step 7 · 点亮时间线
+## Step 7 · 点亮时间线（第一轮导出之后）
 
-仅当 Step 2-6 全部完成且导出成功后：时间线行改 `recorded` + 填 `story_id`。此前保持 `planned`（Recorded Gate，见完成契约）。
+时间线行改 `recorded` + 填 `story_id`。前置只有两项：占位行已存在、第一轮 `export:history` 已通过（证明结构/年份校验都过）。此前保持 `planned`。
+
+> ⚠️ **顺序坑（2026-12-04 修正，原文档自相矛盾）**：`verify:story` 会检查 timeline-rail 里是否已有该 `story_id`，**没点亮时它必定 fail**；而点亮又会改写 `timeline-rail.json` 的 `story_status`。所以正确顺序是**两轮导出**：
+>
+> `export`（未点亮）→ 点亮时间线 → `export`（把 recorded 重编进 rail）→ `sync` → `verify` → 测试
+>
+> 只跑一轮会导致 rail 仍是旧状态：站点拿到 `story_status=planned` 的假上线，verify 也过不了。旧版「verify PASS 后才允许点亮」的写法无法执行，已作废。
 
 ## Step 8 · 导出、同步、验收（必须跑完，不许跳）
 
-转 `history-export-verify` skill 执行完整命令序列。**新增故事的最小必跑集**：
+转 `history-export-verify` skill 执行完整命令序列。**新增故事的最小必跑集（注意两轮导出）**：
 
 ```bash
-cd wiki   && npm run export:history                                   # 硬校验 + 原子发布
+cd wiki   && npm run export:history        # 第 1 轮：结构校验（未点亮也能过）
+# ── 回 Step 7 点亮时间线（recorded + story_id）──
+cd wiki   && npm run export:history        # 第 2 轮：把 recorded 编进 timeline-rail
 cd ../site && npm run sync:data                                       # 同步到 public/data/generated
-cd ../wiki && npm run verify:story -- story_<NNN>_<拼音> --strict      # Web 数据完整性（本节新增）
+cd ../wiki && npm run verify:story -- story_<NNN>_<拼音> --strict      # Web 数据完整性
 cd ../site && npm test                                                # 回归测试
+cd ../site && npm run build                                           # 构建（内部会再跑一次 sync:data）
 ```
+
+- 沙箱里 `tsx` 起不来（`listen EPERM .../tsx-501/*.pipe`）是环境限制，不是代码问题：导出/测试/构建一律在非沙箱终端跑。
+- `npm run build`（`scripts/run-next.mjs`）内部会先执行 `sync:data`，日志出现 `Synced N ...` 属正常，不要误判为漏同步。
+- **测试不需要手改计数**：导出/里程碑相关测试已改为从 `STORY_CONFIGS.length` 与课程时间线表格行数派生（2026-12-04 根治），新增故事不必动 `site/test`。
 
 `verify:story` 是「喂给网站的字段够不够、对不对」的判定器：它检查
 `narration_flow` 行数、`panel` 各列表条数、`scene` 标记/图例/几何、坐标经纬度是否写反、
 `map_bounds` 是否覆盖全部落点、口述状态诚实性，以及**导出产物与 site 同步副本是否一致**。
-报 `✗` 就回去改地图页/事件页，改完重跑 export → sync → verify，**不许带着 ✗ 收工**。
+报 `✗` 就回去改地图页/事件页，改完从**第 2 轮 export** 起重跑 export → sync → verify，**不许带着 ✗ 收工**。
 
-只有全部通过（`RESULT: PASS`）后，才允许执行 Step 7 点亮时间线（顺序反了会导出
-`story_status=planned` 的假上线状态）。
+`RESULT: PASS` 是唯一收工判据；它同时也是「时间线已点亮且 rail 与 story 两侧一致」的证明。
 
 ## 回填模式（孩子讲完之后的第四种触发）
 
@@ -384,6 +399,10 @@ cd ../site && npm test                                                # 回归�
 
 - **完成**：列出导出文件、同步文件数、`verify:story` 结果、测试结果、浏览器验证证据
 - **未完成**：明确停留层级——仅时间线占位 / 仅 source ingest / story bundle 草稿未注册 / 已注册导出失败（附报错）/ 已导出未同步 / `verify:story` 有 ✗（附具体项）
+
+**收工前顺手两件事**（否则下一个 agent 会看到过时数字）：
+1. 更新 `AGENTS.md` 的活计数器两行（`story_000`–`story_0NN`、`milestone 已用至 ms_0NN`），保持「截至 <本次编号>」口径。
+2. 若本次新增了 source/entity 的新命名惯例或踩到新坑，把可复用的写进对应 skill，而不是新建说明文档。
 
 报告必须包含这三行，缺一视为没做完：
 

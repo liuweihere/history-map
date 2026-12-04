@@ -122,7 +122,25 @@ test("milestone_id 持久性：同年不同标题的里程碑 ID 不同（不因
   assert.equal(new Set(ids).size, ids.length, "同年里程碑 milestone_id 必须互不相同");
 });
 
-test("里程碑总数合理（删除 2 个重复后应减少 2）", () => {
-  // 原始 97 行，删除 2 个重复副本后应为 95
-  assert.equal(milestones.length, 95, `里程碑总数应为 95（97-2 重复），实际 ${milestones.length}`);
+test("里程碑总数与课程时间线表格行数一致（不写死数字）", async () => {
+  // 期望值从课程源派生：表格数据行数 = 里程碑数（重复课程已在源头清理）。
+  const timelinePath = path.join(
+    process.cwd(),
+    "..",
+    "wiki",
+    "wiki",
+    "synthesis",
+    "curriculum",
+    "小星星历史时间线.md",
+  );
+  const tableLines = (await readFile(timelinePath, "utf8"))
+    .split("\n")
+    .filter((line) => line.trim().startsWith("|"));
+  const expected = tableLines.length - 2; // 去掉表头与分隔行
+  assert.ok(expected > 0, "课程时间线表格应至少有一行数据");
+  assert.equal(
+    milestones.length,
+    expected,
+    `里程碑总数应为课程表格行数 ${expected}，实际 ${milestones.length}`,
+  );
 });
