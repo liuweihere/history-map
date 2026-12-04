@@ -18,9 +18,26 @@ description: >-
 ```bash
 cd wiki && npm run export:history   # 1 编译+校验+发布（输出 "Exported N history story bundle(s) successfully."）
 cd ../site && npm run sync:data     # 2 同步到 public/data/generated
-cd site && npm test                 # 3 297+ 项测试全绿
-cd site && npm run build            # 4 构建成功（退出 0）
+cd ../wiki && npm run verify:story -- <story_id> --strict   # 3 Web 数据完整性（新故事必跑）
+cd ../site && npm test              # 4 回归测试全绿
+cd ../site && npm run build         # 5 构建成功（退出 0）
 ```
+
+**第 3 步是本 skill 的核心判据**：它检查站点渲染器真正读取的字段是否齐全自洽
+（`narration_flow` 行数与标签、`panel` 各列表条数、`scene` 标记/图例/几何、
+经纬度是否写反、`map_bounds` 是否覆盖落点、口述状态诚实性、导出产物与 site
+同步副本是否逐字段一致）。有 `✗` 就回去修页面并重跑 1→2→3，**不许带 ✗ 收工**。
+
+排查单项输出含义：
+
+| 输出 | 含义 | 处理 |
+|---|---|---|
+| `注意：讲述脉络行数 — 5 行` | 能渲染但偏薄 | 补到 6-8 行 |
+| `经纬度写反` 或 `超出中国范围` | lat/lng 或 [lng,lat] 反了 | 改 place 页 / 场景几何 |
+| `map_bounds 覆盖 ... 之外` | 相机打开会切掉落点 | 按落点外扩 2-3° 重设 bounds |
+| `place_id 不在 story.places` | 标记与 event 页 places 不一致 | event `places:` 补 id |
+| `site 同步副本 ... 不一致` | 忘了 sync 或 sync 失败 | 重跑 `sync:data` |
+| `时间线 lesson 一致` | 时间线行与事件页串行 | 查 Step 2 的「事件」列是否等于标题 |
 
 ## 校验门故障对照表（按报错速查）
 
@@ -60,8 +77,15 @@ site 是单页应用，无独立故事路由：
 
 - [ ] `export:history` 输出 N+1 个 bundle（N = 录入前数量）
 - [ ] `sync:data` 同步文件数增加（新 event_*.json + story-*.json + timeline-rail.json 更新）
+- [ ] `verify:story <story_id> --strict` → `RESULT: PASS`
 - [ ] `npm test` 全绿
 - [ ] `npm run build` 退出 0
 - [ ] `curl | grep 故事名` 命中
 - [ ] 浏览器：节点可点、故事可读、地图渲染（或明确报告降级原因）
-- [ ] 打开新 `story-*.json`：`timeline.label/lesson` 与时间线行一致（同年多故事必查）；`narration_status` 与口述实际状态一致（真实转写/占位）
+- [ ] 打开新 `story-*.json`：`timeline.lesson` 与时间线「孩子要理解」列一致（同年多故事必查）；`narration_status` 与口述实际状态一致（真实转写/占位）
+
+## 校验门速查：结构与内容的分工
+
+exporter 管**结构**（缺小节、缺字段、缺映射、年份不在时间线、source_refs 不闭环）；
+`verify:story` 管**喂给网站的内容**（条数够不够、坐标对不对、副本同不同步）。
+两者都过才叫"数据完整"，只过 exporter 只说明"能编译"，不说明"能看"。

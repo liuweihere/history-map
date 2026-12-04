@@ -1243,12 +1243,34 @@ async function compileStory(
     }
   }
 
+  // 时间线行匹配优先级（同年多故事时必须精确，否则会静默取到别人的行）：
+  // 1) 年份 + 「事件」列与 event 标题一致（常规路径）
+  // 2) story_id 列命中（时间线用短名，如「绝妙好辞」vs「杨修绝妙好辞」；
+  //    点亮后 story_id 是权威指针）
+  // 3) 年份 + 该行 story_id 为空（新故事首次导出时，占位行还没点亮 → 就是它）
+  // 4) 该年只有一行 → 直接用
+  // 5) 其余情况视为数据歧义，报错停下，绝不猜
+  const rowMatchesYear = (row: Record<string, string>) => row["年份"] === String(event.year);
+  const rowStoryId = (row: Record<string, string>) => stripWikiMarkup(row["story_id"]?.trim() || "");
   const timelineRow =
     timelineRows.find(
       (row) =>
-        row["年份"] === String(event.year) &&
+        rowMatchesYear(row) &&
         stripWikiMarkup(row["事件"]?.trim() || "") === event.title,
-    ) ?? timelineRows.find((row) => row["年份"] === String(event.year));
+    ) ??
+    timelineRows.find((row) => rowStoryId(row) === config.storyId) ??
+    (() => {
+      const yearRows = timelineRows.filter(rowMatchesYear);
+      const unlit = yearRows.filter((row) => rowStoryId(row) === "");
+      if (unlit.length === 1) return unlit[0];
+      if (yearRows.length === 1) return yearRows[0];
+      throw new Error(
+        `Timeline year ${event.year} is ambiguous: ${yearRows.length} rows, ` +
+          `${unlit.length} of them without story_id, and none matches event title ` +
+          `"${event.title}" or story_id "${config.storyId}". ` +
+          `Set the timeline 事件 column to match the event title, or fill the planned row's story_id.`,
+      );
+    })();
   if (!timelineRow) {
     throw new Error(`Timeline is missing year ${event.year}.`);
   }

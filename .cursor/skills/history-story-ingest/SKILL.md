@@ -18,6 +18,39 @@ description: >-
 `.cursor/skills/history-map-geodata/SKILL.md`（地图场景数据）、
 `.cursor/skills/history-export-verify/SKILL.md`（导出验收与排障）。
 
+## 自动驾驶契约（先读这一节）
+
+用户说一句「录入 X」或丢一份材料，**默认一次跑完 Step 0→8，中途不请求确认**。
+期望的终态是：检索考订 → 分层落盘 → 注册 → 导出 → 同步 → 数据完整性验收 → 报告，
+一条龙交付，不需要用户在中间点"继续"。
+
+**一图流**：查重 → 锁编号/年份 → 时间线占位 → raw + source 页 → event → map-layer
+→ child-story → parent-note → 实体 → 注册三处 → `export:history` → `sync:data`
+→ `verify:story` → 点亮时间线 → 完成报告。
+
+**唯一允许停下来问的四类情况**（其余一律按默认值推进）：
+
+| # | 情况 | 为什么必须问 |
+|---|---|---|
+| 1 | 查重命中，且判不出用户意图是「修订 / 回填口述 / 误触发」 | 可能覆盖已有成果 |
+| 2 | 同名不同故事（多个版本的「望梅止渴」之类） | 建错资源不可回收 |
+| 3 | 时间线/编号与实况冲突到无法自决（同一故事已占两个 story_id、年份与原行冲突） | 会破坏导出与时间线身份 |
+| 4 | 环境阻塞：`.export-lock` 残留、权限失败、tsx/浏览器起不来 | 不该硬闯或删别人的锁 |
+
+**默认值表**（这些不要问，直接用）：
+
+| 决策点 | 默认取值 |
+|---|---|
+| 解释层级 | 完整 story bundle（可导出、可同步、站点可见） |
+| 触发路径 | 有材料 → 材料导入；无材料 → 故事名触发（agent 代笔 L1） |
+| 口述页 | 一律建**占位**页，`narration_status=placeholder`，绝不假装 recorded |
+| source 页数量 | 无用户材料时最小闭环 2 页（史料提要 + 占位口述） |
+| 元年份不确定 | 取公认年份 + `certainty: low` + 在家长说明写推定依据 |
+| 新实体是否建页 | 过 Entity Creation Threshold 才建，否则留在事件页正文 |
+| 编号 | 数实况最大值 +1，不查任何文档里写死的编号 |
+| 地图显示类型 | 按 geodata skill 的 `display_type` 选择表 |
+| 故事顺序 | 追加到 `STORY_CONFIGS` 末尾（编号连续） |
+
 ## 决策零 · 触发形态与解释层级
 
 **触发形态**（统一 ingest 入口，2026-11-27 定稿）：
@@ -38,17 +71,54 @@ description: >-
 
 ## Step 0 · 查重与材料落位
 
-**查重（必须第一步，防重复录入）**——故事名、时间线、注册表三处核对：
+**查重（必须第一步，防重复录入）**——四个维度都要查，别只查故事名：
 
 ```bash
-grep "<故事名>" wiki/wiki/synthesis/curriculum/小星星历史时间线.md   # 时间线已有？
-grep -il "<故事名>\|<拼音>" wiki/scripts/export-history-data.ts     # 已注册？
-ls wiki/06_Exports/json/ | grep <拼音>                               # 已导出？
+# 1) 名称与别名（含去掉前缀的短名、异写）
+grep -n "街亭\|失街亭\|马谡" wiki/wiki/synthesis/curriculum/小星星历史时间线.md
+# 2) 拼音/id 是否已注册
+grep -in "<拼音>" wiki/scripts/export-history-data.ts
+# 3) 是否已导出
+ls wiki/06_Exports/json/ | grep -i "<拼音>"
+# 4) 实体是否已存在（避免造重复人物/地点页）
+ls wiki/wiki/entities/{people,places,factions}/ | grep "<人名或地名>"
 ```
 
 - 已在系统 → 转为"已有故事的处理"：核对用户意图是修订（改内容）、回填
   （补真实口述）、还是误触发（报告现状即结束），**绝不新建第二套文件**
 - 同名不同故事（如多个"望梅止渴"变体）→ 先向用户确认是否同一故事
+- **实体页去重要看近似名**：仓库里已存在 `洛阳.md` 与 `洛阳-东汉.md` 这类历史遗留
+  重复页。新故事优先复用能对上时代的页；确需新建时才建，并在 `related` 里
+  指向既有页，避免第三份同地异名页
+
+**检索作业规程（历史学家角色，四步走完才算考订完成）**：
+
+1. **定时代与主年份**：先确定朝代/年号/公历年。一个故事只取**一个主年份**
+   （取故事核心事件发生年，不是人物生卒年）；跨年的写 `start_year`/`end_year`。
+2. **定正史出处**：锁定一手史书（《史记》《汉书》《后汉书》《三国志》
+   《资治通鉴》《世说新语》等）+ **具体篇名**（如《三国志·张郃传》），
+   并在史料提要 raw 里保留**原典引文一到两句**。只有篇名没有引文，等于没考订。
+3. **多源交叉与矛盾处理**：史料之间说法不一致时（如《三国志》与裴注、《资治通鉴》
+   编年差异），主体叙述取正史正文，分歧点写进史料提要的"存疑"段，并把
+   `certainty` 降级（high → medium/low），不得取平均值或编一个"更合理"的版本。
+4. **演义/传说的切分**：民间传说、小说（《三国演义》《东周列国志》等）、成语故事
+   的戏剧化细节**可以进儿童故事增加可读性**，但必须在家长说明
+   `## 正史与文学区分` 里逐条点名"哪些是史书没有的"。典型陷阱：
+   空城计、草船借箭、挥泪斩马谡的动情细节、温酒斩华雄——史书均无对应记载。
+
+**事实校准红线**：
+
+- 不得虚构史料出处或编造篇名、原文
+- 年份/人名/地名拿不准 → `certainty: low` + 写明推定依据，不装确定
+- 禁止 AI 自动判定史实真伪（见 `wiki/purpose.md`），只做"出处归档 + 分歧标注"
+- 需要核实具体原文/年表时，可用联网检索权威源（ctext 中国哲学书电子化计划、
+  维基文库、维基百科年表）交叉，并在史料提要里记下核对来源与版本
+
+**产出** `raw/sources/historical-digests/<前缀>-史料提要.md`，结构固定三段：
+`## 原典引文`（带书名篇名）、`## 史实要点`（3-6 条，含年份/人物/地点/结果）、
+`## 存疑与演义成分`（没有就明写"无"）。
+无用户材料时（故事名触发）：跳过 kids-narration 与 teaching-notes 的 raw，
+但占位口述**页**仍要建（见 Step 3）。
 
 **外部材料落位（材料导入路径）**：
 
@@ -57,16 +127,6 @@ ls wiki/06_Exports/json/ | grep <拼音>                               # 已导�
 | 亲子口述/少儿图书摘录/视频转述 | `raw/sources/kids-narration/<前缀>-小星星讲述.md`（真实内容直接替换占位） | 儿童口述 |
 | 讲述提纲/家长记录 | `raw/sources/teaching-notes/<前缀>-亲子讲述提纲.md` | 正史改写 |
 | 史料文本/学术材料 | `raw/sources/historical-digests/<前缀>-史料提要.md`（agent 再考订补全） | 正史改写 |
-
-**史实底座（历史学家角色，材料不足时补齐或代笔）**：
-
-- 主年份/时代考证 → 正史出处（《史记》《汉书》《后汉书》《三国志》《世说新语》
-  《资治通鉴》等），标注史料边界与 `certainty`
-- 事实校准红线：不得虚构史料出处；年份/人名/地名拿不准就标 `certainty: low`
-  并写明推定依据；禁止 AI 自动判定史实真伪（`wiki/purpose.md`）
-- 产出 `raw/sources/historical-digests/前XXX-故事名-史料提要.md`（含原典引文）
-- 无用户材料时（故事名触发）：跳过 kids-narration 与 teaching-notes 的 raw
-  （但占位口述**页**仍要建，见 Step 3）
 
 ## Step 1 · 编号与命名锁定（开工一次定死，全链路不改口）
 
@@ -104,6 +164,12 @@ source ids  : source_<拼音>_historical_digest / _reading_note / _child_retelli
 ```
 
 - **主年份若时间线里没有行**：加占位行（这本身就是导出硬校验要求的 `Timeline is missing year` 预防）
+- **同年已有别的故事时必须注意**：「事件」列尽量与 event 页标题**逐字一致**。
+  exporter 按 `年份 + 事件列 == event 标题` 定位行；对不上时会退化为按 `story_id` 找，
+  再退化为"该年唯一未点亮行"。三者都失配就报
+  `Timeline year X is ambiguous`——这是保护，不是 bug，去把「事件」列改成和标题一致即可。
+  （历史教训：`绝妙好辞` 与 `杨修绝妙好辞` 措辞不同，曾导致该故事在站点上显示成
+  曹操那句「真正的强大，有时候是藏起来的」）
 
 ## Step 3 · L2 canonical source 页（每份 raw 一页）
 
@@ -194,7 +260,7 @@ source_refs:
   - source_<拼音>_historical_digest      # requiredMapSourceIds 对应项必须在此
 year: <同 event>
 event: event_<拼音>_<年份>_<bce|ce>
-display_type: place_story  # 现行主流；行军/撤退类故事可用 retreat_corridor
+display_type: place_story  # 按 geodata skill「display_type 选择表」取值，别造新词
 certainty: high|medium|low
 geojson_file: ""
 map_bounds: [west, south, east, north]   # 覆盖全部落点+缓冲；缺省会用中国全景
@@ -277,13 +343,52 @@ frontmatter（过 `parentNoteFrontmatterSchema`）：`type: parent_note`、`id: 
 
 仅当 Step 2-6 全部完成且导出成功后：时间线行改 `recorded` + 填 `story_id`。此前保持 `planned`（Recorded Gate，见完成契约）。
 
-## Step 8 · 导出、同步、验收
+## Step 8 · 导出、同步、验收（必须跑完，不许跳）
 
-转 `history-export-verify` skill 执行（命令序列、校验门故障对照、浏览器验收、完成报告格式）。
+转 `history-export-verify` skill 执行完整命令序列。**新增故事的最小必跑集**：
+
+```bash
+cd wiki   && npm run export:history                                   # 硬校验 + 原子发布
+cd ../site && npm run sync:data                                       # 同步到 public/data/generated
+cd ../wiki && npm run verify:story -- story_<NNN>_<拼音> --strict      # Web 数据完整性（本节新增）
+cd ../site && npm test                                                # 回归测试
+```
+
+`verify:story` 是「喂给网站的字段够不够、对不对」的判定器：它检查
+`narration_flow` 行数、`panel` 各列表条数、`scene` 标记/图例/几何、坐标经纬度是否写反、
+`map_bounds` 是否覆盖全部落点、口述状态诚实性，以及**导出产物与 site 同步副本是否一致**。
+报 `✗` 就回去改地图页/事件页，改完重跑 export → sync → verify，**不许带着 ✗ 收工**。
+
+只有全部通过（`RESULT: PASS`）后，才允许执行 Step 7 点亮时间线（顺序反了会导出
+`story_status=planned` 的假上线状态）。
+
+## 回填模式（孩子讲完之后的第四种触发）
+
+触发说法如「孩子讲了街亭，回填」「把谢道韫的口述换成真实录音稿」。
+
+1. 定位占位口述页 `wiki/wiki/sources/<前缀>-小星星讲述.md`
+2. 把正文里「占位状态 / 待回填 / 儿童口述记录位」的句子**整段替换**为真实转写
+   （保留孩子原话语气，可加「（爸爸补充：…）」但不改写孩子的表达）
+3. `content_mode: 儿童口述`、`child_ready: true` 保持；`updated` 改当天
+4. 同步替换 `raw/sources/kids-narration/<前缀>-小星星讲述.md` 里的占位正文
+5. 重跑 Step 8（export → sync → verify:story），此时 `narration_status` 应变
+   `recorded`，`verify:story` 会核对 story 与 timeline-rail 两侧状态是否一致
+6. 时间线已是 `recorded` 则不用再改；`verify:story` 会校验两侧一致
+
+**红线**：不得为了"看起来完成"把占位页改成 recorded 措辞——exporter 靠
+「占位状态/待回填/儿童口述记录位」三个关键词判定，改措辞等于伪造口述状态。
 
 ## 完成报告格式（诚实状态语言）
 
 结束时按完成契约报告，二选一：
 
-- **完成**：列出导出文件、同步文件数、测试结果、浏览器验证证据（截图/描述）
-- **未完成**：明确停留层级——仅时间线占位 / 仅 source ingest / story bundle 草稿未注册 / 已注册导出失败（附报错）/ 已导出未同步
+- **完成**：列出导出文件、同步文件数、`verify:story` 结果、测试结果、浏览器验证证据
+- **未完成**：明确停留层级——仅时间线占位 / 仅 source ingest / story bundle 草稿未注册 / 已注册导出失败（附报错）/ 已导出未同步 / `verify:story` 有 ✗（附具体项）
+
+报告必须包含这三行，缺一视为没做完：
+
+```text
+导出：Exported N history story bundle(s) successfully.
+同步：Synced N history export file(s)
+完整性：verify:story <story_id> → RESULT: PASS
+```

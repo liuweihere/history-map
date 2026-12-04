@@ -24,6 +24,25 @@ description: >-
 | 图例 | map-layer 页 `## 图例` | 非空列表 |
 | 地图注记 | map-layer 页 `## 地图注记` | 可选，格式见下 |
 
+## display_type 选择表（现行取值，别造新词）
+
+`display_type` 是 map-layer frontmatter 的自由字符串（exporter 只校验非空），
+但站点叙事与既有数据已形成约定。**优先复用下表取值**，避免同一意象出现两个名字：
+
+| 故事形态 | display_type | 既有例子 |
+|---|---|---|
+| 单点轶事 / 对话 / 一个人在某地发生的事 | `place_story` | 管宁割席、杨修绝妙好辞、谢道韫咏雪、兰亭雅集 |
+| 双方交谈、口舌交锋 | `dialogue_scene` | 曹操煮酒论英雄 |
+| 行军赶路、找水找粮 | `march_corridor` | 望梅止渴 |
+| 战败撤退、失守退却 | `retreat_corridor` | 项羽乌江自刎、**马谡失街亭** |
+| 一个人长期行走救人的旅程 | `person_journey` | 名医张仲景 |
+| 求法/传教/文化传播 | `cultural_route` | 汉明帝求法 |
+| 一项技艺/器物的诞生 | `invention_origin` | 蔡伦造纸 |
+| 渡江、过河立誓 | `river_crossing` | 祖逖闻鸡起舞 |
+| 水路往返访友 | `waterway_journey` | 王徽之雪夜访戴 |
+
+判断顺序：先问"地图要让孩子看到什么动作"——走、退、渡、访、做、说，再落表。
+
 ## 坐标考证方法（防"地图飞出去"）
 
 1. 优先用今地考证：历史地名 → 今省市县 → 公认坐标。拿不准用城市级而非点级精度，标 `certainty: low` 并写 `modern_location`。
@@ -45,7 +64,7 @@ description: >-
 
 ## 场景几何（route-only，强约束）
 
-**只生成 `route` 类 LineString。不生成 heartland / disturbance Polygon。**
+**只生成 `route` 类 LineString（多段行程可用 MultiLineString）。不生成 heartland / disturbance Polygon。**
 依据：2026-10-07 渲染分工定稿——全部 6 个当时故事的 Polygon 已从 wiki
 剥离（导出审计 6/6 route-only），后续魏晋 12 故事全部 route-only；Polygon
 色块叠加是"套娃色块"问题的根因。大区域底色由常驻 Regions 层
@@ -73,8 +92,10 @@ description: >-
 
 - 顶点 3-6 个，可微弯（模拟路径感）；GeoJSON 坐标顺序 **[lng, lat]**（与 place 页 frontmatter 相反，注意别弄混）
 - 端点应对齐场景标记的落点坐标
+- **多段不相连的行程**才用 `MultiLineString`（如蔡伦造纸：洛阳 ⇄ 桂阳两段，现有 story_001 即此形态）；能连成一条就别拆
 - 单点故事（如管宁割席只有北海一个落点）：用极短线段表达"门口马车经过"意象（参考 story-009：3 顶点 0.06° 线段）
 - 英文 `title` 用于图例/悬停
+- 生成后**用 `npm run verify:story -- <story_id>` 复查**：它会检查几何类型、坐标范围、bounds 覆盖，比肉眼可靠
 
 ## map_bounds
 
@@ -99,9 +120,13 @@ description: >-
 
 ## 质量自查清单（生成后逐项过）
 
-- [ ] 每个场景标记 place_id 在 event.places 且 place 页有合法坐标
-- [ ] lat/lng 没写反（lat 18-54 / lng 73-135）；GeoJSON 坐标 [lng, lat] 顺序正确
-- [ ] 场景几何只有 route LineString，无 Polygon
-- [ ] route 端点 ≈ 场景标记落点；map_bounds 覆盖全部落点
-- [ ] 图例/注记 kind 与现行取值一致
-- [ ] 坐标拿不准处已标 `certainty: low` + 推定说明（不虚构精度）
+最可靠的方式是跑 `cd wiki && npm run verify:story -- <story_id>`，它会机检下列
+大部分项目；下面是它的覆盖范围与仍需人工判断的部分：
+
+- [ ] 每个场景标记 place_id 在 event.places 且 place 页有合法坐标（机检）
+- [ ] lat/lng 没写反（lat 18-54 / lng 73-135）；GeoJSON 坐标 [lng, lat] 顺序正确（机检）
+- [ ] 场景几何只有 route LineString/MultiLineString，无 Polygon（机检）
+- [ ] map_bounds 覆盖全部落点（机检）
+- [ ] 图例/注记 key 与 kind 与现行取值一致（图例机检；注记需人工核对）
+- [ ] route 端点 ≈ 场景标记落点（人工：机检只看范围不看语义）
+- [ ] 坐标拿不准处已标 `certainty: low` + 推定说明（不虚构精度）（人工）

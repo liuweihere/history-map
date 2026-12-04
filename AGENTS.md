@@ -40,9 +40,17 @@ L4 Product Data    wiki/06_Exports/json/（脚本生成，禁止手改）
 
 | Skill | 何时用 |
 |---|---|
-| `history-story-ingest` | 用户要录入/新增/重录一个历史故事时（主编排：材料分类 → 四件套生成 → 注册点亮） |
-| `history-map-geodata` | 生成地图场景数据时（地点坐标、场景标记、场景几何 route-only、map_bounds）——通常由 ingest 流程内部调用 |
-| `history-export-verify` | 导出/同步/验收/排障时（命令序列 + 15 项校验门故障对照表）——ingest 最后一步必转此 skill |
+| `history-story-ingest` | 用户要录入/新增/重录/回填一个历史故事时（主编排：材料分类 → 四件套生成 → 注册点亮） |
+| `history-map-geodata` | 生成地图场景数据时（地点坐标、场景标记、场景几何 route-only、map_bounds、display_type）——通常由 ingest 流程内部调用 |
+| `history-export-verify` | 导出/同步/验收/排障时（命令序列 + 校验门故障对照表 + `verify:story` 完整性验收）——ingest 最后一步必转此 skill |
+
+## 验收工具（2026-12-04 新增）
+
+`cd wiki && npm run verify:story -- <story_id> [--strict]` —— 单故事「Web 数据完整性」
+判定器。exporter 管结构合法性（缺小节/缺字段/缺映射），`verify:story` 管喂给
+网站的字段是否齐全自洽（讲述脉络条数、亲子追问条数、标记与图例、经纬度是否写反、
+bounds 是否覆盖落点、导出产物与 `site/public/data/generated` 是否一致）。
+改完故事数据后重跑 export → sync → verify，`RESULT: PASS` 才算网站数据完整。
 
 ## 编号与命名事实（防过时提示）
 
@@ -53,16 +61,38 @@ L4 Product Data    wiki/06_Exports/json/（脚本生成，禁止手改）
 
 ## 最重要的硬约束（违者导出必挂或渲染必坏）
 
-1. `讲述脉络` 小节：6-8 行，每行「四字标签｜一句话」，**全角 `｜`** 分隔——exporter 用 `extractKeyValueItems` 解析，纯文本必挂。
+1. `讲述脉络` 小节：5-8 行（目标 6-8，既有 story_008 起多为 5 行），每行「四字标签｜一句话」，**全角 `｜`** 分隔——exporter 用 `extractKeyValueItems` 解析，纯文本必挂。
 2. 三张 ID 映射表（`PERSON_FILE_BY_ID` / `FACTION_FILE_BY_ID` / `PLACE_FILE_BY_ID`，在 `wiki/scripts/export-history-data.ts` 顶部）**必须登记新 person/faction/place id**，漏登报错 `No file mapping configured`。
 3. 地点坐标：`lat` 纬度**前**（中国约 18-54）、`lng` 经度**后**（约 73-135），写反地图飞出中国。地点页必带 `lat/lng/map_label`。
-4. 场景几何只生成 `route` LineString（3-6 顶点），**不生成 heartland/disturbance Polygon**（2026-10-07 渲染分工定稿：全部故事 route-only，Polygon 是"套娃色块"根因，大区底色由常驻 Regions 层承担）。
-5. event 主年份必须已存在于时间线表格（导出硬校验 `Timeline is missing year`）。录入前先查占位行复用，勿加重复行。
+4. 场景几何只生成 `route` LineString / MultiLineString（单条 3-6 顶点），**不生成 heartland/disturbance Polygon**（2026-10-07 渲染分工定稿：全部故事 route-only，Polygon 是"套娃色块"根因，大区底色由常驻 Regions 层承担）。
+5. event 主年份必须已存在于时间线表格（导出硬校验 `Timeline is missing year`）。录入前先查占位行复用，勿加重复行。**同年已有别的故事时，时间线「事件」列必须与 event 页标题逐字一致**——否则 exporter 定位行会退化，站点可能显示成同一年另一个故事的「孩子要理解」（2026-12-04 修复的 `绝妙好辞` 串行事故）。
 6. 口述状态诚实：占位口述页含「待回填」字样 → exporter 自动判 `placeholder`；`narration_status=recorded` 需真实转写或人工确认，不得假装。
 7. 完成语言诚实：未完成不得笼统说"已录入"，必须报告停留层级（仅时间线占位 / 仅 source 层 / story bundle 草稿 / 已导出未同步）。
 8. 新故事默认**不带 `map_ref`**（走站点按年份解析快照的降级路径，绕开人工审定流程）。
 9. 时间线点亮（`planned` → `recorded` + 填 story_id）仅限：四件套完成 + 注册完成 + 导出成功之后。
 10. 导出有原子锁 fail-closed：残留 `.export-lock` 不自动删，按锁内 ownerTag 人工核查处置。
+
+## 触发与自动驾驶（agent 必须遵守）
+
+用户说一句「录入 X」或丢一份材料进来，**默认一次跑完整个管线，不中途请求确认**：
+检索考订 → raw 落盘 → source 页 → story bundle 四件套 → 实体 → 注册三处 →
+`export:history` → `sync:data` → `verify:story` → 点亮时间线 → 完成报告。
+
+只有四种情况可以停下来问人：① 查重命中且判不出「修订/回填/误触发」；
+② 同名不同故事；③ 时间线或编号与实况冲突到无法自决；④ 环境阻塞
+（`.export-lock` 残留、权限、tsx/浏览器起不来）。**其余一律按 skill 里的默认值表推进。**
+
+三条交付硬指标，缺一视为没做完：
+
+```text
+导出：Exported N history story bundle(s) successfully.
+同步：Synced N history export file(s)
+完整性：verify:story <story_id> → RESULT: PASS
+```
+
+三条触发路径：**材料导入**（默认正规，外部资料落 `raw/`）、**故事名触发**
+（无材料时 agent 以历史学家角色代笔 L1）、**回填**（孩子讲完后替换占位口述页）。
+三条都走同一条 L1→L4 管线，不许捷径。
 
 ## 用户规则（本仓库常设）
 
