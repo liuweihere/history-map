@@ -1,7 +1,8 @@
 import { createRequire } from "node:module";
-import { access, mkdir, readFile, readdir, unlink, writeFile } from "node:fs/promises";
+import { access, mkdir, mkdtemp, open, readFile, readdir, rename, rm, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildTimelineMilestones } from "./timeline-milestone-parser.mjs";
 
 type FrontmatterValue = string | number | boolean | string[] | undefined;
 
@@ -42,6 +43,18 @@ const PERSON_FILE_BY_ID: Record<string, string> = {
   person_zu_ti: "wiki/entities/people/祖逖.md",
   person_wang_huizhi: "wiki/entities/people/王徽之.md",
   person_yang_xiu: "wiki/entities/people/杨修.md",
+  person_han_he_di: "wiki/entities/people/汉和帝.md",
+  person_zhang_xiu: "wiki/entities/people/张绣.md",
+  person_lv_ma_tong: "wiki/entities/people/吕马童.md",
+  person_cao_e: "wiki/entities/people/曹娥.md",
+  person_ma_su: "wiki/entities/people/马谡.md",
+  person_zhuge_liang: "wiki/entities/people/诸葛亮.md",
+  person_zhang_he: "wiki/entities/people/张郃.md",
+  person_wang_ping: "wiki/entities/people/王平.md",
+  person_si_ma_yi: "wiki/entities/people/司马懿.md",
+  person_si_ma_zhao: "wiki/entities/people/司马昭.md",
+  person_cao_shuang: "wiki/entities/people/曹爽.md",
+  person_cao_mao: "wiki/entities/people/曹髦.md",
 };
 
 const FACTION_FILE_BY_ID: Record<string, string> = {
@@ -68,6 +81,11 @@ const PLACE_FILE_BY_ID: Record<string, string> = {
   place_shanxian: "wiki/entities/places/剡县.md",
   place_lanting: "wiki/entities/places/兰亭.md",
   place_shangyu: "wiki/entities/places/上虞.md",
+  place_jieting: "wiki/entities/places/街亭.md",
+  place_qishan: "wiki/entities/places/祁山.md",
+  place_hanzhong: "wiki/entities/places/汉中.md",
+  place_wu_zhang_yuan: "wiki/entities/places/五丈原.md",
+  place_xie_gu: "wiki/entities/places/斜谷.md",
 };
 
 const STORY_CONFIGS: StoryCompileConfig[] = [
@@ -356,6 +374,70 @@ const STORY_CONFIGS: StoryCompileConfig[] = [
     outputEventFile: "event_wang_xizhi_lan_ting_ya_ji_353_ce.json",
     outputStoryFile: "story-016-wang-xizhi-lan-ting-ya-ji.json",
   },
+  {
+    storyId: "story_017_ma_su_shi_jieting",
+    eventFile: "wiki/entities/events/228-马谡失街亭.md",
+    childStoryFile: "wiki/synthesis/child-stories/228-马谡失街亭-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/228-马谡失街亭-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/228-马谡失街亭-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/228-马谡失街亭-史料提要.md",
+      "wiki/sources/228-马谡失街亭-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_ma_su_shi_jieting_historical_digest",
+    ],
+    outputEventFile: "event_ma_su_shi_jieting_228_ce.json",
+    outputStoryFile: "story-017-ma-su-shi-jieting.json",
+  },
+  {
+    storyId: "story_018_wu_zhang_yuan",
+    eventFile: "wiki/entities/events/234-五丈原.md",
+    childStoryFile: "wiki/synthesis/child-stories/234-五丈原-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/234-五丈原-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/234-五丈原-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/234-五丈原-史料提要.md",
+      "wiki/sources/234-五丈原-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_wu_zhang_yuan_historical_digest",
+    ],
+    outputEventFile: "event_wu_zhang_yuan_234_ce.json",
+    outputStoryFile: "story-018-wu-zhang-yuan.json",
+  },
+  {
+    storyId: "story_019_si_ma_yi_zhuang_bing",
+    eventFile: "wiki/entities/events/248-司马懿装病.md",
+    childStoryFile: "wiki/synthesis/child-stories/248-司马懿装病-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/248-司马懿装病-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/248-司马懿装病-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/248-司马懿装病-史料提要.md",
+      "wiki/sources/248-司马懿装病-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_si_ma_yi_zhuang_bing_historical_digest",
+    ],
+    outputEventFile: "event_si_ma_yi_zhuang_bing_248_ce.json",
+    outputStoryFile: "story-019-si-ma-yi-zhuang-bing.json",
+  },
+  {
+    storyId: "story_020_si_ma_zhao_de_ye_xin",
+    eventFile: "wiki/entities/events/260-司马昭的野心.md",
+    childStoryFile: "wiki/synthesis/child-stories/260-司马昭的野心-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/260-司马昭的野心-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/260-司马昭的野心-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/260-司马昭的野心-史料提要.md",
+      "wiki/sources/260-司马昭的野心-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_si_ma_zhao_de_ye_xin_historical_digest",
+    ],
+    outputEventFile: "event_si_ma_zhao_de_ye_xin_260_ce.json",
+    outputStoryFile: "story-020-si-ma-zhao-de-ye-xin.json",
+  },
 ];
 
 const require = createRequire(import.meta.url);
@@ -442,6 +524,23 @@ const parentNoteFrontmatterSchema = z.object({
   event: z.string().min(1),
 });
 
+// Phase 2 · 故事地图参考审定绑定（PLAN V3 §2/§3/§7 夜间变体）。
+// map_ref 由 wiki 在地图计划 frontmatter 以扁平 map_ref_* 键维护（现有
+// frontmatter 解析器为扁平结构），导出时组装为嵌套 map_ref 对象透传至
+// story JSON。status="proposed" = 候选待人工审定（不作正式地图激活，手绘
+// 回退）；status="approved" = 人工批准（须非空理由 + 可校验版本），批准后
+// 无需改码激活。候选不含 AI 审定理由；rationale 由人工填写。
+const mapRefOutputSchema = z.object({
+  snapshot_id: z.string().min(1),
+  rationale: z.string(),
+  status: z.enum(["proposed", "approved"]),
+  data_version: z.object({
+    index_sha256: z.string().optional(),
+    snapshot_sha256: z.string().optional(),
+    adapter_version: z.string().optional(),
+  }).optional(),
+}).optional();
+
 const mapLayerFrontmatterSchema = z.object({
   type: z.literal("map_layer"),
   id: z.string().min(1),
@@ -461,6 +560,12 @@ const mapLayerFrontmatterSchema = z.object({
   ),
   related_factions: stringArraySchema,
   related_places: stringArraySchema,
+  map_ref_snapshot_id: z.string().optional(),
+  map_ref_rationale: z.string().optional(),
+  map_ref_status: z.enum(["proposed", "approved"]).optional(),
+  map_ref_index_sha256: z.string().optional(),
+  map_ref_snapshot_sha256: z.string().optional(),
+  map_ref_adapter_version: z.string().optional(),
 });
 
 const factionFrontmatterSchema = z.object({
@@ -512,6 +617,10 @@ const sourceFrontmatterSchema = z.object({
 const storyBundleSchema = z.object({
   story_id: z.string().min(1),
   review_status: z.string().min(1),
+  // narration_status：真实口述状态，从「小星星讲述」source 正文编译。
+  // recorded = 已有真实转写；placeholder = 占位待回填；unknown = 无法判定。
+  // 与 timeline 的 story_status（recorded/planned=是否有故事包/可打开）分离。
+  narration_status: z.enum(["recorded", "placeholder", "unknown"]).default("unknown"),
   timeline: z.object({
     year: z.number().int(),
     label: z.string().min(1),
@@ -619,12 +728,18 @@ const storyBundleSchema = z.object({
     id: z.string().min(1),
     display_type: z.string().min(1),
     certainty: z.enum(["high", "medium", "low"]),
+    map_ref: mapRefOutputSchema,
   }),
 });
 
 const timelineRailSchema = z.object({
   milestones: z.array(
     z.object({
+      // 持久身份：在课程源维护，修改标题/年份/重排不改变身份。
+      // 禁止凭年份标题派生（旧 ms-{year}-{label} 方案已废弃）。
+      milestone_id: z.string().min(1),
+      // render_key：唯一渲染键（React key），等于 milestone_id（全部唯一）。
+      render_key: z.string().min(1),
       year: z.number().int(),
       period: z.string().min(1),
       label: z.string().min(1),
@@ -632,7 +747,11 @@ const timelineRailSchema = z.object({
       lesson: z.string().min(1),
       story_id: z.string().nullable(),
       story_status: z.enum(["recorded", "planned"]),
+      narration_status: z.enum(["recorded", "placeholder", "unknown"]).default("unknown"),
       region_id: z.string().nullable().default(null),
+      duplicate: z.boolean().default(false),
+      duplicate_index: z.number().int().min(0).default(0),
+      duplicate_count: z.number().int().min(1).default(1),
     }),
   ).min(1),
 });
@@ -983,8 +1102,8 @@ function parseMarkdownTable(markdownBody: string): Array<Record<string, string>>
   });
 }
 
-async function readMarkdownPage(pagePath: string) {
-  const absolutePath = path.join(ROOT, pagePath);
+async function readMarkdownPage(pagePath: string, rootDir: string = ROOT) {
+  const absolutePath = path.join(rootDir, pagePath);
   const content = await readFile(absolutePath, "utf8");
   const { frontmatter, body } = parseFrontmatter(content);
   return { absolutePath, frontmatter, body, sections: parseMarkdownSections(body) };
@@ -1023,14 +1142,19 @@ async function assertFileExists(label: string, filePath: string) {
   }
 }
 
-async function readEntityPages(ids: string[], fileMap: Record<string, string>, label: string) {
+async function readEntityPages(
+  ids: string[],
+  fileMap: Record<string, string>,
+  label: string,
+  rootDir: string = ROOT,
+) {
   return Promise.all(
     ids.map(async (id) => {
       const fileName = fileMap[id];
       if (!fileName) {
         throw new Error(`No file mapping configured for ${label} ${id}.`);
       }
-      return readMarkdownPage(fileName);
+      return readMarkdownPage(fileName, rootDir);
     }),
   );
 }
@@ -1039,14 +1163,15 @@ async function compileStory(
   config: StoryCompileConfig,
   timelineRows: Array<Record<string, string>>,
   outputDir: string,
+  rootDir: string = ROOT,
 ) {
   const [eventPage, childStoryPage, parentNotePage, mapLayerPage, ...sourcePageDocs] =
     await Promise.all([
-      readMarkdownPage(config.eventFile),
-      readMarkdownPage(config.childStoryFile),
-      readMarkdownPage(config.parentNoteFile),
-      readMarkdownPage(config.mapLayerFile),
-      ...config.sourcePageFiles.map((file) => readMarkdownPage(file)),
+      readMarkdownPage(config.eventFile, rootDir),
+      readMarkdownPage(config.childStoryFile, rootDir),
+      readMarkdownPage(config.parentNoteFile, rootDir),
+      readMarkdownPage(config.mapLayerFile, rootDir),
+      ...config.sourcePageFiles.map((file) => readMarkdownPage(file, rootDir)),
     ]);
 
   const event = eventFrontmatterSchema.parse(eventPage.frontmatter);
@@ -1057,6 +1182,18 @@ async function compileStory(
     sourcePageDocs.map((page) => sourceFrontmatterSchema.parse(page.frontmatter)),
     (item) => item.id,
   );
+
+  // 真实口述状态：从「小星星讲述」source 页正文编译。
+  // 找到 content_mode=儿童口述 的 source 页，检测占位标记。
+  // 缺乏证据不得标记 recorded——只返回 placeholder 或 unknown，
+  // recorded 需人工或 source 显式正面标记，本轮不自动推断。
+  const narrationSourcePage = sourcePageDocs.find((page) => {
+    const fm = sourceFrontmatterSchema.parse(page.frontmatter);
+    return fm.content_mode === "儿童口述";
+  });
+  const narrationStatus: "placeholder" | "unknown" = narrationSourcePage
+    ? detectNarrationStatus(narrationSourcePage.body)
+    : "unknown";
 
   const sourcePageIds = sourcePages.map((page) => page.id);
   const sourcePageIdSet = new Set(sourcePageIds);
@@ -1119,7 +1256,7 @@ async function compileStory(
   }
 
   for (const rawSourceFile of rawSourceFiles) {
-    await assertFileExists("raw source", path.join(ROOT, "raw/sources", rawSourceFile));
+    await assertFileExists("raw source", path.join(rootDir, "raw/sources", rawSourceFile));
   }
 
   const historyMeaningSection = eventPage.sections.get("历史意义") ?? "";
@@ -1183,20 +1320,42 @@ async function compileStory(
     }
   }
 
+  // 时间线行匹配优先级（同年多故事时必须精确，否则会静默取到别人的行）：
+  // 1) 年份 + 「事件」列与 event 标题一致（常规路径）
+  // 2) story_id 列命中（时间线用短名，如「绝妙好辞」vs「杨修绝妙好辞」；
+  //    点亮后 story_id 是权威指针）
+  // 3) 年份 + 该行 story_id 为空（新故事首次导出时，占位行还没点亮 → 就是它）
+  // 4) 该年只有一行 → 直接用
+  // 5) 其余情况视为数据歧义，报错停下，绝不猜
+  const rowMatchesYear = (row: Record<string, string>) => row["年份"] === String(event.year);
+  const rowStoryId = (row: Record<string, string>) => stripWikiMarkup(row["story_id"]?.trim() || "");
   const timelineRow =
     timelineRows.find(
       (row) =>
-        row["年份"] === String(event.year) &&
+        rowMatchesYear(row) &&
         stripWikiMarkup(row["事件"]?.trim() || "") === event.title,
-    ) ?? timelineRows.find((row) => row["年份"] === String(event.year));
+    ) ??
+    timelineRows.find((row) => rowStoryId(row) === config.storyId) ??
+    (() => {
+      const yearRows = timelineRows.filter(rowMatchesYear);
+      const unlit = yearRows.filter((row) => rowStoryId(row) === "");
+      if (unlit.length === 1) return unlit[0];
+      if (yearRows.length === 1) return yearRows[0];
+      throw new Error(
+        `Timeline year ${event.year} is ambiguous: ${yearRows.length} rows, ` +
+          `${unlit.length} of them without story_id, and none matches event title ` +
+          `"${event.title}" or story_id "${config.storyId}". ` +
+          `Set the timeline 事件 column to match the event title, or fill the planned row's story_id.`,
+      );
+    })();
   if (!timelineRow) {
     throw new Error(`Timeline is missing year ${event.year}.`);
   }
 
   const [personPages, factionPages, placePages] = await Promise.all([
-    readEntityPages(event.people, PERSON_FILE_BY_ID, "person"),
-    readEntityPages(event.factions, FACTION_FILE_BY_ID, "faction"),
-    readEntityPages(event.places, PLACE_FILE_BY_ID, "place"),
+    readEntityPages(event.people, PERSON_FILE_BY_ID, "person", rootDir),
+    readEntityPages(event.factions, FACTION_FILE_BY_ID, "faction", rootDir),
+    readEntityPages(event.places, PLACE_FILE_BY_ID, "place", rootDir),
   ]);
 
   const people = stableOrder(
@@ -1241,6 +1400,7 @@ async function compileStory(
   const storyJson = storyBundleSchema.parse({
     story_id: config.storyId,
     review_status: event.review_status,
+    narration_status: narrationStatus,
     timeline: {
       year: event.year,
       label: event.title,
@@ -1313,6 +1473,18 @@ async function compileStory(
       id: mapLayer.id,
       display_type: mapLayer.display_type,
       certainty: mapLayer.certainty,
+      map_ref: mapLayer.map_ref_snapshot_id
+        ? {
+            snapshot_id: mapLayer.map_ref_snapshot_id,
+            rationale: mapLayer.map_ref_rationale ?? "",
+            status: mapLayer.map_ref_status,
+            data_version: {
+              index_sha256: mapLayer.map_ref_index_sha256,
+              snapshot_sha256: mapLayer.map_ref_snapshot_sha256,
+              adapter_version: mapLayer.map_ref_adapter_version,
+            },
+          }
+        : undefined,
     },
   });
 
@@ -1326,50 +1498,321 @@ async function compileStory(
     `${JSON.stringify(storyJson, null, 2)}\n`,
     "utf8",
   );
+
+  return narrationStatus;
 }
 
-async function clearGeneratedStoryExports(outputDir: string) {
-  await mkdir(outputDir, { recursive: true });
-  const fileNames = await readdir(outputDir);
+// 发布阶段使用的 fs 操作集合。默认指向 node:fs/promises；测试可通过
+// runExport({ fsOps }) 注入受控失败，精确复现发布阶段某一文件操作出错时的
+// 数据保全行为。注入仅作用于发布阶段（备份/搬运/回滚/锁），编译/读取阶段
+// 始终使用真实 fs，避免测试意外改变编译语义。
+type PublishFs = {
+  mkdir: typeof mkdir;
+  mkdtemp: typeof mkdtemp;
+  readdir: typeof readdir;
+  rename: typeof rename;
+  unlink: typeof unlink;
+  rm: typeof rm;
+  writeFile: typeof writeFile;
+  readFile: typeof readFile;
+  open: typeof open;
+};
 
-  await Promise.all(
-    fileNames
-      .filter(
-        (fileName) =>
-          fileName.startsWith("event_") ||
-          fileName.startsWith("story-") ||
-          fileName === "timeline-rail.json",
-      )
-      .map((fileName) => unlink(path.join(outputDir, fileName))),
+const DEFAULT_PUBLISH_FS: PublishFs = {
+  mkdir,
+  mkdtemp,
+  readdir,
+  rename,
+  unlink,
+  rm,
+  writeFile,
+  readFile,
+  open,
+};
+
+// 判定输出目录中属于「生成物」的文件名：发布阶段只移动/清理这些文件，
+// 所有未知非生成文件（README、手写 JSON 等）一律原位保留，不被搬运、
+// 不被覆盖、不被删除。
+function isGeneratedExportName(fileName: string): boolean {
+  return (
+    fileName.startsWith("event_") ||
+    fileName.startsWith("story-") ||
+    fileName === "timeline-rail.json"
   );
+}
+
+// 发布阶段发布失败且回滚未能完整恢复旧产物时抛出。backupDir 被保留不删除，
+// 操作者可据此人工恢复。runExport 据此类型保留并发锁（fail-closed）。
+class ExportRollbackIncompleteError extends Error {
+  readonly backupDir: string;
+  readonly cause: unknown;
+  constructor(backupDir: string, cause: unknown) {
+    super(
+      `导出发布失败且回滚未能完整恢复旧产物。可恢复备份保留于：${backupDir}\n` +
+        `请检查输出目录是否完整，不完整则从上述备份恢复旧生成物，` +
+        `确认无误后删除同级 .export-lock 与残留暂存/备份目录再重跑。\n` +
+        `原始失败原因：${cause instanceof Error ? cause.message : String(cause)}`,
+    );
+    this.name = "ExportRollbackIncompleteError";
+    this.backupDir = backupDir;
+    this.cause = cause;
+  }
+}
+
+// acquireExportLock：原子排他创建（open 'wx' = O_CREAT|O_EXCL）守卫同目标并发导出。
+// 创建成功即获得所有权；锁已存在 → fail-closed（抛错），绝不删除/覆盖他人锁。
+// 写入 ownerTag（pid + 时间 + stagingDir）便于 releaseExportLock 核验归属。
+//
+// 历史的 readFile(check)→writeFile(act) 是非原子 check-then-write，存在 TOCTOU
+// 窗口：两个并发导出可同时读到 ENOENT 后各自建锁，双双获得所有权，互斥被击穿。
+// 改用单次 open('wx') 原子排他创建：由内核保证「创建即唯一拥有」，EEXIST 即失败。
+//
+// open('wx') 成功后若 handle.writeFile 或 handle.close 抛错，错误在 lockHeld = true
+// 之前传播到 runExport → finally 不释放锁 → 空锁/半成品锁残留，所有后续导出永久
+// fail-closed。修复：acquireExportLock 在 open 成功后若 write/close 失败，先尝试
+// 清理自有残留（cleanupLockResidue 验证内容为空或匹配 ownerTag 才 unlink），使后续
+// 导出可恢复正常重试；所有权不明确时保留锁并抛诊断错误（fail-closed）。
+//
+// EEXIST→ENOENT 窗口（锁在 EEXIST 与读取间被释放）用有界重试收敛，杜绝无界递归。
+
+// EEXIST→ENOENT 重试上限：该窗口极小（EEXIST 后到 readFile 之间的微秒级间隙），
+// 正常情况下 0~1 次即可收敛。3 次上限覆盖极端抖动，超出则 fail-closed。
+const MAX_EEXIST_ENOENT_RETRIES = 3;
+
+async function acquireExportLock(
+  fs: PublishFs,
+  lockPath: string,
+  ownerTag: string,
+  _eexistRetry = 0,
+) {
+  let handle;
+  try {
+    // 原子排他创建：文件不存在则创建并独占；已存在则抛 EEXIST（不覆盖他人锁）。
+    handle = await fs.open(lockPath, "wx");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "EEXIST") {
+      // 锁已存在 → fail-closed。读取现有 ownerTag 用于诊断，绝不删除/覆盖。
+      // 极小窗口：EEXIST 后读取时锁已被他人释放（ENOENT）→ 有界重试原子创建。
+      let existing: string | null = null;
+      try {
+        existing = await fs.readFile(lockPath, "utf8");
+      } catch (readError) {
+        if ((readError as NodeJS.ErrnoException).code !== "ENOENT") throw readError;
+        // 锁在 EEXIST 与读取之间被释放 → 重试原子创建（有界，杜绝无界递归）。
+        if (_eexistRetry >= MAX_EEXIST_ENOENT_RETRIES) {
+          throw new Error(
+            `导出锁创建反复 EEXIST→ENOENT（已重试 ${_eexistRetry} 次），` +
+            `疑似竞争抖动：${lockPath}\n` +
+            `请稍后重试；若持续失败请手动核查锁文件状态。`,
+          );
+        }
+        return acquireExportLock(fs, lockPath, ownerTag, _eexistRetry + 1);
+      }
+      throw new Error(
+        `导出锁已存在，同目标并发导出被拒绝（fail-closed）：${lockPath}\n` +
+        `锁内容：\n${existing}\n` +
+        `若为残留锁（进程意外退出），请先核查输出目录与同级 export-backup-* ` +
+        `备份完整性，确认无误后手动删除该锁再重跑。本实现不会自动清除他人/残留锁。`,
+      );
+    }
+    throw error;
+  }
+
+  // open('wx') 成功 — 我们创建了文件。写入 ownerTag。
+  // 分别捕获 write/close 错误，避免 finally 中 close 抛错覆盖 write 的根因错误。
+  let writeError: unknown = null;
+  try {
+    await handle.writeFile(ownerTag, "utf8");
+  } catch (error) {
+    writeError = error;
+  }
+
+  let closeError: unknown = null;
+  try {
+    await handle.close();
+  } catch (error) {
+    closeError = error;
+  }
+
+  if (writeError !== null || closeError !== null) {
+    // 清理自有残留：我们用 open('wx') 创建了文件，但 write/close 失败后
+    // runExport 的 lockHeld 未设 → finally 不释放锁 → 残留永久阻塞后续导出。
+    // cleanupLockResidue 验证内容为空或匹配 ownerTag 才 unlink（安全约束：
+    // 所有权不明确时不删除可能是他人锁的文件）。
+    const cleaned = await cleanupLockResidue(fs, lockPath, ownerTag);
+    const cause = (writeError ?? closeError) as Error;
+    const causeMsg = cause instanceof Error ? cause.message : String(cause);
+    if (cleaned) {
+      throw new Error(
+        `导出锁写入/关闭失败，残留锁已自动清理（后续导出可正常重试）：${causeMsg}\n` +
+        `锁路径：${lockPath}`,
+      );
+    } else {
+      throw new Error(
+        `导出锁写入/关闭失败，残留锁未能自动清理（所有权不明确或读取失败）：${causeMsg}\n` +
+        `锁路径：${lockPath}\n` +
+        `请手动核查锁文件内容：若为本进程残留（空或本进程 ownerTag）可安全删除后重跑；` +
+        `若为他人锁请勿删除。`,
+      );
+    }
+  }
+}
+
+// cleanupLockResidue：open('wx') 成功后 write/close 失败时清理自有残留锁。
+// 返回 true 表示残留已清除（或本就不存在）；false 表示无法安全清除（保留为 fail-closed）。
+//
+// 安全约束：仅当锁内容可验证为本进程所有时才 unlink：
+//   - content === ownerTag → write 成功但 close 失败 → 确为本进程锁
+//   - content === "" → write 失败前未写入任何数据 → 确为本进程空残留
+//   - 其他 → 所有权不明确（可能手动删除+他人重建竞争）→ 不 unlink，fail-closed
+//
+// 注意：releaseExportLock 的 read→unlink 同样不是对手动删除活锁原子的。
+// 若用户手动删除活锁、另一进程在读取与 unlink 之间重建锁，releaseExportLock
+// 可能读到新 owner 的内容。本实现通过 ownerTag 精确匹配缓解（仅删除内容完全
+// 匹配本进程 ownerTag 的锁），但不能声称对他人锁的原子解除。常规路径（持有者
+// 正常释放）和错误路径（write/close 失败清理）均明确可诊断。
+async function cleanupLockResidue(
+  fs: PublishFs,
+  lockPath: string,
+  ownerTag: string,
+): Promise<boolean> {
+  let content: string | null = null;
+  try {
+    content = await fs.readFile(lockPath, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return true; // 已不存在
+    // 无法读取 → 无法验证所有权 → 保留为 fail-closed。
+    return false;
+  }
+  if (content === ownerTag || content === "") {
+    try {
+      await fs.unlink(lockPath);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return true;
+      return false; // unlink 失败 → 保留为 fail-closed。
+    }
+    return true;
+  }
+  // 内容不匹配本进程 ownerTag 且非空 → 所有权不明确 → 不 unlink，fail-closed。
+  return false;
+}
+
+// releaseExportLock：仅当锁内容仍是本进程 ownerTag 才删除，绝不误删他人锁。
+async function releaseExportLock(fs: PublishFs, lockPath: string, ownerTag: string) {
+  let current: string | null = null;
+  try {
+    current = await fs.readFile(lockPath, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    return; // 锁已不存在，无需释放。
+  }
+  if (current !== ownerTag) {
+    // 锁不属于本进程（他人持有或被替换）——不删除。
+    return;
+  }
+  await fs.unlink(lockPath);
+}
+
+// publishOutputs：串行发布，备份优先，失败即精确回滚。
+//
+// 步骤：
+//   1. mkdir outputDir（如不存在），readdir 取旧生成物名单；
+//   2. 串行 rename 每个旧生成物 outputDir→backupDir，记录 movedToBackup
+//      （任一失败→回滚）；
+//   3. 串行 rename 暂存产物 stagingDir→outputDir，记录 publishedFromStaging
+//      （任一失败→回滚）；
+//   4. 回滚（精确）：
+//        a. 先把 publishedFromStaging 中已落入 outputDir 的新产物移回 staging
+//           （或 rm），腾出槽位——这些名字可能与旧产物同名，必须先清；
+//        b. 再把 movedToBackup 中的旧产物从 backupDir 搬回 outputDir；
+//        c. movedToBackup 之外、仍在 outputDir 的旧产物从未被移动，保持不动。
+//      回滚完整→删除 backupDir 后重抛原始失败；回滚不完整（任何 backup 文件
+//      无法搬回）→保留 backupDir 并抛 ExportRollbackIncompleteError。
+// 非生成物全程不动（既不搬入 backup，也不清理）。
+async function publishOutputs(
+  fs: PublishFs,
+  outputDir: string,
+  stagingDir: string,
+  backupDir: string,
+) {
+  await fs.mkdir(outputDir, { recursive: true });
+  const existing = await fs.readdir(outputDir);
+  const oldGenerated = existing.filter((fileName) => isGeneratedExportName(fileName));
+
+  const movedToBackup: string[] = [];
+  const publishedFromStaging: string[] = [];
+
+  try {
+    // 1. 旧生成物 → 备份（串行）。
+    for (const name of oldGenerated) {
+      await fs.rename(path.join(outputDir, name), path.join(backupDir, name));
+      movedToBackup.push(name);
+    }
+    // 2. 暂存产物 → 输出（串行）。
+    const staged = await fs.readdir(stagingDir);
+    for (const name of staged) {
+      await fs.rename(path.join(stagingDir, name), path.join(outputDir, name));
+      publishedFromStaging.push(name);
+    }
+  } catch (publishError) {
+    // 回滚 a：清理 outputDir 中已落入的新产物（搬回 staging 或 rm）。
+    for (const name of publishedFromStaging) {
+      const p = path.join(outputDir, name);
+      try {
+        await fs.rename(p, path.join(stagingDir, name));
+      } catch {
+        try {
+          await fs.rm(p, { force: true });
+        } catch {
+          // 尽力而为；若清理失败，下方 backup 恢复同名文件会因目标存在而失败，
+          // 落入不完整回滚（保留备份），仍可人工恢复。
+        }
+      }
+    }
+    // 回滚 b：把已移入备份的旧产物搬回 outputDir。
+    let rollbackFailed = false;
+    for (const name of movedToBackup) {
+      try {
+        await fs.rename(path.join(backupDir, name), path.join(outputDir, name));
+      } catch {
+        rollbackFailed = true;
+        // 继续尝试其余文件，最大化恢复；备份目录保留供人工恢复。
+      }
+    }
+    if (rollbackFailed) {
+      throw new ExportRollbackIncompleteError(backupDir, publishError);
+    }
+    // 回滚完整：删除 backupDir（旧产物已恢复原位），重抛原始发布失败。
+    try {
+      await fs.rm(backupDir, { recursive: true, force: true });
+    } catch {
+      // backupDir 删除失败不影响输出一致性；残留空目录无害，忽略。
+    }
+    throw publishError;
+  }
+}
+
+// detectNarrationStatus：从「小星星讲述」source 正文编译真实口述状态。
+function detectNarrationStatus(sourceBody: string): "placeholder" | "unknown" {
+  if (
+    sourceBody.includes("占位状态") ||
+    sourceBody.includes("待回填") ||
+    sourceBody.includes("儿童口述记录位")
+  ) {
+    return "placeholder";
+  }
+  return "unknown";
 }
 
 async function exportTimelineRail(
   timelineRows: Array<Record<string, string>>,
+  narrationByStoryId: Map<string, "placeholder" | "unknown">,
   outputDir: string,
 ) {
-  const milestones = timelineRows.map((row) => {
-    const year = Number(row["年份"]);
-    if (!Number.isInteger(year)) {
-      throw new Error(`Invalid timeline year: ${row["年份"]}`);
-    }
-
-    const storyId = row["story_id"]?.trim() || null;
-    const storyStatusRaw = row["故事状态"]?.trim() || (storyId ? "recorded" : "planned");
-    // region_id 为可选列：表格暂不加列时字段缺省 null，站点种子表兜底（plan.md）
-    const regionId = row["region_id"]?.trim() || null;
-
-    return {
-      year,
-      period: stripWikiMarkup(row["时代"]?.trim() || "历史时间轴"),
-      label: stripWikiMarkup(row["事件"]?.trim() || "未命名节点"),
-      note: stripWikiMarkup(row["时间轴提示"]?.trim() || row["地图变化"]?.trim() || "历史节点"),
-      lesson: stripWikiMarkup(row["孩子要理解"]?.trim() || row["结果"]?.trim() || "理解这个历史节点的位置"),
-      story_id: storyId,
-      story_status: storyStatusRaw,
-      region_id: regionId,
-    };
-  });
+  // 使用生产解析函数（timeline-milestone-parser.mjs）：
+  // - milestone_id 从课程源 milestone_id 列读取（持久，非年份标题派生）
+  // - 缺失/重复 milestone_id 报错（清楚列出冲突行）
+  const milestones = buildTimelineMilestones(timelineRows, narrationByStoryId);
 
   const timelineRail = timelineRailSchema.parse({ milestones });
   await writeFile(
@@ -1379,18 +1822,103 @@ async function exportTimelineRail(
   );
 }
 
-async function main() {
-  const timelinePage = await readMarkdownPage("wiki/synthesis/curriculum/小星星历史时间线.md");
+// 事务式导出：先把全部产物写入暂存目录，校验/编译全部成功后再提交发布。
+//
+// 发布阶段（acquireExportLock ~ releaseExportLock 之间）是数据安全核心：
+//   1. acquireExportLock 守卫同目标并发导出（fail-closed，不抢/不删他人锁）；
+//   2. mkdtemp 同级备份目录；
+//   3. publishOutputs 串行备份旧产物→串行发布暂存产物，任一失败即回滚
+//      （把备份搬回输出）；回滚不完整则保留备份并抛 ExportRollbackIncompleteError；
+//   4. 成功才删除备份目录并释放锁；回滚完整也释放锁（输出已一致，允许重试）；
+//      回滚不完整（备份保留、输出可能不一致）则保留锁，强制人工核查。
+// 任一编译/校验失败发生在发布之前，旧产物原封不动（仅清理暂存目录）。
+//
+// 进程意外退出恢复（不新建文档，仅在此说明）：锁文件残留→下次导出 fail-closed；
+// 备份目录可能残留旧产物。操作者需 (a) 检查 outputDir 完整性，不完整则从同级
+// export-backup-* 恢复旧生成物；(b) 删除残留 export-stage-*/export-backup-*；
+// (c) 确认无误后删除 .export-lock 再重跑。本实现不自动清理他人/残留锁。
+//
+// rootDir/outputDir 可注入供隔离测试；fsOps 可注入发布阶段 fs 操作以精确
+// 复现发布失败（见 site/test/export-publish-failure.test.mjs）。注入仅作用于
+// 发布阶段，编译/读取阶段始终用真实 fs。
+// 注意：acquireExportLock 已改用 open('wx')（O_CREAT|O_EXCL）原子排他创建，
+// 无 TOCTOU 窗口，同目标并发导出由内核保证严格互斥（见并发锁回归测试）。
+async function runExport({
+  rootDir = ROOT,
+  outputDir,
+  fsOps,
+}: { rootDir?: string; outputDir?: string; fsOps?: Partial<PublishFs> } = {}) {
+  const fs: PublishFs = { ...DEFAULT_PUBLISH_FS, ...fsOps };
+  const resolvedOutputDir = outputDir ?? path.join(rootDir, "06_Exports/json");
+  const timelinePage = await readMarkdownPage(
+    "wiki/synthesis/curriculum/小星星历史时间线.md",
+    rootDir,
+  );
   const timelineRows = parseMarkdownTable(timelinePage.body);
-  const outputDir = path.join(ROOT, "06_Exports/json");
-  await clearGeneratedStoryExports(outputDir);
-  await exportTimelineRail(timelineRows, outputDir);
 
-  for (const config of STORY_CONFIGS) {
-    await compileStory(config, timelineRows, outputDir);
+  // 暂存目录与目标输出目录同父级，保证 rename 在同一文件系统（跨平台可靠）。
+  const outputParent = path.dirname(resolvedOutputDir);
+  await mkdir(outputParent, { recursive: true });
+  const stagingDir = await mkdtemp(path.join(outputParent, "export-stage-"));
+  const lockPath = path.join(outputParent, ".export-lock");
+  const ownerTag = `${process.pid}\n${new Date().toISOString()}\n${stagingDir}`;
+
+  let lockHeld = false;
+  let backupPreserved = false;
+
+  try {
+    // 先编译故事包（收集每条的 narration_status），再导出时间线，
+    // 使 timeline-rail 的 narration_status 从真实编译结果派生，
+    // 而非凭 story_id 存在就标 recorded。
+    // 任何 compileStory 抛错或 exportTimelineRail 内 buildTimelineMilestones
+    // 校验失败都会在此抛出，此时尚未进入发布阶段，旧产物不受影响。
+    const narrationByStoryId = new Map<string, "placeholder" | "unknown">();
+    for (const config of STORY_CONFIGS) {
+      const narrationStatus = await compileStory(
+        config,
+        timelineRows,
+        stagingDir,
+        rootDir,
+      );
+      narrationByStoryId.set(config.storyId, narrationStatus);
+    }
+
+    await exportTimelineRail(timelineRows, narrationByStoryId, stagingDir);
+
+    // ===== 发布阶段（受并发锁保护）=====
+    await acquireExportLock(fs, lockPath, ownerTag);
+    lockHeld = true;
+    const backupDir = await fs.mkdtemp(path.join(outputParent, "export-backup-"));
+    await publishOutputs(fs, resolvedOutputDir, stagingDir, backupDir);
+    // 发布成功：删除备份目录。
+    await fs.rm(backupDir, { recursive: true, force: true });
+  } catch (error) {
+    if (error instanceof ExportRollbackIncompleteError) {
+      backupPreserved = true;
+    }
+    throw error;
+  } finally {
+    // 无论成功或失败都移除暂存目录（成功时已搬空，失败时丢弃半成品或回滚迁入物）。
+    // 用真实 rm 而非注入 fs，避免测试注入的失败干扰最终清理。
+    await rm(stagingDir, { recursive: true, force: true });
+    // 输出一致（发布成功，或失败但回滚已完整恢复旧产物）→ 释放锁允许重试；
+    // 备份被保留（输出可能不一致）→ 保留锁，强制人工核查后再清除。
+    if (lockHeld && !backupPreserved) {
+      await releaseExportLock(fs, lockPath, ownerTag);
+    }
   }
 
   console.log(`Exported ${STORY_CONFIGS.length} history story bundle(s) successfully.`);
 }
 
-main().catch((error) => failWithContext("export-history-data", error));
+async function main() {
+  await runExport();
+}
+
+export { runExport, STORY_CONFIGS };
+
+// 仅在直接执行时运行 main()（import 时不自动执行）
+const isMainModule = fileURLToPath(import.meta.url) === path.resolve(process.argv[1] ?? "");
+if (isMainModule) {
+  main().catch((error) => failWithContext("export-history-data", error));
+}

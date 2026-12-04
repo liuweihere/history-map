@@ -1,0 +1,436 @@
+"use client";
+
+import React, { useState } from "react";
+
+import { StoryMindMap } from "./story-mind-map";
+import {
+  formatYear,
+} from "../lib/jiangshan-time";
+import {
+  milestoneSourceKey,
+  milestoneSiteCoordinate,
+  bridgeStoryIds,
+} from "../lib/jiangshan-data.js";
+
+/**
+ * 统一地图舞台右侧「故事与事件」（PLAN.md §7A 契约 1/4/5/7；V3 §2）。
+ *
+ * - 默认收起，入口「故事与事件」；展开后「历史故事 / 历史事件」，默认故事；
+ * - 仅列当前导航朝代；同年多故事按 story_id 独立显示；年份不在任何导航朝代
+ *   或范围外的故事保留在「全部故事目录」入口；
+ * - 历史事件：点击条目只选年并显示简短说明（不移动地图）；仅有可信坐标时显示
+ *   独立「在地图上看地点」按钮；仅 approved 桥接显示「查看故事」；
+ * - 打开故事（activeStory）：正文替换列表，保留讲述流程、亲子问题、经典语句、
+ *   讲述状态、来源与不确定性；仅有可信地点时提供「📍 在地图上看故事地点」。
+ *
+ * @param {boolean} open
+ * @param {function} onToggle
+ * @param {string} tab  "stories" | "events"
+ * @param {function} onTabChange
+ * @param {object|null} dynasty
+ * @param {array} dynastyStories  当前朝代故事 [{event,story}]
+ * @param {array} allStories  全部故事（目录入口）
+ * @param {array} dynastyMilestones
+ * @param {number} selectedYear
+ * @param {object|null} bridge  审定桥接表
+ * @param {function} onSelectStory  (storyId) => void
+ * @param {function} onSelectYear  (year) => void
+ * @param {function|null} onFocusSite  (coord) => void  仅独立定位按钮调用
+ * @param {object|null} bodyRef  正文滚动容器 ref（往返恢复滚动位置）
+ * @param {object|null} activeStory  打开的故事条目
+ * @param {function|null} onExitStory
+ * @param {{tone,text}|null} storyMapStatus  故事参考地图说明
+ * @param {function|null} onLocateStory  有可信地点时的显式定位
+ */
+export function ExplorationDrawer({
+  open,
+  onToggle,
+  tab,
+  onTabChange,
+  dynasty,
+  dynastyStories,
+  allStories = [],
+  dynastyMilestones,
+  selectedYear,
+  bridge,
+  onSelectStory,
+  onSelectYear,
+  onFocusSite,
+  bodyRef = null,
+  activeStory = null,
+  onExitStory = null,
+  storyMapStatus = null,
+  onLocateStory = null,
+}) {
+  const tabs = [
+    { key: "stories", label: "历史故事" },
+    { key: "events", label: "历史事件" },
+  ];
+  const reading = Boolean(activeStory);
+
+  return (
+    <aside className={`exploration-drawer${open ? " is-open" : ""}${reading ? " is-reading" : ""}`} aria-label="故事与事件">
+      <div className="exploration-drawer__head">
+        <button
+          type="button"
+          className="exploration-drawer__toggle"
+          onClick={onToggle}
+          title={open ? "收起「故事与事件」" : "展开「故事与事件」"}
+          aria-label={open ? "收起故事与事件" : "展开故事与事件"}
+          aria-expanded={open}
+        >
+          {open ? "▸" : "◂"}
+        </button>
+        {open && !reading ? (
+          <div className="exploration-drawer__tabs" role="tablist">
+            {tabs.map((t) => (
+              <button
+                key={t.key}
+                type="button"
+                role="tab"
+                aria-selected={tab === t.key}
+                className={`exploration-drawer__tab${tab === t.key ? " is-active" : ""}`}
+                onClick={() => onTabChange(t.key)}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <span className="exploration-drawer__collapsed-label">
+            {reading ? "正在阅读故事" : `故事与事件${dynasty ? ` · ${dynasty.title}` : ""}`}
+          </span>
+        )}
+      </div>
+
+      {open ? (
+        <div className="exploration-drawer__body" ref={bodyRef}>
+          {reading ? (
+            <StoryReader
+              entry={activeStory}
+              onExit={onExitStory}
+              mapStatus={storyMapStatus}
+              onLocate={onLocateStory}
+            />
+          ) : null}
+
+          {!reading && tab === "stories" ? (
+            <StoriesTab
+              dynasty={dynasty}
+              stories={dynastyStories}
+              allStories={allStories}
+              onSelectStory={onSelectStory}
+            />
+          ) : null}
+
+          {!reading && tab === "events" ? (
+            <EventsTab
+              dynasty={dynasty}
+              milestones={dynastyMilestones}
+              selectedYear={selectedYear}
+              bridge={bridge}
+              onSelectYear={onSelectYear}
+              onFocusSite={onFocusSite}
+              onSelectStory={onSelectStory}
+            />
+          ) : null}
+        </div>
+      ) : null}
+    </aside>
+  );
+}
+
+function sortStories(stories) {
+  return [...stories].sort((a, b) => {
+    const ya = a.story.timeline.year;
+    const yb = b.story.timeline.year;
+    if (ya !== yb) return ya - yb;
+    return (a.story.story_id ?? "").localeCompare(b.story.story_id ?? "");
+  });
+}
+
+function StoryButtons({ stories, onSelectStory, className }) {
+  return (
+    <ul className={className}>
+      {sortStories(stories).map(({ story, event }) => (
+        <li key={story.story_id} className="exploration-story-list__item">
+          <button
+            type="button"
+            className="exploration-story-list__btn"
+            data-story-id={story.story_id}
+            onClick={() => onSelectStory(story.story_id)}
+          >
+            <span className="exploration-story-list__year">{formatYear(story.timeline.year)}</span>
+            <span className="exploration-story-list__title">{event.title}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function StoriesTab({ dynasty, stories, allStories, onSelectStory }) {
+  let main;
+  if (!dynasty) {
+    main = <EmptyNote>这个时期还没有对应的导航朝代，可从下方「全部故事目录」打开故事。</EmptyNote>;
+  } else if (!stories || stories.length === 0) {
+    main = <EmptyNote>这个朝代的故事还在准备中。</EmptyNote>;
+  } else {
+    main = <StoryButtons stories={stories} onSelectStory={onSelectStory} className="exploration-story-list" />;
+  }
+  return (
+    <>
+      {main}
+      {allStories && allStories.length > 0 ? (
+        <details className="exploration-story-catalog">
+          <summary>全部故事目录（{allStories.length}）· 含年份不确定或地图范围外的故事</summary>
+          <StoryButtons stories={allStories} onSelectStory={onSelectStory} className="exploration-story-catalog__list" />
+        </details>
+      ) : null}
+    </>
+  );
+}
+
+const NARRATION_LABELS = {
+  recorded: "讲述状态：真实口述已记录",
+  placeholder: "讲述状态：口述占位，等待真实录音",
+  unknown: "讲述状态：尚不确定是否有真实口述",
+};
+
+const CERTAINTY_LABELS = { high: "位置较确定", medium: "位置大致", low: "位置近似", unknown: "位置未知" };
+
+function StoryReader({ entry, onExit, mapStatus, onLocate }) {
+  const { story, event } = entry;
+  const panel = story.panel ?? {};
+  const prompts = panel.parent_prompt?.length ? panel.parent_prompt : (event.questions ?? []);
+  const narration = NARRATION_LABELS[story.narration_status] ?? NARRATION_LABELS.unknown;
+  const bibliography = story.sources?.bibliography ?? event.sources?.bibliography ?? [];
+  const title = story.child_story?.title ?? event.title;
+  const parentResult = event.result ?? null;
+  const parentImportance = story.event?.importance ?? event.importance ?? null;
+  const scene = story.scene ?? {};
+  const legend = Array.isArray(scene.legend) ? scene.legend.filter((l) => l?.label) : [];
+  const annotations = Array.isArray(scene.annotations) ? scene.annotations.filter((a) => a?.label) : [];
+  const hasSceneNotes = Boolean(scene.map_headline || scene.deck || scene.caption || legend.length || annotations.length);
+
+  return (
+    <article className="story-reader" data-story-id={story.story_id} aria-label={`故事：${event.title}`}>
+      <div className="story-reader__actions">
+        <button type="button" className="story-reader__exit" onClick={() => onExit?.()}>
+          ◂ 退出故事，继续探索
+        </button>
+        {onLocate ? (
+          <button
+            type="button"
+            className="story-reader__locate"
+            onClick={() => onLocate()}
+            aria-label="在地图上看故事地点"
+            title="在地图上看故事地点"
+          >
+            📍
+          </button>
+        ) : null}
+      </div>
+
+      <p className="atlas-panel-kicker">
+        {formatYear(story.timeline.year)} · {event.period ?? ""}
+      </p>
+      <h3 className="story-reader__title">{title}</h3>
+      <p className="story-reader__narration" data-narration-status={story.narration_status ?? "unknown"}>
+        {narration}
+      </p>
+      {mapStatus ? <p className="story-reader__map-note">{mapStatus.text}</p> : null}
+
+      {hasSceneNotes ? (
+        <details className="story-reader__scene">
+          <summary>故事地图说明（示意，不随正文移动地图）</summary>
+          {scene.map_headline ? <p className="story-reader__scene-headline">{scene.map_headline}</p> : null}
+          {scene.deck ? <p>{scene.deck}</p> : null}
+          {scene.caption ? <p>{scene.caption}</p> : null}
+          {annotations.length ? (
+            <p>地图上的关键词：{annotations.map((a) => a.label).join("、")}</p>
+          ) : null}
+          {legend.length ? (
+            <ul className="story-reader__legend">
+              {legend.map((item) => <li key={item.label}>{item.label}</li>)}
+            </ul>
+          ) : null}
+        </details>
+      ) : null}
+
+      <section className="story-reader__section">
+        <p className="atlas-panel-kicker">故事脉络 / Story</p>
+        <StoryMindMap story={story} />
+        {panel.child_spotlight ? (
+          <div className="drawer-spotlight">
+            <span>先看地图</span>
+            <strong>{panel.child_spotlight}</strong>
+          </div>
+        ) : null}
+      </section>
+
+      {panel.memory_anchors?.length ? (
+        <section className="story-reader__section">
+          <p className="atlas-panel-kicker">经典语句 / Words To Remember</p>
+          <ul className="classic-list">
+            {panel.memory_anchors.map((anchor) => (
+              <li key={anchor} className="classic-list__item">
+                <span className="classic-list__mark">❖</span>
+                <span>{anchor}</span>
+              </li>
+            ))}
+          </ul>
+          {panel.reading_keys?.length ? (
+            <ul className="classic-keys">
+              {panel.reading_keys.map((signal) => (
+                <li key={signal.label}>
+                  <strong>{signal.label}</strong>
+                  <span>{signal.value}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
+      ) : null}
+
+      {prompts.length || parentResult || parentImportance ? (
+        <section className="story-reader__section">
+          {prompts.length ? (
+            <>
+              <p className="atlas-panel-kicker">亲子提问 / Family Talk</p>
+              <ol className="story-reader__questions">
+                {prompts.map((q) => <li key={q}>{q}</li>)}
+              </ol>
+            </>
+          ) : null}
+          {parentResult || parentImportance ? (
+            <details className="parent-details">
+              <summary>给家长展开 · 历史结果与意义</summary>
+              <div className="parent-details__body">
+                {parentResult ? (
+                  <>
+                    <p className="atlas-panel-kicker">历史结果</p>
+                    <p>{parentResult}</p>
+                  </>
+                ) : null}
+                {parentImportance ? (
+                  <>
+                    <p className="atlas-panel-kicker">为什么重要</p>
+                    <p>{parentImportance}</p>
+                  </>
+                ) : null}
+              </div>
+            </details>
+          ) : null}
+        </section>
+      ) : null}
+
+      <section className="story-reader__section story-reader__meta">
+        {story.places?.length ? (
+          <p>
+            地点：
+            {story.places.map((p) => `${p.name ?? p.map_label}（${CERTAINTY_LABELS[p.certainty] ?? CERTAINTY_LABELS.unknown}）`).join("、")}
+          </p>
+        ) : (
+          <p>地点：暂无可靠地点</p>
+        )}
+        {bibliography.length ? <p>来源 / 署名：{bibliography.join("、")}</p> : null}
+      </section>
+    </article>
+  );
+}
+
+function EventsTab({
+  dynasty,
+  milestones,
+  selectedYear,
+  bridge,
+  onSelectYear,
+  onFocusSite,
+  onSelectStory,
+}) {
+  const [picked, setPicked] = useState(null);
+  if (!dynasty) {
+    return <EmptyNote>这个时期还没有对应的导航朝代事件。</EmptyNote>;
+  }
+  if (!milestones || milestones.length === 0) {
+    return <EmptyNote>这个朝代的事件还在准备中。</EmptyNote>;
+  }
+
+  const sorted = [...milestones].sort((a, b) => {
+    const ya = a.properties?.year ?? 0;
+    const yb = b.properties?.year ?? 0;
+    return ya - yb;
+  });
+
+  return (
+    <ul className="exploration-event-list">
+      {sorted.map((feature, idx) => {
+        const p = feature.properties ?? {};
+        const isCurrent = p.year === selectedYear;
+        const coord = milestoneSiteCoordinate(feature);
+        const sk = milestoneSourceKey(feature);
+        const linked = bridgeStoryIds(bridge, sk);
+        const rowKey = `${sk ?? idx}-${p.year}-${idx}`;
+        return (
+          <li
+            key={rowKey}
+            className={`exploration-event-list__item${isCurrent ? " is-current" : ""}`}
+          >
+            <button
+              type="button"
+              className="exploration-event-list__btn"
+              aria-expanded={picked === rowKey}
+              onClick={() => {
+                // 只选年 + 显示说明；不移动地图（§7A 契约 7）
+                if (typeof p.year === "number") onSelectYear(p.year);
+                setPicked(rowKey);
+              }}
+            >
+              <span className="exploration-event-list__year">{formatYear(p.year)}</span>
+              <span className="exploration-event-list__headline">{p.headline ?? "（无标题）"}</span>
+              <span className="exploration-event-list__hint">
+                {coord ? "有可信坐标" : "无坐标 · 仅显示文字"}
+              </span>
+            </button>
+            {picked === rowKey ? (
+              <div className="exploration-event-detail" role="status">
+                {formatYear(p.year)}年 · {p.headline ?? "（无标题）"}
+                {p.site ? `｜地点：${p.site}` : "｜地点：未记录"}
+              </div>
+            ) : null}
+            {coord || linked.length > 0 ? (
+              <div className="exploration-event-list__links">
+                {coord ? (
+                  <button
+                    type="button"
+                    className="exploration-event-list__locate"
+                    onClick={() => onFocusSite?.(coord)}
+                    aria-label="在地图上看地点"
+                    title="在地图上看地点"
+                  >
+                    📍
+                  </button>
+                ) : null}
+                {linked.map((sid) => (
+                  <button
+                    key={sid}
+                    type="button"
+                    className="exploration-event-list__link"
+                    onClick={() => onSelectStory(sid)}
+                  >
+                    查看故事 ▸
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function EmptyNote({ children }) {
+  return <p className="exploration-empty">{children}</p>;
+}

@@ -1,0 +1,263 @@
+{
+  "story_id": "story_018_wu_zhang_yuan",
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 234,
+    "label": "五丈原",
+    "lesson": "再能干的人也要吃饭睡觉照顾自己，耐心等待有时也是一种本事"
+  },
+  "event": {
+    "id": "event_wu_zhang_yuan_234_ce",
+    "title": "五丈原",
+    "type": "march",
+    "year": 234,
+    "result": "诸葛亮病逝，蜀军退回汉中，第五次北伐无果而终。蜀汉由蒋琬、费祎等人接续执政，大规模北伐暂告一段落。司马懿因坚守保存了魏军主力，也因这场对峙进一步巩固了自己的声望。",
+    "importance": "因为它让孩子看到：认真和负责是了不起的品质，但「什么事都自己扛」也会把人累垮。诸葛亮不是输给司马懿的计谋，而是输给了时间和自己的身体。司马懿的「等」也不是懦弱，而是看清了对手最怕什么。两种做法都值得和孩子讨论。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_wu_zhang_yuan_child_retelling",
+      "source_wu_zhang_yuan_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/234-五丈原-史料提要.md",
+      "kids-narration/234-五丈原-小星星讲述.md"
+    ],
+    "bibliography": [
+      "晋书",
+      "女儿口述",
+      "三国志",
+      "资治通鉴"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_si_ma_yi",
+      "name": "司马懿",
+      "role": "魏国大将"
+    },
+    {
+      "id": "person_zhuge_liang",
+      "name": "诸葛亮",
+      "role": "丞相"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_hanzhong",
+      "name": "汉中",
+      "certainty": "high",
+      "lat": 33.07,
+      "lng": 107.03,
+      "map_label": "汉中"
+    },
+    {
+      "id": "place_wu_zhang_yuan",
+      "name": "五丈原",
+      "certainty": "medium",
+      "lat": 34.25,
+      "lng": 107.65,
+      "map_label": "五丈原"
+    },
+    {
+      "id": "place_xie_gu",
+      "name": "斜谷",
+      "certainty": "low",
+      "lat": 34.15,
+      "lng": 107.72,
+      "map_label": "斜谷"
+    }
+  ],
+  "child_story": {
+    "id": "story_wu_zhang_yuan_age7",
+    "title": "五丈原：星星落在大营里"
+  },
+  "panel": {
+    "child_spotlight": "先找南边的汉中，再沿路线向北穿过斜谷，最后停在渭水南岸的五丈原。",
+    "year_tags": [
+      "建兴十二年",
+      "第五次北伐"
+    ],
+    "map_focus": [
+      "先在南方找到汉中，那是蜀军出发的大本营。",
+      "沿着路线向北，看它怎样穿过秦岭的斜谷。",
+      "在渭水南岸找到五丈原，蜀军就在这里扎营。",
+      "想一想：两军隔河相望，为什么谁都不肯先动手？"
+    ],
+    "reading_keys": [
+      {
+        "label": "出斜谷",
+        "value": "蜀军穿过秦岭，直逼渭水"
+      },
+      {
+        "label": "守不出",
+        "value": "司马懿关起营门，就是不决战"
+      },
+      {
+        "label": "屯田计",
+        "value": "诸葛亮分兵种地，准备长期住下"
+      },
+      {
+        "label": "星落营",
+        "value": "八月，诸葛亮病逝在五丈原军中"
+      }
+    ],
+    "memory_anchors": [
+      "五丈原",
+      "司马懿坚守",
+      "诸葛亮病逝"
+    ],
+    "parent_prompt": [
+      "司马懿为什么怎么也不肯出来打？",
+      "诸葛亮每天连小事都要自己看，这样好不好？为什么？",
+      "司马懿只问吃饭睡觉，怎么就猜出诸葛亮撑不了多久？",
+      "如果你是诸葛亮身边的人，你会怎么劝他休息？"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "北伐开局",
+      "value": "诸葛亮从汉中出斜谷，扎营五丈原"
+    },
+    {
+      "label": "对手登场",
+      "value": "司马懿背靠渭水筑垒，就是不出来打"
+    },
+    {
+      "label": "僵持不下",
+      "value": "蜀军分兵屯田，准备长期住下"
+    },
+    {
+      "label": "使者来访",
+      "value": "司马懿只问饮食起居，看出诸葛亮太累"
+    },
+    {
+      "label": "星落军前",
+      "value": "八月，诸葛亮病逝在五丈原军营"
+    },
+    {
+      "label": "全军退回",
+      "value": "蜀军悄悄撤退，留下最后一段传说"
+    }
+  ],
+  "scene": {
+    "deck": "一条穿过秦岭的北伐路，一片高高的黄土原。地图带孩子从汉中走到五丈原，看两军怎样隔着渭水相望。",
+    "map_headline": "渭水对望 星落五丈原",
+    "map_headline_en": "Across the Wei River, A Star Falls at Wuzhang",
+    "meta_label": "最后一战",
+    "caption": "示意图：五丈原取今陕西岐山县南、渭河南岸一带，斜谷取今眉县斜峪关一带，路线为示意，不表示精确古道。",
+    "overlay_boundary": "sanguo",
+    "bounds": [
+      106.4,
+      32.7,
+      108,
+      34.5
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "秦岭 · 褒斜道",
+        "left": "56%",
+        "top": "44%"
+      },
+      {
+        "kind": "region",
+        "label": "渭水南岸 · 对峙营垒",
+        "left": "62%",
+        "top": "27%"
+      },
+      {
+        "kind": "disturbance",
+        "label": "司马懿坚守不出",
+        "right": "48px",
+        "top": "150px"
+      },
+      {
+        "kind": "disturbance",
+        "label": "蜀军屯田久驻",
+        "left": "42%",
+        "top": "58%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "五丈原 · 对峙与病逝之地"
+      },
+      {
+        "key": "uprising",
+        "label": "斜谷 · 蜀军出山口"
+      },
+      {
+        "key": "uprising",
+        "label": "汉中 · 蜀军大本营"
+      },
+      {
+        "key": "route",
+        "label": "从汉中到五丈原的北伐路"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_wu_zhang_yuan",
+        "subtitle": "对峙与病逝之地",
+        "kind": "capital"
+      },
+      {
+        "place_id": "place_xie_gu",
+        "subtitle": "蜀军出山口",
+        "kind": "uprising"
+      },
+      {
+        "place_id": "place_hanzhong",
+        "subtitle": "蜀军大本营",
+        "kind": "uprising"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Hanzhong to Wuzhang Plains March"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                107.03,
+                33.07
+              ],
+              [
+                106.92,
+                33.62
+              ],
+              [
+                107.32,
+                34.06
+              ],
+              [
+                107.72,
+                34.15
+              ],
+              [
+                107.65,
+                34.25
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_234_ce_wu_zhang_yuan",
+    "display_type": "march_corridor",
+    "certainty": "medium"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "event_si_ma_yi_zhuang_bing_248_ce",
+  "title": "司马懿装病",
+  "year": 248,
+  "period": "三国",
+  "era": "三国篇",
+  "type": "court",
+  "review_status": "draft",
+  "source_refs": [
+    "source_si_ma_yi_zhuang_bing_historical_digest",
+    "source_si_ma_yi_zhuang_bing_child_retelling",
+    "晋书",
+    "三国志",
+    "资治通鉴"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_si_ma_yi_zhuang_bing_child_retelling",
+      "source_si_ma_yi_zhuang_bing_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/248-司马懿装病-史料提要.md",
+      "kids-narration/248-司马懿装病-小星星讲述.md"
+    ],
+    "bibliography": [
+      "晋书",
+      "女儿口述",
+      "三国志",
+      "资治通鉴"
+    ]
+  },
+  "people": [
+    "person_cao_shuang",
+    "person_si_ma_yi"
+  ],
+  "factions": [],
+  "places": [
+    "place_luoyang"
+  ],
+  "result": "曹爽交权后被杀，何晏等人也被清除。司马懿父子掌握魏国军政，为后来司马昭专权、司马炎代魏建晋铺平了道路。",
+  "importance": "它让孩子看到「轻信」的代价：曹爽不是没有机会防备，而是听到一句「不用担心」就真的不担心了。同时也要说清楚：装病骗人不是值得学习的聪明，司马懿的做法是权力斗争里的权谋，不该被当成榜样。故事真正要讨论的是：别人突然示弱时，我们该不该马上相信。",
+  "child_summary": "三国后期，魏国朝廷里，曹爽和司马懿一起管着大事。曹爽把重要位置都换成了自己的人，司马懿就说自己病了，关起门来不见客人。曹爽派李胜去看看。李胜走进房间，看见老将军躺在床上，衣服滑到地上，喝粥时粥顺着嘴角流下来，还把「荆州」听成「并州」。李胜回去说：司马公只剩一口气了，不用担心。曹爽从此不再防备。第二年正月，曹爽陪皇帝出城，司马懿忽然从病床上起来，关闭城门，控制了洛阳。曹爽这才知道上了当，可已经晚了。",
+  "questions": [
+    "曹爽为什么相信李胜带回来的话？",
+    "司马懿装病，是聪明还是骗人？你怎么看？",
+    "如果曹爽多留一个心眼，事情会不一样吗？",
+    "生活里听到「放心吧，没事」的时候，你会不会也先想一想？"
+  ],
+  "map_plan_id": "map_plan_248_ce_si_ma_yi_zhuang_bing",
+  "child_story_id": "story_si_ma_yi_zhuang_bing_age7",
+  "parent_note_id": "note_si_ma_yi_zhuang_bing_248"
+}

@@ -106,3 +106,52 @@ sources: []
 **说明：**
 - 本轮只做时间线骨架占位，全部节点保持 `planned`、无 `story_id`，未新建任何 markdown 文件。
 - 未注册 `STORY_CONFIGS`，待某个故事（如咏雪之才、木兰诗）具备 raw source 与故事包四件套后再逐条点亮。
+
+## [2026-11-27] ingest | 《史记·项羽本纪》乌江自刎摘录
+
+- 新增 source 页：`sources/15-classical-texts--20-前202-项羽乌江自刎-史记项羽本纪摘录--1ar3tza.md`，登记四段关键句与可稳定支持的断言。
+- 新增实体页：`entities/people/吕马童.md`（自刎见证者，待复核是否达建页阈值）。
+- 新增概念页：`concepts/不肯过江东.md`、`concepts/正史与文学边界.md`。
+- 关联既有故事包 `前202-项羽乌江自刎`，强化正史支点与正史/文学边界。
+
+## [2026-11-27] ingest | 105 蔡伦造纸｜史料提要
+
+- 新增 source 页：`sources/18-historical-digests--13-105-蔡伦造纸-史料提要--1dpny5u.md`
+- 新增事件页：`entities/events/105-蔡伦造纸.md`（含「正史 / 文学 / 传说边界」，明确「改进非发明」）
+- 新增人物页：`entities/people/蔡伦.md`
+- 新增概念页：`concepts/蔡侯纸.md`、`concepts/造纸术改进.md`
+- 状态说明：本故事包目前只到 Layer 1 / Layer 2，尚缺 `teaching-notes`、`kids-narration`、`classical-texts` 三类 raw 输入，以及 map-layer / child-story / parent-note 三件套、`STORY_CONFIGS` 注册与导出同步。时间线节点只能为 `planned`，不得点亮 `recorded`。
+- 待核查：「蔡伦之前已有纸」的「改进说」前提缺独立史料；跨洲传播路线确定性低，地图须降级为示意。
+
+## [2026-11-27] ingest | 190 管宁割席｜史料提要
+
+- 新增 source 页：`sources/18-historical-digests--13-190-管宁割席-史料提要--1j66xhc.md`
+- 新增事件页：`entities/events/190-管宁割席.md`
+- 新增人物页：`entities/people/管宁.md`、`entities/people/华歆.md`
+- 新增地点页：`entities/places/北海.md`（certainty: low）
+- 更新概念页：`concepts/正史与文学边界.md`（追加“笔记小说 + 正史”案例）
+- 说明：本故事包目前仅停留在 source 层，缺 raw 层 `classical-texts` 摘录与 `kids-narration`，未形成 story bundle 四件套，时间线节点应保持 `planned`，不得点亮为 `recorded`。
+
+## [2026-11-27] ingest | 199 曹操煮酒论英雄｜史料提要
+
+## [2026-11-27] ingest | 199 望梅止渴｜史料提要
+
+录入 `historical-digests/199-望梅止渴-史料提要.md`，建立 canonical source 页 [[sources/18-historical-digests--13-199-望梅止渴-史料提要--19ue0l4]]，并创建事件页 [[entities/events/199-望梅止渴]]、地图计划 [[entities/map-layers/199-望梅止渴-地图计划]]、儿童故事 [[synthesis/child-stories/199-望梅止渴-age7]]、家长说明 [[synthesis/parent-notes/199-望梅止渴-家长说明]]，以及概念页 [[concepts/望梅止渴]]、人物页 [[entities/people/张绣]]、地点页 [[entities/places/宛城]]、文献页 [[entities/sources/世说新语]]。
+
+关键边界：本典故出自《世说新语·假谲》，属笔记小说，非正史；年份取 199 年属编辑约定（另有 197 年说），地点取“宛城附近”为推断，certainty=medium。故事包尚未注册 `STORY_CONFIGS` 导出器，时间线节点应保持 `planned`。
+
+## [2026-11-27] ingest | 199 杨修绝妙好辞｜史料提要
+
+新增来源页 `sources/18-historical-digests--15-199-杨修绝妙好辞-史料提要--hyxao5.md`，并据其建立事件页 `entities/events/199-杨修绝妙好辞.md`、地图计划页 `entities/map-layers/199-杨修绝妙好辞-地图计划.md`（certainty: low）、儿童故事页 `synthesis/child-stories/199-杨修绝妙好辞-age7.md`、家长说明页 `synthesis/parent-notes/199-杨修绝妙好辞-家长说明.md`。新增概念页 `concepts/绝妙好辞.md`、`concepts/捷悟.md`，新增人物页 `entities/people/杨修.md`、地点页 `entities/places/上虞.md`。复用已有 `entities/people/曹操.md`、`entities/sources/世说新语.md`、`concepts/正史与文学边界.md`。本故事定性为笔记小说、传说附会，年份 199 为编排占位；raw 层 teaching-notes 与 kids-narration 尚待补齐，故事包暂不点亮 `recorded`。
+
+## [2026-11-27] ingest | 200 名医张仲景｜史料提要
+
+新增来源页 [[18-historical-digests--14-200-名医张仲景-史料提要--t6fypm]]，并据其建立故事包骨架：事件页 [[200-名医张仲景]]、地图计划 [[200-名医张仲景-地图计划]]、儿童故事 [[200-名医张仲景-age7]]、家长说明 [[200-名医张仲景-家长说明]]。
+
+新增实体：[[张仲景]]、[[南阳]]、[[长沙]]（长沙标注为传说/存疑）。
+
+新增概念：[[辨证论治]]、[[伤寒杂病论]]。
+
+边界处理：来源自身标注“坐堂行医”为后世传说；本 wiki 额外标出“任长沙太守”这一前提同样存疑。事件页 `year` 记为“约200”，因来源未给生卒年与成书年。
+
+当前完成层级：source 层 + story bundle 草稿。raw 层尚缺讲述提纲与孩子口述，导出器未注册，故事状态应保持 `planned`。

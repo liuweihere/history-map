@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "export:history": "tsx scripts/export-history-data.ts"
+    "export:history": "tsx scripts/export-history-data.ts",
+    "verify:story": "node scripts/verify-story-export.mjs"
   },
   "devDependencies": {
     "tsx": "^4.22.1",

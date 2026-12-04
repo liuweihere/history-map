@@ -6,12 +6,19 @@
     "sync:data": "node scripts/sync-history-data.mjs",
     "dev": "node scripts/run-next.mjs dev",
     "build": "node scripts/run-next.mjs build",
-    "start": "node scripts/run-next.mjs start"
+    "start": "node scripts/run-next.mjs start",
+    "test": "node --import tsx --test --test-isolation=process test/*.test.mjs"
   },
   "dependencies": {
     "maplibre-gl": "^5.24.0",
     "next": "^15.5.6",
     "react": "^19.1.1",
     "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "jsdom": "^31.0.0",
+    "puppeteer-core": "^25.17.0",
+    "tsx": "^4.23.15"
   }
 }

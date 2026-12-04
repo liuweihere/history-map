@@ -1,0 +1,216 @@
+{
+  "story_id": "story_020_si_ma_zhao_de_ye_xin",
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 260,
+    "label": "司马昭的野心",
+    "lesson": "名义上的位置不等于真正的权力；权力没人管住，会出大问题"
+  },
+  "event": {
+    "id": "event_si_ma_zhao_de_ye_xin_260_ce",
+    "title": "司马昭的野心",
+    "type": "court",
+    "year": 260,
+    "result": "曹髦死，曹奂立，司马昭继续掌权；263 年魏灭蜀；265 年司马炎建立晋朝，曹魏灭亡。",
+    "importance": "它让孩子理解「名义」和「实权」不是一回事：坐在皇位上的人，不一定说了算。也可以和孩子讨论曹髦的勇气——他明知力量不够，仍不愿装作看不见；同时讨论「光有勇气还不够，还要看清形势」。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_si_ma_zhao_de_ye_xin_child_retelling",
+      "source_si_ma_zhao_de_ye_xin_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/260-司马昭的野心-史料提要.md",
+      "kids-narration/260-司马昭的野心-小星星讲述.md"
+    ],
+    "bibliography": [
+      "汉晋春秋",
+      "晋书",
+      "女儿口述",
+      "三国志",
+      "资治通鉴"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_cao_mao",
+      "name": "曹髦",
+      "role": "魏国皇帝"
+    },
+    {
+      "id": "person_si_ma_zhao",
+      "name": "司马昭",
+      "role": "魏国权臣"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_luoyang",
+      "name": "洛阳",
+      "certainty": "high",
+      "lat": 34.66,
+      "lng": 112.45,
+      "map_label": "洛阳"
+    }
+  ],
+  "child_story": {
+    "id": "story_si_ma_zhao_de_ye_xin_age7",
+    "title": "司马昭的野心：一句话，藏不住的心思"
+  },
+  "panel": {
+    "child_spotlight": "先在洛阳城里找到宫城，再看那条从宫门通向南阙的短短一段路。",
+    "year_tags": [
+      "甘露五年",
+      "司马昭专权"
+    ],
+    "map_focus": [
+      "先在图上找到洛阳，这是曹魏的都城。",
+      "城北的那一块，是皇帝居住的宫城。",
+      "沿着短路线从宫门走到南阙，那是故事发生的地方。",
+      "想一想：为什么皇帝走出宫门，却走不出司马昭的地盘？"
+    ],
+    "reading_keys": [
+      {
+        "label": "权在臣手",
+        "value": "司马昭管着军队和朝廷"
+      },
+      {
+        "label": "一句名言",
+        "value": "「司马昭之心，路人所知也」"
+      },
+      {
+        "label": "冲出宫门",
+        "value": "曹髦带着侍从，想亲自讨个说法"
+      },
+      {
+        "label": "南阙之变",
+        "value": "皇帝倒在离宫门不远的地方"
+      }
+    ],
+    "memory_anchors": [
+      "洛阳",
+      "司马昭之心",
+      "南阙"
+    ],
+    "parent_prompt": [
+      "「司马昭之心，路人皆知」是什么意思？",
+      "曹髦为什么明知道危险还要冲出去？",
+      "王沈、王业去告密，你觉得他们为什么这么做？",
+      "一个人权力很大、又没人管得住，会发生什么？"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "大权旁落",
+      "value": "司马昭接掌军政，皇帝只剩名义"
+    },
+    {
+      "label": "不愿再等",
+      "value": "曹髦召来大臣，说出心里的那句话"
+    },
+    {
+      "label": "有人告密",
+      "value": "王沈、王业转身把消息送给司马昭"
+    },
+    {
+      "label": "冲出宫门",
+      "value": "曹髦带着几百名侍从鼓噪而出"
+    },
+    {
+      "label": "南阙被拦",
+      "value": "贾充的兵挡在前面，皇帝再没有回来"
+    },
+    {
+      "label": "改朝换姓",
+      "value": "司马昭另立皇帝，后来司马炎建立晋朝"
+    }
+  ],
+  "scene": {
+    "deck": "一座宫城，一道南阙。地图把镜头放在洛阳城里：皇帝想走出宫门，可宫门外的路，已经不归他管了。",
+    "map_headline": "宫门之外 路人所知",
+    "map_headline_en": "Beyond the Palace Gate, Everyone Knows",
+    "meta_label": "藏不住的野心",
+    "caption": "示意图：宫城与南阙取今洛阳宫城遗址一带的相对位置，路线为示意，不表示精确门址。",
+    "overlay_boundary": "sanguo",
+    "bounds": [
+      111.9,
+      34.1,
+      113,
+      35.2
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "洛阳宫城 · 南阙",
+        "left": "50%",
+        "top": "30%"
+      },
+      {
+        "kind": "region",
+        "label": "司马昭的势力",
+        "right": "16%",
+        "top": "50%"
+      },
+      {
+        "kind": "disturbance",
+        "label": "皇帝冲出宫门",
+        "left": "46%",
+        "top": "46%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "洛阳 · 皇帝冲出宫门的地方"
+      },
+      {
+        "key": "route",
+        "label": "从宫门到南阙"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_luoyang",
+        "subtitle": "皇帝冲出宫门的地方",
+        "kind": "capital"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "From the Palace Gate to the Southern Gate Tower"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                112.455,
+                34.672
+              ],
+              [
+                112.46,
+                34.663
+              ],
+              [
+                112.465,
+                34.655
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_260_ce_si_ma_zhao_de_ye_xin",
+    "display_type": "place_story",
+    "certainty": "high"
+  }
+}

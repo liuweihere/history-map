@@ -1,0 +1,272 @@
+{
+  "story_id": "story_017_ma_su_shi_jieting",
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 228,
+    "label": "马谡失街亭",
+    "lesson": "会背兵书不等于会打仗：看清地形、听得进劝告，才守得住要道"
+  },
+  "event": {
+    "id": "event_ma_su_shi_jieting_228_ce",
+    "title": "马谡失街亭",
+    "type": "war",
+    "year": 228,
+    "result": "街亭失守，蜀军失去前进的支点，诸葛亮退回汉中，南安、天水、安定三郡得而复失，第一次北伐失败。诸葛亮自贬三等，马谡受军法处置。正史对马谡之死有两种记载：一作「下狱物故」，一作「戮谡以谢众」。",
+    "importance": "因为它让孩子看到：聪明和知识很重要，但如果不肯听劝、不肯看真实的地形，聪明也会变成大漏洞。马谡不是不读书，而是把书上的话当成了万能答案；王平也不是学问最大的人，却因为熟悉实地、坚持劝告，在败局中保住了不少人。这个故事最适合拿来和孩子讨论「别人劝你的时候，你会先听一听，还是先觉得自己一定对」。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_ma_su_shi_jieting_child_retelling",
+      "source_ma_su_shi_jieting_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/228-马谡失街亭-史料提要.md",
+      "kids-narration/228-马谡失街亭-小星星讲述.md"
+    ],
+    "bibliography": [
+      "女儿口述",
+      "三国志",
+      "资治通鉴"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_ma_su",
+      "name": "马谡",
+      "role": "参军"
+    },
+    {
+      "id": "person_wang_ping",
+      "name": "王平",
+      "role": "先锋"
+    },
+    {
+      "id": "person_zhang_he",
+      "name": "张郃",
+      "role": "魏将"
+    },
+    {
+      "id": "person_zhuge_liang",
+      "name": "诸葛亮",
+      "role": "丞相"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_hanzhong",
+      "name": "汉中",
+      "certainty": "high",
+      "lat": 33.07,
+      "lng": 107.03,
+      "map_label": "汉中"
+    },
+    {
+      "id": "place_jieting",
+      "name": "街亭",
+      "certainty": "medium",
+      "lat": 35,
+      "lng": 105.98,
+      "map_label": "街亭"
+    },
+    {
+      "id": "place_qishan",
+      "name": "祁山",
+      "certainty": "medium",
+      "lat": 34.23,
+      "lng": 105.39,
+      "map_label": "祁山"
+    }
+  ],
+  "child_story": {
+    "id": "story_ma_su_shi_jieting_age7",
+    "title": "马谡失街亭：山上没有水"
+  },
+  "panel": {
+    "child_spotlight": "先找最北边的街亭，再看那条一路向南、退回汉中的路。",
+    "year_tags": [
+      "建兴六年",
+      "第一次北伐"
+    ],
+    "map_focus": [
+      "先在北方找到街亭，看它卡在两片山地之间的窄路上。",
+      "再往南找到祁山，那是诸葛亮主力等待的地方。",
+      "最后沿着路线一路向南，回到蜀军的大本营汉中。",
+      "想一想：街亭一丢，为什么整支大军都得退？"
+    ],
+    "reading_keys": [
+      {
+        "label": "咽喉要道",
+        "value": "街亭一丢，粮道和退路都危险"
+      },
+      {
+        "label": "舍水上山",
+        "value": "马谡不听劝，把大营扎到没水的山上"
+      },
+      {
+        "label": "断水一击",
+        "value": "张郃不硬冲，先切断取水的路"
+      }
+    ],
+    "memory_anchors": [
+      "街亭",
+      "舍水上山",
+      "退回汉中"
+    ],
+    "parent_prompt": [
+      "马谡读过很多兵书，为什么还是打了败仗？",
+      "王平劝他时，他如果先停下来听一听，可能会怎么做？",
+      "张郃为什么不往山上冲，而是先切断水源？",
+      "你有没有过「觉得自己肯定对、后来发现别人说得对」的时候？"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "北伐开局",
+      "value": "诸葛亮从汉中出兵，一路打到祁山"
+    },
+    {
+      "label": "要道告急",
+      "value": "街亭是粮道咽喉，必须有人守住"
+    },
+    {
+      "label": "照搬兵书",
+      "value": "马谡只背书本，不听王平的劝告"
+    },
+    {
+      "label": "上山失水",
+      "value": "他把营扎上南山，被张郃切断水源"
+    },
+    {
+      "label": "街亭失守",
+      "value": "大军溃散，王平鸣鼓收拢残兵"
+    },
+    {
+      "label": "全军退回",
+      "value": "诸葛亮拔西县千余家，退回汉中"
+    }
+  ],
+  "scene": {
+    "deck": "一条窄窄的要道，一场没听劝的扎营。地图带孩子从街亭一路向南，看蜀军怎样退回汉中。",
+    "map_headline": "街亭一失 全军退回",
+    "map_headline_en": "Jieting Lost, The Long Retreat",
+    "meta_label": "要道之失",
+    "caption": "示意图：街亭取今甘肃秦安县陇城镇一带（另有异说），祁山取今礼县祁山堡，路线为示意，不表示精确古道。",
+    "overlay_boundary": "sanguo",
+    "bounds": [
+      104.7,
+      32.5,
+      107.8,
+      35.6
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "陇右山地 · 街亭",
+        "left": "56%",
+        "top": "26%"
+      },
+      {
+        "kind": "region",
+        "label": "汉中 · 退回的大本营",
+        "left": "66%",
+        "top": "76%"
+      },
+      {
+        "kind": "disturbance",
+        "label": "张郃断水",
+        "left": "64%",
+        "top": "36%"
+      },
+      {
+        "kind": "disturbance",
+        "label": "蜀军全线退回",
+        "right": "48px",
+        "top": "168px"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "街亭 · 没守住的要道"
+      },
+      {
+        "key": "uprising",
+        "label": "祁山 · 主力等待之处"
+      },
+      {
+        "key": "uprising",
+        "label": "汉中 · 退回的大本营"
+      },
+      {
+        "key": "route",
+        "label": "从街亭退回汉中"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_jieting",
+        "subtitle": "没守住的要道",
+        "kind": "capital"
+      },
+      {
+        "place_id": "place_qishan",
+        "subtitle": "主力等待之处",
+        "kind": "uprising"
+      },
+      {
+        "place_id": "place_hanzhong",
+        "subtitle": "退回的大本营",
+        "kind": "uprising"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Jieting Retreat to Hanzhong"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                105.98,
+                35
+              ],
+              [
+                105.75,
+                34.65
+              ],
+              [
+                105.39,
+                34.23
+              ],
+              [
+                105.9,
+                33.7
+              ],
+              [
+                106.5,
+                33.3
+              ],
+              [
+                107.03,
+                33.07
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_228_ce_ma_su_shi_jieting",
+    "display_type": "retreat_corridor",
+    "certainty": "medium"
+  }
+}
