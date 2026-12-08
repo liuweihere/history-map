@@ -473,7 +473,7 @@ cd site && npm test          # 现有 63 项必须全绿
 | --- | --- | --- | --- | --- |
 | T1 | 内容层 | 李白人物页（含 `aliases`/`poem_ids`/`## 足迹`）+ 三个地点页 + 三个诗页（§2.1–§2.4） | — | DONE |
 | T2 | 导出器 | 目录扫描 + 诗/足迹编译 + `footprint-route.mjs` 分段算法 + 日志（§3.1–§3.4） | T1 | DONE |
-| T3 | 验收脚本 | `wiki/test/footprint-compile.test.mjs`（编译层 fail-closed 回归）+ `verify-footprint-export.mjs` + `wiki/package.json` 脚本（§5.1） | T2 | TODO |
+| T3 | 验收脚本 | `wiki/test/footprint-compile.test.mjs`（编译层 fail-closed 回归）+ `verify-footprint-export.mjs` + `wiki/package.json` 脚本（§5.1） | T2 | DONE |
 | T4 | 同步与读取 | `sync-history-data.mjs` 白名单 + `site/lib/history-data.js` 的 `getFootprintData()`（§3.5） | T2 | TODO |
 | T5 | 三态与检索 | `history-atlas-app.jsx` 第三态 + `person-search.jsx` + `footprint-search.js` + 舞台浮层挂载（§4.1–§4.4） | T4 | TODO |
 | T6 | 图层与抽屉 | `footprint-layers.js` + 地图挂载/marker 点击 + 抽屉诗单/诗页 + 锁语文案（§4.5–§4.8） | T5 | TODO |

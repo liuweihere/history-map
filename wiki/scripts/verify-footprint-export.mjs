@@ -1,0 +1,597 @@
+#!/usr/bin/env node
+/**
+ * verify-footprint-export.mjs · 人物足迹「Web 数据完整性」验收器（spec 0001 §5.1）
+ *
+ * 用法：
+ *   cd wiki && npm run verify:footprint -- person_li_bai
+ *   cd wiki && npm run verify:footprint -- person_li_bai --strict
+ *   cd wiki && node scripts/verify-footprint-export.mjs li_bai        # 可省略 person_ 前缀
+ *
+ * 职责边界：exporter（export-history-data.ts）负责「结构合法性」（frontmatter /
+ * 表格 / 年份 / 坐标越界 / id 字符集）；本脚本负责「喂给地图与抽屉的字段是否
+ * 真的齐全且自洽」——即渲染器实际读取的 search_keys / stops / poem / route，
+ * 以及导出产物与 site/public/data/generated 同步副本是否逐字节一致。
+ *
+ * 逐条对应 §5.1 的八项校验：
+ *   1 人物产物存在 · search_keys 非空且首项 === name
+ *   2 每个 stop 的 place 坐标在 18≤lat≤54 / 73≤lng≤135
+ *   3 每个诗文站的 poem_*.json 存在且 author_id === person_id
+ *   4 每个诗 lines 非空、无空行、末字带全角标点；base_text 写明底本与核对状态
+ *   5 connects=false 的站不出现在 route 任何坐标对里（逐坐标数值比对，MultiLineString 摊平）
+ *   6 route 全部 geometry 必须是 MultiLineString（无 Polygon、无裸 LineString）
+ *   7 相邻 solid 段的两端站点在 stops 中确实相邻（中间无 connects=false）
+ *   8 site/public/data/generated 同名文件与 06_Exports/json 逐字节一致
+ *
+ * 第 8 项的阶段例外：T4（sync 白名单 + getFootprintData）之前 site 侧根本
+ * 不会出现 poem_ 或 person_ 副本。此时「全都没同步」给 warn 且 --strict 不升级
+ * （否则 T3 无法通过）；一旦出现「部分同步」或「白名单已含 poem_ 却 0 个副本」，
+ * 直接 fail（清了不拷）。逐字节不一致永远是 fail。
+ *
+ * 退出码：0 全部通过（允许 warn）；1 存在 fail（或 --strict 下存在非容忍提醒）；2 用法错误。
+ */
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const WIKI_ROOT = path.resolve(__dirname, "..");
+const EXPORT_DIR = path.join(WIKI_ROOT, "06_Exports", "json");
+const SITE_GENERATED = path.resolve(WIKI_ROOT, "..", "site", "public", "data", "generated");
+
+// 中国范围（经纬度写反的兜底防线）
+const BBOX = { latMin: 18, latMax: 54, lngMin: 73, lngMax: 135 };
+// 一行一句，句末必须是全角标点（半角标点/无标点说明正文未按契约录入）
+const FULL_WIDTH_ENDINGS = ["，", "。", "？", "！"];
+
+const results = [];
+const add = (level, label, detail = "", options = {}) =>
+  results.push({ level, label, detail, ...options });
+const ok = (label, detail) => add("ok", label, detail);
+const warn = (label, detail, options) => add("warn", label, detail, options);
+const fail = (label, detail) => add("fail", label, detail);
+
+const isNonEmptyString = (v) => typeof v === "string" && v.trim().length > 0;
+const isNum = (v) => typeof v === "number" && Number.isFinite(v);
+
+function readJson(filePath) {
+  return JSON.parse(fs.readFileSync(filePath, "utf8"));
+}
+
+function inBbox(lng, lat) {
+  return (
+    isNum(lng) &&
+    isNum(lat) &&
+    lat >= BBOX.latMin &&
+    lat <= BBOX.latMax &&
+    lng >= BBOX.lngMin &&
+    lng <= BBOX.lngMax
+  );
+}
+
+// route 坐标摊平：MultiLineString 摊成点数组；LineString/Polygon 也摊（供第 5 条比对）
+function flattenCoordinates(geometry) {
+  if (!geometry || !Array.isArray(geometry.coordinates)) return [];
+  const points = [];
+  const walk = (node) => {
+    if (!Array.isArray(node)) return;
+    if (
+      node.length >= 2 &&
+      typeof node[0] === "number" &&
+      typeof node[1] === "number"
+    ) {
+      points.push([node[0], node[1]]);
+      return;
+    }
+    for (const child of node) walk(child);
+  };
+  walk(geometry.coordinates);
+  return points;
+}
+
+// ---------------------------------------------------------------- 主流程
+
+const argv = process.argv.slice(2);
+const strict = argv.includes("--strict");
+const rawId = argv.find((arg) => !arg.startsWith("--"));
+
+if (!rawId) {
+  console.error("用法: node scripts/verify-footprint-export.mjs <person_id> [--strict]");
+  console.error("示例: node scripts/verify-footprint-export.mjs person_li_bai --strict");
+  process.exit(2);
+}
+
+if (!fs.existsSync(EXPORT_DIR)) {
+  console.error(`导出目录不存在: ${EXPORT_DIR}（先跑 npm run export:history）`);
+  process.exit(2);
+}
+
+const personId = rawId.startsWith("person_") ? rawId : `person_${rawId}`;
+
+// ---- 1. 人物产物 + search_keys -----------------------------------------
+
+const personFile = `${personId}.json`;
+const personPath = path.join(EXPORT_DIR, personFile);
+
+if (!fs.existsSync(personPath)) {
+  fail("人物产物存在", `在 ${EXPORT_DIR} 里找不到 ${personFile}（先跑 npm run export:history）`);
+  report();
+  process.exit(1);
+}
+ok("人物产物存在", personFile);
+
+const person = readJson(personPath);
+const searchKeys = Array.isArray(person.search_keys) ? person.search_keys : [];
+
+if (searchKeys.length === 0) {
+  fail("search_keys", "为空（人物页缺 aliases/courtesy_name？检索会永远命不中）");
+} else if (!searchKeys.includes(person.name)) {
+  fail("search_keys", `不含 name "${person.name}"（检索按 search_keys 匹配）`);
+} else if (searchKeys[0] !== person.name) {
+  fail("search_keys", `首项必须是 name "${person.name}"，实际 "${searchKeys[0]}"`);
+} else {
+  ok("search_keys", `${searchKeys.length} 项，首项 = ${person.name}：${searchKeys.join("、")}`);
+}
+
+const stops = Array.isArray(person.stops) ? person.stops : [];
+
+if (person.has_footprint !== (stops.length > 0)) {
+  fail(
+    "has_footprint 与站点数一致",
+    `has_footprint=${person.has_footprint}，但 stops.length=${stops.length}（§4.4 零站降级判定看这个字段）`,
+  );
+} else {
+  ok("has_footprint 与站点数一致", has_footprintLabel(person.has_footprint, stops.length));
+}
+
+function has_footprintLabel(hasFootprint, count) {
+  return hasFootprint ? `true（${count} 站）` : "false（零站降级：不锁年、不画线）";
+}
+
+// ---- 2. 站点坐标 -------------------------------------------------------
+
+if (stops.length === 0) {
+  warn("站点坐标", "0 站（零站降级人物，无坐标可校验）", { toleratedUnderStrict: true });
+} else {
+  stops.forEach((stop, index) => {
+    const place = stop?.place ?? {};
+    const label = `站点 ${stop?.year ?? "?"} ${place.name ?? place.place_id ?? `#${index + 1}`} 坐标`;
+    if (!isNonEmptyString(place.place_id)) {
+      fail(label, "缺 place.place_id");
+      return;
+    }
+    if (!inBbox(place.lng, place.lat)) {
+      fail(
+        label,
+        `lng=${place.lng}, lat=${place.lat} 超出中国范围 73-135 / 18-54（经纬度写反？）`,
+      );
+      return;
+    }
+    ok(label, `${place.name} (${place.lng}, ${place.lat})`);
+  });
+}
+
+// ---- 3. 诗文站的诗页 ---------------------------------------------------
+
+const poemIdsInOrder = [];
+const pushPoemId = (id) => {
+  if (isNonEmptyString(id) && !poemIdsInOrder.includes(id)) poemIdsInOrder.push(id);
+};
+
+stops.forEach((stop, index) => {
+  const place = stop?.place ?? {};
+  const stopName = `${stop?.year ?? "?"} ${place.name ?? `#${index + 1}`}`;
+  const label = `站点 ${stopName} 的诗页`;
+  if (stop?.kind === "narrative") {
+    if (isNonEmptyString(stop?.poem_id)) {
+      fail(`骨架站 ${stopName} 的诗列`, `骨架站不应有 poem_id，实际 "${stop.poem_id}"`);
+    }
+    return;
+  }
+  if (stop?.kind !== "poem") {
+    fail(label, `kind = ${JSON.stringify(stop?.kind)}（应为 poem / narrative）`);
+    return;
+  }
+  if (!isNonEmptyString(stop.poem_id)) {
+    fail(label, "诗文站缺 poem_id");
+    return;
+  }
+  pushPoemId(stop.poem_id);
+  const poemPath = path.join(EXPORT_DIR, `${stop.poem_id}.json`);
+  if (!fs.existsSync(poemPath)) {
+    fail(label, `找不到 ${stop.poem_id}.json（诗页未导出？）`);
+    return;
+  }
+  const poem = readJson(poemPath);
+  if (poem.author_id !== personId) {
+    fail(label, `${stop.poem_id} 的 author_id=${poem.author_id}，应为 ${personId}`);
+    return;
+  }
+  ok(label, `${stop.poem_id} · 作者 ${poem.author_name ?? poem.author_id}`);
+});
+
+for (const poemId of Array.isArray(person.poem_ids) ? person.poem_ids : []) pushPoemId(poemId);
+
+// ---- 4. 诗正文（lines 标点 + base_text）--------------------------------
+
+if (poemIdsInOrder.length === 0) {
+  warn("诗正文", "该人物没有任何诗页（poem_ids 与站点均为空）", { toleratedUnderStrict: true });
+}
+
+for (const poemId of poemIdsInOrder) {
+  const poemPath = path.join(EXPORT_DIR, `${poemId}.json`);
+  if (!fs.existsSync(poemPath)) {
+    fail(`诗正文 ${poemId}`, `找不到 ${poemId}.json（poem_ids 引用了未导出的诗）`);
+    continue;
+  }
+  const poem = readJson(poemPath);
+  const lines = Array.isArray(poem.lines) ? poem.lines : [];
+  const problems = [];
+
+  if (lines.length === 0) problems.push("lines 为空");
+  lines.forEach((line, i) => {
+    if (!isNonEmptyString(line)) {
+      problems.push(`第 ${i + 1} 行是空行`);
+      return;
+    }
+    const normalized = line.trim();
+    const last = [...normalized].at(-1);
+    if (!FULL_WIDTH_ENDINGS.includes(last)) {
+      problems.push(`第 ${i + 1} 行末字 "${last}" 不是全角标点（，。？！）`);
+    }
+  });
+
+  const baseText = typeof poem.base_text === "string" ? poem.base_text : "";
+  if (!baseText.includes("汇编") || !baseText.includes("核对")) {
+    problems.push(`base_text 未写明底本与核对状态：${JSON.stringify(baseText)}`);
+  }
+
+  // 只在 poem_ids 里、不出现在任何站点的诗也要过作者校验（零站人物诗单）。
+  if (poem.author_id !== personId) {
+    problems.push(`author_id=${JSON.stringify(poem.author_id)}，应为 ${personId}`);
+  }
+
+  if (problems.length > 0) fail(`诗正文 ${poemId}`, problems.join("；"));
+  else ok(`诗正文 ${poemId}`, `${lines.length} 行，句末全角标点，base_text 已写明底本与核对`);
+}
+
+// ---- 5/6/7. route 几何与站点对齐 ----------------------------------------
+
+const route = person.route ?? {};
+const features = Array.isArray(route.features) ? route.features : [];
+
+// 可连线站（connects=false 只进诗单，不参与几何）；保留原 stops 下标做相邻判定。
+// 注意：不能用「坐标全局等值」认站点——同一 place 允许被多个站引用，坐标重复。
+const connectedEntries = stops
+  .map((stop, index) => ({ index, stop }))
+  .filter(({ stop }) => stop?.connects !== false);
+const excludedEntries = stops
+  .map((stop, index) => ({ index, stop }))
+  .filter(({ stop }) => stop?.connects === false);
+const connectedPoints = connectedEntries.map(({ stop }) => [stop?.place?.lng, stop?.place?.lat]);
+const stopLabel = ({ stop }) => `${stop?.year ?? "?"} ${stop?.place?.name ?? ""}`;
+
+if (features.length === 0) {
+  if (connectedEntries.length >= 2) {
+    fail(
+      "route 几何",
+      `${connectedEntries.length} 个可连线站却没有 route（§3.3：只有可连线站少于 2 时才允许空）`,
+    );
+  } else {
+    ok("route 几何", `${connectedEntries.length} 个可连线站 → 不画线（符合 §3.3）`);
+  }
+} else {
+  const badTypes = features
+    .map((feature) => feature?.geometry?.type)
+    .filter((type) => type !== "MultiLineString");
+  if (badTypes.length > 0) {
+    const detail = [...new Set(badTypes)]
+      .map((type) => {
+        if (type === "Polygon" || type === "MultiPolygon") {
+          return `${type}（套娃色块事故根因，禁止）`;
+        }
+        if (type === "LineString") {
+          return `${type}（必须包一层 MultiLineString，下游客端按 Multi 写死）`;
+        }
+        return `${type}`;
+      })
+      .join("、");
+    fail("route 几何线型", `${badTypes.length} 个 feature 不是 MultiLineString：${detail}`);
+  } else {
+    ok("route 几何线型", `${features.length} 个 feature 全部是 MultiLineString`);
+  }
+
+  // 6b 顶点结构：每条折线 ≥2 个顶点，每个顶点必须是有限数对（坏坐标不得静默丢弃）
+  const geometryProblems = [];
+  features.forEach((feature, featureIndex) => {
+    const geometry = feature?.geometry;
+    const position = `feature#${featureIndex + 1}`;
+    if (!geometry || !Array.isArray(geometry.coordinates)) {
+      geometryProblems.push(`${position} 缺 geometry.coordinates`);
+      return;
+    }
+    // 线型错误已由 6a 报出，这里不重复刷屏
+    if (geometry.type !== "MultiLineString") return;
+    if (geometry.coordinates.length === 0) {
+      geometryProblems.push(`${position} 没有任何折线（coordinates 为空数组）`);
+      return;
+    }
+    geometry.coordinates.forEach((line, lineIndex) => {
+      const linePosition = `${position}.line#${lineIndex + 1}`;
+      if (!Array.isArray(line) || line.length < 2) {
+        geometryProblems.push(`${linePosition} 少于 2 个顶点`);
+        return;
+      }
+      line.forEach((vertex, vertexIndex) => {
+        if (
+          !Array.isArray(vertex) ||
+          vertex.length < 2 ||
+          !Number.isFinite(vertex[0]) ||
+          !Number.isFinite(vertex[1])
+        ) {
+          geometryProblems.push(
+            `${linePosition}.vertex#${vertexIndex + 1} 不是有限数对：${JSON.stringify(vertex)}`,
+          );
+        }
+      });
+    });
+  });
+
+  if (geometryProblems.length > 0) {
+    fail(
+      "route 线段结构",
+      `${geometryProblems.length} 处问题：${geometryProblems.slice(0, 6).join("；")}`,
+    );
+  } else {
+    ok("route 线段结构", `${features.length} 个 feature 的折线均为 ≥2 个有限数对顶点`);
+  }
+
+  const routePoints = features.flatMap((feature) => flattenCoordinates(feature?.geometry));
+  const outOfRange = routePoints.filter(([lng, lat]) => !inBbox(lng, lat));
+  if (outOfRange.length > 0) {
+    fail("route 坐标范围", `${outOfRange.length} 个坐标超出中国范围：${JSON.stringify(outOfRange.slice(0, 3))}`);
+  } else if (routePoints.length > 0) {
+    ok("route 坐标范围", `${routePoints.length} 个坐标全部在中国范围内`);
+  }
+}
+
+// ---- 5. 低可信站不参与连线 ---------------------------------------------
+
+const routePointsAll = features.flatMap((feature) => flattenCoordinates(feature?.geometry));
+const connectedPointKeys = new Set(connectedPoints.map(([lng, lat]) => `${lng},${lat}`));
+
+if (excludedEntries.length === 0) {
+  ok("低可信站不连线", "未出现 connects=false 的站");
+} else {
+  const leaked = excludedEntries.filter(({ stop }) => {
+    const key = `${stop?.place?.lng},${stop?.place?.lat}`;
+    // 与某个可连线站同址时，坐标本身无法区分谁贡献了顶点，交给下面的分段对齐判定
+    if (connectedPointKeys.has(key)) return false;
+    return routePointsAll.some(([lng, lat]) => `${lng},${lat}` === key);
+  });
+  if (leaked.length > 0) {
+    fail(
+      "低可信站不连线",
+      `${leaked.length} 个 connects=false 站的坐标出现在 route 里：${leaked
+        .map(({ stop }) => `${stopLabel({ stop })} (${stop?.place?.lng}, ${stop?.place?.lat})`)
+        .join("、")}（年份不可考的站不得连线，ADR 0002）`,
+    );
+  } else {
+    ok(
+      "低可信站不连线",
+      `${excludedEntries.length} 个 connects=false 站（${excludedEntries
+        .map((entry) => stopLabel(entry))
+        .join("、")}）不在 route 任何坐标对里`,
+    );
+  }
+}
+
+// ---- 7. 分段与 stops 对齐 ----------------------------------------------
+// 不只查 solid：solid/dashed 的语义、漏画、重复画、坐标不属于任何站点，
+// 全部按「route 必须忠实反映 stops」一次查完（M1/M2/m1）。
+
+if (features.length > 0) {
+  const typesOk = features.every((feature) => feature?.geometry?.type === "MultiLineString");
+  const structureOk = !results.some((r) => r.level === "fail" && r.label === "route 线段结构");
+
+  if (!typesOk || !structureOk) {
+    warn("分段与站点对齐", "线型/结构已有硬失败，跳过段比对（先修上面的失败项）");
+  } else {
+    // 一条折线必须等于 connectedPoints 里的一段连续坐标（允许重复坐标时取未覆盖的那段）。
+    const matchConnectedRun = (line) => {
+      const matches = [];
+      for (let start = 0; start + line.length <= connectedPoints.length; start += 1) {
+        const same = line.every(
+          (vertex, offset) =>
+            vertex[0] === connectedPoints[start + offset][0] &&
+            vertex[1] === connectedPoints[start + offset][1],
+        );
+        if (same) matches.push(start);
+      }
+      return matches;
+    };
+
+    const problems = [];
+    const covered = new Map(); // "i-i+1" → "solid" | "dashed"
+    let lineCount = 0;
+
+    features.forEach((feature, featureIndex) => {
+      const segment = feature?.properties?.segment;
+      if (segment !== "solid" && segment !== "dashed") {
+        problems.push(
+          `feature#${featureIndex + 1} 的 properties.segment = ${JSON.stringify(segment)}（应为 solid / dashed）`,
+        );
+        return;
+      }
+      (feature?.geometry?.coordinates ?? []).forEach((line, lineIndex) => {
+        lineCount += 1;
+        const matches = matchConnectedRun(line);
+        if (matches.length === 0) {
+          problems.push(
+            `feature#${featureIndex + 1}.line#${lineIndex + 1} 不是任何连续可连线站的连线：${JSON.stringify(line)}`,
+          );
+          return;
+        }
+        const start =
+          matches.find((candidate) => !covered.has(`${candidate}-${candidate + 1}`)) ?? matches[0];
+        for (let i = start; i < start + line.length - 1; i += 1) {
+          const key = `${i}-${i + 1}`;
+          if (covered.has(key)) {
+            problems.push(
+              `${stopLabel(connectedEntries[i])} → ${stopLabel(connectedEntries[i + 1])} 被重复连线（${covered.get(key)} 与 ${segment}）`,
+            );
+            continue;
+          }
+          covered.set(key, segment);
+
+          const fromStopsIndex = connectedEntries[i].index;
+          const toStopsIndex = connectedEntries[i + 1].index;
+          if (segment === "solid" && toStopsIndex !== fromStopsIndex + 1) {
+            problems.push(
+              `solid 段两端在 stops 中不相邻：${stopLabel(connectedEntries[i])} → ${stopLabel(connectedEntries[i + 1])}，中间夹了 connects=false 的站（应为 dashed）`,
+            );
+          }
+          if (segment === "dashed" && toStopsIndex === fromStopsIndex + 1) {
+            problems.push(
+              `dashed 段两端之间没有 connects=false 的站：${stopLabel(connectedEntries[i])} → ${stopLabel(connectedEntries[i + 1])}（应为 solid）`,
+            );
+          }
+        }
+      });
+    });
+
+    const expectedPairs = [];
+    for (let i = 0; i + 1 < connectedEntries.length; i += 1) expectedPairs.push(`${i}-${i + 1}`);
+    const missingPairs = expectedPairs.filter((key) => !covered.has(key));
+    if (missingPairs.length > 0) {
+      problems.push(
+        `漏画 ${missingPairs.length} 段：${missingPairs
+          .map((key) => {
+            const [from, to] = key.split("-").map(Number);
+            return `${stopLabel(connectedEntries[from])} → ${stopLabel(connectedEntries[to])}`;
+          })
+          .join("、")}`,
+      );
+    }
+
+    if (problems.length > 0) {
+      fail("分段与站点对齐", problems.join("；"));
+    } else {
+      const countBy = (segment) => [...covered.values()].filter((value) => value === segment).length;
+      ok(
+        "分段与站点对齐",
+        `${lineCount} 条折线覆盖全部 ${expectedPairs.length} 个相邻站对（solid ${countBy("solid")} / dashed ${countBy("dashed")}）`,
+      );
+    }
+  }
+}
+
+// ---- 8. site 同步副本逐字节一致 ----------------------------------------
+
+const syncTargets = [personFile, ...poemIdsInOrder.map((poemId) => `${poemId}.json`)];
+const synced = syncTargets.filter((name) => fs.existsSync(path.join(SITE_GENERATED, name)));
+
+// T4 是否已把 poem_/person_ 加进同步白名单：决定「一个副本都没有」是过渡态还是回归。
+// 白名单落地后若 site 侧仍然 0 个副本，说明 clearSiteExports 清了没拷，必须 fail
+// ——否则 T4 唯一可能引入的回归会被 T3 的过渡容忍永久掩盖（包容忍自动过期）。
+const SYNC_SCRIPT = path.resolve(WIKI_ROOT, "..", "site", "scripts", "sync-history-data.mjs");
+const syncWhitelistHasFootprint =
+  fs.existsSync(SYNC_SCRIPT) && fs.readFileSync(SYNC_SCRIPT, "utf8").includes("poem_");
+
+if (synced.length === 0) {
+  if (syncWhitelistHasFootprint) {
+    fail(
+      "site 同步副本",
+      `同步白名单已含 poem_/person_，但 site/public/data/generated 下一个副本都没有（清了不拷？跑 npm run sync:data）`,
+    );
+  } else {
+    warn(
+      "site 同步副本",
+      `site/public/data/generated 下还没有 ${syncTargets.join("、")}（T4 同步白名单未加 poem_/person_ 前缀；白名单落地后此项自动转为硬校验）`,
+      { toleratedUnderStrict: true },
+    );
+  }
+} else {
+  const missing = syncTargets.filter((name) => !synced.includes(name));
+  if (missing.length > 0) {
+    fail(
+      "site 同步副本",
+      `只同步了一部分：缺 ${missing.join("、")}（清了不拷 / 拷了不清，跑 npm run sync:data）`,
+    );
+  }
+
+  const mismatched = [];
+  const exportMissing = [];
+  for (const name of synced) {
+    const exportPath = path.join(EXPORT_DIR, name);
+    if (!fs.existsSync(exportPath)) {
+      // site 侧残留旧副本、导出一侧已缺失：不能静默崩栈（末行必须是 RESULT）。
+      exportMissing.push(name);
+      continue;
+    }
+    const exported = fs.readFileSync(exportPath);
+    const copied = fs.readFileSync(path.join(SITE_GENERATED, name));
+    if (!exported.equals(copied)) mismatched.push(name);
+  }
+  if (exportMissing.length > 0) {
+    fail(
+      "site 同步副本",
+      `导出一侧缺 ${exportMissing.join("、")}（site 侧残留旧副本，无法比对；先跑 npm run export:history）`,
+    );
+  }
+
+  if (mismatched.length > 0) {
+    fail(
+      "site 同步副本",
+      `${mismatched.length} 个文件与导出产物不逐字节一致（重新跑 npm run sync:data）：${mismatched.join("、")}`,
+    );
+  } else if (missing.length === 0 && exportMissing.length === 0) {
+    ok("site 同步副本", `${synced.length} 个文件逐字节一致`);
+  }
+}
+
+// ---- 输出 ---------------------------------------------------------------
+
+function report() {
+  const icon = { ok: "✓", warn: "!", fail: "✗" };
+  const color = (level, text) =>
+    process.stdout.isTTY
+      ? `\u001b[${level === "ok" ? "32" : level === "warn" ? "33" : "31"}m${text}\u001b[0m`
+      : text;
+
+  console.log(`\n人物足迹 Web 数据完整性验收 · ${personId}\n${"─".repeat(56)}`);
+  for (const r of results) {
+    const head = `${icon[r.level]} ${r.label}`;
+    console.log(`${color(r.level, head)}${r.detail ? ` — ${r.detail}` : ""}`);
+  }
+  const fails = results.filter((r) => r.level === "fail").length;
+  const warns = results.filter((r) => r.level === "warn");
+  const strictWarns = warns.filter((r) => !r.toleratedUnderStrict);
+  console.log("─".repeat(56));
+  const tolerated = warns.length - strictWarns.length;
+  console.log(
+    `通过 ${results.filter((r) => r.level === "ok").length} · 提醒 ${warns.length}${
+      tolerated > 0 ? `（其中 ${tolerated} 项 T4 前可接受）` : ""
+    } · 失败 ${fails}`,
+  );
+  if (fails === 0 && (!strict || strictWarns.length === 0)) {
+    console.log(color("ok", "\nRESULT: PASS — 地图与抽屉所需数据完整\n"));
+  } else {
+    console.log(
+      color(
+        "fail",
+        `\nRESULT: FAIL — ${fails} 项硬失败${
+          strict && strictWarns.length ? ` + ${strictWarns.length} 项提醒(strict)` : ""
+        }\n`,
+      ),
+    );
+  }
+}
+
+report();
+process.exit(
+  results.some((r) => r.level === "fail") ||
+    (strict && results.some((r) => r.level === "warn" && !r.toleratedUnderStrict))
+    ? 1
+    : 0,
+);
