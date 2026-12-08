@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "export:history": "tsx scripts/export-history-data.ts",
-    "verify:story": "node scripts/verify-story-export.mjs"
+    "verify:story": "node scripts/verify-story-export.mjs",
+    "test": "node --import tsx --test test/*.test.mjs"
   },
   "devDependencies": {
     "tsx": "^4.22.1",
