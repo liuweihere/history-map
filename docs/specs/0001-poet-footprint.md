@@ -65,12 +65,19 @@ tags: [唐诗, 李白]
 
 ### 2.2 人物页 `wiki/wiki/entities/people/<姓名>.md`
 
-frontmatter 新增两个字段（其余沿用现有 `person` 契约）：
+frontmatter 新增四个字段（其余沿用现有 `person` 契约；**不得写行内 `#` 注释**，`parseScalar` 会把注释原样吃进值）：
 
 ```yaml
+lifespan: 701-762
+dynasty_label: 唐
 aliases: [李太白, 青莲居士, 谪仙]
 poem_ids: [poem_emei_shan_yue_ge, poem_huang_he_lou_song_meng_haoran, poem_zao_fa_baidicheng]
 ```
+
+- `lifespan`：生卒年，抽屉身份行与检索下拉次行都用它（§3.2、§4.2）。
+- `dynasty_label`：朝代标签，同上。
+- `aliases`：字号别名，只用于 `search_keys`，不参与任何地图数据。
+- `poem_ids`：该人名下诗页，必须与诗页 `id` 逐一对应（骨架站不算）。
 
 正文新增 `## 足迹` 小节，**表格列固定 8 列、顺序固定**：
 
