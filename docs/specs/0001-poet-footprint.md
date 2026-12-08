@@ -457,7 +457,7 @@ cd site && npm test          # 现有 63 项必须全绿
 
 | # | Ticket | 内容 | 依赖 | 状态 |
 | --- | --- | --- | --- | --- |
-| T1 | 内容层 | 李白人物页（含 `aliases`/`poem_ids`/`## 足迹`）+ 三个地点页 + 三个诗页（§2.1–§2.4） | — | TODO |
+| T1 | 内容层 | 李白人物页（含 `aliases`/`poem_ids`/`## 足迹`）+ 三个地点页 + 三个诗页（§2.1–§2.4） | — | DONE |
 | T2 | 导出器 | 目录扫描 + 诗/足迹编译 + `footprint-route.mjs` 分段算法 + 日志（§3.1–§3.4） | T1 | TODO |
 | T3 | 验收脚本 | `verify-footprint-export.mjs` + `wiki/package.json` 脚本（§5.1） | T2 | TODO |
 | T4 | 同步与读取 | `sync-history-data.mjs` 白名单 + `site/lib/history-data.js` 的 `getFootprintData()`（§3.5） | T2 | TODO |
