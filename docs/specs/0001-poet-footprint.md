@@ -151,7 +151,7 @@ poem_ids: [poem_emei_shan_yue_ge, poem_huang_he_lou_song_meng_haoran, poem_zao_f
   "person_id": "person_li_bai",
   "name": "李白",
   "aliases": ["李太白", "青莲居士", "谪仙"],
-  "search_keys": ["李白", "李太白", "青莲居士", "谪仙"],
+  "search_keys": ["李白", "太白", "李太白", "青莲居士", "谪仙"],
   "lifespan": "701-762",
   "dynasty_label": "唐",
   "has_footprint": true,
@@ -172,15 +172,15 @@ poem_ids: [poem_emei_shan_yue_ge, poem_huang_he_lou_song_meng_haoran, poem_zao_f
   "route": {
     "type": "FeatureCollection",
     "features": [
-      { "type": "Feature", "properties": { "segment": "solid" }, "geometry": { "type": "LineString", "coordinates": [[106.55, 29.56], [114.30, 30.59], [109.57, 31.04]] } }
+      { "type": "Feature", "properties": { "segment": "solid" }, "geometry": { "type": "MultiLineString", "coordinates": [[[106.55, 29.56], [114.30, 30.59], [109.57, 31.04]]] } }
     ]
   }
 }
 ```
 
-- `search_keys` = `name` ∪ `courtesy_name` ∪ `aliases`，去重保序。检索只读这一个字段。
+- `search_keys` = `name` ∪ `courtesy_name` ∪ `aliases`，去重保序，`name` 必须是首项。上例 5 项含 `courtesy_name`（`太白`）——**示例即产物形状，T3/T5/T6 以本节为准，不要按 4 项写死**。
 - `stops[].connects === false` 的站（`year_certainty === "low"`）**不参与** `route` 几何，但保留在 `stops` 里（抽屉要列出它，标「年份不可考」）。
-- `route` 只允许 `LineString` / `MultiLineString`，**禁止 Polygon**（套娃色块事故根因）。
+- `route` 的 geometry **只有** `MultiLineString`（即使只有一段也包一层数组）：分段算法天然产出多段，统一形状避免下游客端按 `LineString` 写死。**禁止 Polygon**（套娃色块事故根因）。
 
 ### 3.3 连线分段算法（唯一实现，写在导出器里）
 
@@ -253,12 +253,13 @@ function isHistoryExport(fileName) {
 
 1. 保存探索现场（与 `enterStory` 同结构）。
 2. `mode = "footprint"`，`personId` 置位。
-3. `selectedYear = stops[0].year`（最早一站）→ 现有快照 effect 自动切疆域。
+3. **若 `stops[0].connects === true`**：`selectedYear = stops[0].year` → 现有快照 effect 自动切疆域。**若 `stops[0].connects === false`**：跳过本步并保持时间轴可拖（不锁年），因为锁到一个 `year_certainty=low` 的年份就是凭空造一个不可辩护的当下——与 ADR 0002「low 站不改年」同源。
 4. 抽屉 `open = true`，内容切到「诗单」首屏。
-5. `mapApiRef.current.focusPlaces([{ lng, lat }])` 移相机到该站（复用现有 `flyTo`，`zoom >= 5.5`，`duration 900`）。
+5. `mapApiRef.current.focusPlaces([{ lng, lat }])` 移相机到该站（复用现有 `flyTo`，`zoom >= 5.5`，`duration 900`）。第 3 步被跳过时，本步照做（相机移动不等于锁年）。
 6. 地图加足迹图层（§4.7）。
 
 > 与故事态的区别必须写死：**故事态进入不动相机，足迹态进入必须动相机**。
+> **锁年条件唯一**：当前选中站 `connects === true`。首站即 low 时，进入足迹态不锁年、时间轴可拖，直到孩子点到一个可辩护站。
 
 ### 4.4 零站降级（`person.has_footprint === false`）
 
@@ -308,8 +309,9 @@ function isHistoryExport(fileName) {
 
 ### 4.6 时间轴（`site/components/dynasty-timeline.jsx`）
 
-- 足迹态（有站点）：`locked=true`，`lockNote = "这一站的时间：点站点会跳到那一年，退出足迹后可继续探索。"`
-- 足迹态（零站）：`locked=false`，无 `lockNote`。
+- **锁年条件唯一**：当前选中站 `connects === true`（与 §4.3 同一条规则，不得两处各写一套）。
+- 足迹态（有站点且当前站可辩护）：`locked=true`，`lockNote = "这一站的时间：点站点会跳到那一年，退出足迹后可继续探索。"`
+- 足迹态（零站，或当前站 `connects=false`）：`locked=false`，无 `lockNote`。
 - **不加**站点刻度、**不加**上一站/下一站按钮、不隐藏朝代带。该组件本期只改 `lockNote` 文案来源。
 
 ### 4.7 地图图层（`site/lib/footprint-layers.js` 新文件 + `exploration-map-stage.jsx` 挂载）
@@ -355,7 +357,7 @@ function isHistoryExport(fileName) {
 3. 每个 `诗文站` 的 `poem_id` 能在 `06_Exports/json/` 找到同名 `poem_*.json`，且其 `author_id === person_id`。
 4. 每个 poem 的 `lines` 非空、无空行、末字带全角标点（`，。？！`）。
 5. `connects=false` 的站**不出现**在 `route` 任何坐标对里（逐坐标比对）。
-6. `route` 全部 geometry 为 `LineString`/`MultiLineString`，无 `Polygon`。
+6. `route` 全部 geometry 必须是 `MultiLineString`（按外层 `coordinates` 数组展开后逐段检查），**无 Polygon、无裸 `LineString`**。
 7. 相邻 `solid` 段的两端站点在 `stops` 中确实相邻（无 `connects=false` 夹在中间）。
 8. `site/public/data/generated/` 下同名文件与 `06_Exports/json/` **逐字节一致**。
 
@@ -462,11 +464,16 @@ cd site && npm test          # 现有 63 项必须全绿
 
 状态标记：`TODO` / `DOING` / `DONE`。每个 ticket 由独立 subagent 执行，执行完必须更新本表状态并 commit。
 
+### 执行偏差记录（实现与本文示例不符时以此为准）
+
+- **T1**：`李白.md` 额外含 `## 一句` 小节（规格未定义，T2 只读 `## 足迹`，无副作用）；`source_refs` / `sources` 为空（唐诗尚无 L2 来源页，记 next-todo）；`period: 盛唐` 与地点页 `period: 唐` 不同粒度（无害）。
+- **T2**：`search_keys` 实测 5 项（含 `courtesy_name`）；`route.geometry` 实测恒为 `MultiLineString`（单段也包一层）；两者已回写 §3.2 示例。地点索引对「有坐标缺 id」的地点页改为 warn 跳过（不拖垮故事导出）；被站点实际引用时仍严格抛错。诗页「正文之外只允许 `## 原文`」已按 §2.1 原意收紧（不再只挡 4 个禁止小节）。`诗文站` 的 `poem_id` 增加「必须在 `poem_ids` 里」的交叉校验。诗/人物 id 增加 `^[a-z0-9][a-z0-9_]*$` 字符集校验。
+
 | # | Ticket | 内容 | 依赖 | 状态 |
 | --- | --- | --- | --- | --- |
 | T1 | 内容层 | 李白人物页（含 `aliases`/`poem_ids`/`## 足迹`）+ 三个地点页 + 三个诗页（§2.1–§2.4） | — | DONE |
 | T2 | 导出器 | 目录扫描 + 诗/足迹编译 + `footprint-route.mjs` 分段算法 + 日志（§3.1–§3.4） | T1 | DONE |
-| T3 | 验收脚本 | `verify-footprint-export.mjs` + `wiki/package.json` 脚本（§5.1） | T2 | TODO |
+| T3 | 验收脚本 | `wiki/test/footprint-compile.test.mjs`（编译层 fail-closed 回归）+ `verify-footprint-export.mjs` + `wiki/package.json` 脚本（§5.1） | T2 | TODO |
 | T4 | 同步与读取 | `sync-history-data.mjs` 白名单 + `site/lib/history-data.js` 的 `getFootprintData()`（§3.5） | T2 | TODO |
 | T5 | 三态与检索 | `history-atlas-app.jsx` 第三态 + `person-search.jsx` + `footprint-search.js` + 舞台浮层挂载（§4.1–§4.4） | T4 | TODO |
 | T6 | 图层与抽屉 | `footprint-layers.js` + 地图挂载/marker 点击 + 抽屉诗单/诗页 + 锁语文案（§4.5–§4.8） | T5 | TODO |
