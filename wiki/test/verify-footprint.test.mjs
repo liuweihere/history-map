@@ -217,6 +217,125 @@ test("base_text 为空 → FAIL（不得因为含「核对」就放行）", asyn
   });
 });
 
+// ---------------------------------------------------------------- 第 1/2/3/7 条
+
+test("search_keys 首项不是 name → FAIL，命中第 1 条", async () => {
+  await withFixture(async (dirs) => {
+    const person = dirs.person;
+    person.search_keys = ["太白", "李白"];
+    await writeJsonBothSides(dirs, `${PERSON_ID}.json`, person);
+
+    const result = await runVerify(dirs.rootDir, [PERSON_ID, "--strict"]);
+    const output = outputOf(result);
+    assert.equal(result.code, 1, output);
+    assert.ok(
+      output.split("\n").some((line) => line.includes("✗") && line.includes("search_keys")),
+      `应命中 search_keys，实际输出：${output}`,
+    );
+    assert.ok(
+      output.includes("search_keys[0]"),
+      `错误信息应带字段路径 search_keys[0]，实际输出：${output}`,
+    );
+  });
+});
+
+test("站点坐标越界（lat=60）→ FAIL，命中第 2 条", async () => {
+  await withFixture(async (dirs) => {
+    const person = dirs.person;
+    person.stops[1].place.lat = 60;
+    await writeJsonBothSides(dirs, `${PERSON_ID}.json`, person);
+
+    const result = await runVerify(dirs.rootDir, [PERSON_ID, "--strict"]);
+    const output = outputOf(result);
+    assert.equal(result.code, 1, output);
+    assert.ok(
+      output
+        .split("\n")
+        .some((line) => line.includes("✗") && line.includes("站点 727 江夏 坐标")),
+      `应命中站点坐标，实际输出：${output}`,
+    );
+    assert.ok(
+      output.includes("stops[1].place.lng/lat"),
+      `错误信息应带字段路径 stops[1].place，实际输出：${output}`,
+    );
+  });
+});
+
+test("诗页 author_id 与人物不符 → FAIL，命中第 3 条", async () => {
+  await withFixture(async (dirs) => {
+    const name = "poem_emei_shan_yue_ge.json";
+    const poem = await readJson(path.join(dirs.exportDir, name));
+    poem.author_id = "person_du_fu";
+    await writeJsonBothSides(dirs, name, poem);
+
+    const result = await runVerify(dirs.rootDir, [PERSON_ID, "--strict"]);
+    const output = outputOf(result);
+    assert.equal(result.code, 1, output);
+    assert.ok(
+      output
+        .split("\n")
+        .some((line) => line.includes("✗") && line.includes("站点 724 渝州 的诗页")),
+      `应命中站点诗页，实际输出：${output}`,
+    );
+    assert.ok(
+      output.includes("06_Exports/json/poem_emei_shan_yue_ge.json"),
+      `错误信息应带诗页相对路径，实际输出：${output}`,
+    );
+  });
+});
+
+test("solid 段跨过 connects=false 的站 → FAIL，命中第 7 条", async () => {
+  await withFixture(async (dirs) => {
+    const person = dirs.person;
+    // 中间站改为不可连线，但 route 仍画一条 724→759 的实线（跨过它）。
+    person.stops[1].connects = false;
+    person.route.features = [
+      {
+        type: "Feature",
+        properties: { segment: "solid" },
+        geometry: {
+          type: "MultiLineString",
+          coordinates: [
+            [
+              [106.55, 29.56],
+              [109.57, 31.04],
+            ],
+          ],
+        },
+      },
+    ];
+    await writeJsonBothSides(dirs, `${PERSON_ID}.json`, person);
+
+    const result = await runVerify(dirs.rootDir, [PERSON_ID, "--strict"]);
+    const output = outputOf(result);
+    assert.equal(result.code, 1, output);
+    assert.ok(
+      output.split("\n").some((line) => line.includes("✗") && line.includes("分段与站点对齐")),
+      `应命中分段与站点对齐，实际输出：${output}`,
+    );
+    assert.ok(
+      output.includes("在 stops 中不相邻"),
+      `错误信息应指出跨过不可连线站，实际输出：${output}`,
+    );
+  });
+});
+
+test("产物不是合法 JSON → 退出码 1 且末行是 RESULT: FAIL（不栈崩）", async () => {
+  await withFixture(async (dirs) => {
+    const file = path.join(dirs.exportDir, `${PERSON_ID}.json`);
+    await writeFile(file, "{ not json", "utf8");
+
+    const result = await runVerify(dirs.rootDir, [PERSON_ID, "--strict"]);
+    const output = outputOf(result);
+    assert.equal(result.code, 1, output);
+    assert.match(output, /RESULT: FAIL/);
+    assert.ok(
+      !output.includes("SyntaxError"),
+      `不应把 JSON 语法错误栈直接抛给用户，实际输出：${output}`,
+    );
+  });
+});
+
 // ---------------------------------------------------------------- 第 8 条：逐字节
 
 test("site 侧副本与导出产物不一致 → FAIL，命中第 8 条", async () => {

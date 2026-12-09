@@ -54,8 +54,24 @@ const fail = (label, detail) => add("fail", label, detail);
 const isNonEmptyString = (v) => typeof v === "string" && v.trim().length > 0;
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 
+// 相对仓库根的展示路径（错误信息一律用相对路径，绝对路径只留给人肉排障）
+const REPO_ROOT = path.resolve(WIKI_ROOT, "..");
+const displayPath = (filePath) => {
+  const relative = path.relative(REPO_ROOT, filePath);
+  return relative.startsWith("..") ? filePath : relative;
+};
+
+// 坏 JSON 也必须以 RESULT: FAIL 收尾（§5.1 要求末行是 RESULT），
+// 不能把「可读的验收失败」变成 Node 栈崩溃。
 function readJson(filePath) {
-  return JSON.parse(fs.readFileSync(filePath, "utf8"));
+  const body = fs.readFileSync(filePath, "utf8");
+  try {
+    return JSON.parse(body);
+  } catch (error) {
+    console.error(`\n✗ 产物 JSON 语法错误 — ${displayPath(filePath)}: ${error.message}`);
+    console.error("\nRESULT: FAIL — 产物不是合法 JSON\n");
+    process.exit(1);
+  }
 }
 
 function inBbox(lng, lat) {
@@ -298,7 +314,7 @@ if (features.length === 0) {
   if (connectedEntries.length >= 2) {
     fail(
       "route 几何",
-      `${connectedEntries.length} 个可连线站却没有 route（§3.3：只有可连线站少于 2 时才允许空）`,
+      `${personRel} route.features 为空，但有 ${connectedEntries.length} 个可连线站（§3.3：只有可连线站少于 2 时才允许空）`,
     );
   } else {
     ok("route 几何", `${connectedEntries.length} 个可连线站 → 不画线（符合 §3.3）`);
@@ -373,7 +389,10 @@ if (features.length === 0) {
   const routePoints = features.flatMap((feature) => flattenCoordinates(feature?.geometry));
   const outOfRange = routePoints.filter(([lng, lat]) => !inBbox(lng, lat));
   if (outOfRange.length > 0) {
-    fail("route 坐标范围", `${outOfRange.length} 个坐标超出中国范围：${JSON.stringify(outOfRange.slice(0, 3))}`);
+    fail(
+      "route 坐标范围",
+      `${personRel} route.features[*].geometry.coordinates 有 ${outOfRange.length} 个坐标超出中国范围：${JSON.stringify(outOfRange.slice(0, 3))}`,
+    );
   } else if (routePoints.length > 0) {
     ok("route 坐标范围", `${routePoints.length} 个坐标全部在中国范围内`);
   }
@@ -530,7 +549,7 @@ if (synced.length === 0) {
   if (syncWhitelistHasFootprint) {
     fail(
       "site 同步副本",
-      `同步白名单已含 poem_/person_，但 ${SITE_GENERATED} 下没有任何足迹副本（清了不拷？跑 npm run sync:data）`,
+      `同步白名单已含 poem_/person_，但 ${siteRel(personFile)} 等足迹副本一个都没有（清了不拷？跑 npm run sync:data）`,
     );
   } else {
     warn(
