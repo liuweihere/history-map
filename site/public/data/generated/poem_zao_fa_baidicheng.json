@@ -1,0 +1,23 @@
+{
+  "poem_id": "poem_zao_fa_baidicheng",
+  "title": "早发白帝城",
+  "author_id": "person_li_bai",
+  "author_name": "李白",
+  "base_text": "75+80 汇编（PDF 未到位，教材通行本，待逐字核对）",
+  "lines": [
+    "朝辞白帝彩云间，",
+    "千里江陵一日还。",
+    "两岸猿声啼不住，",
+    "轻舟已过万重山。"
+  ],
+  "writing_year": 759,
+  "year_certainty": "high",
+  "writing_place": {
+    "place_id": "place_baidicheng",
+    "name": "白帝城",
+    "modern_location": "重庆市奉节县",
+    "lng": 109.57,
+    "lat": 31.04
+  },
+  "place_certainty": "high"
+}

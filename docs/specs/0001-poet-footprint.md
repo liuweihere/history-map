@@ -468,13 +468,14 @@ cd site && npm test          # 现有 63 项必须全绿
 
 - **T1**：`李白.md` 额外含 `## 一句` 小节（规格未定义，T2 只读 `## 足迹`，无副作用）；`source_refs` / `sources` 为空（唐诗尚无 L2 来源页，记 next-todo）；`period: 盛唐` 与地点页 `period: 唐` 不同粒度（无害）。
 - **T2**：`search_keys` 实测 5 项（含 `courtesy_name`）；`route.geometry` 实测恒为 `MultiLineString`（单段也包一层）；两者已回写 §3.2 示例。地点索引对「有坐标缺 id」的地点页改为 warn 跳过（不拖垮故事导出）；被站点实际引用时仍严格抛错。诗页「正文之外只允许 `## 原文`」已按 §2.1 原意收紧（不再只挡 4 个禁止小节）。`诗文站` 的 `poem_id` 增加「必须在 `poem_ids` 里」的交叉校验。诗/人物 id 增加 `^[a-z0-9][a-z0-9_]*$` 字符集校验。
+- **T4**：`site/lib/history-data.js` 除 `getFootprintData` / `buildSearchIndex` 外，另新增内部函数 `readFootprintJson`（JSON 损坏时抛带文件路径的错误，`getChronicleData` 的抛错行为逐字不变）。`buildSearchIndex` 额外输出 `poemCount`（取 `poem_ids.length`，供 §4.2 零站次行「暂未收录足迹 · N 首」直接使用），并在 `search_keys` 缺失时回退为 `[name]`、返回浅拷贝防下游误改。`isHistoryExport` 改为具名导出供测试 import，`main()` 加 `realpathSync` 守卫（仅直接运行时执行，避免 import 产生拷贝副作用）。4 个新生成物随本 ticket 一并入库，与既有 43 个 site 副本惯例一致。
 
 | # | Ticket | 内容 | 依赖 | 状态 |
 | --- | --- | --- | --- | --- |
 | T1 | 内容层 | 李白人物页（含 `aliases`/`poem_ids`/`## 足迹`）+ 三个地点页 + 三个诗页（§2.1–§2.4） | — | DONE |
 | T2 | 导出器 | 目录扫描 + 诗/足迹编译 + `footprint-route.mjs` 分段算法 + 日志（§3.1–§3.4） | T1 | DONE |
 | T3 | 验收脚本 | `wiki/test/footprint-compile.test.mjs`（编译层 fail-closed 回归）+ `verify-footprint-export.mjs` + `wiki/package.json` 脚本（§5.1） | T2 | DONE |
-| T4 | 同步与读取 | `sync-history-data.mjs` 白名单 + `site/lib/history-data.js` 的 `getFootprintData()`（§3.5） | T2 | TODO |
+| T4 | 同步与读取 | `sync-history-data.mjs` 白名单 + `site/lib/history-data.js` 的 `getFootprintData()`（§3.5） | T2 | DONE |
 | T5 | 三态与检索 | `history-atlas-app.jsx` 第三态 + `person-search.jsx` + `footprint-search.js` + 舞台浮层挂载（§4.1–§4.4） | T4 | TODO |
 | T6 | 图层与抽屉 | `footprint-layers.js` + 地图挂载/marker 点击 + 抽屉诗单/诗页 + 锁语文案（§4.5–§4.8） | T5 | TODO |
 | T7 | 端到端验收 | 两轮导出 → sync → `verify:footprint --strict` → `npm test` → 浏览器手工验收 9 条（§5.2–§5.5） | T6 | TODO |
