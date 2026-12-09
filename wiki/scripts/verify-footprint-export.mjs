@@ -108,13 +108,21 @@ if (!fs.existsSync(EXPORT_DIR)) {
 
 const personId = rawId.startsWith("person_") ? rawId : `person_${rawId}`;
 
+// 错误信息统一带「文件名相对路径 + 字段路径」，便于直接定位到产物字段。
+const personRel = `06_Exports/json/${personId}.json`;
+const poemRel = (poemId) => `06_Exports/json/${poemId}.json`;
+const siteRel = (name) => `site/public/data/generated/${name}`;
+
 // ---- 1. 人物产物 + search_keys -----------------------------------------
 
 const personFile = `${personId}.json`;
 const personPath = path.join(EXPORT_DIR, personFile);
 
 if (!fs.existsSync(personPath)) {
-  fail("人物产物存在", `在 ${EXPORT_DIR} 里找不到 ${personFile}（先跑 npm run export:history）`);
+  fail(
+    "人物产物存在",
+    `${personRel} 不存在（在 ${EXPORT_DIR} 里找不到；先跑 npm run export:history）`,
+  );
   report();
   process.exit(1);
 }
@@ -124,11 +132,14 @@ const person = readJson(personPath);
 const searchKeys = Array.isArray(person.search_keys) ? person.search_keys : [];
 
 if (searchKeys.length === 0) {
-  fail("search_keys", "为空（人物页缺 aliases/courtesy_name？检索会永远命不中）");
+  fail("search_keys", `${personRel} search_keys 为空（人物页缺 aliases/courtesy_name？检索会永远命不中）`);
 } else if (!searchKeys.includes(person.name)) {
-  fail("search_keys", `不含 name "${person.name}"（检索按 search_keys 匹配）`);
+  fail("search_keys", `${personRel} search_keys 不含 name "${person.name}"（检索按 search_keys 匹配）`);
 } else if (searchKeys[0] !== person.name) {
-  fail("search_keys", `首项必须是 name "${person.name}"，实际 "${searchKeys[0]}"`);
+  fail(
+    "search_keys",
+    `${personRel} search_keys[0] 必须是 name "${person.name}"，实际 "${searchKeys[0]}"`,
+  );
 } else {
   ok("search_keys", `${searchKeys.length} 项，首项 = ${person.name}：${searchKeys.join("、")}`);
 }
@@ -138,7 +149,7 @@ const stops = Array.isArray(person.stops) ? person.stops : [];
 if (person.has_footprint !== (stops.length > 0)) {
   fail(
     "has_footprint 与站点数一致",
-    `has_footprint=${person.has_footprint}，但 stops.length=${stops.length}（§4.4 零站降级判定看这个字段）`,
+    `${personRel} has_footprint=${person.has_footprint}，但 stops.length=${stops.length}（§4.4 零站降级判定看这个字段）`,
   );
 } else {
   ok("has_footprint 与站点数一致", has_footprintLabel(person.has_footprint, stops.length));
@@ -155,15 +166,16 @@ if (stops.length === 0) {
 } else {
   stops.forEach((stop, index) => {
     const place = stop?.place ?? {};
+    const field = `${personRel} stops[${index}].place`;
     const label = `站点 ${stop?.year ?? "?"} ${place.name ?? place.place_id ?? `#${index + 1}`} 坐标`;
     if (!isNonEmptyString(place.place_id)) {
-      fail(label, "缺 place.place_id");
+      fail(label, `${field}.place_id 缺失`);
       return;
     }
     if (!inBbox(place.lng, place.lat)) {
       fail(
         label,
-        `lng=${place.lng}, lat=${place.lat} 超出中国范围 73-135 / 18-54（经纬度写反？）`,
+        `${field}.lng/lat = ${place.lng}/${place.lat} 超出中国范围 73-135 / 18-54（经纬度写反？）`,
       );
       return;
     }
@@ -182,29 +194,33 @@ stops.forEach((stop, index) => {
   const place = stop?.place ?? {};
   const stopName = `${stop?.year ?? "?"} ${place.name ?? `#${index + 1}`}`;
   const label = `站点 ${stopName} 的诗页`;
+  const field = `${personRel} stops[${index}].poem_id`;
   if (stop?.kind === "narrative") {
     if (isNonEmptyString(stop?.poem_id)) {
-      fail(`骨架站 ${stopName} 的诗列`, `骨架站不应有 poem_id，实际 "${stop.poem_id}"`);
+      fail(`骨架站 ${stopName} 的诗列`, `${field} 不应有值，实际 "${stop.poem_id}"`);
     }
     return;
   }
   if (stop?.kind !== "poem") {
-    fail(label, `kind = ${JSON.stringify(stop?.kind)}（应为 poem / narrative）`);
+    fail(label, `${personRel} stops[${index}].kind = ${JSON.stringify(stop?.kind)}（应为 poem / narrative）`);
     return;
   }
   if (!isNonEmptyString(stop.poem_id)) {
-    fail(label, "诗文站缺 poem_id");
+    fail(label, `${field} 缺失（诗文站必须引用诗页）`);
     return;
   }
   pushPoemId(stop.poem_id);
   const poemPath = path.join(EXPORT_DIR, `${stop.poem_id}.json`);
   if (!fs.existsSync(poemPath)) {
-    fail(label, `找不到 ${stop.poem_id}.json（诗页未导出？）`);
+    fail(label, `${field} = ${stop.poem_id}，但 ${poemRel(stop.poem_id)} 不存在（诗页未导出？）`);
     return;
   }
   const poem = readJson(poemPath);
   if (poem.author_id !== personId) {
-    fail(label, `${stop.poem_id} 的 author_id=${poem.author_id}，应为 ${personId}`);
+    fail(
+      label,
+      `${poemRel(stop.poem_id)} author_id = ${poem.author_id}，应为 ${personId}`,
+    );
     return;
   }
   ok(label, `${stop.poem_id} · 作者 ${poem.author_name ?? poem.author_id}`);
@@ -221,34 +237,41 @@ if (poemIdsInOrder.length === 0) {
 for (const poemId of poemIdsInOrder) {
   const poemPath = path.join(EXPORT_DIR, `${poemId}.json`);
   if (!fs.existsSync(poemPath)) {
-    fail(`诗正文 ${poemId}`, `找不到 ${poemId}.json（poem_ids 引用了未导出的诗）`);
+    fail(`诗正文 ${poemId}`, `${poemRel(poemId)} 不存在（poem_ids 引用了未导出的诗）`);
     continue;
   }
   const poem = readJson(poemPath);
+  const rel = poemRel(poemId);
   const lines = Array.isArray(poem.lines) ? poem.lines : [];
   const problems = [];
 
-  if (lines.length === 0) problems.push("lines 为空");
+  if (lines.length === 0) problems.push(`${rel} lines 为空`);
   lines.forEach((line, i) => {
     if (!isNonEmptyString(line)) {
-      problems.push(`第 ${i + 1} 行是空行`);
+      problems.push(`${rel} lines[${i}]（第 ${i + 1} 行）是空行`);
       return;
     }
     const normalized = line.trim();
     const last = [...normalized].at(-1);
     if (!FULL_WIDTH_ENDINGS.includes(last)) {
-      problems.push(`第 ${i + 1} 行末字 "${last}" 不是全角标点（，。？！）`);
+      problems.push(`${rel} lines[${i}]（第 ${i + 1} 行）末字 "${last}" 不是全角标点（，。？！）`);
     }
   });
 
-  const baseText = typeof poem.base_text === "string" ? poem.base_text : "";
-  if (!baseText.includes("汇编") || !baseText.includes("核对")) {
-    problems.push(`base_text 未写明底本与核对状态：${JSON.stringify(baseText)}`);
+  // base_text 判据不写死具体串（T1 实际值会随底本变化）：
+  // 非空 且 写明底本（含「汇编」或「底本」）且 写明核对状态（含「核对」）。
+  const baseText = typeof poem.base_text === "string" ? poem.base_text.trim() : "";
+  if (baseText.length === 0) {
+    problems.push(`${rel} base_text 为空（必须写明底本与核对状态）`);
+  } else if (!baseText.includes("汇编") && !baseText.includes("底本")) {
+    problems.push(`${rel} base_text 未写明底本（应含「汇编」或「底本」）：${JSON.stringify(baseText)}`);
+  } else if (!baseText.includes("核对")) {
+    problems.push(`${rel} base_text 未写明核对状态（应含「核对」）：${JSON.stringify(baseText)}`);
   }
 
   // 只在 poem_ids 里、不出现在任何站点的诗也要过作者校验（零站人物诗单）。
   if (poem.author_id !== personId) {
-    problems.push(`author_id=${JSON.stringify(poem.author_id)}，应为 ${personId}`);
+    problems.push(`${rel} author_id = ${JSON.stringify(poem.author_id)}，应为 ${personId}`);
   }
 
   if (problems.length > 0) fail(`诗正文 ${poemId}`, problems.join("；"));
@@ -282,18 +305,19 @@ if (features.length === 0) {
   }
 } else {
   const badTypes = features
-    .map((feature) => feature?.geometry?.type)
-    .filter((type) => type !== "MultiLineString");
+    .map((feature, index) => ({ index, type: feature?.geometry?.type }))
+    .filter(({ type }) => type !== "MultiLineString");
   if (badTypes.length > 0) {
-    const detail = [...new Set(badTypes)]
-      .map((type) => {
+    const detail = badTypes
+      .map(({ index, type }) => {
+        const field = `${personRel} route.features[${index}].geometry.type`;
         if (type === "Polygon" || type === "MultiPolygon") {
-          return `${type}（套娃色块事故根因，禁止）`;
+          return `${field} = ${type}（套娃色块事故根因，禁止）`;
         }
         if (type === "LineString") {
-          return `${type}（必须包一层 MultiLineString，下游客端按 Multi 写死）`;
+          return `${field} = ${type}（必须包一层 MultiLineString，下游客端按 Multi 写死）`;
         }
-        return `${type}`;
+        return `${field} = ${JSON.stringify(type)}`;
       })
       .join("、");
     fail("route 几何线型", `${badTypes.length} 个 feature 不是 MultiLineString：${detail}`);
@@ -305,19 +329,19 @@ if (features.length === 0) {
   const geometryProblems = [];
   features.forEach((feature, featureIndex) => {
     const geometry = feature?.geometry;
-    const position = `feature#${featureIndex + 1}`;
+    const position = `${personRel} route.features[${featureIndex}]`;
     if (!geometry || !Array.isArray(geometry.coordinates)) {
-      geometryProblems.push(`${position} 缺 geometry.coordinates`);
+      geometryProblems.push(`${position}.geometry.coordinates 缺失`);
       return;
     }
     // 线型错误已由 6a 报出，这里不重复刷屏
     if (geometry.type !== "MultiLineString") return;
     if (geometry.coordinates.length === 0) {
-      geometryProblems.push(`${position} 没有任何折线（coordinates 为空数组）`);
+      geometryProblems.push(`${position}.geometry.coordinates 为空数组（没有任何折线）`);
       return;
     }
     geometry.coordinates.forEach((line, lineIndex) => {
-      const linePosition = `${position}.line#${lineIndex + 1}`;
+      const linePosition = `${position}.geometry.coordinates[${lineIndex}]`;
       if (!Array.isArray(line) || line.length < 2) {
         geometryProblems.push(`${linePosition} 少于 2 个顶点`);
         return;
@@ -330,7 +354,7 @@ if (features.length === 0) {
           !Number.isFinite(vertex[1])
         ) {
           geometryProblems.push(
-            `${linePosition}.vertex#${vertexIndex + 1} 不是有限数对：${JSON.stringify(vertex)}`,
+            `${linePosition}[${vertexIndex}] 不是有限数对：${JSON.stringify(vertex)}`,
           );
         }
       });
@@ -373,7 +397,10 @@ if (excludedEntries.length === 0) {
     fail(
       "低可信站不连线",
       `${leaked.length} 个 connects=false 站的坐标出现在 route 里：${leaked
-        .map(({ stop }) => `${stopLabel({ stop })} (${stop?.place?.lng}, ${stop?.place?.lat})`)
+        .map(
+          ({ index, stop }) =>
+            `${personRel} stops[${index}].place (${stop?.place?.lng}, ${stop?.place?.lat})`,
+        )
         .join("、")}（年份不可考的站不得连线，ADR 0002）`,
     );
   } else {
@@ -417,9 +444,10 @@ if (features.length > 0) {
 
     features.forEach((feature, featureIndex) => {
       const segment = feature?.properties?.segment;
+      const featureField = `${personRel} route.features[${featureIndex}]`;
       if (segment !== "solid" && segment !== "dashed") {
         problems.push(
-          `feature#${featureIndex + 1} 的 properties.segment = ${JSON.stringify(segment)}（应为 solid / dashed）`,
+          `${featureField}.properties.segment = ${JSON.stringify(segment)}（应为 solid / dashed）`,
         );
         return;
       }
@@ -428,7 +456,7 @@ if (features.length > 0) {
         const matches = matchConnectedRun(line);
         if (matches.length === 0) {
           problems.push(
-            `feature#${featureIndex + 1}.line#${lineIndex + 1} 不是任何连续可连线站的连线：${JSON.stringify(line)}`,
+            `${featureField}.geometry.coordinates[${lineIndex}] 不是任何连续可连线站的连线：${JSON.stringify(line)}`,
           );
           return;
         }
@@ -438,7 +466,7 @@ if (features.length > 0) {
           const key = `${i}-${i + 1}`;
           if (covered.has(key)) {
             problems.push(
-              `${stopLabel(connectedEntries[i])} → ${stopLabel(connectedEntries[i + 1])} 被重复连线（${covered.get(key)} 与 ${segment}）`,
+              `${featureField}.geometry.coordinates[${lineIndex}] 重复连线 ${stopLabel(connectedEntries[i])} → ${stopLabel(connectedEntries[i + 1])}（${covered.get(key)} 与 ${segment}）`,
             );
             continue;
           }
@@ -448,12 +476,12 @@ if (features.length > 0) {
           const toStopsIndex = connectedEntries[i + 1].index;
           if (segment === "solid" && toStopsIndex !== fromStopsIndex + 1) {
             problems.push(
-              `solid 段两端在 stops 中不相邻：${stopLabel(connectedEntries[i])} → ${stopLabel(connectedEntries[i + 1])}，中间夹了 connects=false 的站（应为 dashed）`,
+              `${featureField}.properties.segment = solid，但两端在 stops 中不相邻：${stopLabel(connectedEntries[i])} → ${stopLabel(connectedEntries[i + 1])}，中间夹了 connects=false 的站（应为 dashed）`,
             );
           }
           if (segment === "dashed" && toStopsIndex === fromStopsIndex + 1) {
             problems.push(
-              `dashed 段两端之间没有 connects=false 的站：${stopLabel(connectedEntries[i])} → ${stopLabel(connectedEntries[i + 1])}（应为 solid）`,
+              `${featureField}.properties.segment = dashed，但两端之间没有 connects=false 的站：${stopLabel(connectedEntries[i])} → ${stopLabel(connectedEntries[i + 1])}（应为 solid）`,
             );
           }
         }
@@ -502,12 +530,12 @@ if (synced.length === 0) {
   if (syncWhitelistHasFootprint) {
     fail(
       "site 同步副本",
-      `同步白名单已含 poem_/person_，但 site/public/data/generated 下一个副本都没有（清了不拷？跑 npm run sync:data）`,
+      `同步白名单已含 poem_/person_，但 ${SITE_GENERATED} 下没有任何足迹副本（清了不拷？跑 npm run sync:data）`,
     );
   } else {
     warn(
       "site 同步副本",
-      `site/public/data/generated 下还没有 ${syncTargets.join("、")}（T4 同步白名单未加 poem_/person_ 前缀；白名单落地后此项自动转为硬校验）`,
+      `${siteRel(personFile)} 等 ${syncTargets.length} 个文件尚未同步（T4 同步白名单未加 poem_/person_ 前缀；白名单落地后此项自动转为硬校验）`,
       { toleratedUnderStrict: true },
     );
   }
@@ -516,7 +544,7 @@ if (synced.length === 0) {
   if (missing.length > 0) {
     fail(
       "site 同步副本",
-      `只同步了一部分：缺 ${missing.join("、")}（清了不拷 / 拷了不清，跑 npm run sync:data）`,
+      `只同步了一部分：缺 ${missing.map(siteRel).join("、")}（清了不拷 / 拷了不清，跑 npm run sync:data）`,
     );
   }
 
@@ -536,14 +564,16 @@ if (synced.length === 0) {
   if (exportMissing.length > 0) {
     fail(
       "site 同步副本",
-      `导出一侧缺 ${exportMissing.join("、")}（site 侧残留旧副本，无法比对；先跑 npm run export:history）`,
+      `导出一侧缺 ${exportMissing.map((name) => `06_Exports/json/${name}`).join("、")}（site 侧残留旧副本，无法比对；先跑 npm run export:history）`,
     );
   }
 
   if (mismatched.length > 0) {
     fail(
       "site 同步副本",
-      `${mismatched.length} 个文件与导出产物不逐字节一致（重新跑 npm run sync:data）：${mismatched.join("、")}`,
+      `${mismatched.length} 个文件与导出产物不逐字节一致（重新跑 npm run sync:data）：${mismatched
+        .map((name) => `${siteRel(name)} ≠ 06_Exports/json/${name}`)
+        .join("、")}`,
     );
   } else if (missing.length === 0 && exportMissing.length === 0) {
     ok("site 同步副本", `${synced.length} 个文件逐字节一致`);
