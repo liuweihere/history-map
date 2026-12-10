@@ -1169,6 +1169,17 @@ async function pickPerson(name) {
   click(opt);
 }
 
+// 只数足迹 marker（政权标签等别的 marker 不计入）
+function footprintMarkers() {
+  return (globalThis.__ums.markers ?? []).filter((m) => {
+    const el = m.getElement?.();
+    return el && el.classList?.contains("map-marker--footprint");
+  });
+}
+function liveFootprintMarkers() {
+  return footprintMarkers().filter((m) => !m.removed);
+}
+
 test("T5 首帧·首站低信（connects=false）：不改年、不锁年，但相机照移（§4.3 第 5 步）", async () => {
   const { footprint, searchIndex } = makeFootprintFixture();
   const { unmount } = await mountApp({ footprint, searchIndex });
@@ -1253,4 +1264,249 @@ test("T5 故事态禁搜：阅读故事时搜索框 disabled 并显示提示", a
   assert.match(input.placeholder, /阅读故事时不可切换人物/, "placeholder 提示");
   await exitStory();
   unmount();
+});
+
+// ═════════════ T6 足迹图层 + 抽屉诗单/诗页 ═════════════
+
+function makeFootprintT6Fixture() {
+  const poems = [
+    { poem_id: "poem_a", title: "甲诗", author_id: "person_t6", lines: ["甲句一，", "甲句二。"], writing_year: 724 },
+    { poem_id: "poem_b", title: "乙诗", author_id: "person_t6", lines: ["乙句一，", "乙句二。"], writing_year: 727 },
+    { poem_id: "poem_c", title: "丙诗", author_id: "person_t6", lines: ["丙句一，", "丙句二。"], writing_year: 759 },
+  ];
+  const poemsById = new Map(poems.map((p) => [p.poem_id, p]));
+  const stops = [
+    { order: 1, year: 724, connects: true, kind: "poem", poem_id: "poem_a", line: "甲句", place: { name: "甲地", lng: 106.55, lat: 29.56 } },
+    { order: 2, year: 727, connects: true, kind: "poem", poem_id: "poem_b", line: "乙句", place: { name: "乙地", lng: 114.3, lat: 30.59 } },
+    { order: 3, year: 759, connects: true, kind: "narrative", poem_id: null, line: "丙叙事", place: { name: "丙地", lng: 109.57, lat: 31.04 } },
+    { order: 4, year: 800, connects: false, kind: "poem", poem_id: "poem_c", line: "丁句", place: { name: "丁地", lng: 110.0, lat: 30.0 } },
+  ];
+  const route = {
+    type: "FeatureCollection",
+    features: [
+      { type: "Feature", properties: { segment: "solid" }, geometry: { type: "MultiLineString", coordinates: [[[106.55, 29.56], [114.3, 30.59]]] } },
+      { type: "Feature", properties: { segment: "dashed" }, geometry: { type: "MultiLineString", coordinates: [[[114.3, 30.59], [109.57, 31.04]]] } },
+    ],
+  };
+  const person = {
+    person_id: "person_t6",
+    name: "足迹诗人",
+    dynasty_label: "唐",
+    lifespan: "700—780",
+    has_footprint: true,
+    poem_ids: ["poem_a", "poem_b", "poem_c"],
+    stops,
+    route,
+  };
+  return {
+    footprint: { people: [person], peopleById: new Map([[person.person_id, person]]), poemsById },
+    searchIndex: buildSearchIndex([person]),
+  };
+}
+
+test("T6 图层：进入足迹态挂路线 source + 实/虚两图层 + 站点 marker；退出全部清理", async () => {
+  const { footprint, searchIndex } = makeFootprintT6Fixture();
+  const { unmount } = await mountApp({ footprint, searchIndex });
+  await openDrawer();
+
+  await pickPerson("足迹诗人");
+  await waitFor(() => map().sources.has("footprint-route"), "足迹路线 source");
+  assert.ok(map().getLayer("footprint-route-solid"), "实线图层");
+  assert.ok(map().getLayer("footprint-route-dashed"), "虚线图层");
+  await waitFor(() => liveFootprintMarkers().length === 4, "4 个站点 marker");
+  assert.equal(liveFootprintMarkers().length, 4, "未越界的 4 站全部画点");
+  assert.equal($(".exploration-drawer__tabs"), null, "足迹态不显示故事/事件 tab");
+
+  const btn = byAriaLabel("button", /退出足迹/);
+  assert.ok(btn, "诗单头部有退出按钮");
+  click(btn);
+  await waitFor(() => /自由漫游/.test($(".atlas-topbar__title h1")?.textContent ?? ""), "退出足迹");
+  assert.equal(map().getSource("footprint-route"), undefined, "退出后移除路线 source");
+  assert.equal(map().getLayer("footprint-route-solid"), undefined, "退出后移除实线");
+  assert.equal(map().getLayer("footprint-route-dashed"), undefined, "退出后移除虚线");
+  assert.ok(globalThis.__ums.markers.every((m) => m.removed || !m.getElement?.()?.classList?.contains("map-marker--footprint")), "退出后足迹 marker 全部移除");
+  unmount();
+});
+
+test("T6 诗单：逐站显示年份/地名/诗题与「无诗」，点高信站改年+移相机+换正文", async () => {
+  const { footprint, searchIndex } = makeFootprintT6Fixture();
+  const { unmount } = await mountApp({ footprint, searchIndex });
+  await openDrawer();
+  await pickPerson("足迹诗人");
+  await waitFor(() => $(".footprint-stops"), "诗单渲染");
+
+  const text = $(".footprint-panel").textContent;
+  assert.match(text, /甲地/);
+  assert.match(text, /甲诗/);
+  assert.match(text, /丙叙事/);
+  assert.match(text, /无诗/);
+  assert.match(text, /年份不可考/);
+  assert.match(text, /虚线/, "有 dashed 段时提示虚线");
+  assert.match($(".footprint-panel__dashed").textContent, /写作年份不可考/, "虚线语义是「年份不可考」而非「路线不确定」");
+  assert.doesNotMatch($(".footprint-panel__dashed").textContent, /路线不确定/);
+
+  const rows = [...document.querySelectorAll(".footprint-stop")];
+  const row2 = rows.find((r) => r.textContent.includes("乙地"));
+  const before = map().cameraCalls.length;
+  click(row2);
+  await waitFor(() => /727/.test($(".dynasty-timeline__bubble").textContent), "点到 727");
+  assert.equal(map().cameraCalls.length, before + 1, "点站移相机 1 次");
+  await waitFor(() => $(".footprint-poem"), "选站即换正文");
+  assert.match($(".footprint-poem").textContent, /乙诗/, "诗页显示该站对应的诗");
+
+  key(document.body, "Escape");
+  await waitFor(() => $(".footprint-stops"), "返回诗单");
+  const row2Again = [...document.querySelectorAll(".footprint-stop")].find((r) => r.textContent.includes("乙地"));
+  assert.ok(row2Again.classList.contains("is-active"), "返回后选中行 is-active");
+  unmount();
+});
+
+test("T6 诗页：选站换正文逐行显示；Esc 先返回诗单再退出足迹", async () => {
+  const { footprint, searchIndex } = makeFootprintT6Fixture();
+  const { unmount } = await mountApp({ footprint, searchIndex });
+  await openDrawer();
+  await pickPerson("足迹诗人");
+  await waitFor(() => $(".footprint-stops"), "诗单渲染");
+
+  const row = [...document.querySelectorAll(".footprint-stop")].find((r) => r.textContent.includes("甲地"));
+  click(row);
+  await waitFor(() => $(".footprint-poem"), "诗页打开");
+  const poem = $(".footprint-poem");
+  assert.match(poem.textContent, /甲诗/);
+  assert.match(poem.textContent, /甲句一，/);
+  assert.match(poem.textContent, /甲句二。/);
+  assert.equal($(".footprint-poem__lines p") != null, true);
+  assert.equal(document.querySelectorAll(".footprint-poem__lines p").length, 2, "逐行 <p>");
+
+  // Esc 第一下：回到诗单，仍在足迹态
+  key(document.body, "Escape");
+  await waitFor(() => !$(".footprint-poem") && $(".footprint-stops"), "返回诗单");
+  assert.match($(".atlas-topbar__title h1").textContent, /足迹诗人/, "仍在足迹态");
+
+  // Esc 第二下：退出足迹
+  key(document.body, "Escape");
+  await waitFor(() => /自由漫游/.test($(".atlas-topbar__title h1")?.textContent ?? ""), "退出足迹");
+  unmount();
+});
+
+test("T6 低信站：点行不改年、不动相机，直接打开该诗正文", async () => {
+  const { footprint, searchIndex } = makeFootprintT6Fixture();
+  const { unmount } = await mountApp({ footprint, searchIndex });
+  await setExploreYear(199);
+  await openDrawer();
+  await pickPerson("足迹诗人");
+  await waitFor(() => $(".footprint-stops"), "诗单渲染");
+  await waitFor(() => /724/.test($(".dynasty-timeline__bubble").textContent), "首帧锁年稳定");
+
+  const row = [...document.querySelectorAll(".footprint-stop")].find((r) => r.textContent.includes("丁地"));
+  const before = map().cameraCalls.length;
+  const yearBefore = $(".dynasty-timeline__bubble").textContent;
+  click(row);
+  await waitFor(() => $(".footprint-poem"), "低信站点开诗页");
+  assert.equal($(".dynasty-timeline__bubble").textContent, yearBefore, "不改年");
+  assert.equal(map().cameraCalls.length, before, "不动相机");
+  assert.match($(".footprint-poem").textContent, /丙诗/, "打开的是该站对应的诗");
+  unmount();
+});
+
+test("T6 marker 点击：与诗单同一入口，选中 marker 加 is-selected", async () => {
+  const { footprint, searchIndex } = makeFootprintT6Fixture();
+  const { unmount } = await mountApp({ footprint, searchIndex });
+  await openDrawer();
+  await pickPerson("足迹诗人");
+  await waitFor(() => liveFootprintMarkers().length === 4, "marker 就绪");
+
+  const marker = liveFootprintMarkers().find((m) => m.getElement().textContent.includes("乙地"));
+  assert.ok(marker, "找到乙地 marker");
+  click(marker.getElement());
+  await waitFor(() => /727/.test($(".dynasty-timeline__bubble").textContent), "marker 点击改年");
+  await waitFor(() => marker.getElement().classList.contains("is-selected"), "marker 选中态");
+  const other = liveFootprintMarkers().find((m) => m.getElement().textContent.includes("甲地"));
+  assert.equal(other.getElement().classList.contains("is-selected"), false, "其余 marker 非选中");
+  unmount();
+});
+
+test("T6 零站人物：不挂路线/图层/标记，抽屉列诗单并提示「足迹待考订」", async () => {
+  const poems = [
+    { poem_id: "poem_x", title: "无站诗", author_id: "person_zero", lines: ["句一，"], writing_year: 730 },
+  ];
+  const person = {
+    person_id: "person_zero",
+    name: "无站诗人",
+    dynasty_label: "唐",
+    lifespan: "700—780",
+    has_footprint: false,
+    poem_ids: ["poem_x"],
+    stops: [],
+    route: { type: "FeatureCollection", features: [] },
+  };
+  const footprint = {
+    people: [person],
+    peopleById: new Map([[person.person_id, person]]),
+    poemsById: new Map(poems.map((p) => [p.poem_id, p])),
+  };
+  const { unmount } = await mountApp({ footprint, searchIndex: buildSearchIndex([person]) });
+  await openDrawer();
+  const before = map().cameraCalls.length;
+  await pickPerson("无站诗人");
+  await waitFor(() => $(".footprint-panel"), "零站诗单");
+  assert.equal(map().getSource("footprint-route"), undefined, "零站不挂路线");
+  assert.equal(liveFootprintMarkers().length, 0, "零站不挂 marker");
+  assert.equal(map().cameraCalls.length, before, "零站不动相机");
+  assert.match($(".footprint-panel").textContent, /足迹待考订/, "降级提示");
+  assert.match($(".footprint-panel").textContent, /无站诗/, "直接列诗单");
+  unmount();
+});
+
+test("T6 Esc 不串扰：足迹态打开图层面板按 Esc 只关面板，不退出足迹（review B3）", async () => {
+  const { footprint, searchIndex } = makeFootprintT6Fixture();
+  const { unmount } = await mountApp({ footprint, searchIndex });
+  await openDrawer();
+  await pickPerson("足迹诗人");
+  await waitFor(() => $(".footprint-stops"), "诗单渲染");
+
+  await openLayerPanel();
+  assert.equal($(".layer-panel__trigger")?.getAttribute("aria-expanded"), "true", "图层面板已展开");
+
+  key(document.body, "Escape");
+  await sleep(20);
+  assert.equal($(".layer-panel__trigger")?.getAttribute("aria-expanded"), "false", "Esc 关闭图层面板");
+  assert.match($(".atlas-topbar__title h1")?.textContent ?? "", /足迹诗人/, "仍在足迹态，未被顺带退出");
+  assert.ok($(".footprint-stops"), "诗单仍在");
+  unmount();
+});
+
+test("T6 越界站：不画点且 console.warn（review 建议 2）", async () => {
+  const person = {
+    person_id: "person_oob",
+    name: "越界诗人",
+    dynasty_label: "唐",
+    lifespan: "700—780",
+    has_footprint: true,
+    poem_ids: [],
+    stops: [
+      { order: 1, year: 700, connects: true, kind: "narrative", line: "正常", place: { name: "正常地", lng: 110, lat: 30 } },
+      { order: 2, year: 701, connects: true, kind: "narrative", line: "越界", place: { name: "越界地", lng: 200, lat: 60 } },
+    ],
+    route: { type: "FeatureCollection", features: [] },
+  };
+  const footprint = {
+    people: [person],
+    peopleById: new Map([[person.person_id, person]]),
+    poemsById: new Map(),
+  };
+  const warn = [];
+  const orig = console.warn;
+  console.warn = (...args) => warn.push(args.join(" "));
+  try {
+    const { unmount } = await mountApp({ footprint, searchIndex: buildSearchIndex([person]) });
+    await openDrawer();
+    await pickPerson("越界诗人");
+    await waitFor(() => liveFootprintMarkers().length === 1, "只画合法那一个点");
+    assert.equal(liveFootprintMarkers().length, 1, "越界站不画点");
+    assert.ok(warn.some((w) => w.includes("越界地")), "越界站有 console.warn");
+    unmount();
+  } finally {
+    console.warn = orig;
+  }
 });

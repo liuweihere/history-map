@@ -25,6 +25,7 @@ import {
 } from "../lib/jiangshan-data.js";
 import { loadStoryMapReference, storyMapStatusText } from "../lib/story-map-reference.js";
 import { trustedStoryPlaces, storyRouteCollection } from "../lib/story-map-layers.js";
+import { footprintPlace } from "../lib/footprint-layers.js";
 
 /** 「公元220年」/「公元前202年」：阶段信息一行用语。 */
 function formatYearCN(year) {
@@ -107,8 +108,10 @@ export function ExplorationStage({
   // 三态互斥：故事优先，其次足迹；没有 activePerson 数据时不进入足迹态。
   const inFootprint = !inStory && Boolean(activePerson);
   const activePersonId = activePerson?.person_id ?? null;
-  // 当前选中站（T5 只有首站；T6 由抽屉/地图 marker 调 setFootprintStop 换站）。
+  // 当前选中站（首帧取 stops[0]，之后由抽屉诗单 / 地图 marker 换站）。
   const [footprintStop, setFootprintStop] = useState(null);
+  // 当前打开的诗（非空 = 抽屉诗页）。
+  const [footprintPoemId, setFootprintPoemId] = useState(null);
   const footprintEntryRef = useRef(null);
   // 锁年条件唯一（§4.3 / §4.6）：当前选中站 connects === true。
   const footprintLocked = inFootprint && footprintStop?.connects === true;
@@ -306,6 +309,7 @@ export function ExplorationStage({
     if (!inFootprint) {
       footprintEntryRef.current = null;
       setFootprintStop(null);
+      setFootprintPoemId(null);
       return;
     }
     if (footprintEntryRef.current === activePersonId) return;
@@ -314,24 +318,57 @@ export function ExplorationStage({
     const stops = Array.isArray(activePerson?.stops) ? activePerson.stops : [];
     const first = stops[0] ?? null;
     setFootprintStop(first);
+    setFootprintPoemId(null);
 
     if (first && first.connects === true && Number.isInteger(first.year)) {
       setSelectedYear(clampYear(first.year));
     }
 
-    const place = first?.place;
-    if (
-      place &&
-      Number.isFinite(place.lng) &&
-      Number.isFinite(place.lat) &&
-      place.lng >= 73 && place.lng <= 135 &&
-      place.lat >= 18 && place.lat <= 54
-    ) {
-      mapApiRef.current?.focusPlaces([{ lng: place.lng, lat: place.lat }]);
-    }
+    const place = footprintPlace(first);
+    if (place) mapApiRef.current?.focusPlaces([place]);
 
     setDrawerOpen(true);
   }, [activePersonId, inFootprint]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 选站：抽屉诗单与地图 marker 的唯一入口（§4.5 / §4.7，决议 5「选站换正文」）。
+  // - 无论 connects 与否，诗站都打开该诗正文（选站即换正文）；
+  // - connects === true：再改年 + 移相机；
+  // - connects === false：不改年、不动相机（不锁到不可辩护的年份）。
+  const selectFootprintStop = (stop) => {
+    if (!stop) return;
+    setFootprintStop(stop);
+    setDrawerOpen(true);
+    setFootprintPoemId(stop.kind === "poem" ? stop.poem_id ?? null : null);
+    if (stop.connects === true) {
+      if (Number.isInteger(stop.year)) setSelectedYear(clampYear(stop.year));
+      const place = footprintPlace(stop);
+      if (place) mapApiRef.current?.focusPlaces([place]);
+    }
+  };
+
+  // Esc 逃逸口（§4.5）：抽屉展开时 诗页 → 诗单 → 退出足迹。
+  const handleFootprintEscape = () => {
+    if (footprintPoemId && drawerOpen) {
+      setFootprintPoemId(null);
+      return;
+    }
+    onExitFootprint?.();
+  };
+
+  // 舞台级 Esc：焦点不在搜索框 / 图层 popover 时也能退。
+  useEffect(() => {
+    if (!inFootprint) return undefined;
+    const onKey = (event) => {
+      if (event.key !== "Escape") return;
+      if (event.defaultPrevented) return; // 已被 popover / 阶段说明卡消费
+      if (event.target?.closest?.(".person-search")) return; // 搜索框自己处理
+      event.preventDefault();
+      handleFootprintEscape();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inFootprint, footprintPoemId, drawerOpen]);
 
   const enterStory = (sid) => {
     if (typeof sid !== "string" || !sid) return;
@@ -425,6 +462,14 @@ export function ExplorationStage({
           ? () => mapApiRef.current?.focusPlaces(storyPlaces)
           : null
       }
+      footprintPerson={inFootprint ? activePerson : null}
+      footprintPoemsById={poemsById}
+      footprintActiveOrder={footprintStop?.order ?? null}
+      footprintPoemId={footprintPoemId}
+      onSelectFootprintStop={selectFootprintStop}
+      onOpenFootprintPoem={(poemId) => setFootprintPoemId(poemId ?? null)}
+      onCloseFootprintPoem={() => setFootprintPoemId(null)}
+      onExitFootprint={inFootprint ? exitFootprint : null}
     />
   );
 
@@ -485,6 +530,10 @@ export function ExplorationStage({
             storyHandDrawn={inStory ? (currentStoryRef?.handDrawn ?? null) : null}
             storyYearLabel={inStory ? formatYear(storyYear) : null}
             highlightStory={inStory ? activeStory.story : null}
+            footprintRoute={inFootprint ? activePerson?.route ?? null : null}
+            footprintStops={inFootprint ? activePerson?.stops ?? null : null}
+            footprintActiveOrder={inFootprint ? footprintStop?.order ?? null : null}
+            onSelectFootprintStop={inFootprint ? selectFootprintStop : null}
             onCameraChange={(cam) => {
               // 故事态 / 足迹态拖动不写入探索现场（退出时用进入前保存的快照恢复）
               if (!inStory && !inFootprint) cameraRef.current = cam;
@@ -503,7 +552,7 @@ export function ExplorationStage({
             disabledHint="阅读故事时不可切换人物"
             onSelect={enterFootprint}
             onClear={inFootprint ? exitFootprint : undefined}
-            onEscapeEmpty={inFootprint ? exitFootprint : undefined}
+            onEscapeEmpty={inFootprint ? handleFootprintEscape : undefined}
           />
         </div>
 

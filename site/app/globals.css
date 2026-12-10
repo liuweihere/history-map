@@ -3243,7 +3243,8 @@ button {
   position: absolute;
   top: 12px;
   left: 84px;
-  z-index: 8;
+  /* 高于覆盖式抽屉（z-index:20）：窄屏抽屉展开时仍能点到搜索框/清空/退出。 */
+  z-index: 21;
   width: min(360px, calc(100% - 96px));
 }
 
@@ -3367,4 +3368,255 @@ button {
     padding: 6px 30px 6px 12px;
     font-size: 0.8rem;
   }
+}
+
+/* ===== 足迹态 · 路线与站点标记（spec 0001 §4.7）=====
+   路线实/虚线由 MapLibre paint 控制；这里只管 marker 的形态与选中态。 */
+.map-marker--footprint .map-marker__dot {
+  background: #A33A2B;
+}
+
+.map-marker--footprint .map-marker__sigil {
+  border-radius: 999px;
+  width: 6px;
+  height: 6px;
+}
+
+.map-marker--footprint[data-certainty="low"] .map-marker__dot {
+  background: rgba(163, 58, 43, 0.55);
+}
+
+.map-marker--footprint.is-selected {
+  z-index: 6;
+}
+
+/* 放大放在内层：MapLibre 会写 wrapper 的内联 transform（anchor=left），
+   直接缩放 wrapper 会被覆盖。 */
+.map-marker--footprint.is-selected .map-marker__anchor,
+.map-marker--footprint.is-selected .map-marker__label {
+  transform-origin: left center;
+}
+.map-marker--footprint.is-selected .map-marker__anchor {
+  transform: scale(1.12);
+}
+.map-marker--footprint.is-selected .map-marker__label {
+  transform: scale(1.06);
+}
+
+.map-marker--footprint.is-selected .map-marker__dot {
+  width: 21px;
+  height: 21px;
+  background: #A33A2B;
+  box-shadow: 0 0 0 6px rgba(163, 58, 43, 0.22);
+}
+
+.map-marker--footprint.is-selected .map-marker__sigil {
+  width: 8px;
+  height: 8px;
+  background: #FFFCF7;
+}
+
+.map-marker--footprint.is-selected .map-marker__label {
+  border-color: rgba(163, 58, 43, 0.42);
+  box-shadow: 0 14px 28px rgba(163, 58, 43, 0.18);
+}
+
+/* ===== 足迹态 · 抽屉诗单 / 诗页（spec 0001 §4.5）===== */
+.footprint-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 4px 10px;
+  border-bottom: 1px solid rgba(72, 48, 28, 0.12);
+}
+
+.footprint-head__line {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.92rem;
+  letter-spacing: 0.01em;
+}
+
+.footprint-head__line span {
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+
+.footprint-head__exit {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(72, 48, 28, 0.07);
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.footprint-head__exit:hover {
+  background: rgba(124, 61, 45, 0.16);
+  color: var(--ink);
+}
+
+.footprint-panel {
+  padding-top: 8px;
+}
+
+.footprint-panel__hint,
+.footprint-panel__dashed {
+  margin: 8px 4px;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+.footprint-stops {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.footprint-stops__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.footprint-stop {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.footprint-stop:hover {
+  background: rgba(124, 61, 45, 0.06);
+}
+
+.footprint-stop.is-active {
+  background: rgba(163, 58, 43, 0.09);
+  border-color: rgba(163, 58, 43, 0.26);
+}
+
+.footprint-stop__head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.footprint-stop__year {
+  color: #A33A2B;
+  font-family: Georgia, "Songti SC", "STSong", serif;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.footprint-stop__place {
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.footprint-stop__low {
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(72, 48, 28, 0.08);
+  color: var(--ink-soft);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.footprint-stop__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 2px;
+}
+
+.footprint-stop__poem {
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.footprint-stop__poem--none em {
+  margin-left: 6px;
+  color: var(--ink-faint);
+  font-size: 0.72rem;
+  font-style: normal;
+}
+
+/* 诗页：背诵场景，字号不小于故事正文，行距加大。 */
+.footprint-poem {
+  padding: 4px 4px 12px;
+}
+
+.footprint-poem__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 10px;
+  padding: 4px 8px 4px 2px;
+  border: none;
+  background: transparent;
+  color: #A33A2B;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.footprint-poem__back:hover {
+  text-decoration: underline;
+}
+
+.footprint-poem__identity {
+  margin: 0 0 2px;
+  color: var(--ink);
+  font-size: 0.84rem;
+}
+
+.footprint-poem__identity span {
+  color: var(--ink-soft);
+}
+
+.footprint-poem__title {
+  margin: 4px 0 12px;
+  color: var(--ink);
+  font-family: Georgia, "Songti SC", "STSong", serif;
+  font-size: 1.16rem;
+  letter-spacing: 0.02em;
+}
+
+.footprint-poem__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footprint-poem__lines p {
+  margin: 0;
+  color: var(--ink);
+  font-family: Georgia, "Songti SC", "STSong", serif;
+  font-size: 1.04rem;
+  line-height: 1.95;
+  letter-spacing: 0.04em;
 }
