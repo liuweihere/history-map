@@ -233,7 +233,7 @@ test("corridorYearFilter：无 from/to 一直显示；区间内显示；区间�
   assert.deepEqual(expr[2], ["all", ["<=", ["get", "from"], 245], [">=", ["get", "to"], 245]]);
 });
 
-// ── Phase 4：走廊分组开关（PLAN.md「关河丝路按 from/to 过滤 + 分组开关」）──
+// ── Phase 4：走廊分组开关（原 PLAN.md「关河丝路按 from/to 过滤 + 分组开关」；PLAN 已删，见 ADR 0012）──
 
 test("corridorGroupFilter：开组命中，关组不命中", () => {
   const expr = corridorGroupFilter(["wall", "canal"]);

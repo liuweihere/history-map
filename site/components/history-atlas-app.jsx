@@ -12,7 +12,7 @@ const EMPTY_FOOTPRINT = {
 };
 
 /**
- * 统一地图舞台入口（PLAN.md §7A；spec 0001 §4.1 三态）。
+ * 统一地图舞台入口（原 PLAN.md §7A；PLAN 已删，见 ADR 0012。spec 0001 §4.1 三态）。
  *
  * 舞台常驻：始终只渲染一个 ExplorationStage（内含唯一 MapLibre 实例），
  * 不再以 explore / story / footprint 互斥分支重建地图。本组件只持有显式状态

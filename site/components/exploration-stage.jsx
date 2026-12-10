@@ -37,7 +37,7 @@ const PHASE_SOURCE_NOTE = "来源：江山时序（jiangshan-map）/ historical-
 const PHASE_APPROX_NOTE = "示意 · 近似：地图按参考阶段概略复原，阶段内并非每日相同。";
 
 /**
- * 统一地图舞台编排（PLAN.md §7A；V3 §2 探索状态 + 故事学习状态）。
+ * 统一地图舞台编排（原 PLAN.md §7A、V3 §2 探索状态 + 故事学习状态；PLAN 已删，见 ADR 0012）。
  *
  * - 唯一常驻 ExplorationMapStage：探索与故事是同一舞台的两种状态，打开 /
  *   切换 / 退出故事只替换数据与图层，不卸载地图。

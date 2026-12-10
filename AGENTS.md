@@ -39,7 +39,9 @@ L4 Product    wiki/06_Exports/json/（脚本生成，禁止手改）→ npm run 
 
 **报错先查 `history-export-verify` 的故障对照表**，不要通读 exporter / verify 脚本源码。
 
-`wiki/README.md`、`历史来源分层规范.md`、`story-bundle-completion-contract.md` 是 skill 之前的历史设计记录（已挂"过期"横幅），只作缘起阅读，不作操作依据；治理决策见 `PLAN.md §10`。
+`wiki/README.md`、`历史来源分层规范.md`、`story-bundle-completion-contract.md` 是 skill 之前的历史设计记录（已挂"过期"横幅），只作缘起阅读，不作操作依据。
+
+**文档分派**（ADR 0012）：`docs/adr/` 记「为什么」、`docs/specs/` 记「怎么做」、`docs/BACKLOG.md` 是唯一的开放工作清单、`.cursor/skills/` 记「按什么步骤做」。一份内容只存一处；临时执行记录不建文件（写进 commit message）。
 
 ## 编号与命名（不记数字，只记取法）
 

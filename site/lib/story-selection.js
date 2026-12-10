@@ -1,6 +1,6 @@
 // 故事选择纯逻辑（Phase 0：用稳定 story_id 而非年份选择故事）。
 //
-// 设计依据 PLAN.md V3 §5/§7：年份是日期不是身份。同年多故事（如 199 CE
+// 设计依据 原 PLAN.md V3 §5/§7（PLAN 已删，见 ADR 0012）：年份是日期不是身份。同年多故事（如 199 CE
 // 煮酒论英雄/望梅止渴/绝妙好辞）必须按 story_id 独立选中，互不串线；
 // 同年 active 高亮也以选中 story_id 定位（不能全部点亮）。
 //
@@ -100,7 +100,7 @@ export function buildMilestones(entries, rail, selectedStoryId) {
  * - planned 里程碑 → advance-cursor（游标前进到该节点，不卡死）；
  *   携带 regionId 供父组件做大区预览（与目录按钮行为一致）。
  *
- * 设计依据 PLAN.md V3 §5/§8：方向键在相邻 planned 节点不得卡死。
+ * 设计依据 原 PLAN.md V3 §5/§8（PLAN 已删，见 ADR 0012）：方向键在相邻 planned 节点不得卡死。
  * 旧实现 dockToMilestone 仅处理 interactive，planned 被忽略 → 键盘卡住。
  */
 export function dockAction(milestone) {

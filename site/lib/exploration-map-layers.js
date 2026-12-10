@@ -269,7 +269,7 @@ export function corridorYearFilter(selectedYear) {
   ];
 }
 
-// ── Phase 4：走廊分组开关（PLAN.md「关河丝路按 from/to 过滤 + 分组开关」）──
+// ── Phase 4：走廊分组开关（原 PLAN.md「关河丝路按 from/to 过滤 + 分组开关」；PLAN 已删，见 ADR 0012）──
 
 /** 走廊分组的固定顺序（= corridors.geojson 的 kind 全集，UI 与过滤共用）。 */
 export const CORRIDOR_KINDS = ["wall", "canal", "road", "sea"];

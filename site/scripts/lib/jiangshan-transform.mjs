@@ -1,5 +1,5 @@
 // jiangshan-transform.mjs — pure transform/validation functions for the
-// Phase 1 community adapter (PLAN.md V3 §4–§6).
+// Phase 1 community adapter (PLAN.md V3 §4–§6; PLAN.md retired, see docs/adr/0012).
 //
 // No filesystem I/O here: every function takes data and returns data.
 // The CLI wrapper (import-jiangshan.mjs) handles reading/writing files.
