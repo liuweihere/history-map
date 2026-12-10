@@ -25,13 +25,13 @@
 
 **Blocked by**：无，可立即开始。
 
-**Status**：ready
+**Status**：done
 
-- [ ] 三个诗页 frontmatter `id` 改为 `poem_emei_shan_yue_ge_li_bai` / `poem_huang_he_lou_song_meng_haoran_li_bai` / `poem_zao_fa_baidicheng_li_bai`
-- [ ] `李白.md` 的 `poem_ids` 与「## 足迹」三行的 `诗` 列同步改名
-- [ ] wiki 与 site 两侧测试断言、spec §3.1/§3.2 示例同步改名
-- [ ] `npm run export:history` → `sync:data` → `verify:footprint person_li_bai --strict` → PASS
-- [ ] `site npm test` 全绿
+- [x] 三个诗页 frontmatter `id` 改为 `poem_emei_shan_yue_ge_li_bai` / `poem_huang_he_lou_song_meng_haoran_li_bai` / `poem_zao_fa_baidicheng_li_bai`
+- [x] `李白.md` 的 `poem_ids` 与「## 足迹」三行的 `诗` 列同步改名
+- [x] wiki 与 site 两侧测试断言、spec §3.1/§3.2 示例同步改名
+- [x] `npm run export:history` → `sync:data` → `verify:footprint person_li_bai --strict` → PASS
+- [x] `site npm test` 全绿
 
 依据：ADR 0010、spec §10.4。
 

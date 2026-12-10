@@ -17,9 +17,9 @@
   "dynasty_label": "唐",
   "has_footprint": true,
   "poem_ids": [
-    "poem_emei_shan_yue_ge",
-    "poem_huang_he_lou_song_meng_haoran",
-    "poem_zao_fa_baidicheng"
+    "poem_emei_shan_yue_ge_li_bai",
+    "poem_huang_he_lou_song_meng_haoran_li_bai",
+    "poem_zao_fa_baidicheng_li_bai"
   ],
   "stops": [
     {
@@ -27,7 +27,7 @@
       "year": 724,
       "year_certainty": "high",
       "kind": "poem",
-      "poem_id": "poem_emei_shan_yue_ge",
+      "poem_id": "poem_emei_shan_yue_ge_li_bai",
       "line": "峨眉山月半轮秋，影入平羌江水流",
       "place": {
         "place_id": "place_yuzhou",
@@ -43,7 +43,7 @@
       "year": 727,
       "year_certainty": "medium",
       "kind": "poem",
-      "poem_id": "poem_huang_he_lou_song_meng_haoran",
+      "poem_id": "poem_huang_he_lou_song_meng_haoran_li_bai",
       "line": "孤帆远影碧空尽，唯见长江天际流",
       "place": {
         "place_id": "place_jiangxia",
@@ -59,7 +59,7 @@
       "year": 759,
       "year_certainty": "high",
       "kind": "poem",
-      "poem_id": "poem_zao_fa_baidicheng",
+      "poem_id": "poem_zao_fa_baidicheng_li_bai",
       "line": "轻舟已过万重山",
       "place": {
         "place_id": "place_baidicheng",

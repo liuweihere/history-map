@@ -27,9 +27,9 @@ const WIKI_EXPORT = path.join(REPO_ROOT, "wiki/06_Exports/json");
 
 const PERSON_ID = "person_li_bai";
 const POEM_IDS = [
-  "poem_emei_shan_yue_ge",
-  "poem_huang_he_lou_song_meng_haoran",
-  "poem_zao_fa_baidicheng",
+  "poem_emei_shan_yue_ge_li_bai",
+  "poem_huang_he_lou_song_meng_haoran_li_bai",
+  "poem_zao_fa_baidicheng_li_bai",
 ];
 
 // 优先用站点同步副本（T4 验收目标），未同步时回退到导出源目录，保证测试

@@ -162,7 +162,7 @@ test("route geometry 改成裸 LineString → FAIL，命中第 6 条", async () 
 
 test("诗行末标点改成半角逗号 → FAIL，命中第 4 条", async () => {
   await withFixture(async (dirs) => {
-    const name = "poem_emei_shan_yue_ge.json";
+    const name = "poem_emei_shan_yue_ge_li_bai.json";
     const poem = await readJson(path.join(dirs.exportDir, name));
     poem.lines[0] = "峨眉山月半轮秋,";
     await writeJsonBothSides(dirs, name, poem);
@@ -173,7 +173,7 @@ test("诗行末标点改成半角逗号 → FAIL，命中第 4 条", async () =>
     assert.ok(
       output
         .split("\n")
-        .some((line) => line.includes("✗") && line.includes("诗正文 poem_emei_shan_yue_ge")),
+        .some((line) => line.includes("✗") && line.includes("诗正文 poem_emei_shan_yue_ge_li_bai")),
       `应命中「诗正文」失败项，实际输出：${output}`,
     );
     assert.ok(output.includes("第 1 行"), `错误信息应指出第 1 行，实际输出：${output}`);
@@ -188,7 +188,7 @@ test("诗行末标点改成半角逗号 → FAIL，命中第 4 条", async () =>
 
 test("base_text 写「底本…待核对」（不含「汇编」）→ 仍应 PASS", async () => {
   await withFixture(async (dirs) => {
-    const name = "poem_emei_shan_yue_ge.json";
+    const name = "poem_emei_shan_yue_ge_li_bai.json";
     const poem = await readJson(path.join(dirs.exportDir, name));
     poem.base_text = "底本：唐诗三百首（PDF 未到位，待逐字核对）";
     await writeJsonBothSides(dirs, name, poem);
@@ -202,7 +202,7 @@ test("base_text 写「底本…待核对」（不含「汇编」）→ 仍应 PA
 
 test("base_text 为空 → FAIL（不得因为含「核对」就放行）", async () => {
   await withFixture(async (dirs) => {
-    const name = "poem_emei_shan_yue_ge.json";
+    const name = "poem_emei_shan_yue_ge_li_bai.json";
     const poem = await readJson(path.join(dirs.exportDir, name));
     poem.base_text = "";
     await writeJsonBothSides(dirs, name, poem);
@@ -263,7 +263,7 @@ test("站点坐标越界（lat=60）→ FAIL，命中第 2 条", async () => {
 
 test("诗页 author_id 与人物不符 → FAIL，命中第 3 条", async () => {
   await withFixture(async (dirs) => {
-    const name = "poem_emei_shan_yue_ge.json";
+    const name = "poem_emei_shan_yue_ge_li_bai.json";
     const poem = await readJson(path.join(dirs.exportDir, name));
     poem.author_id = "person_du_fu";
     await writeJsonBothSides(dirs, name, poem);
@@ -278,7 +278,7 @@ test("诗页 author_id 与人物不符 → FAIL，命中第 3 条", async () => 
       `应命中站点诗页，实际输出：${output}`,
     );
     assert.ok(
-      output.includes("06_Exports/json/poem_emei_shan_yue_ge.json"),
+      output.includes("06_Exports/json/poem_emei_shan_yue_ge_li_bai.json"),
       `错误信息应带诗页相对路径，实际输出：${output}`,
     );
   });

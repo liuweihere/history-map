@@ -33,7 +33,7 @@
 ```markdown
 ---
 type: poem
-id: poem_emei_shan_yue_ge
+id: poem_emei_shan_yue_ge_li_bai
 title: 峨眉山月歌
 author: 李白
 author_id: person_li_bai
@@ -71,7 +71,7 @@ frontmatter 新增四个字段（其余沿用现有 `person` 契约；**不得�
 lifespan: 701-762
 dynasty_label: 唐
 aliases: [李太白, 青莲居士, 谪仙]
-poem_ids: [poem_emei_shan_yue_ge, poem_huang_he_lou_song_meng_haoran, poem_zao_fa_baidicheng]
+poem_ids: [poem_emei_shan_yue_ge_li_bai, poem_huang_he_lou_song_meng_haoran_li_bai, poem_zao_fa_baidicheng_li_bai]
 ```
 
 - `lifespan`：生卒年，抽屉身份行与检索下拉次行都用它（§3.2、§4.2）。
@@ -86,9 +86,9 @@ poem_ids: [poem_emei_shan_yue_ge, poem_huang_he_lou_song_meng_haoran, poem_zao_f
 
 | 年份 | 年份可信度 | 写作地 | place_id | 地点可信度 | 类型 | 诗 | 一句 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 724 | high | 渝州（今重庆） | place_yuzhou | high | 诗文站 | poem_emei_shan_yue_ge | 峨眉山月半轮秋，影入平羌江水流 |
-| 727 | medium | 江夏（今武汉） | place_jiangxia | high | 诗文站 | poem_huang_he_lou_song_meng_haoran | 孤帆远影碧空尽，唯见长江天际流 |
-| 759 | high | 白帝城（今重庆奉节） | place_baidicheng | high | 诗文站 | poem_zao_fa_baidicheng | 轻舟已过万重山 |
+| 724 | high | 渝州（今重庆） | place_yuzhou | high | 诗文站 | poem_emei_shan_yue_ge_li_bai | 峨眉山月半轮秋，影入平羌江水流 |
+| 727 | medium | 江夏（今武汉） | place_jiangxia | high | 诗文站 | poem_huang_he_lou_song_meng_haoran_li_bai | 孤帆远影碧空尽，唯见长江天际流 |
+| 759 | high | 白帝城（今重庆奉节） | place_baidicheng | high | 诗文站 | poem_zao_fa_baidicheng_li_bai | 轻舟已过万重山 |
 ```
 
 规则（`fail-closed`）：
@@ -119,11 +119,11 @@ poem_ids: [poem_emei_shan_yue_ge, poem_huang_he_lou_song_meng_haoran, poem_zao_f
 
 ## 3. 导出契约
 
-### 3.1 `poem_<拼音>.json`
+### 3.1 `poem_<拼音>_<作者拼音>.json`
 
 ```json
 {
-  "poem_id": "poem_emei_shan_yue_ge",
+  "poem_id": "poem_emei_shan_yue_ge_li_bai",
   "title": "峨眉山月歌",
   "author_id": "person_li_bai",
   "author_name": "李白",
@@ -155,14 +155,14 @@ poem_ids: [poem_emei_shan_yue_ge, poem_huang_he_lou_song_meng_haoran, poem_zao_f
   "lifespan": "701-762",
   "dynasty_label": "唐",
   "has_footprint": true,
-  "poem_ids": ["poem_emei_shan_yue_ge", "poem_huang_he_lou_song_meng_haoran", "poem_zao_fa_baidicheng"],
+  "poem_ids": ["poem_emei_shan_yue_ge_li_bai", "poem_huang_he_lou_song_meng_haoran_li_bai", "poem_zao_fa_baidicheng_li_bai"],
   "stops": [
     {
       "order": 1,
       "year": 724,
       "year_certainty": "high",
       "kind": "poem",
-      "poem_id": "poem_emei_shan_yue_ge",
+      "poem_id": "poem_emei_shan_yue_ge_li_bai",
       "line": "峨眉山月半轮秋，影入平羌江水流",
       "place": { "place_id": "place_yuzhou", "name": "渝州", "lng": 106.55, "lat": 29.56 },
       "place_certainty": "high",
