@@ -1510,3 +1510,34 @@ test("T6 越界站：不画点且 console.warn（review 建议 2）", async () =
     console.warn = orig;
   }
 });
+
+test("T7 清空搜索退出：与 Esc 一致恢复探索现场（年份/抽屉/marker/相机）", async () => {
+  const { footprint, searchIndex } = makeFootprintT6Fixture();
+  const { unmount } = await mountApp({ footprint, searchIndex });
+  await setExploreYear(199);
+  map()._userMove({ center: [111, 31], zoom: 5, bearing: 12, pitch: 20 });
+  await sleep(10);
+  assert.ok(!$(".exploration-drawer")?.classList.contains("is-open"), "进入前抽屉是收起的");
+
+  await pickPerson("足迹诗人");
+  await waitFor(() => /724/.test($(".dynasty-timeline__bubble").textContent), "首帧锁年");
+  assert.equal($(".dynasty-timeline__input").disabled, true, "足迹态时间轴锁定");
+  assert.equal(liveFootprintMarkers().length, 4, "4 个站点 marker 已挂");
+  assert.ok(map().getSource("footprint-route"), "路线 source 已挂");
+  assert.ok(map().getLayer("footprint-route-solid"), "实线图层已挂");
+
+  const clearBtn = $(".person-search__clear");
+  assert.ok(clearBtn, "清空按钮存在");
+  click(clearBtn);
+  await waitFor(() => /自由漫游/.test($(".atlas-topbar__title h1")?.textContent ?? ""), "退出");
+  await waitFor(() => /199/.test($(".dynasty-timeline__bubble")?.textContent ?? ""), "恢复年份 199");
+  assert.equal($(".dynasty-timeline__input").disabled, false, "时间轴解锁");
+  assert.ok(!$(".exploration-drawer")?.classList.contains("is-open"), "抽屉恢复为收起（进入前是收起的）");
+  assert.equal(liveFootprintMarkers().length, 0, "无残留足迹 marker");
+  assert.equal(map().getSource("footprint-route"), undefined, "路线 source 已移除");
+  assert.equal(map().getLayer("footprint-route-solid"), undefined, "实线图层已移除");
+  assert.equal(map().getLayer("footprint-route-dashed"), undefined, "虚线图层已移除");
+  assert.deepEqual(map().camera, { center: [111, 31], zoom: 5, bearing: 12, pitch: 20 }, "相机恢复到探索现场");
+  assert.equal($(".person-search__input").value, "", "搜索框清空");
+  unmount();
+});

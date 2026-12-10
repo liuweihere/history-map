@@ -472,6 +472,8 @@ cd site && npm test          # 现有 63 项必须全绿
 - **T5**：`savedExploreState` 只在 `prev.mode === "explore"` 时写入，故事↔足迹互相穿越都不覆盖首次现场。首帧相机移动与锁年解耦（review 阻断项 B1 已修）：首站 `connects === false` 时不改年不锁年，但**仍** `focusPlaces` 到该站（§4.3 第 5 步），零站才不动相机。另采纳 review 建议：足迹态拖动不再写 `cameraRef`（`if (!inStory && !inFootprint)`）。新增 5 条真实组件 UI 回归（低信/高信/零站/退出恢复/故事态禁搜），`unified-map-stage.test.mjs` 40 项全绿，`site` 全套 320 项全绿。
 - **T6**：`footprint-layers.js` 输出 `applyFootprintRoute` / `clearFootprintRoute` / `keepFootprintRouteOnTop` / `createFootprintMarkerNode` / `footprintPlace`；路线走实线（`segment=solid`）+ 虚线（`dashed`）两个 line layer，退出连 source 一起移除。站点 marker 复用 `map-marker` 契约并追加 `map-marker--footprint` + `data-footprint-order`，选中态只切 `is-selected`（不重建图层）；marker 点击经 ref 转发到与抽屉诗单同一个 `selectFootprintStop`。抽屉足迹态不显示故事/事件 tab，诗单逐站显示年份/地名/诗题（`narrative` 站标「无诗」、`connects=false` 站标「年份不可考」），零站直接列诗单（每行只显示诗题）并提示「足迹待考订」；诗页逐行 `<p>`、`← 诗单` 返回；舞台级 Esc 依次「诗页→诗单→退出足迹」。**review 阻断项已修**：B1 选站即换正文（点击诗单行/地图 marker 都走唯一入口，诗站打开诗页；`connects` 只决定是否改年+移相机），删除了绕过入口的独立「读这首诗」按钮；B2 虚线文案改回 §3.3 原义「这一段之间还有一首诗，写作年份不可考」（去掉「路线不确定」误读）；B3 图层 popover 的 Esc 加 `stopPropagation`，舞台级 handler 加 `defaultPrevented` 守卫，不再顺带退出足迹。另采纳建议：越界站 `console.warn`、选中放大移到内层（避开 MapLibre 内联 transform 覆盖）、marker 加 `aria-label`、`order` 缺失回退数组下标、坐标校验收敛为 `footprintPlace`。新增 `footprint-layers.test.mjs` 8 项 + 8 条真实组件 UI 回归，`site` 全套 336 项全绿。
 
+- **T7**：验收按 §5.4 九条逐项跑通（浏览器 CDP + 像素采样）：Enter 进足迹、首帧锁年 724、3 个 marker、路线实线渲染（截图 `#A33A2B` 命中 6754 像素）、选站换正文+移相机（727 黄鹤楼）、Esc/清空退出恢复（220/抽屉/0 残留 marker）、时间轴全部按钮（4 个 `dynasty-timeline__btn`、跳转/上一年/下一年）与年份输入框 `disabled` + 锁语原文（`dynasty-timeline__lock-note`：🔒 这一站的时间：点站点会跳到那一年，退出足迹后可继续探索。）、故事态搜索框 `disabled` + 「阅读故事时不可切换人物」、退出故事恢复可搜。零站人物线上无真实数据（仅李白一人有足迹），降级路径由 T5/T6 组件测试覆盖。**视觉复核发现并修复**：390px 下搜索浮层（`z-index:21`）与覆盖式抽屉首行竖直重叠，tab 的 `elementFromPoint` 命中搜索框（`hit:false`）→ 点不到；实测抽屉左沿 = W−330、搜索右沿 = 463，交点 W≈793，故只加 `@media (max-width:800px) { .exploration-drawer.is-open { margin-top:60px } }`（12 + 高 40 + 8）。改后 390px 抽屉顶 152 > 搜索底 141、两个 tab `hit:true`、无横向溢出；801px 起抽屉左沿 471 > 463 本不相交、不受影响。`verify:footprint person_li_bai --strict` 18/0/0 PASS，`wiki test` 42 项、`site test` 337 项全绿，两轮导出幂等（生成物零 diff）。
+
 | # | Ticket | 内容 | 依赖 | 状态 |
 | --- | --- | --- | --- | --- |
 | T1 | 内容层 | 李白人物页（含 `aliases`/`poem_ids`/`## 足迹`）+ 三个地点页 + 三个诗页（§2.1–§2.4） | — | DONE |
@@ -480,7 +482,7 @@ cd site && npm test          # 现有 63 项必须全绿
 | T4 | 同步与读取 | `sync-history-data.mjs` 白名单 + `site/lib/history-data.js` 的 `getFootprintData()`（§3.5） | T2 | DONE |
 | T5 | 三态与检索 | `history-atlas-app.jsx` 第三态 + `person-search.jsx` + `footprint-search.js` + 舞台浮层挂载（§4.1–§4.4） | T4 | DONE |
 | T6 | 图层与抽屉 | `footprint-layers.js` + 地图挂载/marker 点击 + 抽屉诗单/诗页 + 锁语文案（§4.5–§4.8） | T5 | DONE |
-| T7 | 端到端验收 | 两轮导出 → sync → `verify:footprint --strict` → `npm test` → 浏览器手工验收 9 条（§5.2–§5.5） | T6 | TODO |
+| T7 | 端到端验收 | 两轮导出 → sync → `verify:footprint person_li_bai --strict` → `npm test` → 浏览器手工验收 9 条（§5.2–§5.5） | T6 | DONE |
 
 ### 每个 ticket 的完成定义（DoD）
 
@@ -491,11 +493,12 @@ cd site && npm test          # 现有 63 项必须全绿
 5. `git add` + `git commit`（一个 ticket 一个 commit，message 用 `feat(footprint): T<n> ...` / `test:` / `docs:` 前缀）。
 6. 更新本表状态列为 `DONE`，并把该 ticket 的偏差记进本 ticket 的执行说明（如有）。
 
-### 足迹外延 TODO（T6 review 遗留，T7 承接）
+### 足迹外延 TODO（T6/T7 遗留，未排期）
 
 - [ ] **读屏锁语**：`dynasty-timeline.jsx` 的 `aria-valuetext` 仍写「（故事发生的时间，已锁定）」，足迹锁年时会误念。把该串参数化（随 `lockNote` 来源区分故事/足迹）。
 - [ ] **首帧一帧未锁年**：`footprintStop` 在 effect 内 `setState`，首帧 `footprintLocked=false`；换人 A(锁)→B(零站/低信) 时会沿用一帧 A 的 stop。如需「渲染即锁」，可把初值派生为 `activePerson.stops[0]`。
 - [ ] **进图早于地图就绪**：首帧 `focusPlaces` 在地图 API 未就绪时是 no-op 且不重试；极快手速下首个选中可能不飞。可在地图 ready 后补一次首站对焦。
-- [ ] **视觉复核**：`T7` 在 1440 / 390 各看一眼：阶段卡与下拉/图层面板的间距、选中 marker 放大（已内层缩放）、窄屏抽屉与搜索框叠放。
-- [ ] `phaseInfoOpen` 进/退不恢复（pre-existing，进故事已有）；`exitStory`/`exitFootprint` 可抽公共 `backToExplore`。
+- [x] **视觉复核**（T7 已完成）：1440 / 390 / 780 / 800 / 801 各实测。阶段卡在搜索行之下（390 实测 y=153 > 搜索底 141；2074 桌面 y=169 > 161），无重叠；选中 marker 内层放大生效（CDP 确认 `is-selected` 只有 1 个且不重建图层）；**窄屏叠放已修**：390px 下搜索浮层与抽屉首行重叠导致 tab 点不到，`@media (max-width:800px) .exploration-drawer.is-open { margin-top: 60px }` 解决（详见 T7 执行偏差）。进一步可做「窄屏改底部 sheet」的版式优化，非阻塞。
+- [ ] **`verify:footprint` 支持无参跑全部**：无 `person_id` 时目前打印用法并 `exit 2`（已 fail-closed，实测确认）。但 §9 T7 行原来的命令写法漏了 `person_id`，容易被照抄成「跑了个寂寞」；建议无参改为遍历 `06_Exports/json/person_*.json` 中 `has_footprint=true` 的人物逐个验收，并已把 T7 行命令修正为 `verify:footprint person_li_bai --strict`。
+- [ ] **`phaseInfoOpen` 进/退不恢复**（pre-existing，进故事已有）；`exitStory`/`exitFootprint` 可抽公共 `backToExplore`。
 
