@@ -500,5 +500,8 @@ cd site && npm test          # 现有 63 项必须全绿
 - [ ] **进图早于地图就绪**：首帧 `focusPlaces` 在地图 API 未就绪时是 no-op 且不重试；极快手速下首个选中可能不飞。可在地图 ready 后补一次首站对焦。
 - [x] **视觉复核**（T7 已完成）：1440 / 390 / 780 / 800 / 801 各实测。阶段卡在搜索行之下（390 实测 y=153 > 搜索底 141；2074 桌面 y=169 > 161），无重叠；选中 marker 内层放大生效（CDP 确认 `is-selected` 只有 1 个且不重建图层）；**窄屏叠放已修**：390px 下搜索浮层与抽屉首行重叠导致 tab 点不到，`@media (max-width:800px) .exploration-drawer.is-open { margin-top: 60px }` 解决（详见 T7 执行偏差）。进一步可做「窄屏改底部 sheet」的版式优化，非阻塞。
 - [ ] **`verify:footprint` 支持无参跑全部**：无 `person_id` 时目前打印用法并 `exit 2`（已 fail-closed，实测确认）。但 §9 T7 行原来的命令写法漏了 `person_id`，容易被照抄成「跑了个寂寞」；建议无参改为遍历 `06_Exports/json/person_*.json` 中 `has_footprint=true` 的人物逐个验收，并已把 T7 行命令修正为 `verify:footprint person_li_bai --strict`。
+- [ ] **同期同坐标相邻站画零长度线段**：`buildFootprintRoute` 不校验两站坐标是否相同（T2 review N12 实测确认），骨架站与诗站重合时会产出 `[x,y] → [x,y]` 的退化折线，视觉上等于无连线但不报错。可在分段时跳过零长度相邻对并 `console.warn`。
+- [ ] **`writing_place.modern_location` 允许空串**：产物 schema 是 `z.string()`（`export-history-data.ts:812`），§3.1 期望有值。可收紧为 `z.string().min(1)`；需先确认现有地点页全部有值，否则会打挂导出。
+- [ ] **155 首批量诗导入的 fail-closed 复用**：`compilePoemPages` / `compileFootprintPages` 的约 600 行校验目前只有纯函数 6 例 + 12 组人工探针（T2 review N6），编译层回归由 T3 的 `footprint-compile.test.mjs` 接住；批量导入前应确认新增诗页都走同一套校验（禁小节、表头逐字、年份倒序、坐标越界、`poem_ids` 交叉校验）。
 - [ ] **`phaseInfoOpen` 进/退不恢复**（pre-existing，进故事已有）；`exitStory`/`exitFootprint` 可抽公共 `backToExplore`。
 
