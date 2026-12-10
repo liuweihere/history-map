@@ -3427,20 +3427,20 @@ button {
 }
 
 .map-marker--footprint .map-marker__label {
-  padding: 6px 10px;
-  border-radius: 11px;
-  gap: 1px;
-  box-shadow: 0 6px 14px rgba(72, 48, 28, 0.1);
+  padding: 4px 8px;
+  border-radius: 9px;
+  gap: 0;
+  box-shadow: 0 5px 12px rgba(72, 48, 28, 0.1);
 }
 
 .map-marker--footprint .map-marker__label strong {
-  font-size: 0.85rem;
-  line-height: 1.25;
+  font-size: 0.78rem;
+  line-height: 1.2;
 }
 
 .map-marker--footprint .map-marker__label em {
-  font-size: 0.68rem;
-  line-height: 1.25;
+  font-size: 0.66rem;
+  line-height: 1.2;
 }
 
 .map-marker--footprint.is-selected {

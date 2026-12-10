@@ -344,6 +344,7 @@ function isHistoryExport(fileName) {
 | 流光 | 画完后同一循环沿路线移动，周期 6000ms（不小于生长时长），两端 8% 相位淡入淡出，节点 opacity 驱动，`aria-hidden` 且 `pointer-events: none` |
 | 降级 | 无 `setData` 的 fake map、`prefers-reduced-motion: reduce`、可连段 ≤ 1 → 直接静态整条（不静默不画） |
 | 零长度段 | 动画端跳过退化段（同年同坐标的骨架站）；导出端仍会产出，见足迹外延 TODO |
+| 标记尺寸 | 足迹站标签比故事站小一档：地名 12.48px（0.78rem）、年份 10.56px（0.66rem）、内边距 4/8、圆角 9px、圆点 14px（选中 18px）。故事站保持 16px 不变（2026-12-10 用户反馈「字号感太大」，两轮调整后定档） |
 | 清理 | 退出时 `stop()` 取消 rAF、移除流光 marker，再清 source/layer（不留空转帧） |
 
 ### 4.8 相机
