@@ -25,12 +25,13 @@ import {
   createStoryMarkerNode,
 } from "../lib/story-map-layers.js";
 import {
-  applyFootprintRoute,
   clearFootprintRoute,
   keepFootprintRouteOnTop,
   createFootprintMarkerNode,
+  createFootprintCometNode,
   footprintPlace,
 } from "../lib/footprint-layers.js";
+import { playFootprintRoute, prefersReducedMotion } from "../lib/footprint-anim.js";
 
 // ── 现成矢量底图（与 history-map-stage 一致：CartoDB Positron）─────────
 const BASEMAP_STYLE_URL =
@@ -336,8 +337,9 @@ export function ExplorationMapStage({
     };
   }, [storyRoutes, storyPlaces, storyYearLabel, mapReady]);
 
-  // ── 足迹态：路线（实/虚线）+ 站点标记；退出全部移除，不留残余 ─────
+  // ── 足迹态：路线（实/虚线，按时间线逐段生长）+ 站点标记；退出全部移除，不留残余 ──
   const footprintMarkersRef = useRef([]);
+  const footprintCometRef = useRef(null);
   const selectFootprintStopRef = useRef(onSelectFootprintStop);
   selectFootprintStopRef.current = onSelectFootprintStop;
   useEffect(() => {
@@ -353,10 +355,34 @@ export function ExplorationMapStage({
       }
     }
     const drawable = stops.filter((stop) => footprintPlace(stop));
+    let stopReveal = () => {};
     const apply = () => {
       if (mapRef.current !== map) return;
-      applyFootprintRoute(map, footprintRoute);
       const ml = maplibreglRef.current;
+      // 流光点：先建好但 opacity 0，是否真的亮起由 playFootprintRoute 决定
+      // （零站 / 无可连段 / 减弱动态效果 时会一直保持不可见）。
+      const cometNode = ml && footprintRoute && drawable.length >= 2 ? createFootprintCometNode() : null;
+      const cometMarker =
+        cometNode && ml
+          ? new ml.Marker({ element: cometNode, anchor: "center" })
+              .setLngLat([footprintPlace(drawable[0]).lng, footprintPlace(drawable[0]).lat])
+              .addTo(map)
+          : null;
+      footprintCometRef.current = cometMarker;
+      stopReveal = playFootprintRoute({
+        map,
+        route: footprintRoute,
+        stops,
+        reducedMotion: prefersReducedMotion(),
+        comet: cometMarker
+          ? {
+              moveTo: (lngLat) => cometMarker.setLngLat(lngLat),
+              setOpacity: (value) => {
+                cometNode.style.opacity = String(value);
+              },
+            }
+          : null,
+      });
       footprintMarkersRef.current = ml
         ? drawable.map((stop, i) => {
             const place = footprintPlace(stop);
@@ -372,6 +398,9 @@ export function ExplorationMapStage({
     const cancel = footprintRoute || drawable.length ? scheduleOnIdle(map, apply) : () => {};
     return () => {
       cancel();
+      stopReveal();
+      footprintCometRef.current?.remove();
+      footprintCometRef.current = null;
       footprintMarkersRef.current.forEach((m) => m.remove());
       footprintMarkersRef.current = [];
       if (mapRef.current === map) clearFootprintRoute(map);

@@ -330,6 +330,22 @@ function isHistoryExport(fileName) {
 
 定点坐标只用 `place` 的 `lng/lat`；做一次 18–54 / 73–135 的兜底校验，越界则该站降级为「不画点」并 `console.warn`（不静默画到境外）。
 
+#### 4.7.1 按时间线生长 + 沿线流光（T7 之后迭代，2026-12-10）
+
+进入足迹态时路线按站点年代顺序逐段画出，画完沿路线循环一个流光点。实现在 `site/lib/footprint-anim.js`，纯视觉层，不改数据、不加可点击层、不移动相机。
+
+| 项 | 值 |
+| --- | --- |
+| 时间顺序 | 由 `stops` 还原，**不按 route.features 顺序**（导出器按 `segment` 分组，solid 在前，照 feature 顺序会把虚线段画到最后） |
+| 分段规则 | 与 `wiki/scripts/footprint-route.mjs` 逐条一致（只连 `connects === true`；相邻可考站之间夹着不可考站 → dashed）。site 不 import wiki 脚本，由 `footprint-anim.test.mjs` 拉平两边结果做跨包比对防漂移 |
+| 生长方式 | 每帧对 GeoJSON 做**几何裁切**后 `source.setData`（MapLibre 5.24 无 `line-trim-offset`，也不支持 `line-dasharray` 偏移动画） |
+| 时长 | 每段 700ms，封顶 3200ms；开头留 260ms 给相机 `flyTo` 起步；帧率上限 30fps |
+| 收尾 | 最后一帧直接写导出器给的 `person.route`，保证与静态态逐字节一致 |
+| 流光 | 画完后同一循环沿路线移动，周期 6000ms（不小于生长时长），两端 8% 相位淡入淡出，节点 opacity 驱动，`aria-hidden` 且 `pointer-events: none` |
+| 降级 | 无 `setData` 的 fake map、`prefers-reduced-motion: reduce`、可连段 ≤ 1 → 直接静态整条（不静默不画） |
+| 零长度段 | 动画端跳过退化段（同年同坐标的骨架站）；导出端仍会产出，见足迹外延 TODO |
+| 清理 | 退出时 `stop()` 取消 rAF、移除流光 marker，再清 source/layer（不留空转帧） |
+
 ### 4.8 相机
 
 - 选站：`focusPlaces([{ lng, lat }])`（单点 → `flyTo`，`zoom = max(当前, 5.5)`，`900ms`）。复用现有实现，不新增相机方法。
@@ -473,6 +489,7 @@ cd site && npm test          # 现有 63 项必须全绿
 - **T6**：`footprint-layers.js` 输出 `applyFootprintRoute` / `clearFootprintRoute` / `keepFootprintRouteOnTop` / `createFootprintMarkerNode` / `footprintPlace`；路线走实线（`segment=solid`）+ 虚线（`dashed`）两个 line layer，退出连 source 一起移除。站点 marker 复用 `map-marker` 契约并追加 `map-marker--footprint` + `data-footprint-order`，选中态只切 `is-selected`（不重建图层）；marker 点击经 ref 转发到与抽屉诗单同一个 `selectFootprintStop`。抽屉足迹态不显示故事/事件 tab，诗单逐站显示年份/地名/诗题（`narrative` 站标「无诗」、`connects=false` 站标「年份不可考」），零站直接列诗单（每行只显示诗题）并提示「足迹待考订」；诗页逐行 `<p>`、`← 诗单` 返回；舞台级 Esc 依次「诗页→诗单→退出足迹」。**review 阻断项已修**：B1 选站即换正文（点击诗单行/地图 marker 都走唯一入口，诗站打开诗页；`connects` 只决定是否改年+移相机），删除了绕过入口的独立「读这首诗」按钮；B2 虚线文案改回 §3.3 原义「这一段之间还有一首诗，写作年份不可考」（去掉「路线不确定」误读）；B3 图层 popover 的 Esc 加 `stopPropagation`，舞台级 handler 加 `defaultPrevented` 守卫，不再顺带退出足迹。另采纳建议：越界站 `console.warn`、选中放大移到内层（避开 MapLibre 内联 transform 覆盖）、marker 加 `aria-label`、`order` 缺失回退数组下标、坐标校验收敛为 `footprintPlace`。新增 `footprint-layers.test.mjs` 8 项 + 8 条真实组件 UI 回归，`site` 全套 336 项全绿。
 
 - **T7**：验收按 §5.4 九条逐项跑通（浏览器 CDP + 像素采样）：Enter 进足迹、首帧锁年 724、3 个 marker、路线实线渲染（截图 `#A33A2B` 命中 6754 像素）、选站换正文+移相机（727 黄鹤楼）、Esc/清空退出恢复（220/抽屉/0 残留 marker）、时间轴全部按钮（4 个 `dynasty-timeline__btn`、跳转/上一年/下一年）与年份输入框 `disabled` + 锁语原文（`dynasty-timeline__lock-note`：🔒 这一站的时间：点站点会跳到那一年，退出足迹后可继续探索。）、故事态搜索框 `disabled` + 「阅读故事时不可切换人物」、退出故事恢复可搜。零站人物线上无真实数据（仅李白一人有足迹），降级路径由 T5/T6 组件测试覆盖。**视觉复核发现并修复**：390px 下搜索浮层（`z-index:21`）与覆盖式抽屉首行竖直重叠，tab 的 `elementFromPoint` 命中搜索框（`hit:false`）→ 点不到；实测抽屉左沿 = W−330、搜索右沿 = 463，交点 W≈793，故只加 `@media (max-width:800px) { .exploration-drawer.is-open { margin-top:60px } }`（12 + 高 40 + 8）。改后 390px 抽屉顶 152 > 搜索底 141、两个 tab `hit:true`、无横向溢出；801px 起抽屉左沿 471 > 463 本不相交、不受影响。`verify:footprint person_li_bai --strict` 18/0/0 PASS，`wiki test` 42 项、`site test` 337 项全绿，两轮导出幂等（生成物零 diff）。
+- **T8（追加，用户提出「按时间线在坐标间动态连线」）**：`site/lib/footprint-anim.js` 用几何裁切实现逐段生长（MapLibre 5.24 无 `line-trim-offset`、dash 不支持偏移动画，实测确认），并按 `stops` 还原时间顺序而非 `route.features` 顺序（导出按 segment 分组、solid 在前）。新增 `footprint-comet` 流光 marker、`applyFootprintRoute` 的 `keepEmpty` 选项（空集合也要建 source 供逐帧 `setData`）。降级三档：无 `setData` 的 fake map / `prefers-reduced-motion` / 可连段 ≤1 → 静态整条。`footprint-anim.test.mjs` 8 项（含与 `wiki/scripts/footprint-route.mjs` 的跨包几何比对、帧序列、stop 清理），`site` 全套 345 项全绿；浏览器实测流光点沿路线移动（transform 每 250ms 变化 1018,462 → 1453,395 → 1225,353）。
 
 | # | Ticket | 内容 | 依赖 | 状态 |
 | --- | --- | --- | --- | --- |
@@ -483,6 +500,7 @@ cd site && npm test          # 现有 63 项必须全绿
 | T5 | 三态与检索 | `history-atlas-app.jsx` 第三态 + `person-search.jsx` + `footprint-search.js` + 舞台浮层挂载（§4.1–§4.4） | T4 | DONE |
 | T6 | 图层与抽屉 | `footprint-layers.js` + 地图挂载/marker 点击 + 抽屉诗单/诗页 + 锁语文案（§4.5–§4.8） | T5 | DONE |
 | T7 | 端到端验收 | 两轮导出 → sync → `verify:footprint person_li_bai --strict` → `npm test` → 浏览器手工验收 9 条（§5.2–§5.5） | T6 | DONE |
+| T8 | 路线生长动画（追加） | `footprint-anim.js` 按时间线逐段生长 + 沿线流光 + 降级（§4.7.1） | T7 | DONE |
 
 ### 每个 ticket 的完成定义（DoD）
 
@@ -500,8 +518,11 @@ cd site && npm test          # 现有 63 项必须全绿
 - [ ] **进图早于地图就绪**：首帧 `focusPlaces` 在地图 API 未就绪时是 no-op 且不重试；极快手速下首个选中可能不飞。可在地图 ready 后补一次首站对焦。
 - [x] **视觉复核**（T7 已完成）：1440 / 390 / 780 / 800 / 801 各实测。阶段卡在搜索行之下（390 实测 y=153 > 搜索底 141；2074 桌面 y=169 > 161），无重叠；选中 marker 内层放大生效（CDP 确认 `is-selected` 只有 1 个且不重建图层）；**窄屏叠放已修**：390px 下搜索浮层与抽屉首行重叠导致 tab 点不到，`@media (max-width:800px) .exploration-drawer.is-open { margin-top: 60px }` 解决（详见 T7 执行偏差）。进一步可做「窄屏改底部 sheet」的版式优化，非阻塞。
 - [ ] **`verify:footprint` 支持无参跑全部**：无 `person_id` 时目前打印用法并 `exit 2`（已 fail-closed，实测确认）。但 §9 T7 行原来的命令写法漏了 `person_id`，容易被照抄成「跑了个寂寞」；建议无参改为遍历 `06_Exports/json/person_*.json` 中 `has_footprint=true` 的人物逐个验收，并已把 T7 行命令修正为 `verify:footprint person_li_bai --strict`。
-- [ ] **同期同坐标相邻站画零长度线段**：`buildFootprintRoute` 不校验两站坐标是否相同（T2 review N12 实测确认），骨架站与诗站重合时会产出 `[x,y] → [x,y]` 的退化折线，视觉上等于无连线但不报错。可在分段时跳过零长度相邻对并 `console.warn`。
+- [ ] **同期同坐标相邻站画零长度线段**：`buildFootprintRoute` 不校验两站坐标是否相同（T2 review N12 实测确认），骨架站与诗站重合时会产出 `[x,y] → [x,y]` 的退化折线，视觉上等于无连线但不报错。动画端已在 `footprint-anim.js` 的 `drawableLegs` 里跳过退化段，**导出端仍会产出**。可在分段时跳过零长度相邻对并 `console.warn`。
 - [ ] **`writing_place.modern_location` 允许空串**：产物 schema 是 `z.string()`（`export-history-data.ts:812`），§3.1 期望有值。可收紧为 `z.string().min(1)`；需先确认现有地点页全部有值，否则会打挂导出。
 - [ ] **155 首批量诗导入的 fail-closed 复用**：`compilePoemPages` / `compileFootprintPages` 的约 600 行校验目前只有纯函数 6 例 + 12 组人工探针（T2 review N6），编译层回归由 T3 的 `footprint-compile.test.mjs` 接住；批量导入前应确认新增诗页都走同一套校验（禁小节、表头逐字、年份倒序、坐标越界、`poem_ids` 交叉校验）。
+- [ ] **生长动画与站点标记不同步**：marker 是一次性全部挂上的，只有路线在长；更自然的是「画到哪站、哪站才出现」（或按站渐显）。需要 marker 挂载与 `routeAtProgress` 共用同一进度源。
+- [ ] **每帧重传整段 GeoJSON**：`setData(routeAtProgress(...))` 每次都会重建全部已走顶点，站点数量几十个时收益不明显但几何会变大；若将来批量导入长途人物（如苏轼、杜甫），可改为一次性 `line-gradient` + `lineMetrics`，或用 `line-dasharray` 逐段推进替代整段裁切。
+- [ ] **换人/重播策略**：目前每次进入足迹态（含同一人再次进入）都会重播；点选站点不重播。是否需要「再次点击当前人物重播」或「按 `prefers-reduced-motion` 之外的开关」尚未定。
 - [ ] **`phaseInfoOpen` 进/退不恢复**（pre-existing，进故事已有）；`exitStory`/`exitFootprint` 可抽公共 `backToExplore`。
 

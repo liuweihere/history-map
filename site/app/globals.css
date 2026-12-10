@@ -3397,6 +3397,52 @@ button {
   background: rgba(163, 58, 43, 0.55);
 }
 
+/* 足迹站标签比故事站更紧凑：同屏常有 3–8 站，故事站的 16px + 10/13 内边距
+   会互相压住连线、把地图塞满（2026-12-10 用户反馈「字号感太大」）。
+   只缩足迹态，故事站保持原尺寸。 */
+.map-marker--footprint {
+  gap: 8px;
+}
+
+.map-marker--footprint .map-marker__anchor {
+  width: 22px;
+  height: 22px;
+}
+
+.map-marker--footprint .map-marker__halo {
+  width: 22px;
+  height: 22px;
+}
+
+.map-marker--footprint .map-marker__dot {
+  width: 14px;
+  height: 14px;
+  border-width: 2.5px;
+  box-shadow: 0 0 0 4px rgba(72, 48, 28, 0.1);
+}
+
+.map-marker--footprint .map-marker__sigil {
+  width: 5px;
+  height: 5px;
+}
+
+.map-marker--footprint .map-marker__label {
+  padding: 6px 10px;
+  border-radius: 11px;
+  gap: 1px;
+  box-shadow: 0 6px 14px rgba(72, 48, 28, 0.1);
+}
+
+.map-marker--footprint .map-marker__label strong {
+  font-size: 0.85rem;
+  line-height: 1.25;
+}
+
+.map-marker--footprint .map-marker__label em {
+  font-size: 0.68rem;
+  line-height: 1.25;
+}
+
 .map-marker--footprint.is-selected {
   z-index: 6;
 }
@@ -3415,21 +3461,62 @@ button {
 }
 
 .map-marker--footprint.is-selected .map-marker__dot {
-  width: 21px;
-  height: 21px;
+  width: 18px;
+  height: 18px;
   background: #A33A2B;
-  box-shadow: 0 0 0 6px rgba(163, 58, 43, 0.22);
+  box-shadow: 0 0 0 5px rgba(163, 58, 43, 0.22);
 }
 
 .map-marker--footprint.is-selected .map-marker__sigil {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   background: #FFFCF7;
 }
 
 .map-marker--footprint.is-selected .map-marker__label {
   border-color: rgba(163, 58, 43, 0.42);
   box-shadow: 0 14px 28px rgba(163, 58, 43, 0.18);
+}
+
+/* 路线流光点（footprint-anim 每帧改 lngLat 与 opacity）。
+   纯装饰：不吃点击、无文本；初始 opacity 0，不播放动画时不可见。 */
+.footprint-comet {
+  position: relative;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.footprint-comet__halo,
+.footprint-comet__core {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+}
+
+.footprint-comet__halo {
+  width: 30px;
+  height: 30px;
+  background: radial-gradient(circle, rgba(163, 58, 43, 0.34) 0%, rgba(163, 58, 43, 0) 70%);
+}
+
+.footprint-comet__core {
+  width: 9px;
+  height: 9px;
+  background: #FFF8EF;
+  box-shadow:
+    0 0 0 2px rgba(163, 58, 43, 0.9),
+    0 0 12px 2px rgba(163, 58, 43, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footprint-comet {
+    display: none;
+  }
 }
 
 /* ===== 足迹态 · 抽屉诗单 / 诗页（spec 0001 §4.5）===== */

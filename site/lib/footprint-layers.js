@@ -45,13 +45,15 @@ export function clearFootprintRoute(map) {
  * 添加足迹路线（走廊之上）。
  * @param {object} map
  * @param {object|null} route  person.route（FeatureCollection，properties.segment）
+ * @param {{keepEmpty?: boolean}} [options] keepEmpty：空集合也建好 source + layer，
+ *   供生长动画逐帧 setData（否则空集合会被当成「无路线」直接跳过）
  * @returns {boolean} 是否实际添加
  */
-export function applyFootprintRoute(map, route) {
+export function applyFootprintRoute(map, route, { keepEmpty = false } = {}) {
   if (!map) return false;
   clearFootprintRoute(map);
   const features = Array.isArray(route?.features) ? route.features : [];
-  if (features.length === 0) return false;
+  if (features.length === 0 && !keepEmpty) return false;
   map.addSource(FOOTPRINT_ROUTE_SOURCE, { type: "geojson", data: route });
   map.addLayer({
     id: FOOTPRINT_ROUTE_SOLID_LAYER,
@@ -127,5 +129,21 @@ export function createFootprintMarkerNode(stop, index = 0) {
   }
 
   wrapper.append(anchor, label);
+  return wrapper;
+}
+
+/**
+ * 路线流光点（纯装饰：不吃点击、无文本，读屏忽略）。
+ * 由 footprint-anim 每帧改位置与透明度；opacity 初值 0，没动画时不可见。
+ */
+export function createFootprintCometNode() {
+  const wrapper = document.createElement("div");
+  wrapper.className = "footprint-comet";
+  wrapper.setAttribute("aria-hidden", "true");
+  for (const cls of ["footprint-comet__halo", "footprint-comet__core"]) {
+    const span = document.createElement("span");
+    span.className = cls;
+    wrapper.append(span);
+  }
   return wrapper;
 }
