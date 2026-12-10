@@ -3383,25 +3383,37 @@ button {
 
 /* ===== 足迹态 · 路线与站点标记（spec 0001 §4.7）=====
    路线实/虚线由 MapLibre paint 控制；这里只管 marker 的形态与选中态。 */
-.map-marker--footprint .map-marker__dot {
-  background: #A33A2B;
-}
-
-.map-marker--footprint .map-marker__sigil {
-  border-radius: 999px;
-  width: 6px;
-  height: 6px;
-}
-
-.map-marker--footprint[data-certainty="low"] .map-marker__dot {
-  background: rgba(163, 58, 43, 0.55);
-}
-
-/* 足迹站标签比故事站更紧凑：同屏常有 3–8 站，故事站的 16px + 10/13 内边距
-   会互相压住连线、把地图塞满（2026-12-10 用户反馈「字号感太大」）。
-   只缩足迹态，故事站保持原尺寸。 */
+/* 足迹站标签比故事站小一档，并且不做「白卡」。
+   2026-12-10 三方案合并裁定（制图语法 / 交互编舞 / 儿童信息设计）：
+   - 三块白卡 = 三个竞争的小屏幕，孩子视线变成逐块扫卡片，没人看那条线；
+   - 实测单站 57×36px ≈ 2050px²，三站 6150px²，压住连线和底图地名；
+   - 改为「地图注记」体量：无边框、无阴影、浅纸底、圆角 4px，单站 ≈ 830px²。
+   只缩足迹态，故事站（点开故事时的地点标记）保持 16px 不变。 */
 .map-marker--footprint {
-  gap: 8px;
+  gap: 6px;
+  /* 6-7 岁手指 15–18mm：视觉点 10px 负责「看清位置」，
+     ::before 扩到 56px 负责「点得到」，两者分开。 */
+  /* 不要在这里写 position：MapLibre 的 .maplibregl-marker 是 absolute，
+     被改成 relative 会回到文档流、宽度拉成整张地图宽（实测 2036px），
+     标签随之飞出屏幕。 */
+  /* 圆点必须压在坐标点上，不能偏。
+     MapLibre 用 anchor:"left" 把 wrapper 左边缘对齐坐标点，圆点在 22px 锚点盒中心
+     → 水平天然偏右 11px；垂直无需补偿（MapLibre 内联的 translate(0,-50%) 已居中，
+     再多减一次会把点顶到坐标点上方 11px，实测确认）。
+     用独立的 `translate` 属性补偿：它和 MapLibre 写的内联 `transform` 不冲突
+     （CSS transform 会被内联覆盖，但 translate 属性不会）。 */
+  translate: -11px 0;
+}
+
+.map-marker--footprint::before {
+  content: "";
+  position: absolute;
+  left: -17px;
+  top: 50%;
+  width: 56px;
+  height: 56px;
+  transform: translateY(-50%);
+  border-radius: 999px;
 }
 
 .map-marker--footprint .map-marker__anchor {
@@ -3409,74 +3421,144 @@ button {
   height: 22px;
 }
 
+/* 足迹态不要呼吸光晕：40px 同心红环的语义是「报警」，不是「这一站」。 */
 .map-marker--footprint .map-marker__halo {
-  width: 22px;
-  height: 22px;
+  display: none;
 }
 
 .map-marker--footprint .map-marker__dot {
-  width: 14px;
-  height: 14px;
-  border-width: 2.5px;
-  box-shadow: 0 0 0 4px rgba(72, 48, 28, 0.1);
+  width: 10px;
+  height: 10px;
+  border: 2px solid #FFFBF3;
+  background: #A33A2B;
+  box-shadow: 0 1px 3px rgba(60, 30, 20, 0.28);
+}
+
+/* 年份不可考的站：空心点（形状表达不确定性，不靠一行小字）。 */
+.map-marker--footprint[data-certainty="low"] .map-marker__dot {
+  width: 11px;
+  height: 11px;
+  background: transparent;
+  border: 2px solid rgba(163, 58, 43, 0.5);
+  box-shadow: none;
 }
 
 .map-marker--footprint .map-marker__sigil {
-  width: 5px;
-  height: 5px;
+  display: none;
 }
 
 .map-marker--footprint .map-marker__label {
-  padding: 4px 8px;
-  border-radius: 9px;
+  /* 绝对定位：wrapper 宽度只由 22px 锚点决定，
+     圆点中心的位置不随标签长短漂移（否则「江夏」和「白帝城」的点会错开不同像素）。 */
+  position: absolute;
+  left: calc(100% + 6px);
+  top: 50%;
+  translate: 0 -50%;
+  white-space: nowrap;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 0;
   gap: 0;
-  box-shadow: 0 5px 12px rgba(72, 48, 28, 0.1);
+  background: rgba(247, 240, 228, 0.72);
+  box-shadow: none;
+  font-family: Georgia, "Songti SC", "STSong", serif;
+  color: #3E2E22;
 }
 
 .map-marker--footprint .map-marker__label strong {
-  font-size: 0.78rem;
-  line-height: 1.2;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-shadow: 0 1px 0 rgba(255, 252, 247, 0.7);
 }
 
-.map-marker--footprint .map-marker__label em {
-  font-size: 0.66rem;
-  line-height: 1.2;
+/* 「年份不可考 / 无诗」只给读屏与 aria 用，视觉交给空心点。 */
+.map-marker--footprint .map-marker__meta {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
+/* 选中：不放大，改成「红字 + 下划线 + 其余站后退」。
+   放大在 3 站以上时会让画面更挤（用户反馈「太大」），对比更稳。 */
 .map-marker--footprint.is-selected {
   z-index: 6;
 }
 
-/* 放大放在内层：MapLibre 会写 wrapper 的内联 transform（anchor=left），
-   直接缩放 wrapper 会被覆盖。 */
-.map-marker--footprint.is-selected .map-marker__anchor,
 .map-marker--footprint.is-selected .map-marker__label {
-  transform-origin: left center;
+  background: rgba(253, 247, 238, 0.92);
+  box-shadow: 0 0 0 1px rgba(163, 58, 43, 0.22);
 }
-.map-marker--footprint.is-selected .map-marker__anchor {
-  transform: scale(1.12);
-}
-.map-marker--footprint.is-selected .map-marker__label {
-  transform: scale(1.06);
+
+.map-marker--footprint.is-selected .map-marker__label strong {
+  color: #A33A2B;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }
 
 .map-marker--footprint.is-selected .map-marker__dot {
-  width: 18px;
-  height: 18px;
-  background: #A33A2B;
-  box-shadow: 0 0 0 5px rgba(163, 58, 43, 0.22);
+  width: 14px;
+  height: 14px;
+  border-width: 2px;
+  box-shadow: 0 1px 4px rgba(60, 30, 20, 0.3);
 }
 
-.map-marker--footprint.is-selected .map-marker__sigil {
-  width: 7px;
-  height: 7px;
-  background: #FFFCF7;
+.map-marker--footprint.is-selected[data-certainty="low"] .map-marker__dot {
+  background: transparent;
 }
 
-.map-marker--footprint.is-selected .map-marker__label {
-  border-color: rgba(163, 58, 43, 0.42);
-  box-shadow: 0 14px 28px rgba(163, 58, 43, 0.18);
+/* 注意：MapLibre 会给 marker 写内联 `opacity` 与 `transform`
+   （和「选中放大踩过同一个坑」），所以变暗/隐藏一律落在内层，
+   不要写在这层 wrapper 上，否则被内联样式直接盖掉。 */
+.map-marker--footprint.is-dimmed .map-marker__anchor,
+.map-marker--footprint.is-dimmed .map-marker__label {
+  opacity: 0.55;
 }
+
+/* 线到它才浮出来（180ms 淡入，和流光头同步）。 */
+.map-marker--footprint.is-pending .map-marker__anchor,
+.map-marker--footprint.is-pending .map-marker__label {
+  opacity: 0;
+}
+
+/* 贴右边缘时翻到点的左侧。标签已绝对定位，翻转只改挂载边，不动锚点。 */
+.map-marker--footprint.is-flipped .map-marker__label {
+  left: auto;
+  right: calc(100% + 6px);
+  text-align: right;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .map-marker--footprint .map-marker__anchor,
+  .map-marker--footprint .map-marker__label {
+    transition: opacity 180ms ease, color 180ms ease, width 180ms ease, height 180ms ease,
+      background-color 180ms ease;
+  }
+  /* hover 只提亮标签底，不缩放：MapLibre 写内联 transform，
+     wrapper 上的 scale 永远不会生效（同选中放大）。 */
+  .map-marker--footprint:hover .map-marker__label {
+    background: rgba(253, 247, 238, 0.92);
+  }
+}
+
+/* 减少动态效果：连过渡一起关掉（只隐藏流光是不够的）。 */
+@media (prefers-reduced-motion: reduce) {
+  .map-marker--footprint .map-marker__anchor,
+  .map-marker--footprint .map-marker__label {
+    transition: none;
+  }
+}
+
+/* 选中不做「放大 + 光晕」：3 站以上放大只会让画面更挤，
+   40px 同心红环读起来像报警角标。选中交给「红字 + 下划线 + 其余站后退」。 */
 
 /* 路线流光点（footprint-anim 每帧改 lngLat 与 opacity）。
    纯装饰：不吃点击、无文本；初始 opacity 0，不播放动画时不可见。 */

@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 
 import {
   buildFootprintLegs,
+  stopRevealDelays,
   routeAtProgress,
   pointAtProgress,
   revealDuration,
@@ -154,8 +155,40 @@ test("pointAtProgress：起点 / 终点 / 单调前进", () => {
   assert.ok(mid[0] > 106.55 && mid[0] <= 114.3, `半程应在第一段上，实际 ${mid[0]}`);
 });
 
-test("revealDuration：段数线性、封顶；flowOpacity 两端淡出", () => {
-  assert.equal(revealDuration([]), 0);
+test("stopRevealDelays：点等线到才亮——单调递增、首站最早、末站最晚", () => {
+  const stops = [
+    { order: 1, year: 724, connects: true, place: { lng: 106.55, lat: 29.56 } },
+    { order: 2, year: 727, connects: true, place: { lng: 114.3, lat: 30.59 } },
+    { order: 3, year: 759, connects: true, place: { lng: 109.57, lat: 31.05 } },
+  ];
+  const delays = stopRevealDelays(stops);
+  assert.equal(delays.length, 3);
+  assert.deepEqual(delays.map((d) => d.order), [1, 2, 3]);
+  for (let i = 1; i < delays.length; i += 1) {
+    assert.ok(delays[i].ms >= delays[i - 1].ms, "各站到达时刻不倒退");
+  }
+  assert.ok(delays[0].ms >= FOOTPRINT_REVEAL_LEAD_MS, "首站不早于 lead");
+  const duration = revealDuration(buildFootprintLegs(stops));
+  assert.ok(
+    delays.at(-1).ms <= FOOTPRINT_REVEAL_LEAD_MS + duration + 1,
+    "末站不晚于线画完",
+  );
+});
+
+test("stopRevealDelays：年份不可考的站随前一站出现；无可连段返回空", () => {
+  const delays = stopRevealDelays([
+    { order: 1, year: 724, connects: true, place: { lng: 106.55, lat: 29.56 } },
+    { order: 2, connects: false, place: { lng: 110.5, lat: 30.2 } },
+    { order: 3, year: 759, connects: true, place: { lng: 114.3, lat: 30.59 } },
+  ]);
+  assert.equal(delays.length, 3);
+  assert.equal(delays[1].ms, delays[0].ms, "不可连站跟随前一个可连站");
+  assert.ok(delays[2].ms > delays[0].ms, "末站等虚线画到才亮");
+  assert.deepEqual(stopRevealDelays([{ order: 1, connects: true, place: { lng: 114.3, lat: 30.59 } }]), []);
+  assert.deepEqual(stopRevealDelays(null), []);
+});
+
+test("revealDuration：段数线性、封顶；flowOpacity 两端淡出", () => {  assert.equal(revealDuration([]), 0);
   assert.equal(revealDuration(buildFootprintLegs(stopsFixture())), 2 * FOOTPRINT_REVEAL_LEG_MS);
   const many = Array.from({ length: 20 }, (_, i) => ({
     segment: "solid",

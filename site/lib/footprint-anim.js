@@ -19,10 +19,12 @@ import {
 } from "./footprint-layers.js";
 
 /** 每段（相邻两站）的生长时长；段多时总时长封顶，避免长途诗人动画拖到 10s。 */
-export const FOOTPRINT_REVEAL_LEG_MS = 700;
-export const FOOTPRINT_REVEAL_MAX_MS = 3200;
-/** 首帧先让相机起步，再开始画（相机 flyTo 约 900ms）。 */
-export const FOOTPRINT_REVEAL_LEAD_MS = 260;
+export const FOOTPRINT_REVEAL_LEG_MS = 900;
+export const FOOTPRINT_REVEAL_MAX_MS = 3600;
+/** 首帧先等相机停下，再开始画。
+ *  相机 flyTo 是 900ms（§4.8），lead 必须盖住它：否则线在用户视线还没落到地图上时
+ *  就已经画完一半，观感是「一进来点就已经全在」。 */
+export const FOOTPRINT_REVEAL_LEAD_MS = 900;
 /** 生长结束后沿线的循环流光周期。 */
 export const FOOTPRINT_FLOW_PERIOD_MS = 6000;
 /** 帧率上限 30fps：DOM marker 的 setLngLat 本身很轻，没必要每帧算。 */
@@ -76,8 +78,54 @@ export function buildFootprintLegs(stops) {
   return legs;
 }
 
-/** 有效线段（去掉零长度：同年同坐标的骨架站 + 诗站会退化）。 */
-function drawableLegs(legs) {
+/**
+ * 每个站点的「线到达它」时刻（毫秒，从播放开始算）。
+ *
+ * 站点不能一开始就全亮：线在长、点已经全在，孩子读到的是「一堆点 + 一条乱线」。
+ * 时刻按线段长度的累计比例换算，与播放用的缓动（ease-out cubic）反解对齐，
+ * 所以点是在流光头触到它的那一刻才浮出来的。
+ *
+ * 年份不可考的站不在线上：跟随前一个可连站同时出现（没有前站则一开始就在）。
+ *
+ * @param {Array<object>|null} stops
+ * @returns {Array<{order:number|string, ms:number}>}
+ */
+export function stopRevealDelays(stops) {
+  if (!Array.isArray(stops)) return [];
+  const usable = [];
+  for (const stop of stops) {
+    const place = footprintPlace(stop);
+    if (place) usable.push({ stop, lng: place.lng, lat: place.lat });
+  }
+  const legs = drawableLegs(buildFootprintLegs(stops));
+  if (legs.length === 0) return [];
+
+  const lengths = legs.map((leg) => legLength(leg.coordinates));
+  const total = lengths.reduce((sum, value) => sum + value, 0);
+  if (!(total > 0)) return [];
+  const duration = revealDuration(legs);
+
+  const out = [];
+  let cursor = 0;
+  let travelled = 0;
+  let previousConnected = false;
+  for (let index = 0; index < usable.length; index += 1) {
+    const { stop } = usable[index];
+    if (stop?.connects === true) {
+      if (previousConnected) travelled += lengths[cursor++] ?? 0;
+      previousConnected = true;
+    }
+    const fraction = travelled / total;
+    // 与生长用同一条时间轴（线性）：点恰好在线头触到它的那一刻浮出。
+    out.push({
+      order: stop?.order ?? index,
+      ms: Math.round(FOOTPRINT_REVEAL_LEAD_MS + fraction * duration),
+    });
+  }
+  return out;
+}
+
+/** 有效线段（去掉零长度：同年同坐标的骨架站 + 诗站会退化）。 */function drawableLegs(legs) {
   if (!Array.isArray(legs)) return [];
   return legs.filter((leg) => legLength(leg.coordinates) > 0);
 }
@@ -284,7 +332,10 @@ export function playFootprintRoute({
     if (revealDoneAt == null) {
       const elapsed = time - startedAt - FOOTPRINT_REVEAL_LEAD_MS;
       const raw = elapsed <= 0 ? 0 : Math.min(1, elapsed / duration);
-      const eased = 1 - (1 - raw) ** 3;
+      // 线性生长（不用 ease-out）。
+      // ease-out 前段极快，2 段线里前两个站在 391ms 内接连到达，观感就是「一起来了」；
+      // 线性让各站按路程等距到达，站点出现的先后才读得出来。
+      const eased = raw;
       if (raw >= 1) {
         // 收尾用导出器给的权威几何，保证最终帧与静态态逐字节一致。
         source.setData(full);

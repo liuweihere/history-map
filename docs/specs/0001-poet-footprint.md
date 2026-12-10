@@ -339,13 +339,42 @@ function isHistoryExport(fileName) {
 | 时间顺序 | 由 `stops` 还原，**不按 route.features 顺序**（导出器按 `segment` 分组，solid 在前，照 feature 顺序会把虚线段画到最后） |
 | 分段规则 | 与 `wiki/scripts/footprint-route.mjs` 逐条一致（只连 `connects === true`；相邻可考站之间夹着不可考站 → dashed）。site 不 import wiki 脚本，由 `footprint-anim.test.mjs` 拉平两边结果做跨包比对防漂移 |
 | 生长方式 | 每帧对 GeoJSON 做**几何裁切**后 `source.setData`（MapLibre 5.24 无 `line-trim-offset`，也不支持 `line-dasharray` 偏移动画） |
-| 时长 | 每段 700ms，封顶 3200ms；开头留 260ms 给相机 `flyTo` 起步；帧率上限 30fps |
+| 时长 | 每段 900ms，封顶 3600ms；开头留 900ms（与相机 `flyTo` 同长）再开始画；帧率上限 30fps |
+| 节奏 | **线性**生长，不用 ease-out。ease-out 前段极快，2 段线里前两站会在 391ms 内接连到达，观感就是「点一起来了」（2026-12-10 实测后改） |
 | 收尾 | 最后一帧直接写导出器给的 `person.route`，保证与静态态逐字节一致 |
 | 流光 | 画完后同一循环沿路线移动，周期 6000ms（不小于生长时长），两端 8% 相位淡入淡出，节点 opacity 驱动，`aria-hidden` 且 `pointer-events: none` |
 | 降级 | 无 `setData` 的 fake map、`prefers-reduced-motion: reduce`、可连段 ≤ 1 → 直接静态整条（不静默不画） |
 | 零长度段 | 动画端跳过退化段（同年同坐标的骨架站）；导出端仍会产出，见足迹外延 TODO |
-| 标记尺寸 | 足迹站标签比故事站小一档：地名 12.48px（0.78rem）、年份 10.56px（0.66rem）、内边距 4/8、圆角 9px、圆点 14px（选中 18px）。故事站保持 16px 不变（2026-12-10 用户反馈「字号感太大」，两轮调整后定档） |
+| 标记尺寸 | 见 §4.7.2（2026-12-10 三方案合并裁定后改档） |
 | 清理 | 退出时 `stop()` 取消 rAF、移除流光 marker，再清 source/layer（不留空转帧） |
+
+#### 4.7.2 视觉规范：足迹态不做「三块白卡」（2026-12-10 定稿）
+
+用户连续两轮反馈「字号感太大 / 还是不太好看」，于是并行跑了三个 UX 专家（制图语法 / 交互编舞 / 儿童信息设计），三份方案各自打分后合并。结论：问题不在字号，在**层级**——三个同权重的白卡把画面切成三个竞争焦点，那条线反而没人看。
+
+| 项 | 旧（8 条 T7 定档） | 现（本规范） | 依据 |
+| --- | --- | --- | --- |
+| 标签容器 | 白卡 `rgba(255,251,245,.95)` + 边框 + 阴影 + 圆角 9px，单站 ≈ 57×36px ≈ 2050px² | 「地图注记」：无边框、无阴影、浅纸底 `rgba(247,240,228,.72)`、圆角 4px、内边距 1/5，单站 ≈ 36×17 ≈ 610px² | 三站从 6150px² 降到 2050px²（−67%），把画面还给连线和底图 |
+| 字号 | 地名 12.48px / 年份 10.56px 两行 | 地名 **13px / 600**，单行；选中 700 | 单行注记在缩小时仍可读；两行卡片本身就是「小屏幕」 |
+| 地图上的年份 | 显示 `724` | **不显示**（进 `aria-label` 与抽屉诗单） | 6-7 岁读不懂三位数；且 727 是三说并存的 medium 可信度，换成「26 岁」等于把争议包装成确定（违反 ADR 0002） |
+| 不确定性 | 小字「年份不可考 / 无诗」 | **空心点**（`data-certainty="low"`，透明填充 + 半透明红边）；文字仅视觉隐藏保留给读屏 | 形状比一行 10px 小字更快被孩子读到 |
+| 站点圆点 | 14px（选中 18px） | **10px**（选中 14px），白描边 2px | 点：线宽 ≥ 4:1；选中不靠放大 |
+| 选中态 | 内层 `scale(1.12)` + 40px 同心红环 + 脉冲 2.8s | **红字 + 2px 下划线 + 其余站退到 `opacity .55`**，不放大、无光晕 | 放大在 3 站以上只会更挤；同心红环读起来像报警角标 |
+| 呼吸光晕 | `.map-marker__halo` 22px | 足迹态 `display: none` | 同一屏多个呼吸点 = 视觉噪音 |
+| 触控热区 | 依赖视觉尺寸 | `::before` 56×56px 独立热区（视觉点仍 10px） | 6-7 岁手指 15–18mm，视觉点做不了热区 |
+| 标签避让 | 无 | 贴右边缘（`x > 画布宽 - 120`）时 `row-reverse` 翻到点左侧，`moveend` 重算 | 底图边缘标签会被裁掉 |
+| 入场时序 | 线在长、点已全亮 | **点等线到才浮出**：`stopRevealDelays(stops)` 按线段长度累计比例 × 线性时长得到到达时刻，`is-pending`（内层 opacity 0）→ 到达后 180ms 淡入 | 否则孩子读到「一堆点 + 一条乱线」，不知道点和线是一回事 |
+| 锚点对齐 | 圆点偏右 11px、偏下 11px（`anchor:"left"` 把 22px 锚点盒左边缘对齐坐标，圆点却在盒中心） | 圆点中心与坐标点偏差 **0 / 0**：CSS `translate: -11px 0`（水平补偿；垂直不要补，MapLibre 内联 `translate(0,-50%)` 已经居中，再减一次会把点顶到坐标点上方 11px，实测确认） | 线端点画在坐标点，11px 错位看起来就是「白帝城位置不对 / 线没接上点」（2026-12-10 用户报障） |
+| 标签定位 | flex 流内的兄弟节点 | 绝对定位挂在 **22px 锚点盒内部**（`left: calc(100% + 6px)`），`is-flipped` 时改 `right` | 挂在外层会让标签位置随 marker 容器宽度漂移；曾因给 wrapper 加 `position: relative` 覆盖掉 MapLibre 的 `absolute`，容器变成整图宽 2036px、标签被推到屏幕外 |
+| 减少动态效果 | 只停流光 | 同时关掉 `is-pending` 错峰（直接全亮）与所有 transition | `prefers-reduced-motion` 是整体承诺 |
+
+三个实现陷阱（会静默失效，已写进代码注释）：
+
+1. **MapLibre 会给 marker wrapper 写内联 `transform` 与 `opacity`**。因此选中放大、hover 缩放、变暗、隐藏一律落在内层元素（`.map-marker__anchor` / `.map-marker__label`）——写在外层会被内联样式直接盖掉（实测 `is-dimmed` 的 `opacity: .6` 完全无效）。位移补偿同理：外层只能用独立的 `translate` 属性，不能用 `transform`。
+2. **不要给 marker wrapper 写 `position`**。`.maplibregl-marker` 是 `absolute`，一旦被覆盖成 `relative` 就回到文档流，宽度拉成整张地图宽（实测 2036px），绝对定位的标签随之飞出屏幕（实测被推到 `x = 3068`，视口只有 2074）。标签必须挂在 22px 锚点盒内部。
+3. **旧样式块会覆盖新样式块**。本站「足迹态」样式曾分散在两处定义（含旧的选中放大 / 红环），改档时必须一并删除，否则同权重时后出现的规则胜出（实测选中阴影仍是旧的 `0 14px 28px`）。
+
+未纳入本期（已记 backlog）：时间跨度大时沿线加「年份珠子」（如 727→759 三十二年空白目前无提示）、长旅程诗人的 `line-gradient` 优化、点按重播、故事站 marker 同源的锚点偏移（`createStoryMarkerNode` 仍是 flex 布局，疑似同样偏右）。
 
 ### 4.8 相机
 
@@ -502,6 +531,7 @@ cd site && npm test          # 现有 63 项必须全绿
 | T6 | 图层与抽屉 | `footprint-layers.js` + 地图挂载/marker 点击 + 抽屉诗单/诗页 + 锁语文案（§4.5–§4.8） | T5 | DONE |
 | T7 | 端到端验收 | 两轮导出 → sync → `verify:footprint person_li_bai --strict` → `npm test` → 浏览器手工验收 9 条（§5.2–§5.5） | T6 | DONE |
 | T8 | 路线生长动画（追加） | `footprint-anim.js` 按时间线逐段生长 + 沿线流光 + 降级（§4.7.1） | T7 | DONE |
+| T9 | 足迹视觉重设计（追加） | 去白卡 / 地图不显年份 / 空心点表不确定性 / 选中不放大 / 点等线到才亮（§4.7.2） | T8 | DONE |
 
 ### 每个 ticket 的完成定义（DoD）
 
@@ -522,7 +552,8 @@ cd site && npm test          # 现有 63 项必须全绿
 - [ ] **同期同坐标相邻站画零长度线段**：`buildFootprintRoute` 不校验两站坐标是否相同（T2 review N12 实测确认），骨架站与诗站重合时会产出 `[x,y] → [x,y]` 的退化折线，视觉上等于无连线但不报错。动画端已在 `footprint-anim.js` 的 `drawableLegs` 里跳过退化段，**导出端仍会产出**。可在分段时跳过零长度相邻对并 `console.warn`。
 - [ ] **`writing_place.modern_location` 允许空串**：产物 schema 是 `z.string()`（`export-history-data.ts:812`），§3.1 期望有值。可收紧为 `z.string().min(1)`；需先确认现有地点页全部有值，否则会打挂导出。
 - [ ] **155 首批量诗导入的 fail-closed 复用**：`compilePoemPages` / `compileFootprintPages` 的约 600 行校验目前只有纯函数 6 例 + 12 组人工探针（T2 review N6），编译层回归由 T3 的 `footprint-compile.test.mjs` 接住；批量导入前应确认新增诗页都走同一套校验（禁小节、表头逐字、年份倒序、坐标越界、`poem_ids` 交叉校验）。
-- [ ] **生长动画与站点标记不同步**：marker 是一次性全部挂上的，只有路线在长；更自然的是「画到哪站、哪站才出现」（或按站渐显）。需要 marker 挂载与 `routeAtProgress` 共用同一进度源。
+- [x] ~~**生长动画与站点标记不同步**~~（2026-12-10 已做：`stopRevealDelays` 按线段累计比例反解缓动，点等线到才淡入；`prefers-reduced-motion` 下直接全亮）
+- [ ] **长途人物的年份珠子**：727→759 这类长跨度目前线上无任何时间提示（制图方案建议每 5 年一颗小珠），需在腿内插点，属新增几何，本期未做。
 - [ ] **每帧重传整段 GeoJSON**：`setData(routeAtProgress(...))` 每次都会重建全部已走顶点，站点数量几十个时收益不明显但几何会变大；若将来批量导入长途人物（如苏轼、杜甫），可改为一次性 `line-gradient` + `lineMetrics`，或用 `line-dasharray` 逐段推进替代整段裁切。
 - [ ] **换人/重播策略**：目前每次进入足迹态（含同一人再次进入）都会重播；点选站点不重播。是否需要「再次点击当前人物重播」或「按 `prefers-reduced-motion` 之外的开关」尚未定。
 - [ ] **`phaseInfoOpen` 进/退不恢复**（pre-existing，进故事已有）；`exitStory`/`exitFootprint` 可抽公共 `backToExplore`。

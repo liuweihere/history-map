@@ -91,7 +91,14 @@ export function keepFootprintRouteOnTop(map) {
 }
 
 /**
- * 站点标记 DOM：地名 + 年份（纯 textContent，无 innerHTML 注入）。
+ * 站点标记 DOM：只显示地名（纯 textContent，无 innerHTML 注入）。
+ *
+ * 地图上不显示年份（2026-12-10 三方案合并裁定）：
+ * - 6-7 岁读不懂 `727`，且它与地名同权重会抢地名的位；
+ * - 727 本身是 medium 可信度（727/728/730 三说），换成「他 26 岁」等于
+ *   把「年份有争议」包装成「年龄确定」，违反 ADR 0002 的诚实原则。
+ * 年份与不确定性仍进 aria-label，并在抽屉诗单里逐站显示。
+ *
  * 追加 `map-marker--footprint` 与 `data-footprint-order`（选中态用）。
  */
 export function createFootprintMarkerNode(stop, index = 0) {
@@ -118,17 +125,23 @@ export function createFootprintMarkerNode(stop, index = 0) {
   strong.textContent = stop?.place?.name ?? "";
   label.append(strong);
 
+  // 只留「不确定性」这类必须说清的信息，且视觉隐藏（空心点已经表达）。
+  // 不显示年份、不显示「无诗」以外的内容。
   const meta = [];
-  if (Number.isInteger(stop?.year)) meta.push(String(stop.year));
   if (stop?.connects === false) meta.push("年份不可考");
   if (stop?.kind === "narrative") meta.push("无诗");
   if (meta.length) {
     const em = document.createElement("em");
+    em.className = "map-marker__meta";
     em.textContent = meta.join(" · ");
     label.append(em);
   }
 
-  wrapper.append(anchor, label);
+  // 标签挂在锚点盒内部：锚点是 22×22 的 relative 参照，
+  // 标签用绝对定位贴在它右侧。挂在外层会让 MapLibre 的 marker 容器
+  // 参与宽度计算，标签位置随容器宽度漂移（实测被推到屏幕外）。
+  anchor.append(label);
+  wrapper.append(anchor);
   return wrapper;
 }
 

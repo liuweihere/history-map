@@ -102,7 +102,7 @@ test("keepFootprintRouteOnTop：把实/虚图层提到最上（存在才提）",
   assert.equal(ids.at(-2), FOOTPRINT_ROUTE_SOLID_LAYER);
 });
 
-test("createFootprintMarkerNode：地名 + 年份，class 与 data-footprint-order 正确", () => {
+test("createFootprintMarkerNode：地图上只显地名，年份进 aria-label", () => {
   const node = createFootprintMarkerNode({
     order: 2,
     year: 727,
@@ -113,10 +113,12 @@ test("createFootprintMarkerNode：地名 + 年份，class 与 data-footprint-ord
   assert.match(node.className, /map-marker/);
   assert.match(node.className, /map-marker--footprint/);
   assert.equal(node.dataset.footprintOrder, "2");
-  const text = node.textContent;
-  assert.match(text, /江夏/);
-  assert.match(text, /727/);
-  assert.doesNotMatch(text, /年份不可考/);
+  const label = node.querySelector(".map-marker__label");
+  assert.match(label.textContent, /江夏/);
+  assert.doesNotMatch(label.textContent, /727/, "年份不上地图（6-7 岁读不懂，且会抢地名的位）");
+  assert.match(node.getAttribute("aria-label"), /江夏/);
+  assert.match(node.getAttribute("aria-label"), /727/, "年份仍进读屏");
+  assert.doesNotMatch(node.textContent, /年份不可考/);
 });
 
 test("createFootprintMarkerNode：low 站标「年份不可考」并带 data-certainty=low", () => {
@@ -130,6 +132,35 @@ test("createFootprintMarkerNode：low 站标「年份不可考」并带 data-cer
   assert.equal(node.dataset.certainty, "low");
   assert.match(node.textContent, /年份不可考/);
   assert.match(node.textContent, /无诗/);
+});
+
+test("createFootprintMarkerNode：标签挂在锚点盒内部（否则容器宽度漂移、标签飞出屏幕）", () => {
+  const node = createFootprintMarkerNode({ order: 1, place: { name: "渝州" }, connects: true, kind: "poem" }, 0);
+  const anchor = node.querySelector(".map-marker__anchor");
+  const label = node.querySelector(".map-marker__label");
+  assert.equal(label.parentElement, anchor, "label 必须是 anchor 的子节点");
+  assert.equal(node.children.length, 1, "wrapper 只包一层锚点盒");
+});
+
+test("globals.css：足迹 marker 不得写 position，且必须做 11px 水平对齐补偿", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { fileURLToPath } = await import("node:url");
+  const css = await readFile(
+    fileURLToPath(new URL("../app/globals.css", import.meta.url)),
+    "utf8",
+  );
+  const block = css.match(/\.map-marker--footprint \{[^}]*\}/)?.[0] ?? "";
+  assert.ok(block, "找到 .map-marker--footprint 基础规则");
+  assert.doesNotMatch(
+    block,
+    /(^|\s)position\s*:/,
+    "写 position 会覆盖 .maplibregl-marker 的 absolute，让容器变成整图宽",
+  );
+  assert.match(
+    block,
+    /translate:\s*-11px\s+0/,
+    "anchor:left 让圆点偏右 11px，必须水平补偿；垂直不要补（MapLibre 已 -50%）",
+  );
 });
 
 test("createFootprintMarkerNode：纯 textContent，不注入 HTML", () => {
