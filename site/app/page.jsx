@@ -1,8 +1,19 @@
 import { HistoryAtlasApp } from "../components/history-atlas-app";
-import { getChronicleData } from "../lib/history-data";
+import { buildSearchIndex, getChronicleData, getFootprintData } from "../lib/history-data";
 
 export default async function HomePage() {
-  const { entries, timeline } = await getChronicleData();
+  const [{ entries, timeline }, footprint] = await Promise.all([
+    getChronicleData(),
+    getFootprintData(),
+  ]);
+  const searchIndex = buildSearchIndex(footprint.people);
 
-  return <HistoryAtlasApp entries={entries} timeline={timeline} />;
+  return (
+    <HistoryAtlasApp
+      entries={entries}
+      timeline={timeline}
+      footprint={footprint}
+      searchIndex={searchIndex}
+    />
+  );
 }

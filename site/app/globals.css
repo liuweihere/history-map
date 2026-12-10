@@ -3235,3 +3235,136 @@ button {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+/* ===== 足迹态 · 人物搜索（spec 0001 §4.1 / §4.2）=====
+   地图左上浮层：置于「图层」按钮右侧、阶段卡上方，避开右上覆盖式抽屉。
+   宽度 320–420px 区间内自适应；窄屏收缩。仅新增样式，不改动现有规则。 */
+.person-search-host {
+  position: absolute;
+  top: 12px;
+  left: 84px;
+  z-index: 8;
+  width: min(360px, calc(100% - 96px));
+}
+
+/* 搜索框占住左上首行；阶段卡下移让位，避免遮挡（§4.2）。 */
+.exploration-stage--search .exploration-phase-card {
+  top: 60px;
+}
+
+.person-search {
+  position: relative;
+  width: 100%;
+}
+
+.person-search__field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.person-search__input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 34px 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(72, 48, 28, 0.18);
+  background: rgba(255, 250, 244, 0.94);
+  color: var(--ink);
+  font-size: 0.86rem;
+  line-height: 1.4;
+  box-shadow: 0 2px 10px rgba(72, 48, 28, 0.12);
+  backdrop-filter: blur(4px);
+}
+
+.person-search__input::placeholder {
+  color: var(--ink-faint);
+}
+
+.person-search__input:focus {
+  outline: 2px solid rgba(124, 61, 45, 0.45);
+  outline-offset: 1px;
+}
+
+.person-search__input:disabled {
+  background: rgba(236, 228, 213, 0.9);
+  color: var(--ink-soft);
+  cursor: not-allowed;
+}
+
+.person-search__clear {
+  position: absolute;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(72, 48, 28, 0.08);
+  color: var(--ink-soft);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.person-search__clear:hover {
+  background: rgba(124, 61, 45, 0.16);
+  color: var(--ink);
+}
+
+.person-search__list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 14px;
+  border: 1px solid rgba(124, 61, 45, 0.24);
+  background: rgba(251, 248, 241, 0.98);
+  box-shadow: 0 14px 34px rgba(72, 48, 28, 0.18);
+  backdrop-filter: blur(8px);
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.person-search__option {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.person-search__option.is-active {
+  background: rgba(124, 61, 45, 0.1);
+}
+
+.person-search__name {
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.person-search__meta {
+  color: var(--ink-soft);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .person-search-host {
+    width: calc(100% - 96px);
+  }
+
+  .person-search__input {
+    min-height: 36px;
+    padding: 6px 30px 6px 12px;
+    font-size: 0.8rem;
+  }
+}

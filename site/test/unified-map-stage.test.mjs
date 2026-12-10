@@ -13,7 +13,7 @@ import { build } from "esbuild";
 import { readFileSync, writeFileSync, unlinkSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { getChronicleData } from "../lib/history-data.js";
+import { getChronicleData, getFootprintData, buildSearchIndex } from "../lib/history-data.js";
 import { resolveDynasty, resolvePhase } from "../lib/jiangshan-data.js";
 import { loadStoryMapReference, storyMapStatusText } from "../lib/story-map-reference.js";
 import { regionIdForStory } from "../lib/history-regions.js";
@@ -310,7 +310,7 @@ async function realEntries() {
   return realEntriesCache;
 }
 
-async function mountApp({ entries, fetchOpts } = {}) {
+async function mountApp({ entries, fetchOpts, footprint, searchIndex } = {}) {
   await setupEnv();
   const React = await import("react");
   const { createRoot } = await import("react-dom/client");
@@ -320,7 +320,7 @@ async function mountApp({ entries, fetchOpts } = {}) {
   globalThis.fetch = f.fetchImpl;
   const es = entries ?? (await realEntries());
   const root = createRoot(document.getElementById("root"));
-  flushSync(() => root.render(React.createElement(HistoryAtlasApp, { entries: es, timeline: { milestones: [] } })));
+  flushSync(() => root.render(React.createElement(HistoryAtlasApp, { entries: es, timeline: { milestones: [] }, footprint, searchIndex })));
   await waitFor(() => globalThis.__ums.instances[0]?._loaded && $(".exploration-drawer__toggle"), "map + drawer");
   await waitFor(() => map().sources.has("jiangshan-polity"), "explore polity");
   return { root, fetch: f, unmount: () => flushSync(() => root.unmount()) };
@@ -1122,5 +1122,135 @@ test("修复轮 大区：故事态高亮故事所在大区（feature-state），
   assert.match(JSON.stringify(fill.paint["fill-opacity"]), /feature-state/, "regions-fill 透明度随 highlight");
   await exitStory();
   await waitFor(() => lastFor()?.state.highlight === false, "退出取消高亮");
+  unmount();
+});
+
+// ═════════════ T5 足迹态：三态 + 首帧 + 检索退出（真实前端组件）═════════════
+
+function makeFootprintFixture() {
+  const place = (name, lng, lat) => ({ name, lng, lat });
+  const low = {
+    person_id: "person_test_low",
+    name: "低信诗人",
+    dynasty_label: "唐",
+    lifespan: "700—770",
+    stops: [{ year: 740, connects: false, place: place("低信地点", 110, 30), poem_id: null }],
+  };
+  const high = {
+    person_id: "person_test_high",
+    name: "高信诗人",
+    dynasty_label: "唐",
+    lifespan: "700—770",
+    stops: [{ year: 735, connects: true, place: place("高信地点", 112, 32), poem_id: null }],
+  };
+  const empty = {
+    person_id: "person_test_empty",
+    name: "无站诗人",
+    dynasty_label: "唐",
+    lifespan: "700—770",
+    stops: [],
+  };
+  const people = [low, high, empty];
+  const peopleById = new Map(people.map((p) => [p.person_id, p]));
+  return {
+    footprint: { people, peopleById, poemsById: new Map() },
+    searchIndex: buildSearchIndex(people),
+  };
+}
+
+async function pickPerson(name) {
+  const input = $(".person-search__input");
+  assert.ok(input, "搜索框存在");
+  typeInto(input, name);
+  await waitFor(() => $(".person-search__list"), `dropdown for ${name}`);
+  const opt = [...document.querySelectorAll(".person-search__option")]
+    .find((el) => el.textContent.includes(name));
+  assert.ok(opt, `option ${name}`);
+  click(opt);
+}
+
+test("T5 首帧·首站低信（connects=false）：不改年、不锁年，但相机照移（§4.3 第 5 步）", async () => {
+  const { footprint, searchIndex } = makeFootprintFixture();
+  const { unmount } = await mountApp({ footprint, searchIndex });
+  await setExploreYear(199);
+  await openDrawer();
+  const before = map().cameraCalls.length;
+
+  await pickPerson("低信诗人");
+  await waitFor(() => $(".atlas-topbar__title h1")?.textContent.includes("低信诗人"), "进入足迹态");
+
+  await sleep(20);
+  const bubble = $(".dynasty-timeline__bubble").textContent;
+  assert.match(bubble, /199/, "年份不被足迹首站改写（low 不锁年）");
+  assert.equal($(".dynasty-timeline__input").disabled, false, "时间轴仍可拖");
+  assert.ok(!$(".dynasty-timeline__lock-note"), "不显示锁语文案");
+  assert.equal(map().cameraCalls.length, before + 1, "相机照移 1 次");
+  assert.equal(map().cameraCalls.at(-1).kind, "flyTo", "相机移动方式为 flyTo");
+  assert.equal($(".exploration-drawer__body") != null, true, "足迹态抽屉展开");
+  unmount();
+});
+
+test("T5 首帧·首站高信（connects=true）：锁年到该站年份并移相机", async () => {
+  const { footprint, searchIndex } = makeFootprintFixture();
+  const { unmount } = await mountApp({ footprint, searchIndex });
+  await setExploreYear(199);
+  await openDrawer();
+  const before = map().cameraCalls.length;
+
+  await pickPerson("高信诗人");
+  await waitFor(() => $(".atlas-topbar__title h1")?.textContent.includes("高信诗人"), "进入足迹态");
+  await waitFor(() => /735/.test($(".dynasty-timeline__bubble").textContent), "锁到 735");
+
+  assert.equal($(".dynasty-timeline__input").disabled, true, "时间轴锁定");
+  assert.match($(".dynasty-timeline__lock-note")?.textContent ?? "", /这一站的时间/, "足迹锁语文案");
+  assert.equal(map().cameraCalls.length, before + 1, "相机移动 1 次");
+  unmount();
+});
+
+test("T5 零站人物：不改年、不锁年、不移动相机，进入降级足迹态", async () => {
+  const { footprint, searchIndex } = makeFootprintFixture();
+  const { unmount } = await mountApp({ footprint, searchIndex });
+  await setExploreYear(199);
+  await openDrawer();
+  const before = map().cameraCalls.length;
+
+  await pickPerson("无站诗人");
+  await waitFor(() => $(".atlas-topbar__title h1")?.textContent.includes("无站诗人"), "进入足迹态");
+  await sleep(20);
+  assert.match($(".dynasty-timeline__bubble").textContent, /199/, "零站不改年");
+  assert.equal($(".dynasty-timeline__input").disabled, false, "零站不锁年");
+  assert.equal(map().cameraCalls.length, before, "零站不动相机");
+  unmount();
+});
+
+test("T5 退出足迹：Esc 恢复探索现场（年份/相机），顶栏回到自由漫游", async () => {
+  const { footprint, searchIndex } = makeFootprintFixture();
+  const { unmount } = await mountApp({ footprint, searchIndex });
+  await setExploreYear(199);
+  await openDrawer();
+  const cameraBefore = JSON.stringify(map().cameraCalls.length);
+
+  await pickPerson("高信诗人");
+  await waitFor(() => $(".atlas-topbar__title h1")?.textContent.includes("高信诗人"), "进入足迹态");
+
+  const input = $(".person-search__input");
+  key(input, "Escape"); // 下拉已关 → 退出足迹
+  await waitFor(() => /自由漫游/.test($(".atlas-topbar__title h1")?.textContent ?? ""), "退出足迹");
+  await waitFor(() => /199/.test($(".dynasty-timeline__bubble")?.textContent ?? ""), "恢复年份 199");
+  assert.equal($(".dynasty-timeline__input").disabled, false, "恢复后时间轴可拖");
+  assert.equal($(".person-search__input").value, "", "退出后清空搜索框");
+  unmount();
+});
+
+test("T5 故事态禁搜：阅读故事时搜索框 disabled 并显示提示", async () => {
+  const { footprint, searchIndex } = makeFootprintFixture();
+  const { unmount } = await mountApp({ footprint, searchIndex });
+  await openDrawer();
+  await enterStory("story_004_zhu_jiu_lun_ying_xiong");
+  const input = $(".person-search__input");
+  assert.ok(input, "搜索框存在");
+  assert.equal(input.disabled, true, "故事态搜索框 disabled");
+  assert.match(input.placeholder, /阅读故事时不可切换人物/, "placeholder 提示");
+  await exitStory();
   unmount();
 });
