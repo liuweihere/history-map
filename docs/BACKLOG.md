@@ -19,31 +19,13 @@
 
 ---
 
-### T10 · 诗 id 带作者（预重构，必须最先）
-
-**交付**：三首李白诗改成 `poem_<诗题拼音>_li_bai` 形式；导出、同步、验收全绿，既有足迹数据一字不变。
-
-**Blocked by**：无，可立即开始。
-
-**Status**：done
-
-- [x] 三个诗页 frontmatter `id` 改为 `poem_emei_shan_yue_ge_li_bai` / `poem_huang_he_lou_song_meng_haoran_li_bai` / `poem_zao_fa_baidicheng_li_bai`
-- [x] `李白.md` 的 `poem_ids` 与「## 足迹」三行的 `诗` 列同步改名
-- [x] wiki 与 site 两侧测试断言、spec §3.1/§3.2 示例同步改名
-- [x] `npm run export:history` → `sync:data` → `verify:footprint person_li_bai --strict` → PASS
-- [x] `site npm test` 全绿
-
-依据：ADR 0010、spec §10.4。
-
----
-
 ### T11 · 补一首不上地图的诗，并让它看得见
 
 **交付**：李白名下新增《静夜思》，它在浏览器里可读，但地图上没有任何点——证明「补诗但不进足迹」这条路端到端能走通。
 
-**Blocked by**：T10。
+**Blocked by**：无。
 
-**Status**：blocked
+**Status**：ready
 
 - [ ] 新增诗页 `entities/poems/静夜思.md`，`base_text` 写明底本与核对状态，`## 原文` 四行
 - [ ] 新增李白的《诗目与系年》来源页（`source_li_bai_poem_catalog` + 对应 raw），补齐 T1 遗漏的入口 A 分层
