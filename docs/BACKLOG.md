@@ -19,33 +19,13 @@
 
 ---
 
-### T12 · 诗目与系年单向机检
-
-**交付**：诗目表与 `poem_ids` 一旦漂移，`verify:footprint` 直接 FAIL，而不是等人肉发现。
-
-**Blocked by**：无。
-
-**Status**：ready
-
-- [ ] `verify-footprint-export.mjs` 新增第 9 项：由 `person.name` 定位人物页与诗目页
-- [ ] FAIL：`poem_ids` 中某诗不在诗目表 `poem_id` 列
-- [ ] FAIL：`poem_ids` 中某诗在诗目表被标 `待考`
-- [ ] FAIL：诗目表解析失败，或表头不是那 8 列
-- [ ] WARN：诗目表有 `poem_id` 但不在 `poem_ids`；人物页有站点但找不到诗目页
-- [ ] 回归用例覆盖上述四类，且用李白真实数据跑一遍 PASS
-- [ ] `wiki test` 全绿
-
-依据：spec §10.9。
-
----
-
 ### T13 · 王安石（入口 A 全链路）
 
 **交付**：一位诗人从零到地图——搜索框查得到、地图画得出足迹、点站能读诗。
 
-**Blocked by**：T12。
+**Blocked by**：无。
 
-**Status**：blocked
+**Status**：ready
 
 - [ ] 两份 raw（生平考订、诗目与系年）+ 两份 source 页，id 为 `source_wang_an_shi_life_chronology` / `source_wang_an_shi_poem_catalog`
 - [ ] 人物页 `entities/people/王安石.md`：`lifespan`、`dynasty_label`、`aliases`、`poem_ids`、`## 足迹`

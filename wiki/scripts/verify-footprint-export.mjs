@@ -12,7 +12,7 @@
  * 真的齐全且自洽」——即渲染器实际读取的 search_keys / stops / poem / route，
  * 以及导出产物与 site/public/data/generated 同步副本是否逐字节一致。
  *
- * 逐条对应 §5.1 的八项校验：
+ * 逐条对应 §5.1 与 §10.9 的九项校验：
  *   1 人物产物存在 · search_keys 非空且首项 === name
  *   2 每个 stop 的 place 坐标在 18≤lat≤54 / 73≤lng≤135
  *   3 每个诗文站的 poem_*.json 存在且 author_id === person_id
@@ -21,6 +21,7 @@
  *   6 route 全部 geometry 必须是 MultiLineString（无 Polygon、无裸 LineString）
  *   7 相邻 solid 段的两端站点在 stops 中确实相邻（中间无 connects=false）
  *   8 site/public/data/generated 同名文件与 06_Exports/json 逐字节一致
+ *   9 诗目与系年单向机检（§10.9）：由 person.name 定位人物页与诗目页，核对 poem_ids 与诗目表
  *
  * 第 8 项的阶段例外：T4（sync 白名单 + getFootprintData）之前 site 侧根本
  * 不会出现 poem_ 或 person_ 副本。此时「全都没同步」给 warn 且 --strict 不升级
@@ -43,6 +44,17 @@ const SITE_GENERATED = path.resolve(WIKI_ROOT, "..", "site", "public", "data", "
 const BBOX = { latMin: 18, latMax: 54, lngMin: 73, lngMax: 135 };
 // 一行一句，句末必须是全角标点（半角标点/无标点说明正文未按契约录入）
 const FULL_WIDTH_ENDINGS = ["，", "。", "？", "！"];
+// §10.3 诗目与系年表固定 8 列（唯一表头契约）
+const POEM_CATALOG_HEADERS = Object.freeze([
+  "诗题",
+  "poem_id",
+  "年份",
+  "年份可信度",
+  "写作时地",
+  "place_id",
+  "足迹",
+  "依据与异说",
+]);
 
 const results = [];
 const add = (level, label, detail = "", options = {}) =>
@@ -103,6 +115,309 @@ function flattenCoordinates(geometry) {
   };
   walk(geometry.coordinates);
   return points;
+}
+
+// ---------------------------------------------------------------- 第 9 项：诗目与系年单向机检（§10.9）
+
+const VALID_CATALOG_FOOTPRINT_VALUES = new Set(["进", "不进", "待考"]);
+const GFM_SEPARATOR_CELL = /^:?-+:?$/;
+
+function parseMarkdownSections(markdown) {
+  const normalized = markdown.replace(/\r\n/g, "\n");
+  const match = normalized.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  if (!match) return null;
+  const [, rawFrontmatter, body] = match;
+  const sections = new Map();
+  let currentHeading = "__intro__";
+  let buffer = [];
+  for (const line of body.split("\n")) {
+    const headingMatch = line.match(/^##\s+(.+)$/);
+    if (headingMatch) {
+      sections.set(currentHeading, buffer.join("\n").trim());
+      currentHeading = headingMatch[1].trim();
+      buffer = [];
+      continue;
+    }
+    if (line.startsWith("# ")) continue;
+    buffer.push(line);
+  }
+  sections.set(currentHeading, buffer.join("\n").trim());
+  return { rawFrontmatter, sections };
+}
+
+function splitTableCells(line) {
+  return line
+    .slice(1, -1)
+    .split(/(?<!\\)\|/)
+    .map((cell) => cell.replace(/\\\|/g, "|").trim());
+}
+
+// GFM 表格词法解析：只负责切出唯一一张 8 列表格，不混入业务不变量。
+function parseCatalogMarkdownTable(markdown, catalogRel) {
+  const page = parseMarkdownSections(markdown);
+  if (!page) {
+    return { ok: false, reason: `${catalogRel} 解析失败：缺少合法 frontmatter 块` };
+  }
+  if (!page.sections.has("诗目与系年")) {
+    return { ok: false, reason: `${catalogRel} 解析失败：缺少「## 诗目与系年」小节` };
+  }
+
+  const sectionLines = (page.sections.get("诗目与系年") ?? "")
+    .split("\n")
+    .map((line) => line.trim());
+
+  const tableBlocks = [];
+  let currentBlock = null;
+  for (const line of sectionLines) {
+    if (line.includes("|")) {
+      if (!line.startsWith("|") || !line.endsWith("|") || line.length < 2) {
+        return {
+          ok: false,
+          reason: `${catalogRel}「## 诗目与系年」表格解析失败：表格行缺少首尾 "|"（${line}）`,
+        };
+      }
+      if (!currentBlock) {
+        currentBlock = [];
+        tableBlocks.push(currentBlock);
+      }
+      currentBlock.push(line);
+    } else if (currentBlock) {
+      currentBlock = null;
+    }
+  }
+
+  if (tableBlocks.length === 0 || tableBlocks[0].length < 3) {
+    return {
+      ok: false,
+      reason: `${catalogRel}「## 诗目与系年」表格解析失败：未找到完整表格（需含表头、分隔行与至少 1 行数据）`,
+    };
+  }
+  if (tableBlocks.length > 1) {
+    return {
+      ok: false,
+      reason: `${catalogRel}「## 诗目与系年」表格解析失败：一位诗人只允许一张表，检测到 ${tableBlocks.length} 段表格（spec §10.3）`,
+    };
+  }
+
+  const tableLines = tableBlocks[0];
+  const actualHeaders = splitTableCells(tableLines[0]);
+  const headersMatch =
+    actualHeaders.length === POEM_CATALOG_HEADERS.length &&
+    POEM_CATALOG_HEADERS.every((header, index) => actualHeaders[index] === header);
+  if (!headersMatch) {
+    return {
+      ok: false,
+      reason: `${catalogRel}「## 诗目与系年」表头必须逐字为 [${POEM_CATALOG_HEADERS.join(" | ")}]，实际 [${actualHeaders.join(" | ")}]`,
+    };
+  }
+
+  const separatorCells = splitTableCells(tableLines[1]);
+  if (
+    separatorCells.length !== POEM_CATALOG_HEADERS.length ||
+    !separatorCells.every((cell) => GFM_SEPARATOR_CELL.test(cell))
+  ) {
+    return {
+      ok: false,
+      reason: `${catalogRel}「## 诗目与系年」表格解析失败：第 2 行不是合法的 ${POEM_CATALOG_HEADERS.length} 列 GFM 分隔行`,
+    };
+  }
+
+  const rows = [];
+  const rowErrors = [];
+  for (let rowIndex = 0; rowIndex < tableLines.length - 2; rowIndex += 1) {
+    const values = splitTableCells(tableLines[rowIndex + 2]);
+    const rowLabel = `${catalogRel}「## 诗目与系年」第 ${rowIndex + 1} 行`;
+    if (values.length !== POEM_CATALOG_HEADERS.length) {
+      rowErrors.push(
+        `${rowLabel}表格解析失败：列数为 ${values.length}，应为 ${POEM_CATALOG_HEADERS.length}（单元格内勿含未转义的 "|"）`,
+      );
+      continue;
+    }
+    const record = {};
+    POEM_CATALOG_HEADERS.forEach((header, col) => {
+      record[header] = values[col];
+    });
+    rows.push({ rowIndex, record });
+  }
+
+  if (rowErrors.length > 0) {
+    return { ok: false, reason: rowErrors.join("；") };
+  }
+  return { ok: true, rows };
+}
+
+// 诗目行级不变量校验（§10.3 / §10.5）：一次收齐全部行错误，不遇错即停。
+function validateCatalogRows(rows, catalogRel) {
+  const problems = [];
+  const seenPoemIds = new Set();
+
+  for (const { rowIndex, record } of rows) {
+    const rowLabel = `${catalogRel}「## 诗目与系年」第 ${rowIndex + 1} 行`;
+    const emptyHeader = POEM_CATALOG_HEADERS.find((header) => !record[header]);
+    if (emptyHeader) {
+      problems.push(`${rowLabel}「${emptyHeader}」列为空（空缺项须写「—」，spec §10.3）`);
+      continue;
+    }
+
+    if (!VALID_CATALOG_FOOTPRINT_VALUES.has(record["足迹"])) {
+      problems.push(
+        `${rowLabel}「足迹」列只能是 进 / 不进 / 待考，实际 "${record["足迹"]}"（spec §10.3）`,
+      );
+    }
+
+    if (record["诗题"] === "—") {
+      if (record.poem_id !== "—") {
+        problems.push(
+          `${rowLabel}骨架站行（诗题为「—」）的 poem_id 必须为「—」，实际 "${record.poem_id}"（spec §10.5）`,
+        );
+      }
+      if (record["足迹"] !== "进") {
+        problems.push(
+          `${rowLabel}骨架站行（诗题为「—」）的「足迹」必须为「进」，实际 "${record["足迹"]}"（spec §10.5）`,
+        );
+      }
+    } else if (record.poem_id === "—") {
+      problems.push(
+        `${rowLabel}诗行「${record["诗题"]}」的 poem_id 不能为「—」（仅骨架站行允许写「—」，spec §10.3 / §10.5）`,
+      );
+    } else if (seenPoemIds.has(record.poem_id)) {
+      problems.push(`${rowLabel} poem_id "${record.poem_id}" 重复出现（每首诗只占一行）`);
+    } else {
+      seenPoemIds.add(record.poem_id);
+    }
+  }
+
+  return problems;
+}
+
+function verifyPoemCatalog({ wikiRoot, person, personRel }) {
+  const name = typeof person?.name === "string" ? person.name.trim() : "";
+  if (!name || name.includes("/") || name.includes("\\") || name.includes("..")) {
+    return [
+      {
+        level: "fail",
+        label: "诗目与系年",
+        detail: `${personRel} name 非法（${JSON.stringify(person?.name)}），无法定位人物页与诗目页`,
+      },
+    ];
+  }
+
+  const personPagePath = path.join(wikiRoot, "wiki", "entities", "people", `${name}.md`);
+  const personPageRel = displayPath(personPagePath);
+  const catalogPagePath = path.join(wikiRoot, "wiki", "sources", `${name}-诗目与系年.md`);
+  const catalogRel = displayPath(catalogPagePath);
+
+  if (!fs.existsSync(personPagePath)) {
+    return [
+      {
+        level: "fail",
+        label: "诗目与系年",
+        detail: `找不到人物页 ${personPageRel}（人物页文件名须为 <name>.md，或导出产物已过期，spec §10.1 / §10.9）`,
+      },
+    ];
+  }
+
+  const personPage = parseMarkdownSections(fs.readFileSync(personPagePath, "utf8"));
+  if (!personPage) {
+    return [
+      {
+        level: "fail",
+        label: "诗目与系年",
+        detail: `${personPageRel} 解析失败：缺少合法 frontmatter 块`,
+      },
+    ];
+  }
+
+  const footprintTableLines = (personPage.sections.get("足迹") ?? "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith("|"));
+  const personPageHasStops = footprintTableLines.length >= 3;
+  const stops = Array.isArray(person?.stops) ? person.stops : [];
+  const hasStops = personPageHasStops || Boolean(person?.has_footprint) || stops.length > 0;
+
+  if (!fs.existsSync(catalogPagePath)) {
+    if (hasStops) {
+      return [
+        {
+          level: "warn",
+          label: "诗目与系年",
+          detail: `${personPageRel} 有站点，但找不到诗目页 ${catalogRel}（入口 A 未完成分层，spec §10.9）`,
+        },
+      ];
+    }
+    return [
+      {
+        level: "ok",
+        label: "诗目与系年",
+        detail: `零站人物且未建 ${catalogRel}（无站点系年需核对）`,
+      },
+    ];
+  }
+
+  const parsedCatalog = parseCatalogMarkdownTable(fs.readFileSync(catalogPagePath, "utf8"), catalogRel);
+  if (!parsedCatalog.ok) {
+    return [{ level: "fail", label: "诗目与系年", detail: parsedCatalog.reason }];
+  }
+
+  const rowProblems = validateCatalogRows(parsedCatalog.rows, catalogRel);
+  if (rowProblems.length > 0) {
+    return [{ level: "fail", label: "诗目与系年", detail: rowProblems.join("；") }];
+  }
+
+  const catalogByPoemId = new Map();
+  for (const { record } of parsedCatalog.rows) {
+    if (record.poem_id !== "—") {
+      catalogByPoemId.set(record.poem_id, record);
+    }
+  }
+
+  const poemIds = Array.isArray(person?.poem_ids) ? person.poem_ids : [];
+  const missingFromCatalog = poemIds.filter((poemId) => !catalogByPoemId.has(poemId));
+  const pendingInPoemIds = poemIds.filter(
+    (poemId) => catalogByPoemId.get(poemId)?.["足迹"] === "待考",
+  );
+
+  const problems = [];
+  if (missingFromCatalog.length > 0) {
+    problems.push(
+      `${catalogRel} 缺少 poem_ids 中的 ${missingFromCatalog.length} 首诗：${missingFromCatalog.join("、")}`,
+    );
+  }
+  if (pendingInPoemIds.length > 0) {
+    problems.push(
+      `${catalogRel} 中 ${pendingInPoemIds.join("、")} 的「足迹」列仍为「待考」（未考订完不得进入 poem_ids，spec §10.3 / §10.9）`,
+    );
+  }
+
+  const findings = [];
+  if (problems.length > 0) {
+    findings.push({
+      level: "fail",
+      label: "诗目与系年",
+      detail: problems.join("；"),
+    });
+  }
+
+  const poemIdSet = new Set(poemIds);
+  const extraInCatalog = [...catalogByPoemId.keys()].filter((poemId) => !poemIdSet.has(poemId));
+  if (extraInCatalog.length > 0) {
+    findings.push({
+      level: "warn",
+      label: "诗目与系年",
+      detail: `${catalogRel} 有 ${extraInCatalog.length} 首诗尚未录入 poem_ids（写了依据没录诗）：${extraInCatalog.join("、")}`,
+    });
+  }
+
+  if (findings.length > 0) return findings;
+
+  return [
+    {
+      level: "ok",
+      label: "诗目与系年",
+      detail: `${personPageRel} + ${catalogRel}（${poemIds.length} 首诗均已登记）`,
+    },
+  ];
 }
 
 // ---------------------------------------------------------------- 主流程
@@ -597,6 +912,16 @@ if (synced.length === 0) {
   } else if (missing.length === 0 && exportMissing.length === 0) {
     ok("site 同步副本", `${synced.length} 个文件逐字节一致`);
   }
+}
+
+// ---- 9. 诗目与系年单向机检（§10.9）--------------------------------------
+
+for (const item of verifyPoemCatalog({
+  wikiRoot: WIKI_ROOT,
+  person,
+  personRel,
+})) {
+  add(item.level, item.label, item.detail, item.options);
 }
 
 // ---- 输出 ---------------------------------------------------------------
