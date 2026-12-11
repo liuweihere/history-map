@@ -1909,3 +1909,47 @@ test("T13 真实数据端到端：王安石人物检索（姓名与字号）→ 
   assert.deepEqual(map().camera, { center: [111, 31], zoom: 5, bearing: 8, pitch: 15 }, "恢复探索相机");
   unmount();
 });
+
+test("星槎联调：位于时间轴左端弹性槽位（非 fixed 压色带），展开手账显示真实故事与朝代并持久化切换进度", async () => {
+  globalThis.window?.localStorage?.removeItem("history_map_voyage_v1");
+  const { unmount } = await mountApp();
+
+  const timeline = $(".dynasty-timeline");
+  const railWrap = $(".dynasty-timeline__rail-wrap");
+  const raftButtons = [...document.querySelectorAll("button")].filter((b) =>
+    b.textContent.includes("星槎"),
+  );
+  assert.equal(raftButtons.length, 1, "全页仅有一个星槎入口");
+  const raftBtn = raftButtons[0];
+  assert.ok(timeline.contains(raftBtn), "星槎位于 .dynasty-timeline 弹性容器内");
+  assert.notEqual(raftBtn.style.position, "fixed", "星槎按钮不用 fixed 硬编码叠盖色带");
+  assert.ok(
+    Boolean(raftBtn.compareDocumentPosition(railWrap) & window.Node.DOCUMENT_POSITION_FOLLOWING),
+    "星槎排在朝代色带轨道 .dynasty-timeline__rail-wrap 左侧之前",
+  );
+
+  click(raftBtn);
+  const dialog = await waitFor(
+    () => document.querySelector('[role="dialog"][aria-label*="乘槎手账"]'),
+    "展开天河星图卷浮层",
+  );
+  assert.doesNotMatch(dialog.textContent, /未命名故事/, "手账无未命名故事回退");
+  assert.doesNotMatch(dialog.textContent, /未知朝代/, "手账无未知朝代回退");
+  assert.doesNotMatch(dialog.textContent, /建安四年/, "手账归并建安细分纪年为主朝代");
+  assert.match(dialog.textContent, /项羽乌江自刎/, "显示真实故事标题");
+  assert.match(dialog.textContent, /楚汉/, "显示归并后的主朝代里程");
+
+  const xiangYuCard = [...dialog.querySelectorAll("button")].find((b) =>
+    b.textContent.includes("项羽乌江自刎"),
+  );
+  assert.ok(xiangYuCard, "找到项羽乌江自刎卡片");
+  click(xiangYuCard);
+  await waitFor(() => /泊岸 1 · ★ 0/.test(raftBtn.textContent), "一次点击切为泊岸");
+  click(xiangYuCard);
+  await waitFor(() => /泊岸 0 · ★ 1/.test(raftBtn.textContent), "二次点击切为点亮星辰");
+
+  const saved = JSON.parse(window.localStorage.getItem("history_map_voyage_v1") ?? "{}");
+  assert.equal(saved.story_000_xiang_yu_wujiang, "lit", "按真实 story_id 写入 localStorage");
+  window.localStorage.removeItem("history_map_voyage_v1");
+  unmount();
+});

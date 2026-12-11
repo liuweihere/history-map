@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   CONSTELLATION_THEMES,
-  inferConstellationTheme,
   loadVoyageProgress,
   nextVoyageStatus,
+  normalizeVoyageEntry,
   saveVoyageProgress,
   summarizeVoyage,
 } from "../lib/voyage-progress";
@@ -38,10 +39,6 @@ const STATUS_BADGE_CONFIG = Object.freeze({
     border: "1px solid rgba(148, 163, 184, 0.25)",
   },
 });
-
-function resolveEntryId(entry, index) {
-  return entry?.id ?? entry?.storyId ?? String(index);
-}
 
 function StatusBadge({ status }) {
   const config = STATUS_BADGE_CONFIG[status] ?? STATUS_BADGE_CONFIG.none;
@@ -369,12 +366,7 @@ export function StarRaftJournal({
 
   const normalizedEntries = useMemo(() => {
     const safeEntries = Array.isArray(entries) ? entries : [];
-    return safeEntries.map((entry, index) => ({
-      id: resolveEntryId(entry, index),
-      title: entry?.title ?? "未命名故事",
-      dynasty: entry?.dynastyLabel ?? entry?.dynasty ?? "未知朝代",
-      theme: inferConstellationTheme(entry, index),
-    }));
+    return safeEntries.map((entry, index) => normalizeVoyageEntry(entry, index));
   }, [entries]);
 
   const summary = useMemo(
@@ -389,27 +381,38 @@ export function StarRaftJournal({
     return normalizedEntries.filter((entry) => entry.theme === selectedTheme);
   }, [normalizedEntries, selectedTheme]);
 
+  const overlayNode = isOpen ? (
+    <StarRaftOverlay
+      summary={summary}
+      filteredEntries={filteredEntries}
+      progress={progress}
+      selectedTheme={selectedTheme}
+      onSelectTheme={setSelectedTheme}
+      onToggle={handleToggleStory}
+      onClose={() => setOpen(false)}
+    />
+  ) : null;
+
   return (
     <>
       <button
         type="button"
+        className="star-raft-trigger"
         onClick={() => setOpen(!isOpen)}
         aria-expanded={isOpen}
         style={{
-          position: "fixed",
-          bottom: "68px",
-          left: "28px",
-          zIndex: 9100,
-          display: "flex",
+          flex: "0 0 auto",
+          display: "inline-flex",
           alignItems: "center",
           gap: "8px",
-          padding: "8px 14px",
+          padding: "7px 13px",
           borderRadius: "999px",
+          whiteSpace: "nowrap",
           background:
             "linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.92))",
           border: "1px solid rgba(251, 191, 36, 0.55)",
           color: "#fde68a",
-          boxShadow: "0 6px 20px rgba(251, 191, 36, 0.25)",
+          boxShadow: "0 4px 14px rgba(15, 23, 42, 0.22)",
           cursor: "pointer",
           fontSize: "13px",
           fontWeight: 600,
@@ -421,17 +424,11 @@ export function StarRaftJournal({
         </span>
       </button>
 
-      {isOpen && (
-        <StarRaftOverlay
-          summary={summary}
-          filteredEntries={filteredEntries}
-          progress={progress}
-          selectedTheme={selectedTheme}
-          onSelectTheme={setSelectedTheme}
-          onToggle={handleToggleStory}
-          onClose={() => setOpen(false)}
-        />
-      )}
+      {overlayNode
+        ? typeof document !== "undefined" && document.body
+          ? createPortal(overlayNode, document.body)
+          : overlayNode
+        : null}
     </>
   );
 }

@@ -70,6 +70,7 @@ export function ExplorationStage({
   onEnterStory, onExitStory, onEnterFootprint = null, onExitFootprint = null,
   footprintIndex = [], poemsById = null,
   restoreRequest = null,
+  timelineLeading = null,
   onGoToStories, onCameraChange, restoredState, onStateChange,
 }) {
   const [index, setIndex] = useState(null);
@@ -590,6 +591,7 @@ export function ExplorationStage({
         milestones={milestones}
         selectedYear={displayYear}
         locked={inStory || footprintLocked}
+        leadingSlot={timelineLeading}
         lockNote={
           inStory
             ? "故事发生的时间：阅读故事时年份已锁定，退出故事后可继续探索。"

@@ -1,5 +1,4 @@
 import { HistoryAtlasApp } from "../components/history-atlas-app";
-import { StarRaftJournal } from "../components/star-raft-journal";
 import { buildSearchIndex, getChronicleData, getFootprintData } from "../lib/history-data";
 
 export default async function HomePage() {
@@ -10,14 +9,11 @@ export default async function HomePage() {
   const searchIndex = buildSearchIndex(footprint.people);
 
   return (
-    <>
-      <HistoryAtlasApp
-        entries={entries}
-        timeline={timeline}
-        footprint={footprint}
-        searchIndex={searchIndex}
-      />
-      <StarRaftJournal entries={entries} />
-    </>
+    <HistoryAtlasApp
+      entries={entries}
+      timeline={timeline}
+      footprint={footprint}
+      searchIndex={searchIndex}
+    />
   );
 }

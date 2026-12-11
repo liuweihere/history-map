@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 
 import { ExplorationStage } from "./exploration-stage";
+import { StarRaftJournal } from "./star-raft-journal";
 import { selectEntryByStoryId } from "../lib/story-selection";
 
 const EMPTY_FOOTPRINT = {
@@ -110,6 +111,7 @@ export function HistoryAtlasApp({
         footprintIndex={searchIndex}
         poemsById={footprint.poemsById}
         restoreRequest={restoreRequest}
+        timelineLeading={<StarRaftJournal entries={chronicleEntries} />}
       />
     </main>
   );

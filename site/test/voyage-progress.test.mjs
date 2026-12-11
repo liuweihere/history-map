@@ -7,9 +7,11 @@ import {
   nextVoyageStatus,
   loadVoyageProgress,
   saveVoyageProgress,
+  normalizeVoyageEntry,
   inferConstellationTheme,
   summarizeVoyage,
 } from "../lib/voyage-progress.js";
+import { getChronicleData } from "../lib/history-data.js";
 
 test("nextVoyageStatus：在 none -> docked -> lit -> none 间循环，未知值兜底为 docked", () => {
   assert.equal(nextVoyageStatus("none"), "docked");
@@ -109,4 +111,55 @@ test("summarizeVoyage：正确汇总总数、泊岸/点亮数、朝代里程与�
   assert.equal(personTheme.litCount, 1);
   assert.equal(geoTheme.totalCount, 1);
   assert.equal(instTheme.dockedCount, 1);
+});
+
+test("normalizeVoyageEntry / summarizeVoyage：兼容 getChronicleData() 真实 { event, story } 结构，无未命名故事或未知朝代", async () => {
+  const { entries } = await getChronicleData();
+  assert.ok(entries.length > 0, "真实生成产物非空");
+
+  const normalized = entries.map((entry, index) => normalizeVoyageEntry(entry, index));
+  for (const item of normalized) {
+    assert.match(item.id, /^story_/, `应提取真实 story_id，实际为 ${item.id}`);
+    assert.notEqual(item.title, "未命名故事", `${item.id} 不应退化为未命名故事`);
+    assert.notEqual(item.dynastyLabel, "未知朝代", `${item.id} 不应退化为未知朝代`);
+    assert.ok(
+      CONSTELLATION_THEMES.some((t) => t.key === item.theme),
+      `${item.id} 应归入合法五维星宿`,
+    );
+  }
+
+  const xiangYu = normalized.find((item) => item.id === "story_000_xiang_yu_wujiang");
+  assert.ok(xiangYu, "包含项羽乌江自刎");
+  assert.equal(xiangYu.title, "项羽乌江自刎");
+  assert.equal(xiangYu.dynastyLabel, "楚汉");
+
+  const caoCao = normalized.find((item) => item.id === "story_004_zhu_jiu_lun_ying_xiong");
+  assert.ok(caoCao, "包含曹操煮酒论英雄（原 period 为东汉末（建安四年））");
+  assert.equal(caoCao.dynastyLabel, "东汉", "细分建安纪年归并入东汉主朝代");
+
+  const wangRong = normalized.find((item) => item.title.includes("王戎"));
+  assert.ok(wangRong, "包含王戎道边苦李（245 年，原 period 为三国至西晋）");
+  assert.equal(wangRong.dynastyLabel, "三国", "按故事发生年份归入三国主朝代");
+
+  const zuTi = normalized.find((item) => item.title.includes("祖逖"));
+  assert.ok(zuTi, "包含祖逖闻鸡起舞（313 年，原 period 为西晋末至东晋初）");
+  assert.equal(zuTi.dynastyLabel, "西晋", "按故事发生年份归入西晋主朝代");
+
+  const summary = summarizeVoyage(entries, {
+    story_000_xiang_yu_wujiang: "lit",
+  });
+  assert.equal(summary.totalCount, entries.length);
+  assert.equal(summary.litCount, 1);
+  assert.ok(
+    !summary.dynasties.some((d) => d.label === "未知朝代"),
+    "真实数据不应出现「未知朝代」分桶",
+  );
+  assert.deepEqual(
+    summary.dynasties.map((d) => d.label),
+    ["楚汉", "东汉", "三国", "西晋", "东晋"],
+    "长河里程归并为整洁的主朝代序列，无括号纪年或跨期碎片桶",
+  );
+  const chuHan = summary.dynasties.find((d) => d.label === "楚汉");
+  assert.ok(chuHan, "长河里程包含楚汉");
+  assert.equal(chuHan.litCount, 1);
 });
