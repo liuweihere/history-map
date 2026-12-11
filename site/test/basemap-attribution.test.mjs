@@ -1,6 +1,6 @@
 // Phase 0 RED→GREEN test: Carto basemap attribution 正确显示。
 //
-// 验收项（PLAN.md V3 §5 / §7，独立验收 #9）：
+// 验收项（原 PLAN.md V3 §5 / §7，独立验收 #9；PLAN.md 已删，见 docs/adr/0012）：
 // - attributionControl:false 使底图署名悬空；需恢复 attribution 或自绘 credit。
 // - 纯色 fallback 下也不伪报 Carto basemap（在线时才显示 Carto 署名）。
 // - 许可评估保留人工关卡（不自动判定合规）。

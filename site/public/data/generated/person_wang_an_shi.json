@@ -1,0 +1,102 @@
+{
+  "person_id": "person_wang_an_shi",
+  "name": "王安石",
+  "aliases": [
+    "半山",
+    "王荆公",
+    "临川先生"
+  ],
+  "search_keys": [
+    "王安石",
+    "介甫",
+    "半山",
+    "王荆公",
+    "临川先生"
+  ],
+  "lifespan": "1021-1086",
+  "dynasty_label": "北宋",
+  "has_footprint": true,
+  "poem_ids": [
+    "poem_yuan_ri_wang_an_shi",
+    "poem_bo_chuan_guazhou_wang_an_shi",
+    "poem_shu_hu_yin_xian_sheng_bi_wang_an_shi",
+    "poem_mei_hua_wang_an_shi",
+    "poem_zhong_shan_ji_shi_wang_an_shi"
+  ],
+  "stops": [
+    {
+      "order": 1,
+      "year": 1069,
+      "year_certainty": "medium",
+      "kind": "poem",
+      "poem_id": "poem_yuan_ri_wang_an_shi",
+      "line": "爆竹声中一岁除，春风送暖入屠苏",
+      "place": {
+        "place_id": "place_bianjing",
+        "name": "汴京",
+        "lng": 114.35,
+        "lat": 34.79
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 2,
+      "year": 1075,
+      "year_certainty": "medium",
+      "kind": "poem",
+      "poem_id": "poem_bo_chuan_guazhou_wang_an_shi",
+      "line": "春风又绿江南岸，明月何时照我还",
+      "place": {
+        "place_id": "place_guazhou",
+        "name": "瓜洲",
+        "lng": 119.39,
+        "lat": 32.24
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 3,
+      "year": 1080,
+      "year_certainty": "low",
+      "kind": "poem",
+      "poem_id": "poem_shu_hu_yin_xian_sheng_bi_wang_an_shi",
+      "line": "一水护田将绿绕，两山排闼送青来",
+      "place": {
+        "place_id": "place_zhongshan",
+        "name": "钟山",
+        "lng": 118.85,
+        "lat": 32.06
+      },
+      "place_certainty": "high",
+      "connects": false
+    }
+  ],
+  "route": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "solid"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                114.35,
+                34.79
+              ],
+              [
+                119.39,
+                32.24
+              ]
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 // Phase 3 · 探索 UI 渲染测试（jsdom + tsx + react-dom）。
 //
-// 验收项（PLAN.md V3 §2/§5）：
+// 验收项（原 PLAN.md V3 §2/§5；PLAN.md 已删，见 docs/adr/0012）：
 // - 右侧抽屉默认收起、展开后双标签（我们的故事 / 重大事件）仅当前朝代；
 // - 空列表显示「这个朝代的故事还在准备中」；
 // - 重大事件突出所选年份、有审定关联才显示「查看相关故事」、无坐标仅显示文字；
@@ -960,4 +960,137 @@ test("极简时间轴（方案 A）：隐藏左侧冗余控件组，手柄内聚
   nextArrow.dispatchEvent(new MouseEventCtor("click", { bubbles: true, shiftKey: true }));
   await new Promise((r) => setTimeout(r, 20));
   assert.deepEqual(phaseSteps, [-1, 1], "Shift+点击左右微调三角触发上一阶段/下一阶段");
+});
+
+test("博物手账事件条卡：移除「有可信坐标」冗余行，改为同行内联古地名定位胶囊", async () => {
+  const { createElement } = await import("react");
+  const { ExplorationDrawer } = await import("../components/exploration-drawer.jsx");
+  const chuMilestones = MOCK_MILESTONES.features.filter((f) => f.properties.dynasty === "chuhan");
+  const focused = [];
+  const { document } = await render(
+    createElement(ExplorationDrawer, {
+      open: true,
+      onToggle: () => {},
+      tab: "events",
+      onTabChange: () => {},
+      dynasty: MOCK_INDEX.dynasties[0],
+      dynastyStories: MOCK_STORIES,
+      dynastyMilestones: chuMilestones,
+      selectedYear: -202,
+      bridge: MOCK_BRIDGE,
+      onSelectStory: () => {},
+      onSelectYear: () => {},
+      onFocusSite: (coord) => focused.push(coord),
+    }),
+  );
+  const listText = document.querySelector(".exploration-event-list")?.textContent ?? "";
+  assert.doesNotMatch(listText, /有可信坐标/, "不再渲染独占一行的「有可信坐标」文字");
+
+  const locateBtn = document.querySelector(".exploration-event-list__locate");
+  assert.ok(locateBtn, "有坐标条目渲染内联地名定位胶囊");
+  assert.match(locateBtn.textContent, /乌江/, "定位胶囊直接展示历史发生地名");
+  locateBtn.click();
+  assert.deepEqual(focused, [[110, 30]], "点击内联地名胶囊触发地图定位");
+});
+
+test("山水诵读诗页：展示路线圆点进度、远山底纹诵读卡、古今地名时空车票与上/下一站漫游", async () => {
+  const { createElement } = await import("react");
+  const { ExplorationDrawer } = await import("../components/exploration-drawer.jsx");
+  const poemsById = new Map([
+    [
+      "poem_jiangxia",
+      {
+        poem_id: "poem_jiangxia",
+        title: "黄鹤楼送孟浩然之广陵",
+        lines: ["故人西辞黄鹤楼，", "烟花三月下扬州。"],
+        writing_year: 727,
+        year_certainty: "medium",
+        writing_place: { name: "江夏", modern_location: "湖北省武汉市", lng: 114.3, lat: 30.59 },
+      },
+    ],
+    [
+      "poem_baidi",
+      {
+        poem_id: "poem_baidi",
+        title: "早发白帝城",
+        lines: ["朝辞白帝彩云间，", "千里江陵一日还。"],
+        writing_year: 759,
+        year_certainty: "high",
+        writing_place: { name: "白帝城", modern_location: "重庆市奉节县", lng: 109.57, lat: 31.04 },
+      },
+    ],
+  ]);
+  const person = {
+    person_id: "person_li_bai",
+    name: "李白",
+    aliases: ["李太白", "青莲居士"],
+    lifespan: "701-762",
+    dynasty_label: "唐",
+    has_footprint: true,
+    poem_ids: ["poem_jiangxia", "poem_baidi"],
+    stops: [
+      {
+        order: 1,
+        year: 727,
+        connects: true,
+        kind: "poem",
+        poem_id: "poem_jiangxia",
+        line: "唯见长江天际流",
+        place: { name: "江夏", lng: 114.3, lat: 30.59 },
+      },
+      {
+        order: 2,
+        year: 759,
+        connects: true,
+        kind: "poem",
+        poem_id: "poem_baidi",
+        line: "轻舟已过万重山",
+        place: { name: "白帝城", lng: 109.57, lat: 31.04 },
+      },
+    ],
+    route: { type: "FeatureCollection", features: [] },
+  };
+  const selectedStops = [];
+  const focusedCoords = [];
+  const { document } = await render(
+    createElement(ExplorationDrawer, {
+      open: true,
+      onToggle: () => {},
+      tab: "stories",
+      onTabChange: () => {},
+      dynasty: null,
+      dynastyStories: [],
+      dynastyMilestones: [],
+      selectedYear: 759,
+      bridge: { entries: [] },
+      onSelectStory: () => {},
+      onSelectYear: () => {},
+      onFocusSite: (c) => focusedCoords.push(c),
+      footprintPerson: person,
+      footprintPoemsById: poemsById,
+      footprintActiveOrder: 2,
+      footprintPoemId: "poem_baidi",
+      onSelectFootprintStop: (s) => selectedStops.push(s.order),
+    }),
+  );
+
+  const poemEl = document.querySelector('.footprint-poem[data-poem-id="poem_baidi"]');
+  assert.ok(poemEl, "诗页容器挂载");
+  assert.ok(poemEl.querySelector(".footprint-poem__landscape"), "渲染远山轻舟水墨底纹 SVG");
+  assert.equal(poemEl.querySelectorAll(".footprint-poem__dot").length, 2, "顶部渲染路线进度圆点");
+  assert.ok(poemEl.querySelector(".footprint-poem__dot.is-active")?.textContent.includes("2"), "当前站圆点高亮");
+
+  const ticketText = poemEl.querySelector(".footprint-poem__ticket")?.textContent ?? "";
+  assert.match(ticketText, /公元 759 年/, "时空车票显示写作年份");
+  assert.match(ticketText, /白帝城/, "时空车票显示古地名");
+  assert.match(ticketText, /今重庆市奉节县/, "时空车票显示今地位置");
+
+  poemEl.querySelector(".footprint-poem__locate")?.click();
+  assert.deepEqual(focusedCoords, [[109.57, 31.04]], "时空车票「看地图」定位写作地点");
+
+  const [prevBtn, nextBtn] = [...poemEl.querySelectorAll(".footprint-poem__nav-btn")];
+  assert.equal(prevBtn.disabled, false, "存在上一站时可点击");
+  assert.equal(nextBtn.disabled, true, "末站时下一站按钮禁用");
+  prevBtn.click();
+  assert.deepEqual(selectedStops, [1], "点击「上一站」切换到前一站");
 });

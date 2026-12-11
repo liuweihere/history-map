@@ -15,6 +15,33 @@
 import { polityAnchor } from "./jiangshan-data.js";
 
 /**
+ * 上游 jiangshan-map 快照在西侧约 58°E 处做视口 bbox 直线裁切，导致远西邻国（如莫斯科、
+ * 阿曼、花剌子模、萨珊波斯）被切出垂直灰边，且裁切残片的质心 anchor 被拉到 58°E–65.8°E。
+ * 在世界底图上：
+ * 1. 所有 `role === "neighbor"` 的浅灰多边形（#D8D8D8）一律不进面/线图层；
+ * 2. `anchor[0] >= 66` 的邻近周边古国（如突厥、西突厥 67.3°E、大夏、贵霜、高句丽、新罗、
+ *    渤海、大和等）仅保留无白框的水墨暗字作为四裔历史方位参照。
+ */
+export const NEIGHBOR_INK_MIN_LNG = 66;
+
+export function corePolitySnapshot(snapshot) {
+  if (!snapshot || !Array.isArray(snapshot.features)) return snapshot;
+  if (!snapshot.features.some((f) => f?.properties?.role === "neighbor")) return snapshot;
+  return {
+    ...snapshot,
+    features: snapshot.features.filter((f) => f?.properties?.role !== "neighbor"),
+  };
+}
+
+export function shouldRenderPolityLabel(props, anchor) {
+  if (!anchor || !props?.title) return false;
+  if (props.role === "neighbor") {
+    return Number.isFinite(anchor[0]) && anchor[0] >= NEIGHBOR_INK_MIN_LNG;
+  }
+  return true;
+}
+
+/**
  * 清除政权快照层（layer / source / 标签）。
  * 用于 snapshot=null 转场（§5 stale 不呈现）与 apply 前的重建。
  */
@@ -49,7 +76,7 @@ export function applyPolityToMap(map, snapshot, phaseKey, { versionRef, labelsRe
   // 先清旧（含标签），再重建——保证转场无残留
   clearPolityLayers(map, labelsRef);
 
-  map.addSource("jiangshan-polity", { type: "geojson", data: snapshot });
+  map.addSource("jiangshan-polity", { type: "geojson", data: corePolitySnapshot(snapshot) });
   // 明确图层顺序：四类走廊线层最底层为 corridor-line-wall，polity insert before 它，
   // 保证四类走廊路线都在政权填色之上（§2/§4）；兼容旧单层 corridor-line。
   const beforeId = map.getLayer && (map.getLayer("corridor-line-wall") || map.getLayer("corridor-line"))
@@ -93,7 +120,7 @@ export function applyPolityToMap(map, snapshot, phaseKey, { versionRef, labelsRe
       .map((f) => {
         const props = f.properties ?? {};
         const anchor = polityAnchor(props);
-        if (!anchor || !props.title) return null;
+        if (!shouldRenderPolityLabel(props, anchor)) return null;
         try {
           return createMarker(props, anchor);
         } catch {
@@ -269,7 +296,7 @@ export function corridorYearFilter(selectedYear) {
   ];
 }
 
-// ── Phase 4：走廊分组开关（PLAN.md「关河丝路按 from/to 过滤 + 分组开关」）──
+// ── Phase 4：走廊分组开关（原 PLAN.md「关河丝路按 from/to 过滤 + 分组开关」；PLAN 已删，见 ADR 0012）──
 
 /** 走廊分组的固定顺序（= corridors.geojson 的 kind 全集，UI 与过滤共用）。 */
 export const CORRIDOR_KINDS = ["wall", "canal", "road", "sea"];

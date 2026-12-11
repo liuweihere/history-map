@@ -1,6 +1,6 @@
 // Phase 3 · 江山时序数据读取与解析（client-side）。
 //
-// 设计依据 PLAN.md V3 §2–3、§5：
+// 设计依据 原 PLAN.md V3 §2–3、§5（PLAN 已删，见 ADR 0012）：
 // - 适配器预期数据位于 /data/jiangshan/：index.json、snapshots/<id>.geojson、
 //   corridors.geojson、milestones.geojson。index 形如
 //   { dynasties: [{ key,title,from,to, phases:[{snapshot,from,to,file,overview}] }] }。
@@ -348,7 +348,7 @@ export function snapshotUrlForPhase(phase) {
 
 // ── Phase 2 · 故事地图参考（map_ref）审定绑定 ───────────────────────
 //
-// 设计依据 PLAN.md V3 §2/§3/§4/§5、§7 夜间变体：
+// 设计依据 原 PLAN.md V3 §2/§3/§4/§5、§7 夜间变体（PLAN 已删，见 ADR 0012）：
 // - 故事的地图参考由 wiki 审定的 map_ref 字段绑定（snapshot_id + rationale +
 //   status + data_version），不按故事年份自动猜快照（§3：项羽 -202 通用解析
 //   会落到 s_xihan_a，审定应指向 s_qin_chuhan 楚汉局势）。

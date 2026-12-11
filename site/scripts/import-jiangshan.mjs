@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// import-jiangshan.mjs — Phase 1 community adapter CLI (PLAN.md V3 §4–§6).
+// import-jiangshan.mjs — Phase 1 community adapter CLI (PLAN.md V3 §4–§6; PLAN.md retired, see docs/adr/0012).
 // Reads upstream jiangshan-map GeoJSON export, transforms to site data package.
 // Upstream export script NEVER run from upstream dir — copies to temp first.
 // Default output: site/.jiangshan-staging/ (NOT in public/).

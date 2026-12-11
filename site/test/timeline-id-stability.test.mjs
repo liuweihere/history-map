@@ -1,6 +1,6 @@
 // Phase 0 RED→GREEN test: milestone_id 持久性 + 导出校验（真实生产解析函数）。
 //
-// 验收项（PLAN.md V3 §5/§7/§8 决策包②）：
+// 验收项（原 PLAN.md V3 §5/§7/§8 决策包②；PLAN.md 已删，见 docs/adr/0012）：
 // - 修改标题、年份与重排不改变 milestone_id 身份（ID 从源列读取，非内容派生）。
 // - 缺失 milestone_id 真实报错（清楚列出冲突行）。
 // - 重复 milestone_id 真实报错（清楚列出冲突行）。

@@ -46,7 +46,7 @@ import {
  *   按钮均不提交年份；显示真实故事年份（范围外不经 clampYear 伪装为边界年）
  * @param {string|null} lockNote  锁定说明（读屏经 aria-describedby 可读）
  */
-export function DynastyTimeline({ index, milestones, selectedYear, onYearChange, onPhaseStep, locked = false, lockNote = null }) {
+export function DynastyTimeline({ index, milestones, selectedYear, onYearChange, onPhaseStep, locked = false, lockNote = null, leadingSlot = null }) {
   const trackRef = useRef(null);
   const [inputValue, setInputValue] = useState("");
   const [inputError, setInputError] = useState("");
@@ -195,6 +195,12 @@ export function DynastyTimeline({ index, milestones, selectedYear, onYearChange,
           年 ›
         </button>
       </div>
+
+      {leadingSlot ? (
+        <div className="dynasty-timeline__leading" style={{ flex: "0 0 auto" }}>
+          {leadingSlot}
+        </div>
+      ) : null}
 
       <div className="dynasty-timeline__rail-wrap">
         {/* 年份气泡：轨道上方（上游 #scrubber-Bubble：深色底 + 向下小三角）*/}

@@ -1,0 +1,23 @@
+{
+  "poem_id": "poem_emei_shan_yue_ge_li_bai",
+  "title": "峨眉山月歌",
+  "author_id": "person_li_bai",
+  "author_name": "李白",
+  "base_text": "75+80 汇编（PDF 未到位，教材通行本，待逐字核对）",
+  "lines": [
+    "峨眉山月半轮秋，",
+    "影入平羌江水流。",
+    "夜发清溪向三峡，",
+    "思君不见下渝州。"
+  ],
+  "writing_year": 724,
+  "year_certainty": "high",
+  "writing_place": {
+    "place_id": "place_yuzhou",
+    "name": "渝州",
+    "modern_location": "重庆市",
+    "lng": 106.55,
+    "lat": 29.56
+  },
+  "place_certainty": "high"
+}

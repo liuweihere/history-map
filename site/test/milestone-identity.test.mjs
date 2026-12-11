@@ -1,6 +1,6 @@
 // Phase 0 RED→GREEN test: milestone 持久源 ID + 重复课程已清理 + 真实口述状态。
 //
-// 验收项（PLAN.md V3 §5 / §7 / §8 morning report 决策包①②）：
+// 验收项（原 PLAN.md V3 §5 / §7 / §8 morning report 决策包①②；PLAN.md 已删，见 docs/adr/0012）：
 // - milestone_id 在课程源维护，独立持久：修改标题和年份与重排不改变身份。
 // - 禁止凭年份标题派生永久 ID（旧 ms-{year}-{label} 方案已废弃）。
 // - 导出校验缺失/重复清楚报错。

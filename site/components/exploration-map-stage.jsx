@@ -24,6 +24,14 @@ import {
   storyFocusTarget,
   createStoryMarkerNode,
 } from "../lib/story-map-layers.js";
+import {
+  clearFootprintRoute,
+  keepFootprintRouteOnTop,
+  createFootprintMarkerNode,
+  createFootprintCometNode,
+  footprintPlace,
+} from "../lib/footprint-layers.js";
+import { playFootprintRoute, prefersReducedMotion, stopRevealDelays } from "../lib/footprint-anim.js";
 
 // ── 现成矢量底图（与 history-map-stage 一致：CartoDB Positron）─────────
 const BASEMAP_STYLE_URL =
@@ -59,10 +67,11 @@ function readCamera(map) {
 }
 
 function createPolityLabelNode(props) {
+  const isNeighbor = props?.role === "neighbor";
   const wrapper = document.createElement("div");
-  wrapper.className = "polity-label";
+  wrapper.className = isNeighbor ? "polity-label polity-label--neighbor" : "polity-label";
   const name = document.createElement("span");
-  name.className = "polity-label__name";
+  name.className = isNeighbor ? "polity-label__neighbor-name" : "polity-label__name";
   name.textContent = props.title ?? "";
   wrapper.append(name);
   return wrapper;
@@ -95,11 +104,17 @@ function createPolityLabelNode(props) {
  * @param {object|null} storyHandDrawn  审定参考不可用时的既有手绘回退 GeoJSON
  * @param {string|null} storyYearLabel  地点标记上的故事年份标签
  * @param {object|null} highlightStory  故事态：仅以 feature-state 高亮所在大区，不移动相机
+ * @param {object|null} footprintRoute  足迹态路线 FeatureCollection（无足迹 = null）
+ * @param {array|null} footprintStops  足迹态站点（含 place 坐标）；无效坐标不画点
+ * @param {number|null} footprintActiveOrder  当前选中站 order（标记加 is-selected）
+ * @param {function|null} onSelectFootprintStop  (stop) => void  点地图标记选站
  */
 export function ExplorationMapStage({
   snapshot, phaseKey, corridors, selectedYear, initialCamera, onCameraChange, enabledKinds, onLayersChange,
   apiRef, storyRoutes = null, storyPlaces = null, storyHandDrawn = null, storyYearLabel = null,
   highlightStory = null,
+  footprintRoute = null, footprintStops = null, footprintActiveOrder = null,
+  onSelectFootprintStop = null,
 }) {
   const mapNodeRef = useRef(null);
   const mapRef = useRef(null);
@@ -138,7 +153,12 @@ export function ExplorationMapStage({
       if (layersBtnRef.current?.contains(e.target)) return; // 按钮自身由 onClick 切换
       setLayersOpen(false);
     };
-    const onKey = (e) => { if (e.key === "Escape") setLayersOpen(false); };
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      // 先关闭本面板并阻止冒泡：否则舞台级 Esc 会顺带把足迹态退掉。
+      e.stopPropagation();
+      setLayersOpen(false);
+    };
     document.addEventListener("pointerdown", onDocDown);
     document.addEventListener("keydown", onKey);
     return () => {
@@ -318,6 +338,144 @@ export function ExplorationMapStage({
     };
   }, [storyRoutes, storyPlaces, storyYearLabel, mapReady]);
 
+  // ── 足迹态：路线（实/虚线，按时间线逐段生长）+ 站点标记；退出全部移除，不留残余 ──
+  const footprintMarkersRef = useRef([]);
+  const footprintCometRef = useRef(null);
+  const revealTimersRef = useRef([]);
+  const activeOrderRef = useRef(footprintActiveOrder);
+  activeOrderRef.current = footprintActiveOrder;
+  const selectFootprintStopRef = useRef(onSelectFootprintStop);
+  selectFootprintStopRef.current = onSelectFootprintStop;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map) return undefined;
+    const stops = Array.isArray(footprintStops) ? footprintStops : [];
+    for (const stop of stops) {
+      if (!footprintPlace(stop)) {
+        console.warn(
+          `[footprint] 站点坐标越界或不完整，已跳过画点：order=${stop?.order ?? "?"} ` +
+            `place=${stop?.place?.name ?? "?"} lng=${stop?.place?.lng} lat=${stop?.place?.lat}`,
+        );
+      }
+    }
+    const drawable = stops.filter((stop) => footprintPlace(stop));
+    let stopReveal = () => {};
+    const apply = () => {
+      if (mapRef.current !== map) return;
+      const ml = maplibreglRef.current;
+      const reducedMotion = prefersReducedMotion();
+      const animate = !reducedMotion && Boolean(footprintRoute) && drawable.length >= 2;
+      // 流光点：先建好但 opacity 0，是否真的亮起由 playFootprintRoute 决定
+      // （零站 / 无可连段 / 减弱动态效果 时会一直保持不可见）。
+      const cometNode = ml && footprintRoute && drawable.length >= 2 ? createFootprintCometNode() : null;
+      const cometMarker =
+        cometNode && ml
+          ? new ml.Marker({ element: cometNode, anchor: "center" })
+              .setLngLat([footprintPlace(drawable[0]).lng, footprintPlace(drawable[0]).lat])
+              .addTo(map)
+          : null;
+      footprintCometRef.current = cometMarker;
+      stopReveal = playFootprintRoute({
+        map,
+        route: footprintRoute,
+        stops,
+        reducedMotion,
+        comet: cometMarker
+          ? {
+              moveTo: (lngLat) => cometMarker.setLngLat(lngLat),
+              setOpacity: (value) => {
+                cometNode.style.opacity = String(value);
+              },
+            }
+          : null,
+      });
+      footprintMarkersRef.current = ml
+        ? drawable.map((stop, i) => {
+            const place = footprintPlace(stop);
+            const element = createFootprintMarkerNode(stop, i);
+            const activeOrder = activeOrderRef.current;
+            const selected = String(element.dataset.footprintOrder) === String(activeOrder ?? "");
+            element.classList.toggle("is-selected", selected);
+            element.classList.toggle("is-dimmed", activeOrder != null && !selected);
+            // 与线同步：点等线到了才浮出来（减弱动态效果时直接整条 + 全部站点）
+            if (animate) element.classList.add("is-pending");
+            // 经 ref 转发：回调身份变化不触发图层重建
+            element.addEventListener("click", () => selectFootprintStopRef.current?.(stop));
+            return new ml.Marker({ element, anchor: "left" })
+              .setLngLat([place.lng, place.lat])
+              .addTo(map);
+          })
+        : [];
+      if (animate && ml) {
+        for (const { order, ms } of stopRevealDelays(stops)) {
+          const timer = setTimeout(() => {
+            for (const marker of footprintMarkersRef.current) {
+              const el = marker.getElement?.();
+              if (el && String(el.dataset?.footprintOrder) === String(order)) {
+                el.classList.remove("is-pending");
+              }
+            }
+          }, ms);
+          revealTimersRef.current.push(timer);
+        }
+      }
+    };
+    const cancel = footprintRoute || drawable.length ? scheduleOnIdle(map, apply) : () => {};
+    return () => {
+      cancel();
+      stopReveal();
+      for (const timer of revealTimersRef.current) clearTimeout(timer);
+      revealTimersRef.current = [];
+      footprintCometRef.current?.remove();
+      footprintCometRef.current = null;
+      footprintMarkersRef.current.forEach((m) => m.remove());
+      footprintMarkersRef.current = [];
+      if (mapRef.current === map) clearFootprintRoute(map);
+    };
+  }, [footprintRoute, footprintStops, mapReady]);
+
+  // 选中态：只切换 marker 的 class，不重建图层。
+  // 选中时其余站后退到 60%（而不是把选中站放大——3 站以上放大只会更挤）。
+  useEffect(() => {
+    const hasSelection = footprintActiveOrder != null;
+    for (const marker of footprintMarkersRef.current) {
+      const el = marker.getElement?.();
+      if (!el) continue;
+      const selected = String(el.dataset?.footprintOrder ?? "") === String(footprintActiveOrder ?? "");
+      el.classList.toggle("is-selected", selected);
+      el.classList.toggle("is-dimmed", hasSelection && !selected);
+    }
+  }, [footprintActiveOrder, footprintStops]);
+
+  // 标签贴右边缘会被裁掉：按屏幕 x 翻到点的左侧。
+  // MapLibre 会写 wrapper 的内联 transform，所以只能翻结构顺序（row-reverse），
+  // 不去碰 transform——与选中缩放踩过同一个坑。
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map || typeof map.project !== "function") return undefined;
+    const flip = () => {
+      const canvas = map.getCanvas?.();
+      const width = canvas?.clientWidth ?? canvas?.width ?? 0;
+      if (!width) return;
+      for (const marker of footprintMarkersRef.current) {
+        const el = marker.getElement?.();
+        const lngLat = marker.getLngLat?.();
+        if (!el || !lngLat) continue;
+        let x = 0;
+        try {
+          x = map.project(lngLat).x;
+        } catch {
+          continue;
+        }
+        el.classList.toggle("is-flipped", x > width - 120);
+      }
+    };
+    flip();
+    if (typeof map.on !== "function") return undefined;
+    map.on("moveend", flip);
+    return () => map.off?.("moveend", flip);
+  }, [footprintStops, mapReady]);
+
   // ── §7A 故事所在大区高亮（显式覆盖表优先，PIP 回退）；只改 feature-state ──
   useEffect(() => {
     const map = mapRef.current;
@@ -340,7 +498,7 @@ export function ExplorationMapStage({
     const cancel = scheduleOnIdle(map, () => {
       if (mapRef.current !== map) return;
       applyStoryHandDrawn(map, storyHandDrawn);
-      keepStoryRoutesOnTop(map);
+      keepStoryRoutesOnTop(map); keepFootprintRouteOnTop(map);
     });
     return () => {
       cancel();
@@ -379,7 +537,7 @@ export function ExplorationMapStage({
           .setLngLat(anchor)
           .addTo(map);
       },
-    }); keepStoryRoutesOnTop(map); };
+    }); keepStoryRoutesOnTop(map); keepFootprintRouteOnTop(map); };
     if (map.isStyleLoaded()) {
       apply();
     } else {
@@ -412,7 +570,7 @@ export function ExplorationMapStage({
       // 初始 / 重建 / 切年 / 关组均经此路径；事件监听 target 仍为 corridor-hit-{kind}。
       const m = mapRef.current;
       if (m) applyCorridorFilters(m, selectedYear, effectiveKinds);
-      if (applied && m) keepStoryRoutesOnTop(m);
+      if (applied && m) { keepStoryRoutesOnTop(m); keepFootprintRouteOnTop(m); }
       return applied;
     };
     if (map.isStyleLoaded()) {

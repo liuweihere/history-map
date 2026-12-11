@@ -1,4 +1,5 @@
 import { copyFile, mkdir, readdir, readFile, unlink } from "node:fs/promises";
+import { realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -9,9 +10,15 @@ const wikiRoot = path.resolve(root, "../wiki");
 const wikiJsonRoot = path.join(wikiRoot, "06_Exports/json");
 const siteJsonRoot = path.join(root, "public/data/generated");
 
-function isHistoryExport(fileName) {
+// 同步白名单（spec 0001 §3.5）：clearSiteExports 与拷贝循环共用这一个判定，
+// 绝不拆成两套——「清了不拷」或「拷了不清」都会在 site 侧留下脏副本。
+export function isHistoryExport(fileName) {
   return (
-    (fileName.startsWith("event_") || fileName.startsWith("story-") || fileName === "timeline-rail.json") &&
+    (fileName.startsWith("event_") ||
+      fileName.startsWith("story-") ||
+      fileName.startsWith("poem_") ||
+      fileName.startsWith("person_") ||
+      fileName === "timeline-rail.json") &&
     fileName.endsWith(".json")
   );
 }
@@ -50,7 +57,21 @@ async function main() {
   console.log(`Synced ${files.length} history export file(s) into public/data/generated.`);
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : String(error));
-  process.exit(1);
-});
+// 只有作为脚本直接运行时才执行 main；被测试 import 时不产生拷贝副作用。
+// 用 realpath 比对，避免 `node /symlinked/abs/path/script.mjs` 因符号链接
+// 静默跳过 main（比报错更糟：exit 0 但一个文件都没拷）。
+const isDirectRun = (() => {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+  }
+})();
+
+if (isDirectRun) {
+  main().catch((error) => {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  });
+}

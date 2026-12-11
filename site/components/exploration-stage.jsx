@@ -5,6 +5,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import { ExplorationMapStage } from "./exploration-map-stage";
 import { DynastyTimeline } from "./dynasty-timeline";
 import { ExplorationDrawer } from "./exploration-drawer";
+import { PersonSearch } from "./person-search";
 import {
   clampYear,
   formatYear,
@@ -24,6 +25,7 @@ import {
 } from "../lib/jiangshan-data.js";
 import { loadStoryMapReference, storyMapStatusText } from "../lib/story-map-reference.js";
 import { trustedStoryPlaces, storyRouteCollection } from "../lib/story-map-layers.js";
+import { footprintPlace } from "../lib/footprint-layers.js";
 
 /** 「公元220年」/「公元前202年」：阶段信息一行用语。 */
 function formatYearCN(year) {
@@ -35,7 +37,7 @@ const PHASE_SOURCE_NOTE = "来源：江山时序（jiangshan-map）/ historical-
 const PHASE_APPROX_NOTE = "示意 · 近似：地图按参考阶段概略复原，阶段内并非每日相同。";
 
 /**
- * 统一地图舞台编排（PLAN.md §7A；V3 §2 探索状态 + 故事学习状态）。
+ * 统一地图舞台编排（原 PLAN.md §7A、V3 §2 探索状态 + 故事学习状态；PLAN 已删，见 ADR 0012）。
  *
  * - 唯一常驻 ExplorationMapStage：探索与故事是同一舞台的两种状态，打开 /
  *   切换 / 退出故事只替换数据与图层，不卸载地图。
@@ -48,18 +50,27 @@ const PHASE_APPROX_NOTE = "示意 · 近似：地图按参考阶段概略复原�
  *   抽屉 / 标签 / 走廊开关 / 列表滚动，并经同一地图的 restoreCamera 恢复相机。
  *
  * @param {array} entries  本站故事条目
- * @param {object|null} activeStory  当前打开的故事条目 {event, story}；null = 探索
+ * @param {object|null} activeStory  当前打开的故事条目 {event, story}；null = 非故事态
+ * @param {object|null} activePerson  当前足迹人物产物；null = 非足迹态
  * @param {function} onEnterStory  (storyId, exploreSnapshot|null) => void
  *   探索态进入时附探索现场快照；故事态内切换故事时为 null（不覆盖已保存现场）
  * @param {function|null} onExitStory  () => void
- * @param {object|null} restoreRequest  {state, nonce}：退出故事后的探索现场恢复
+ * @param {function|null} onEnterFootprint  (personId, exploreSnapshot|null) => void
+ * @param {function|null} onExitFootprint  () => void
+ * @param {array} footprintIndex  buildSearchIndex(people) 的输出（人物检索）
+ * @param {Map|object|null} poemsById  诗产物按 id 查表（T6 抽屉诗单用，本轮透传）
+ * @param {object|null} restoreRequest  {state, nonce}：退出故事/足迹后的探索现场恢复
  * @param {function|null} onGoToStories  数据缺失时的故事目录入口回调（可选）
  * @param {function|null} onCameraChange  (camera) => void
  * @param {object|null} restoredState  首次挂载的初始现场（兼容旧接口）
  * @param {function} onStateChange  (state) => void
  */
 export function ExplorationStage({
-  entries, activeStory = null, onEnterStory, onExitStory, restoreRequest = null,
+  entries, activeStory = null, activePerson = null,
+  onEnterStory, onExitStory, onEnterFootprint = null, onExitFootprint = null,
+  footprintIndex = [], poemsById = null,
+  restoreRequest = null,
+  timelineLeading = null,
   onGoToStories, onCameraChange, restoredState, onStateChange,
 }) {
   const [index, setIndex] = useState(null);
@@ -95,6 +106,16 @@ export function ExplorationStage({
 
   const storyId = activeStory?.story?.story_id ?? null;
   const inStory = Boolean(storyId);
+  // 三态互斥：故事优先，其次足迹；没有 activePerson 数据时不进入足迹态。
+  const inFootprint = !inStory && Boolean(activePerson);
+  const activePersonId = activePerson?.person_id ?? null;
+  // 当前选中站（首帧取 stops[0]，之后由抽屉诗单 / 地图 marker 换站）。
+  const [footprintStop, setFootprintStop] = useState(null);
+  // 当前打开的诗（非空 = 抽屉诗页）。
+  const [footprintPoemId, setFootprintPoemId] = useState(null);
+  const footprintEntryRef = useRef(null);
+  // 锁年条件唯一（§4.3 / §4.6）：当前选中站 connects === true。
+  const footprintLocked = inFootprint && footprintStop?.connects === true;
 
   useEffect(() => {
     const next = { selectedYear, drawerOpen, drawerTab, enabledKinds, camera: cameraRef.current };
@@ -279,6 +300,82 @@ export function ExplorationStage({
     pendingScrollRef.current = null;
   });
 
+  // ── 足迹态 first-frame（§4.3 / §4.4 / §4.6）────────────────────────
+  // 进入/切换人物时只跑一次：
+  // - 锁年 + 改年：仅当首站 connects === true（§4.3 第 3 步 / §4.6 唯一判据）；
+  // - 移相机：只要首站存在且坐标合法就照做（§4.3 第 5 步「第 3 步被跳过时，
+  //   本步照做」——相机移动不等于锁年）；零站才不动相机（§4.4）。
+  // 抽屉统一展开（诗单首屏内容由 T6 提供）。
+  useEffect(() => {
+    if (!inFootprint) {
+      footprintEntryRef.current = null;
+      setFootprintStop(null);
+      setFootprintPoemId(null);
+      return;
+    }
+    if (footprintEntryRef.current === activePersonId) return;
+    footprintEntryRef.current = activePersonId;
+
+    const stops = Array.isArray(activePerson?.stops) ? activePerson.stops : [];
+    const first = stops[0] ?? null;
+    setFootprintStop(first);
+    setFootprintPoemId(null);
+
+    if (first && first.connects === true && Number.isInteger(first.year)) {
+      setSelectedYear(clampYear(first.year));
+    }
+
+    const place = footprintPlace(first);
+    if (place) mapApiRef.current?.focusPlaces([place]);
+
+    setDrawerOpen(true);
+  }, [activePersonId, inFootprint]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 打开诗页：站点行、零站诗单与「其他诗」共用的单一入口（spec §4.5 / §10.7）。
+  const openFootprintPoem = (poemId) => {
+    setDrawerOpen(true);
+    setFootprintPoemId(poemId ?? null);
+  };
+
+  // 选站：抽屉诗单与地图 marker 的唯一入口（§4.5 / §4.7，决议 5「选站换正文」）。
+  // - 无论 connects 与否，诗站都打开该诗正文（选站即换正文）；
+  // - connects === true：再改年 + 移相机；
+  // - connects === false：不改年、不动相机（不锁到不可辩护的年份）。
+  const selectFootprintStop = (stop) => {
+    if (!stop) return;
+    setFootprintStop(stop);
+    openFootprintPoem(stop.kind === "poem" ? stop.poem_id : null);
+    if (stop.connects === true) {
+      if (Number.isInteger(stop.year)) setSelectedYear(clampYear(stop.year));
+      const place = footprintPlace(stop);
+      if (place) mapApiRef.current?.focusPlaces([place]);
+    }
+  };
+
+  // Esc 逃逸口（§4.5）：抽屉展开时 诗页 → 诗单 → 退出足迹。
+  const handleFootprintEscape = () => {
+    if (footprintPoemId && drawerOpen) {
+      setFootprintPoemId(null);
+      return;
+    }
+    onExitFootprint?.();
+  };
+
+  // 舞台级 Esc：焦点不在搜索框 / 图层 popover 时也能退。
+  useEffect(() => {
+    if (!inFootprint) return undefined;
+    const onKey = (event) => {
+      if (event.key !== "Escape") return;
+      if (event.defaultPrevented) return; // 已被 popover / 阶段说明卡消费
+      if (event.target?.closest?.(".person-search")) return; // 搜索框自己处理
+      event.preventDefault();
+      handleFootprintEscape();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inFootprint, footprintPoemId, drawerOpen]);
+
   const enterStory = (sid) => {
     if (typeof sid !== "string" || !sid) return;
     setStoryPanelOpen(true);
@@ -297,9 +394,29 @@ export function ExplorationStage({
     });
   };
 
+  // 足迹入口（搜索框选中某人）：进入时保存探索现场；足迹态内换人不再覆盖。
+  const enterFootprint = (personId) => {
+    if (typeof personId !== "string" || !personId) return;
+    setStoryPanelOpen(true);
+    setPhaseInfoOpen(false);
+    onEnterFootprint?.(personId, inFootprint ? null : {
+      selectedYear,
+      drawerOpen,
+      drawerTab,
+      enabledKinds,
+      camera: mapApiRef.current?.getCamera() ?? cameraRef.current,
+      listScrollTop: drawerBodyRef.current?.scrollTop ?? 0,
+    });
+  };
+
+  const exitFootprint = () => {
+    if (!inFootprint) return;
+    onExitFootprint?.();
+  };
+
   // 阶段切换：上一/下一阶段（跨 phase 才换快照）
   const stepPhase = (direction) => {
-    if (inStory || !index || !dynasty) return;
+    if (inStory || footprintLocked || !index || !dynasty) return;
     const allPhases = [];
     for (const d of index.dynasties) {
       for (const p of d.phases ?? []) allPhases.push({ d, p });
@@ -310,7 +427,7 @@ export function ExplorationStage({
     const target = allPhases[curIdx + direction];
     if (target) setSelectedYear(clampYear(target.p.from));
   };
-  const changeYear = (y) => { if (!inStory) setSelectedYear(clampYear(y)); };
+  const changeYear = (y) => { if (!inStory && !footprintLocked) setSelectedYear(clampYear(y)); };
 
   const dynastyStories = useMemo(() => {
     if (!dynasty || !entries) return [];
@@ -351,6 +468,14 @@ export function ExplorationStage({
           ? () => mapApiRef.current?.focusPlaces(storyPlaces)
           : null
       }
+      footprintPerson={inFootprint ? activePerson : null}
+      footprintPoemsById={poemsById}
+      footprintActiveOrder={footprintStop?.order ?? null}
+      footprintPoemId={footprintPoemId}
+      onSelectFootprintStop={selectFootprintStop}
+      onOpenFootprintPoem={openFootprintPoem}
+      onCloseFootprintPoem={() => setFootprintPoemId(null)}
+      onExitFootprint={inFootprint ? exitFootprint : null}
     />
   );
 
@@ -394,7 +519,7 @@ export function ExplorationStage({
   const displayYear = inStory ? storyYear : selectedYear;
 
   return (
-    <div className="exploration-stage">
+    <div className="exploration-stage exploration-stage--search">
       <div className="exploration-stage__map">
         {index ? (
           <ExplorationMapStage
@@ -411,15 +536,31 @@ export function ExplorationStage({
             storyHandDrawn={inStory ? (currentStoryRef?.handDrawn ?? null) : null}
             storyYearLabel={inStory ? formatYear(storyYear) : null}
             highlightStory={inStory ? activeStory.story : null}
+            footprintRoute={inFootprint ? activePerson?.route ?? null : null}
+            footprintStops={inFootprint ? activePerson?.stops ?? null : null}
+            footprintActiveOrder={inFootprint ? footprintStop?.order ?? null : null}
+            onSelectFootprintStop={inFootprint ? selectFootprintStop : null}
             onCameraChange={(cam) => {
-              // 故事态拖动不写入探索现场（退出时用进入前保存的快照恢复）
-              if (!inStory) cameraRef.current = cam;
+              // 故事态 / 足迹态拖动不写入探索现场（退出时用进入前保存的快照恢复）
+              if (!inStory && !inFootprint) cameraRef.current = cam;
               onCameraChange?.(cam);
             }}
           />
         ) : (
           <div className="exploration-loading">正在加载历史地图数据…</div>
         )}
+
+        <div className="person-search-host">
+          <PersonSearch
+            index={footprintIndex}
+            activePerson={activePerson}
+            disabled={inStory}
+            disabledHint="阅读故事时不可切换人物"
+            onSelect={enterFootprint}
+            onClear={inFootprint ? exitFootprint : undefined}
+            onEscapeEmpty={inFootprint ? handleFootprintEscape : undefined}
+          />
+        </div>
 
         {corridorsError ? (
           <div className="exploration-corridor-error" data-corridor-error role="note">
@@ -449,8 +590,15 @@ export function ExplorationStage({
         index={index}
         milestones={milestones}
         selectedYear={displayYear}
-        locked={inStory}
-        lockNote="故事发生的时间：阅读故事时年份已锁定，退出故事后可继续探索。"
+        locked={inStory || footprintLocked}
+        leadingSlot={timelineLeading}
+        lockNote={
+          inStory
+            ? "故事发生的时间：阅读故事时年份已锁定，退出故事后可继续探索。"
+            : footprintLocked
+              ? "这一站的时间：点站点会跳到那一年，退出足迹后可继续探索。"
+              : null
+        }
         onYearChange={changeYear}
         onPhaseStep={stepPhase}
       />

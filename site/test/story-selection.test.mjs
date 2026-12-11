@@ -1,6 +1,6 @@
 // Phase 0 RED→GREEN test: story selection must be by stable story_id, not year.
 //
-// 验收项（PLAN.md V3 §5 / §7）：199 CE 三个故事（煮酒论英雄/望梅止渴/绝妙好辞）
+// 验收项（原 PLAN.md V3 §5 / §7；PLAN.md 已删，见 docs/adr/0012）：199 CE 三个故事（煮酒论英雄/望梅止渴/绝妙好辞）
 // 必须互不串线；列表点击、时间滑块/键盘分别可选择；涉及 docked 状态及
 // 同年节点唯一性；同年 active 高亮必须以选中 story_id 定位（不能全部点亮）。
 // 年份是日期不是身份。

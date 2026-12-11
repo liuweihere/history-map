@@ -1,6 +1,6 @@
 // Phase 0 RED→GREEN test: 时间轴键盘导航不得卡在 planned 节点。
 //
-// 验收项（PLAN.md V3 §5 / §8 morning report「键盘时间轴」FAIL）：
+// 验收项（原 PLAN.md V3 §5 / §8 morning report「键盘时间轴」FAIL；PLAN 已删，见 ADR 0012）：
 // 方向键在相邻 planned 节点处不卡死——键盘导航到 planned 里程碑时游标前进，
 // interactive 节点照常 dock 选故事。
 //

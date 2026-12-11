@@ -1,6 +1,6 @@
 // Carto basemap attribution 纯逻辑（Phase 0：底图署名不悬空，fallback 不伪报）。
 //
-// 设计依据 PLAN.md V3 §5/§7 独立验收 #9：attributionControl:false 使底图署名悬空。
+// 设计依据 原 PLAN.md V3 §5/§7 独立验收 #9（PLAN 已删，见 ADR 0012）：attributionControl:false 使底图署名悬空。
 // 修复策略：在线时显示 CartoDB Positron 署名；离线纯色 fallback 时诚实标注
 // 本地回退底图，不得伪报 Carto。许可评估保留人工关卡（不自动判定合规）。
 //

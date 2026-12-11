@@ -3,6 +3,7 @@ import { access, mkdir, mkdtemp, open, readFile, readdir, rename, rm, unlink, wr
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildTimelineMilestones } from "./timeline-milestone-parser.mjs";
+import { buildFootprintRoute } from "./footprint-route.mjs";
 
 type FrontmatterValue = string | number | boolean | string[] | undefined;
 
@@ -782,6 +783,81 @@ const eventBundleSchema = z.object({
   parent_note_id: z.string().min(1),
 });
 
+// ===== 诗与人物足迹（spec 0001 §3.1 / §3.2）=====
+// 诗不是故事包：不进 STORY_CONFIGS、不占时间线里程碑（ADR 0003）。
+// 足迹只由可辩护站点构成（ADR 0004）；站点年份与地点分两个可信度（ADR 0002）。
+const footprintCertaintySchema = z.enum(["high", "medium", "low"]);
+
+const footprintPlaceSchema = z.object({
+  place_id: z.string().min(1),
+  name: z.string().min(1),
+  lng: z.number(),
+  lat: z.number(),
+});
+
+const poemOutputSchema = z.object({
+  poem_id: z.string().min(1),
+  title: z.string().min(1),
+  author_id: z.string().min(1),
+  author_name: z.string().min(1),
+  base_text: z.string().min(1),
+  lines: z.array(z.string().min(1)).min(1),
+  // 以下四键只由人物页「## 足迹」站点行反向回填；无站点引用的诗不出现这些键。
+  writing_year: z.number().int().optional(),
+  year_certainty: footprintCertaintySchema.optional(),
+  writing_place: z
+    .object({
+      place_id: z.string().min(1),
+      name: z.string().min(1),
+      modern_location: z.string(),
+      lng: z.number(),
+      lat: z.number(),
+    })
+    .optional(),
+  place_certainty: footprintCertaintySchema.optional(),
+});
+
+const footprintStopSchema = z.object({
+  order: z.number().int().min(1),
+  year: z.number().int(),
+  year_certainty: footprintCertaintySchema,
+  kind: z.enum(["poem", "narrative"]),
+  poem_id: z.string().min(1).nullable(),
+  line: z.string().min(1),
+  place: footprintPlaceSchema,
+  place_certainty: footprintCertaintySchema,
+  connects: z.boolean(),
+});
+
+const footprintRouteFeatureSchema = z
+  .object({
+    type: z.literal("Feature"),
+    properties: z.object({ segment: z.enum(["solid", "dashed"]) }),
+    // 只允许 LineString / MultiLineString，禁止 Polygon（套娃色块事故根因）。
+    geometry: z
+      .object({
+        type: z.enum(["LineString", "MultiLineString"]),
+      })
+      .passthrough(),
+  })
+  .passthrough();
+
+const personOutputSchema = z.object({
+  person_id: z.string().min(1),
+  name: z.string().min(1),
+  aliases: z.array(z.string().min(1)),
+  search_keys: z.array(z.string().min(1)).min(1),
+  lifespan: z.string().min(1),
+  dynasty_label: z.string().min(1),
+  has_footprint: z.boolean(),
+  poem_ids: z.array(z.string().min(1)),
+  stops: z.array(footprintStopSchema),
+  route: z.object({
+    type: z.literal("FeatureCollection"),
+    features: z.array(footprintRouteFeatureSchema),
+  }),
+});
+
 function parseScalar(rawValue: string): FrontmatterValue {
   const value = rawValue.trim();
   if (value === "") return "";
@@ -1537,6 +1613,8 @@ function isGeneratedExportName(fileName: string): boolean {
   return (
     fileName.startsWith("event_") ||
     fileName.startsWith("story-") ||
+    fileName.startsWith("poem_") ||
+    fileName.startsWith("person_") ||
     fileName === "timeline-rail.json"
   );
 }
@@ -1822,6 +1900,670 @@ async function exportTimelineRail(
   );
 }
 
+// ===== 诗与人物足迹编译（spec 0001 §3.4）=====
+// 与故事包相同的事务语义：全部产物先写入同一 staging 目录，任一校验失败即抛错，
+// 旧产物原封不动（发布阶段统一由 acquireExportLock → publishOutputs 处理）。
+
+type FootprintCertainty = "high" | "medium" | "low";
+
+type PlaceIndexEntry = {
+  place_id: string;
+  name: string;
+  map_label: string;
+  modern_location: string;
+  lng: number;
+  lat: number;
+  certainty: string;
+};
+
+type CompiledPoem = {
+  poem_id: string;
+  title: string;
+  author_id: string;
+  author_name: string;
+  base_text: string;
+  lines: string[];
+};
+
+type CompiledStop = {
+  order: number;
+  year: number;
+  year_certainty: FootprintCertainty;
+  kind: "poem" | "narrative";
+  poem_id: string | null;
+  line: string;
+  place: { place_id: string; name: string; lng: number; lat: number };
+  place_certainty: FootprintCertainty;
+  connects: boolean;
+};
+
+type CompiledFootprint = {
+  person_id: string;
+  name: string;
+  aliases: string[];
+  search_keys: string[];
+  lifespan: string;
+  dynasty_label: string;
+  has_footprint: boolean;
+  poem_ids: string[];
+  stops: CompiledStop[];
+  route: ReturnType<typeof buildFootprintRoute>;
+};
+
+const FOOTPRINT_TABLE_HEADERS = [
+  "年份",
+  "年份可信度",
+  "写作地",
+  "place_id",
+  "地点可信度",
+  "类型",
+  "诗",
+  "一句",
+] as const;
+
+const FORBIDDEN_POEM_SECTIONS = ["释义", "译文", "赏析", "注释"] as const;
+
+// 导出 id 会直接拼进产物文件名，限定字符集以防路径穿越。
+const SAFE_ID_PATTERN = /^[a-z0-9][a-z0-9_]*$/;
+
+function sortChinese(a: string, b: string): number {
+  return a.localeCompare(b, "zh-Hans-CN");
+}
+
+// 目录扫描：按文件名排序保证结果确定；目录不存在返回 null（视为 0 个，不报错）。
+async function listMarkdownFileNames(dirPath: string): Promise<string[] | null> {
+  try {
+    const entries = await readdir(dirPath, { withFileTypes: true });
+    return entries
+      .filter((entry) => entry.isFile() && entry.name.endsWith(".md"))
+      .map((entry) => entry.name)
+      .sort(sortChinese);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
+  }
+}
+
+// 与 readMarkdownPage 同语义，额外返回正文在文件中的起始行偏移，
+// 用于校验错误信息给出文件真实行号（不改动 readMarkdownPage 的既有签名/行为）。
+async function readMarkdownPageWithLineOffset(pagePath: string, rootDir: string = ROOT) {
+  const absolutePath = path.join(rootDir, pagePath);
+  const content = await readFile(absolutePath, "utf8");
+  const { frontmatter, body } = parseFrontmatter(content);
+  const sections = parseMarkdownSections(body);
+  const bodyLineOffset = content.slice(0, content.length - body.length).split("\n").length - 1;
+  return { absolutePath, frontmatter, body, sections, bodyLineOffset };
+}
+
+function frontmatterString(record: FrontmatterRecord, key: string): string {
+  const value = record[key];
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function frontmatterStringArray(record: FrontmatterRecord, key: string): string[] {
+  const value = record[key];
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item).trim()).filter(Boolean);
+  }
+  if (typeof value === "string" && value.trim()) {
+    return [value.trim()];
+  }
+  return [];
+}
+
+function parseCoordinate(value: FrontmatterValue): number | null {
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : null;
+  }
+  if (typeof value === "string" && value.trim()) {
+    const parsed = Number.parseFloat(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
+function findHeadingBodyLineIndex(body: string, heading: string): number {
+  const lines = body.split("\n");
+  return lines.findIndex((line) => {
+    const match = line.match(/^##\s+(.+)$/);
+    return Boolean(match) && match![1].trim() === heading;
+  });
+}
+
+// 小节内表格行的正文行下标（0 起），与 parseMarkdownTable 的取行规则一致。
+function tableBodyLineIndexes(body: string, heading: string): number[] {
+  const lines = body.split("\n");
+  let inside = false;
+  const indexes: number[] = [];
+  lines.forEach((line, index) => {
+    const match = line.match(/^##\s+(.+)$/);
+    if (match) {
+      inside = match[1].trim() === heading;
+      return;
+    }
+    if (inside && line.trim().startsWith("|")) indexes.push(index);
+  });
+  return indexes;
+}
+
+function parseFootprintCertainty(
+  rawValue: string,
+  relPath: string,
+  lineNumber: number,
+  column: string,
+): FootprintCertainty {
+  const value = rawValue.trim();
+  if (value === "high" || value === "medium" || value === "low") return value;
+  throw new Error(
+    `${relPath}:${lineNumber}: 「${column}」只能是 high / medium / low，实际 "${rawValue}"。`,
+  );
+}
+
+// 地点索引：按 place_id 建坐标索引。缺 lat/lng 的地点不进索引（唯一来源是地点页，
+// 站点行不写坐标，避免两处漂移）。
+async function buildPlaceIndex(rootDir: string): Promise<Map<string, PlaceIndexEntry>> {
+  const directory = path.join(rootDir, "wiki/entities/places");
+  const fileNames = await listMarkdownFileNames(directory);
+  const index = new Map<string, PlaceIndexEntry>();
+  if (!fileNames) return index;
+
+  for (const fileName of fileNames) {
+    const relPath = `wiki/entities/places/${fileName}`;
+    const page = await readMarkdownPageWithLineOffset(relPath, rootDir);
+    const lng = parseCoordinate(page.frontmatter.lng);
+    const lat = parseCoordinate(page.frontmatter.lat);
+    if (lng === null || lat === null) continue;
+
+    const placeId = frontmatterString(page.frontmatter, "id");
+    if (!placeId) {
+      // 与足迹无关的地点页缺 id 不应拖垮整条导出；站点引用时会在人物页校验处报错。
+      console.warn(`[export] 地点页有坐标但缺少 id，未进地点索引：${relPath}`);
+      continue;
+    }
+    if (index.has(placeId)) {
+      throw new Error(`${relPath}: 地点 id "${placeId}" 重复，地点索引必须唯一。`);
+    }
+
+    index.set(placeId, {
+      place_id: placeId,
+      name: frontmatterString(page.frontmatter, "name") || frontmatterString(page.frontmatter, "title"),
+      map_label: frontmatterString(page.frontmatter, "map_label"),
+      modern_location: frontmatterString(page.frontmatter, "modern_location"),
+      lng,
+      lat,
+      certainty: frontmatterString(page.frontmatter, "certainty"),
+    });
+  }
+
+  return index;
+}
+
+// 诗页编译（spec §2.1 / §3.1）。fail-closed：任何结构偏差直接抛错，带文件路径与行号。
+async function compilePoemPages(rootDir: string): Promise<Map<string, CompiledPoem>> {
+  const directory = path.join(rootDir, "wiki/entities/poems");
+  const fileNames = await listMarkdownFileNames(directory);
+  const poems = new Map<string, CompiledPoem>();
+  if (!fileNames) return poems;
+
+  for (const fileName of fileNames) {
+    const relPath = `wiki/entities/poems/${fileName}`;
+    const page = await readMarkdownPageWithLineOffset(relPath, rootDir);
+    const { frontmatter, body, sections, bodyLineOffset } = page;
+    const lineOf = (bodyLineIndex: number) =>
+      bodyLineIndex >= 0 ? bodyLineOffset + bodyLineIndex + 1 : bodyLineOffset + 1;
+
+    if (frontmatter.type !== "poem") {
+      throw new Error(`${relPath}: type 必须是 "poem"，实际 ${JSON.stringify(frontmatter.type)}。`);
+    }
+
+    const poemId = frontmatterString(frontmatter, "id");
+    if (!poemId.startsWith("poem_")) {
+      throw new Error(`${relPath}: id 必须以 poem_ 开头，实际 "${poemId}"。`);
+    }
+    if (!SAFE_ID_PATTERN.test(poemId)) {
+      throw new Error(`${relPath}: id 只能包含小写字母/数字/下划线，实际 "${poemId}"。`);
+    }
+
+    const title = frontmatterString(frontmatter, "title");
+    if (!title) throw new Error(`${relPath}: title 不能为空。`);
+
+    const authorId = frontmatterString(frontmatter, "author_id");
+    if (!authorId) throw new Error(`${relPath}: author_id 不能为空。`);
+
+    const authorName = frontmatterString(frontmatter, "author");
+    if (!authorName) throw new Error(`${relPath}: author 不能为空（用于导出的 author_name）。`);
+
+    const baseText = frontmatterString(frontmatter, "base_text");
+    if (!baseText) throw new Error(`${relPath}: base_text 不能为空（须写明底本与核对状态）。`);
+
+    // 正文之外只允许「## 原文」：注释/译文/赏析小节一律失败（ADR 0001，
+    // spec §2.1「正文之外只允许 ## 原文 一个小节」）。
+    for (const forbidden of FORBIDDEN_POEM_SECTIONS) {
+      if (sections.has(forbidden)) {
+        throw new Error(
+          `${relPath}:${lineOf(findHeadingBodyLineIndex(body, forbidden))}: ` +
+            `出现禁止小节「## ${forbidden}」——诗页只收原文，释义/译文/赏析/注释不得入库。`,
+        );
+      }
+    }
+
+    const extraSections = [...sections.keys()].filter(
+      (heading) => heading !== "__intro__" && heading !== "原文",
+    );
+    if (extraSections.length > 0) {
+      const heading = extraSections[0];
+      throw new Error(
+        `${relPath}:${lineOf(findHeadingBodyLineIndex(body, heading))}: ` +
+          `正文之外只允许「## 原文」一个小节，出现多余小节：` +
+          extraSections.map((name) => `## ${name}`).join("、") +
+          "。",
+      );
+    }
+
+    if (!sections.has("原文")) {
+      throw new Error(`${relPath}: 缺少「## 原文」小节。`);
+    }
+
+    // 一行一句，去空行，保留原文标点。
+    const lines = (sections.get("原文") ?? "")
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
+
+    if (lines.length === 0) {
+      throw new Error(
+        `${relPath}:${lineOf(findHeadingBodyLineIndex(body, "原文"))}: 「## 原文」正文为空。`,
+      );
+    }
+
+    if (poems.has(poemId)) {
+      throw new Error(`${relPath}: 诗 id "${poemId}" 重复，诗页 id 必须唯一。`);
+    }
+
+    poems.set(poemId, {
+      poem_id: poemId,
+      title,
+      author_id: authorId,
+      author_name: authorName,
+      base_text: baseText,
+      lines,
+    });
+  }
+
+  return poems;
+}
+
+// 人物足迹编译（spec §2.2 / §3.2）。
+// 只编译「含 ## 足迹 小节或含 poem_ids 字段」的人物页，其余跳过（不报错）。
+async function compileFootprintPages(
+  rootDir: string,
+  placeIndex: Map<string, PlaceIndexEntry>,
+  poems: Map<string, CompiledPoem>,
+): Promise<CompiledFootprint[]> {
+  const directory = path.join(rootDir, "wiki/entities/people");
+  const fileNames = await listMarkdownFileNames(directory);
+  const footprints: CompiledFootprint[] = [];
+  if (!fileNames) return footprints;
+
+  const seenPersonIds = new Set<string>();
+
+  for (const fileName of fileNames) {
+    const relPath = `wiki/entities/people/${fileName}`;
+    const page = await readMarkdownPageWithLineOffset(relPath, rootDir);
+    const { frontmatter, body, sections, bodyLineOffset } = page;
+
+    // 是否编译：只认「## 足迹」小节或 poem_ids 字段；其余人物页跳过（不报错）。
+    const hasFootprintSection = sections.has("足迹");
+    const hasPoemIdsField = Object.prototype.hasOwnProperty.call(frontmatter, "poem_ids");
+    if (!hasFootprintSection && !hasPoemIdsField) continue;
+
+    // 进入编译的页面必须声明 type: person（写错/漏写不得静默丢弃）。
+    if (frontmatter.type !== "person") {
+      throw new Error(
+        `${relPath}: 含「## 足迹」/ poem_ids 的页面 type 必须是 "person"，` +
+          `实际 ${JSON.stringify(frontmatter.type)}。`,
+      );
+    }
+
+    const lineOf = (bodyLineIndex: number) =>
+      bodyLineIndex >= 0 ? bodyLineOffset + bodyLineIndex + 1 : bodyLineOffset + 1;
+
+    const personId = frontmatterString(frontmatter, "id");
+    if (!personId) throw new Error(`${relPath}: 人物页缺少 id。`);
+    if (!SAFE_ID_PATTERN.test(personId)) {
+      throw new Error(`${relPath}: id 只能包含小写字母/数字/下划线，实际 "${personId}"。`);
+    }
+    if (seenPersonIds.has(personId)) {
+      throw new Error(`${relPath}: 人物 id "${personId}" 重复。`);
+    }
+    seenPersonIds.add(personId);
+
+    const name = frontmatterString(frontmatter, "name");
+    if (!name) throw new Error(`${relPath}: name 不能为空。`);
+
+    const lifespan = frontmatterString(frontmatter, "lifespan");
+    if (!lifespan) throw new Error(`${relPath}: lifespan 不能为空（抽屉身份行需要）。`);
+
+    const dynastyLabel = frontmatterString(frontmatter, "dynasty_label");
+    if (!dynastyLabel) {
+      throw new Error(`${relPath}: dynasty_label 不能为空（抽屉身份行需要）。`);
+    }
+
+    const aliases = [...new Set(frontmatterStringArray(frontmatter, "aliases"))];
+    const courtesyName = frontmatterString(frontmatter, "courtesy_name");
+
+    // search_keys = name ∪ courtesy_name ∪ aliases，去重保序，首项必须是 name。
+    const searchKeys: string[] = [];
+    for (const key of [name, courtesyName, ...aliases]) {
+      if (key && !searchKeys.includes(key)) searchKeys.push(key);
+    }
+
+    const poemIds = [...new Set(frontmatterStringArray(frontmatter, "poem_ids"))];
+    for (const poemId of poemIds) {
+      const poem = poems.get(poemId);
+      if (!poem) {
+        throw new Error(
+          `${relPath}: poem_ids 引用了未导出的诗 "${poemId}"（检查 entities/poems 是否存在该页）。`,
+        );
+      }
+      if (poem.author_id !== personId) {
+        throw new Error(
+          `${relPath}: poem_ids 中的 "${poemId}" 作者是 ${poem.author_id}，与本页 ${personId} 不一致。`,
+        );
+      }
+    }
+
+    const stops: CompiledStop[] = [];
+
+    if (hasFootprintSection) {
+      const sectionText = sections.get("足迹") ?? "";
+      const headingLine = lineOf(findHeadingBodyLineIndex(body, "足迹"));
+      const tableLineIndexes = tableBodyLineIndexes(body, "足迹");
+
+      if (tableLineIndexes.length === 0) {
+        throw new Error(`${relPath}:${headingLine}: 「## 足迹」下没有表格。`);
+      }
+
+      // 列名必须逐字匹配且顺序固定（缺失/多余都失败，并列出实际表头）。
+      const headerLine = tableLineIndexes[0];
+      const tableLines = sectionText
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => line.startsWith("|"));
+      const actualHeaders = tableLines[0]
+        .split("|")
+        .slice(1, -1)
+        .map((cell) => cell.trim());
+      const headersMatch =
+        actualHeaders.length === FOOTPRINT_TABLE_HEADERS.length &&
+        FOOTPRINT_TABLE_HEADERS.every((header, index) => actualHeaders[index] === header);
+
+      if (!headersMatch) {
+        throw new Error(
+          `${relPath}:${lineOf(headerLine)}: 「## 足迹」表头必须逐字为 ` +
+            `[${FOOTPRINT_TABLE_HEADERS.join(" | ")}]，实际 [${actualHeaders.join(" | ")}]。`,
+        );
+      }
+
+      let rows: Array<Record<string, string>>;
+      try {
+        rows = parseMarkdownTable(sectionText);
+      } catch (error) {
+        throw new Error(
+          `${relPath}:${headingLine}: 「## 足迹」表格解析失败：${(error as Error).message}`,
+        );
+      }
+
+      let previousYear: number | null = null;
+
+      rows.forEach((row, index) => {
+        const rowLine = lineOf(tableLineIndexes[index + 2] ?? tableLineIndexes[tableLineIndexes.length - 1]);
+
+        const rawYear = (row["年份"] ?? "").trim();
+        if (!/^-?\d+$/.test(rawYear)) {
+          throw new Error(`${relPath}:${rowLine}: 「年份」必须是整数，实际 "${rawYear}"。`);
+        }
+        const year = Number(rawYear);
+        if (!Number.isSafeInteger(year)) {
+          throw new Error(`${relPath}:${rowLine}: 「年份」超出安全整数范围："${rawYear}"。`);
+        }
+        if (previousYear !== null && year <= previousYear) {
+          throw new Error(
+            `${relPath}:${rowLine}: 站点必须按年份严格升序且不重复，` +
+              `${year} 不大于上一站 ${previousYear}。`,
+          );
+        }
+        previousYear = year;
+
+        const yearCertainty = parseFootprintCertainty(
+          row["年份可信度"] ?? "",
+          relPath,
+          rowLine,
+          "年份可信度",
+        );
+        const placeCertainty = parseFootprintCertainty(
+          row["地点可信度"] ?? "",
+          relPath,
+          rowLine,
+          "地点可信度",
+        );
+
+        const kindRaw = (row["类型"] ?? "").trim();
+        if (kindRaw !== "诗文站" && kindRaw !== "骨架站") {
+          throw new Error(
+            `${relPath}:${rowLine}: 「类型」只能是 诗文站 / 骨架站，实际 "${kindRaw}"。`,
+          );
+        }
+
+        const poemCell = (row["诗"] ?? "").trim();
+        let poemId: string | null = null;
+        if (kindRaw === "诗文站") {
+          if (!poemCell) {
+            throw new Error(`${relPath}:${rowLine}: 诗文站的「诗」列不能为空。`);
+          }
+          const poem = poems.get(poemCell);
+          if (!poem) {
+            throw new Error(
+              `${relPath}:${rowLine}: 「诗」引用了未导出的诗 "${poemCell}"。`,
+            );
+          }
+          if (poem.author_id !== personId) {
+            throw new Error(
+              `${relPath}:${rowLine}: 诗 "${poemCell}" 的作者是 ${poem.author_id}，` +
+                `与本页 ${personId} 不一致。`,
+            );
+          }
+          if (!poemIds.includes(poemCell)) {
+            throw new Error(
+              `${relPath}:${rowLine}: 站点引用的诗 "${poemCell}" 未出现在本页 poem_ids 里` +
+                `（spec §2.2：poem_ids 必须与诗页 id 逐一对应）。`,
+            );
+          }
+          poemId = poemCell;
+        } else if (poemCell !== "—") {
+          throw new Error(
+            `${relPath}:${rowLine}: 骨架站的「诗」列必须写「—」，实际 "${poemCell}"。`,
+          );
+        }
+
+        const placeId = (row["place_id"] ?? "").trim();
+        if (!placeId) {
+          throw new Error(`${relPath}:${rowLine}: 「place_id」不能为空。`);
+        }
+        const place = placeIndex.get(placeId);
+        if (!place) {
+          throw new Error(
+            `${relPath}:${rowLine}: place_id "${placeId}" 不在地点索引里` +
+              `（检查 entities/places 是否存在该页且有 lat/lng）。`,
+          );
+        }
+        if (place.lat < 18 || place.lat > 54 || place.lng < 73 || place.lng > 135) {
+          throw new Error(
+            `${relPath}:${rowLine}: 地点 ${placeId} 坐标越界 ` +
+              `(lng=${place.lng}, lat=${place.lat})，须满足 18≤lat≤54、73≤lng≤135。`,
+          );
+        }
+
+        const line = (row["一句"] ?? "").trim();
+        if (!line) {
+          throw new Error(`${relPath}:${rowLine}: 「一句」不能为空。`);
+        }
+
+        stops.push({
+          order: stops.length + 1,
+          year,
+          year_certainty: yearCertainty,
+          kind: kindRaw === "诗文站" ? "poem" : "narrative",
+          poem_id: poemId,
+          line,
+          place: {
+            place_id: place.place_id,
+            name: place.name,
+            lng: place.lng,
+            lat: place.lat,
+          },
+          place_certainty: placeCertainty,
+          // 年份不可考（low）的站只进诗单，不参与连线（ADR 0002）。
+          connects: yearCertainty !== "low",
+        });
+      });
+    }
+
+    footprints.push({
+      person_id: personId,
+      name,
+      aliases,
+      search_keys: searchKeys,
+      lifespan,
+      dynasty_label: dynastyLabel,
+      has_footprint: stops.length > 0,
+      poem_ids: poemIds,
+      stops,
+      // §3.3 的纯函数按扁平坐标工作；站点 JSON 里坐标只在 place 下（唯一来源）。
+      route: buildFootprintRoute(
+        stops.map((stop) => ({
+          year: stop.year,
+          connects: stop.connects,
+          lng: stop.place.lng,
+          lat: stop.place.lat,
+        })),
+      ),
+    });
+  }
+
+  return footprints.sort((a, b) => sortChinese(a.person_id, b.person_id));
+}
+
+// 反向回填：站点引用的诗补 writing_year / year_certainty / writing_place /
+// place_certainty；没有站点引用的诗不带这四个键（键直接不出现，不写 null）。
+function buildPoemOutputs(
+  poems: Map<string, CompiledPoem>,
+  footprints: CompiledFootprint[],
+  placeIndex: Map<string, PlaceIndexEntry>,
+): Array<Record<string, unknown>> {
+  const stamps = new Map<
+    string,
+    {
+      year: number;
+      year_certainty: FootprintCertainty;
+      place_id: string;
+      place_certainty: FootprintCertainty;
+      person_id: string;
+    }
+  >();
+
+  for (const footprint of footprints) {
+    for (const stop of footprint.stops) {
+      if (!stop.poem_id) continue;
+      const existing = stamps.get(stop.poem_id);
+      if (existing) {
+        throw new Error(
+          `诗 "${stop.poem_id}" 被多个足迹站点引用` +
+            `（${existing.person_id} 与 ${footprint.person_id}），写作时地必须唯一。`,
+        );
+      }
+      stamps.set(stop.poem_id, {
+        year: stop.year,
+        year_certainty: stop.year_certainty,
+        place_id: stop.place.place_id,
+        place_certainty: stop.place_certainty,
+        person_id: footprint.person_id,
+      });
+    }
+  }
+
+  return [...poems.keys()].sort(sortChinese).map((poemId) => {
+    const poem = poems.get(poemId)!;
+    const stamp = stamps.get(poemId);
+    const output: Record<string, unknown> = {
+      poem_id: poem.poem_id,
+      title: poem.title,
+      author_id: poem.author_id,
+      author_name: poem.author_name,
+      base_text: poem.base_text,
+      lines: poem.lines,
+    };
+
+    if (stamp) {
+      const place = placeIndex.get(stamp.place_id);
+      if (!place) {
+        throw new Error(`诗 "${poemId}" 的写作地 ${stamp.place_id} 不在地点索引里。`);
+      }
+      output.writing_year = stamp.year;
+      output.year_certainty = stamp.year_certainty;
+      output.writing_place = {
+        place_id: place.place_id,
+        name: place.name,
+        modern_location: place.modern_location,
+        lng: place.lng,
+        lat: place.lat,
+      };
+      output.place_certainty = stamp.place_certainty;
+    }
+
+    try {
+      return poemOutputSchema.parse(output) as Record<string, unknown>;
+    } catch (error) {
+      failWithContext(`${poemId}.json`, error);
+    }
+  });
+}
+
+// 编译并写入 staging：文件按 id 排序，JSON 与既有产物同格式（2 空格 + 尾换行）。
+async function compileFootprintArtifacts(
+  rootDir: string,
+  outputDir: string,
+): Promise<{ poemCount: number; footprintCount: number }> {
+  const placeIndex = await buildPlaceIndex(rootDir);
+  const poems = await compilePoemPages(rootDir);
+  const footprints = await compileFootprintPages(rootDir, placeIndex, poems);
+  const poemOutputs = buildPoemOutputs(poems, footprints, placeIndex);
+
+  for (const poem of poemOutputs) {
+    await writeFile(
+      path.join(outputDir, `${poem.poem_id}.json`),
+      `${JSON.stringify(poem, null, 2)}\n`,
+      "utf8",
+    );
+  }
+
+  for (const footprint of footprints) {
+    let output: unknown;
+    try {
+      output = personOutputSchema.parse(footprint);
+    } catch (error) {
+      failWithContext(`${footprint.person_id}.json`, error);
+    }
+    await writeFile(
+      path.join(outputDir, `${footprint.person_id}.json`),
+      `${JSON.stringify(output, null, 2)}\n`,
+      "utf8",
+    );
+  }
+
+  return { poemCount: poemOutputs.length, footprintCount: footprints.length };
+}
+
 // 事务式导出：先把全部产物写入暂存目录，校验/编译全部成功后再提交发布。
 //
 // 发布阶段（acquireExportLock ~ releaseExportLock 之间）是数据安全核心：
@@ -1865,6 +2607,8 @@ async function runExport({
 
   let lockHeld = false;
   let backupPreserved = false;
+  let poemCount = 0;
+  let footprintCount = 0;
 
   try {
     // 先编译故事包（收集每条的 narration_status），再导出时间线，
@@ -1884,6 +2628,11 @@ async function runExport({
     }
 
     await exportTimelineRail(timelineRows, narrationByStoryId, stagingDir);
+
+    // 诗与人物足迹：同一 staging 目录、同一发布事务（校验失败整体回滚）。
+    const footprintArtifacts = await compileFootprintArtifacts(rootDir, stagingDir);
+    poemCount = footprintArtifacts.poemCount;
+    footprintCount = footprintArtifacts.footprintCount;
 
     // ===== 发布阶段（受并发锁保护）=====
     await acquireExportLock(fs, lockPath, ownerTag);
@@ -1909,6 +2658,7 @@ async function runExport({
   }
 
   console.log(`Exported ${STORY_CONFIGS.length} history story bundle(s) successfully.`);
+  console.log(`Exported ${poemCount} poem(s) and ${footprintCount} footprint(s).`);
 }
 
 async function main() {
