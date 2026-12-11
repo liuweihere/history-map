@@ -1,2 +1,5 @@
 .DS_Store
 .xcode/
+
+# 商用扫描底本（75+80 汇编），只在本机读图核对，不入库
+wiki/raw/sources/classical-texts/*.pdf
