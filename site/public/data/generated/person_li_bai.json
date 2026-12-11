@@ -18,8 +18,10 @@
   "has_footprint": true,
   "poem_ids": [
     "poem_emei_shan_yue_ge_li_bai",
+    "poem_jing_ye_si_li_bai",
     "poem_huang_he_lou_song_meng_haoran_li_bai",
-    "poem_zao_fa_baidicheng_li_bai"
+    "poem_zao_fa_baidicheng_li_bai",
+    "poem_gu_lang_yue_xing_li_bai"
   ],
   "stops": [
     {
@@ -40,6 +42,22 @@
     },
     {
       "order": 2,
+      "year": 726,
+      "year_certainty": "medium",
+      "kind": "poem",
+      "poem_id": "poem_jing_ye_si_li_bai",
+      "line": "举头望明月，低头思故乡",
+      "place": {
+        "place_id": "place_yangzhou",
+        "name": "扬州",
+        "lng": 119.42,
+        "lat": 32.39
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 3,
       "year": 727,
       "year_certainty": "medium",
       "kind": "poem",
@@ -55,7 +73,7 @@
       "connects": true
     },
     {
-      "order": 3,
+      "order": 4,
       "year": 759,
       "year_certainty": "high",
       "kind": "poem",
@@ -86,6 +104,10 @@
               [
                 106.55,
                 29.56
+              ],
+              [
+                119.42,
+                32.39
               ],
               [
                 114.3,

@@ -26,11 +26,6 @@ const SITE_GENERATED = path.join(REPO_ROOT, "site/public/data/generated");
 const WIKI_EXPORT = path.join(REPO_ROOT, "wiki/06_Exports/json");
 
 const PERSON_ID = "person_li_bai";
-const POEM_IDS = [
-  "poem_emei_shan_yue_ge_li_bai",
-  "poem_huang_he_lou_song_meng_haoran_li_bai",
-  "poem_zao_fa_baidicheng_li_bai",
-];
 
 // 优先用站点同步副本（T4 验收目标），未同步时回退到导出源目录，保证测试
 // 在 sync 之前也能离线运行且仍然是真实产物。
@@ -38,6 +33,13 @@ function realProductDir() {
   const sitePerson = path.join(SITE_GENERATED, `${PERSON_ID}.json`);
   return fs.existsSync(sitePerson) ? SITE_GENERATED : WIKI_EXPORT;
 }
+
+// 诗与站数量从真实产物派生，避免每补一首诗/一站就改断言（与 wiki 侧派生惯例一致）。
+const PERSON_PRODUCT = JSON.parse(
+  fs.readFileSync(path.join(realProductDir(), `${PERSON_ID}.json`), "utf8"),
+);
+const POEM_IDS = PERSON_PRODUCT.poem_ids;
+const STOP_COUNT = PERSON_PRODUCT.stops.length;
 
 async function makeFixture({ includePerson = true, includePoems = true } = {}) {
   const dir = await mkdtemp(path.join(os.tmpdir(), "hm-footprint-"));
@@ -56,19 +58,19 @@ async function makeFixture({ includePerson = true, includePoems = true } = {}) {
   return dir;
 }
 
-test("正常读取：真实产物 → 1 人 / 3 诗 / 3 站", async () => {
+test("正常读取：真实产物 → 1 人 / 全部诗 / 全部站", async () => {
   const root = await makeFixture();
   try {
     const { people, poemsById, peopleById } = await getFootprintData({ root });
 
     assert.equal(people.length, 1, "应读到恰好 1 个人物产物");
-    assert.equal(poemsById.size, 3, "应读到 3 个诗产物");
+    assert.equal(poemsById.size, POEM_IDS.length, "应读到人物 poem_ids 对应的全部诗产物");
     assert.equal(peopleById.size, 1, "peopleById 应含 1 个人物");
 
     const liBai = peopleById.get(PERSON_ID);
     assert.ok(liBai, `peopleById 必须能按 ${PERSON_ID} 取到人物`);
     assert.equal(liBai.name, "李白");
-    assert.equal(liBai.stops.length, 3, "李白应为 3 站");
+    assert.equal(liBai.stops.length, STOP_COUNT, `李白应为 ${STOP_COUNT} 站`);
     assert.equal(people[0].person_id, PERSON_ID, "people 首项应为李白");
 
     for (const poemId of POEM_IDS) {
@@ -107,7 +109,7 @@ test("只有 person_*.json、没有 poem_*.json：仍能返回 people，不因�
     const { people, poemsById, peopleById } = await getFootprintData({ root });
 
     assert.equal(people.length, 1, "缺诗不应影响人物读取");
-    assert.equal(peopleById.get(PERSON_ID).stops.length, 3);
+    assert.equal(peopleById.get(PERSON_ID).stops.length, STOP_COUNT);
     assert.equal(poemsById.size, 0, "没有诗产物时 poemsById 为空 Map");
   } finally {
     await rm(root, { recursive: true, force: true });

@@ -1541,3 +1541,272 @@ test("T7 清空搜索退出：与 Esc 一致恢复探索现场（年份/抽屉/m
   assert.equal($(".person-search__input").value, "", "搜索框清空");
   unmount();
 });
+
+// ═════════════ T11 「其他诗」分区（spec §10.7）═════════════
+
+test("T11 其他诗：未被站点引用的诗出现在折叠区，展开可点并打开诗页", async () => {
+  const { footprint, searchIndex } = makeFootprintT6Fixture();
+  const extra = {
+    poem_id: "poem_d",
+    title: "其他诗",
+    author_id: "person_t6",
+    lines: ["其他句一，", "其他句二。"],
+    writing_year: 730,
+  };
+  footprint.poemsById.set(extra.poem_id, extra);
+  const person = footprint.people[0];
+  person.poem_ids = [...person.poem_ids, extra.poem_id];
+  const { unmount } = await mountApp({ footprint, searchIndex });
+  await openDrawer();
+  await pickPerson("足迹诗人");
+  await waitFor(() => $(".footprint-stops"), "诗单渲染");
+
+  const toggle = byText("button", /其他诗 · 1 首/);
+  assert.ok(toggle, "出现「其他诗 · 1 首」折叠按钮");
+  assert.equal(toggle.getAttribute("aria-expanded"), "false", "默认收起");
+  assert.equal($(".footprint-other__btn"), null, "收起时不渲染诗行");
+
+  click(toggle);
+  await sleep(10);
+  assert.equal(toggle.getAttribute("aria-expanded"), "true", "展开后 aria-expanded=true");
+  const row = [...document.querySelectorAll(".footprint-other__btn")]
+    .find((b) => b.textContent.includes("其他诗"));
+  assert.ok(row, "展开后出现诗行");
+  assert.match(row.getAttribute("aria-label") || "", /其他诗/, "aria-label 含诗题");
+  assert.match(row.textContent, /730/, "可考年份前缀");
+
+  click(row);
+  await waitFor(() => $('.footprint-poem[data-poem-id="poem_d"]'), "打开其他诗正文");
+  assert.match($('.footprint-poem[data-poem-id="poem_d"]').textContent, /其他句一，/);
+  unmount();
+});
+
+test("T11 其他诗：所有诗都被站点引用时不渲染该分区", async () => {
+  const { footprint, searchIndex } = makeFootprintT6Fixture();
+  const { unmount } = await mountApp({ footprint, searchIndex });
+  await openDrawer();
+  await pickPerson("足迹诗人");
+  await waitFor(() => $(".footprint-stops"), "诗单渲染");
+  assert.equal($(".footprint-other"), null, "无未引用诗时不留空壳");
+  assert.doesNotMatch($(".footprint-panel").textContent, /其他诗/);
+  unmount();
+});
+
+test("T11 其他诗：零站人物只列整单，不出现「其他诗」分区", async () => {
+  const poems = [
+    { poem_id: "poem_z1", title: "零站一", author_id: "person_zero2", lines: ["句一，"], writing_year: 731 },
+    { poem_id: "poem_z2", title: "零站二", author_id: "person_zero2", lines: ["句二。"], writing_year: 733 },
+  ];
+  const person = {
+    person_id: "person_zero2",
+    name: "零站二诗人",
+    dynasty_label: "唐",
+    lifespan: "700—780",
+    has_footprint: false,
+    poem_ids: poems.map((p) => p.poem_id),
+    stops: [],
+    route: { type: "FeatureCollection", features: [] },
+  };
+  const footprint = {
+    people: [person],
+    peopleById: new Map([[person.person_id, person]]),
+    poemsById: new Map(poems.map((p) => [p.poem_id, p])),
+  };
+  const { unmount } = await mountApp({ footprint, searchIndex: buildSearchIndex([person]) });
+  await openDrawer();
+  await pickPerson("零站二诗人");
+  await waitFor(() => $(".footprint-stops"), "零站诗单");
+  const rows = [...document.querySelectorAll(".footprint-stop")];
+  assert.equal(rows.length, 2, "整单列出两首");
+  assert.match($(".footprint-panel").textContent, /零站一/);
+  assert.match($(".footprint-panel").textContent, /零站二/);
+  assert.equal($(".footprint-other"), null, "零站不追加「其他诗」分区");
+  assert.doesNotMatch($(".footprint-panel").textContent, /其他诗/);
+  unmount();
+});
+
+test("T11 其他诗：无年份诗只显诗题且不动地图；返回诗单保持展开，退出或换人即复位折叠", async () => {
+  const { footprint, searchIndex } = makeFootprintT6Fixture();
+  const undated = {
+    poem_id: "poem_undated",
+    title: "古朗月行（节选）",
+    author_id: "person_t6",
+    lines: ["小时不识月，", "呼作白玉盘。"],
+  };
+  const lowYear = {
+    poem_id: "poem_low_year",
+    title: "存疑系年诗",
+    author_id: "person_t6",
+    lines: ["存疑句一，", "存疑句二。"],
+    writing_year: 740,
+    year_certainty: "low",
+  };
+  footprint.poemsById.set(undated.poem_id, undated);
+  footprint.poemsById.set(lowYear.poem_id, lowYear);
+  const poetA = footprint.people[0];
+  poetA.poem_ids = [...poetA.poem_ids, undated.poem_id, lowYear.poem_id];
+
+  // 第二位有足迹且有「其他诗」的诗人，用于验证足迹态内直接换人不串折叠态。
+  const poetBStopPoem = {
+    poem_id: "poem_b_stop",
+    title: "乙人站点诗",
+    author_id: "person_b",
+    lines: ["乙站句。"],
+    writing_year: 750,
+  };
+  const poetBOtherPoem = {
+    poem_id: "poem_b_other",
+    title: "乙人其他诗",
+    author_id: "person_b",
+    lines: ["乙他句。"],
+  };
+  footprint.poemsById.set(poetBStopPoem.poem_id, poetBStopPoem);
+  footprint.poemsById.set(poetBOtherPoem.poem_id, poetBOtherPoem);
+  const poetB = {
+    person_id: "person_b",
+    name: "第二诗人",
+    search_keys: ["第二诗人"],
+    dynasty_label: "唐",
+    lifespan: "712-770",
+    has_footprint: true,
+    poem_ids: [poetBStopPoem.poem_id, poetBOtherPoem.poem_id],
+    stops: [
+      {
+        order: 1,
+        year: 750,
+        year_certainty: "high",
+        connects: true,
+        kind: "poem",
+        poem_id: poetBStopPoem.poem_id,
+        line: "乙站句",
+        place: { place_id: "place_b", name: "成都", lng: 104.06, lat: 30.67 },
+        place_certainty: "high",
+      },
+    ],
+    route: { type: "FeatureCollection", features: [] },
+  };
+  footprint.people.push(poetB);
+  footprint.peopleById.set(poetB.person_id, poetB);
+  const fullIndex = buildSearchIndex(footprint.people);
+
+  const { unmount } = await mountApp({ footprint, searchIndex: fullIndex });
+  await openDrawer();
+  await pickPerson("足迹诗人");
+  await waitFor(() => $(".footprint-stops"), "诗单渲染");
+  await waitFor(() => /724/.test($(".dynasty-timeline__bubble").textContent), "首帧锁年");
+
+  // 分区位于 stops（及虚线说明）之后，处于 footprint-panel 底部
+  const panelChildren = [...$(".footprint-panel").children];
+  assert.ok(
+    panelChildren.at(-1)?.classList.contains("footprint-other"),
+    "「其他诗」分区位于 footprint-panel 底部",
+  );
+
+  const toggle = byText("button", /其他诗 · 2 首/);
+  assert.ok(toggle, "出现「其他诗 · 2 首」");
+  click(toggle);
+  await sleep(10);
+
+  const rows = [...document.querySelectorAll(".footprint-other__btn")];
+  assert.equal(rows.length, 2);
+  for (const row of rows) {
+    assert.equal(
+      row.querySelector(".footprint-other__year"),
+      null,
+      "无年份或年份不可考（low）的诗不显示年份前缀",
+    );
+  }
+
+  const markerCountBefore = liveFootprintMarkers().length;
+  const cameraCountBefore = map().cameraCalls.length;
+  const yearBefore = $(".dynasty-timeline__bubble").textContent;
+
+  const targetRow = rows.find((b) => b.textContent.includes("古朗月行（节选）"));
+  assert.ok(targetRow, "找到《古朗月行（节选）》");
+  click(targetRow);
+  await waitFor(() => $('.footprint-poem[data-poem-id="poem_undated"]'), "打开诗页");
+  assert.equal(liveFootprintMarkers().length, markerCountBefore, "点其他诗不新增 marker");
+  assert.equal(map().cameraCalls.length, cameraCountBefore, "点其他诗不动相机");
+  assert.equal($(".dynasty-timeline__bubble").textContent, yearBefore, "点其他诗不改锁年");
+
+  // 仍在足迹态内点「← 诗单」返回：折叠状态在同一次足迹会话内保持展开
+  click($(".footprint-poem__back"));
+  await waitFor(() => $(".footprint-stops"), "返回诗单");
+  assert.equal(
+    byText("button", /其他诗 · 2 首/)?.getAttribute("aria-expanded"),
+    "true",
+    "未退出足迹态，从诗页返回诗单保持展开",
+  );
+
+  // 仍在足迹态内临时收起抽屉再展开：折叠状态同样不丢失（Standards review 状态局部性）
+  click($(".exploration-drawer__toggle"));
+  await waitFor(() => !$(".exploration-drawer__body"), "临时收起抽屉");
+  click($(".exploration-drawer__toggle"));
+  await waitFor(() => $(".footprint-stops"), "重新展开抽屉");
+  assert.equal(
+    byText("button", /其他诗 · 2 首/)?.getAttribute("aria-expanded"),
+    "true",
+    "未退出足迹态，抽屉临时收起再展开仍保持展开",
+  );
+
+  // 足迹态内直接搜第二位诗人：新诗人的「其他诗」必须复位为收起
+  await pickPerson("第二诗人");
+  await waitFor(() => byText("button", /其他诗 · 1 首/), "切到第二诗人");
+  assert.equal(
+    byText("button", /其他诗 · 1 首/)?.getAttribute("aria-expanded"),
+    "false",
+    "换人后「其他诗」折叠态复位",
+  );
+
+  // 展开第二诗人的「其他诗」，退出足迹态再重进同一人：必须复位为收起
+  click(byText("button", /其他诗 · 1 首/));
+  await sleep(10);
+  assert.equal(byText("button", /其他诗 · 1 首/)?.getAttribute("aria-expanded"), "true");
+
+  key(document.body, "Escape");
+  await waitFor(() => /自由漫游/.test($(".atlas-topbar__title h1")?.textContent ?? ""), "退出足迹");
+
+  await pickPerson("第二诗人");
+  await waitFor(() => byText("button", /其他诗 · 1 首/), "重新进入第二诗人");
+  assert.equal(
+    byText("button", /其他诗 · 1 首/)?.getAttribute("aria-expanded"),
+    "false",
+    "退出足迹态再进入后折叠态复位为收起",
+  );
+  unmount();
+});
+
+test("T11 真实数据端到端：李白《古朗月行（节选）》不上地图，从「其他诗」展开可读", async () => {
+  const footprint = await getFootprintData();
+  const searchIndex = buildSearchIndex(footprint.people);
+  const liBai = footprint.peopleById.get("person_li_bai");
+  assert.ok(liBai, "真实产物含李白");
+  const stopPoemIds = new Set(liBai.stops.map((s) => s.poem_id).filter(Boolean));
+  const unrefIds = liBai.poem_ids.filter((id) => !stopPoemIds.has(id));
+  assert.ok(
+    unrefIds.includes("poem_gu_lang_yue_xing_li_bai"),
+    "《古朗月行（节选）》在 poem_ids 中但不在 stops 中",
+  );
+
+  const { unmount } = await mountApp({ footprint, searchIndex });
+  await pickPerson("李白");
+  await waitFor(() => $(".footprint-stops"), "李白诗单渲染");
+  await waitFor(() => liveFootprintMarkers().length === liBai.stops.length, "站点 marker 就绪");
+
+  assert.doesNotMatch($(".footprint-stops").textContent, /古朗月行/, "路线站点列表不含《古朗月行》");
+  const toggle = byText("button", new RegExp(`其他诗 · ${unrefIds.length} 首`));
+  assert.ok(toggle, "底部出现真实未进站诗计数");
+  click(toggle);
+  await sleep(10);
+
+  const row = [...document.querySelectorAll(".footprint-other__btn")]
+    .find((b) => b.textContent.includes("古朗月行（节选）"));
+  assert.ok(row, "展开可见《古朗月行（节选）》");
+  assert.equal(row.querySelector(".footprint-other__year"), null, "写作时地待考无年份前缀");
+  click(row);
+  await waitFor(() => $('.footprint-poem[data-poem-id="poem_gu_lang_yue_xing_li_bai"]'), "打开诗页");
+  assert.equal(document.querySelectorAll(".footprint-poem__lines p").length, 8, "节选正文八行");
+  assert.match($(".footprint-poem").textContent, /小时不识月，/);
+  assert.match($(".footprint-poem").textContent, /问言与谁餐？/);
+  unmount();
+});

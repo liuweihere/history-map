@@ -3701,12 +3701,16 @@ button {
   gap: 8px;
 }
 
-.footprint-stop__year {
+.footprint-stop__year,
+.footprint-other__year {
   color: #A33A2B;
   font-family: Georgia, "Songti SC", "STSong", serif;
-  font-size: 0.92rem;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
+}
+
+.footprint-stop__year {
+  font-size: 0.92rem;
   letter-spacing: 0.02em;
 }
 
@@ -3744,6 +3748,73 @@ button {
   color: var(--ink-faint);
   font-size: 0.72rem;
   font-style: normal;
+}
+
+/* 「其他诗」折叠区：只列出未被站点引用的诗（spec §10.7）。 */
+.footprint-other {
+  margin: 10px 4px 0;
+  border-top: 1px solid rgba(72, 48, 28, 0.12);
+}
+
+.footprint-other__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 2px;
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.footprint-other__toggle:hover {
+  color: var(--ink);
+}
+
+.footprint-other__chevron {
+  font-size: 0.72rem;
+}
+
+.footprint-other__list {
+  list-style: none;
+  margin: 0 0 4px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.footprint-other__item {
+  display: flex;
+}
+
+.footprint-other__btn {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.82rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.footprint-other__btn:hover {
+  background: rgba(124, 61, 45, 0.06);
+}
+
+.footprint-other__year {
+  font-size: 0.82rem;
+}
+
+.footprint-other__title {
+  color: var(--ink);
 }
 
 /* 诗页：背诵场景，字号不小于故事正文，行距加大。 */

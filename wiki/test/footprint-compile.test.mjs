@@ -254,9 +254,9 @@ test("站点年份倒序 → 抛错", async () => {
   await withFixture("footprint-year-desc", async (rootDir) => {
     const row724 =
       "| 724 | high | 渝州（今重庆） | place_yuzhou | high | 诗文站 | poem_emei_shan_yue_ge_li_bai | 峨眉山月半轮秋，影入平羌江水流 |";
-    const row727 =
-      "| 727 | medium | 江夏（今武汉） | place_jiangxia | high | 诗文站 | poem_huang_he_lou_song_meng_haoran_li_bai | 孤帆远影碧空尽，唯见长江天际流 |";
-    await editPage(rootDir, LIBAI_REL, `${row724}\n${row727}`, `${row727}\n${row724}`);
+    const row726 =
+      "| 726 | medium | 扬州（今扬州） | place_yangzhou | high | 诗文站 | poem_jing_ye_si_li_bai | 举头望明月，低头思故乡 |";
+    await editPage(rootDir, LIBAI_REL, `${row724}\n${row726}`, `${row726}\n${row724}`);
     await expectReject(rootDir, LIBAI_REL, /严格升序且不重复/, "年份倒序");
   });
 });
@@ -304,8 +304,8 @@ test("诗文站的诗不在人物页 poem_ids 里 → 抛错（T2 N3）", async 
     await editPage(
       rootDir,
       LIBAI_REL,
-      "poem_ids: [poem_emei_shan_yue_ge_li_bai, poem_huang_he_lou_song_meng_haoran_li_bai, poem_zao_fa_baidicheng_li_bai]",
-      "poem_ids: [poem_huang_he_lou_song_meng_haoran_li_bai, poem_zao_fa_baidicheng_li_bai]",
+      "poem_ids: [poem_emei_shan_yue_ge_li_bai, ",
+      "poem_ids: [",
     );
     await expectReject(rootDir, LIBAI_REL, /未出现在本页 poem_ids 里/, "poem_ids 缺诗");
   });
@@ -315,10 +315,7 @@ test("诗文站的诗不在人物页 poem_ids 里 → 抛错（T2 N3）", async 
 
 test("年份可信度 low 的站 connects=false，不进出线几何，且产生 dashed 段", async () => {
   await withFixture("footprint-low-stop", async (rootDir) => {
-    // 构造 4 站：high / low / high / high。
-    // §3.3 算法下 connected = [724, 759, 760]，724→759 之间夹着 low 站 → dashed，
-    // 759→760 → solid，因此 features 恰好 2 个（3 站 high/low/high 只会得到 1 个
-    // dashed feature，见 footprint-route.test.mjs；要拿到 solid+dashed 两段必须 4 站）。
+    // 把 727 江夏站改为 low，并在末站后补一个 760 洛阳站（保底 ≥4 站，确保既有 solid 又有 dashed 段）。
     await editPage(rootDir, LIBAI_REL, "| 727 | medium | 江夏（今武汉）", "| 727 | low | 江夏（今武汉）");
     await editPage(
       rootDir,
@@ -331,36 +328,36 @@ test("年份可信度 low 的站 connects=false，不进出线几何，且产生
     await runExport({ rootDir, outputDir });
     const person = JSON.parse(await readFile(path.join(outputDir, "person_li_bai.json"), "utf8"));
 
-    assert.deepEqual(
-      person.stops.map((stop) => [stop.year, stop.connects]),
-      [
-        [724, true],
-        [727, false],
-        [759, true],
-        [760, true],
-      ],
-      "low 站必须 connects=false，且保留在 stops 里（抽屉要列它）",
+    const lowIdx = person.stops.findIndex((stop) => stop.year === 727);
+    assert.ok(lowIdx > 0 && lowIdx < person.stops.length - 1, "727 low 站应夹在可考站之间");
+    assert.equal(person.stops[lowIdx].connects, false, "low 站必须 connects=false 且保留在 stops 里");
+    assert.ok(
+      person.stops.every((stop, idx) => (idx === lowIdx ? !stop.connects : stop.connects)),
+      "其余站点均应 connects=true",
     );
 
     assert.equal(person.route.features.length, 2, "应有 solid + dashed 两个 feature");
     const segments = person.route.features.map((feature) => feature.properties.segment).sort();
     assert.deepEqual(segments, ["dashed", "solid"]);
 
+    const lowPlace = person.stops[lowIdx].place;
     const allPairs = person.route.features.flatMap((feature) =>
       feature.geometry.coordinates.flatMap((line) => line),
     );
     assert.ok(
-      !allPairs.some(([lng, lat]) => lng === 114.3 && lat === 30.59),
+      !allPairs.some(([lng, lat]) => lng === lowPlace.lng && lat === lowPlace.lat),
       `low 站坐标不应出现在 route 里，实际：${JSON.stringify(allPairs)}`,
     );
 
+    const prevPlace = person.stops[lowIdx - 1].place;
+    const nextPlace = person.stops[lowIdx + 1].place;
     const dashed = person.route.features.find((feature) => feature.properties.segment === "dashed");
     assert.deepEqual(
       dashed.geometry.coordinates,
       [
         [
-          [106.55, 29.56],
-          [109.57, 31.04],
+          [prevPlace.lng, prevPlace.lat],
+          [nextPlace.lng, nextPlace.lat],
         ],
       ],
       "虚线直接跨过被排除的 low 站",
@@ -374,6 +371,9 @@ test("零站人物（有 poem_ids 无「## 足迹」）→ has_footprint=false�
     const before = await readFile(file, "utf8");
     const cut = before.indexOf("## 足迹");
     assert.ok(cut > 0, "fixture 应含「## 足迹」小节");
+    const poemIdsLine = before.match(/^poem_ids: \[([^\]]*)\]$/m);
+    assert.ok(poemIdsLine, "fixture 应含 poem_ids 行");
+    const expectedPoemCount = poemIdsLine[1].split(",").map((id) => id.trim()).filter(Boolean).length;
     await writeFile(file, `${before.slice(0, cut).trimEnd()}\n`, "utf8");
 
     const outputDir = outDirOf(rootDir);
@@ -383,7 +383,7 @@ test("零站人物（有 poem_ids 无「## 足迹」）→ has_footprint=false�
     assert.equal(person.has_footprint, false);
     assert.deepEqual(person.stops, []);
     assert.deepEqual(person.route, { type: "FeatureCollection", features: [] });
-    assert.equal(person.poem_ids.length, 3, "零站人物仍保留诗单");
+    assert.equal(person.poem_ids.length, expectedPoemCount, "零站人物仍保留诗单");
 
     for (const poemId of person.poem_ids) {
       const poem = JSON.parse(await readFile(path.join(outputDir, `${poemId}.json`), "utf8"));
@@ -395,7 +395,7 @@ test("零站人物（有 poem_ids 无「## 足迹」）→ has_footprint=false�
   });
 });
 
-test("正常 3 站：两次导出产物逐字节一致（确定性）", async () => {
+test("正常足迹：两次导出产物逐字节一致（确定性）", async () => {
   await withFixture("footprint-deterministic", async (rootDir) => {
     const firstDir = path.join(rootDir, "out-1");
     const secondDir = path.join(rootDir, "out-2");

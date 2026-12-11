@@ -330,6 +330,12 @@ export function ExplorationStage({
     setDrawerOpen(true);
   }, [activePersonId, inFootprint]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // 打开诗页：站点行、零站诗单与「其他诗」共用的单一入口（spec §4.5 / §10.7）。
+  const openFootprintPoem = (poemId) => {
+    setDrawerOpen(true);
+    setFootprintPoemId(poemId ?? null);
+  };
+
   // 选站：抽屉诗单与地图 marker 的唯一入口（§4.5 / §4.7，决议 5「选站换正文」）。
   // - 无论 connects 与否，诗站都打开该诗正文（选站即换正文）；
   // - connects === true：再改年 + 移相机；
@@ -337,8 +343,7 @@ export function ExplorationStage({
   const selectFootprintStop = (stop) => {
     if (!stop) return;
     setFootprintStop(stop);
-    setDrawerOpen(true);
-    setFootprintPoemId(stop.kind === "poem" ? stop.poem_id ?? null : null);
+    openFootprintPoem(stop.kind === "poem" ? stop.poem_id : null);
     if (stop.connects === true) {
       if (Number.isInteger(stop.year)) setSelectedYear(clampYear(stop.year));
       const place = footprintPlace(stop);
@@ -467,7 +472,7 @@ export function ExplorationStage({
       footprintActiveOrder={footprintStop?.order ?? null}
       footprintPoemId={footprintPoemId}
       onSelectFootprintStop={selectFootprintStop}
-      onOpenFootprintPoem={(poemId) => setFootprintPoemId(poemId ?? null)}
+      onOpenFootprintPoem={openFootprintPoem}
       onCloseFootprintPoem={() => setFootprintPoemId(null)}
       onExitFootprint={inFootprint ? exitFootprint : null}
     />

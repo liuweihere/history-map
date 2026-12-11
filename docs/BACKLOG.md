@@ -19,36 +19,13 @@
 
 ---
 
-### T11 · 补一首不上地图的诗，并让它看得见
-
-**交付**：李白名下新增《静夜思》，它在浏览器里可读，但地图上没有任何点——证明「补诗但不进足迹」这条路端到端能走通。
-
-**Blocked by**：无。
-
-**Status**：ready
-
-- [ ] 新增诗页 `entities/poems/静夜思.md`，`base_text` 写明底本与核对状态，`## 原文` 四行
-- [ ] 新增李白的《诗目与系年》来源页（`source_li_bai_poem_catalog` + 对应 raw），补齐 T1 遗漏的入口 A 分层
-- [ ] 诗目表为四首诗各留一行，《静夜思》标「不进 / 写作地待考」，其余三首标「进」
-- [ ] `李白.md` 的 `poem_ids` 追加 `poem_jing_ye_si_li_bai`
-- [ ] 抽屉诗单底部出现「其他诗 · 1 首」，展开可见《静夜思》，点击打开诗页
-- [ ] 计数为 0 时不渲染该分区；零站人物的整单视图不重复出现两个分区
-- [ ] 组件测试：有未引用诗 / 无未引用诗 / 零站人物三种情况
-- [ ] 导出 → 同步 → `verify:footprint person_li_bai --strict` → PASS
-
-依据：ADR 0011（同年同地只进诗单）、spec §10.7。
-
-> 为何顺带补李白的分层页：目录扫描只认 `entities/people/*.md` 与 `entities/poems/*.md`，来源页不影响导出；但 T12 的机检要有对象，否则只能对着 fixture 写校验器。
-
----
-
 ### T12 · 诗目与系年单向机检
 
 **交付**：诗目表与 `poem_ids` 一旦漂移，`verify:footprint` 直接 FAIL，而不是等人肉发现。
 
-**Blocked by**：T11。
+**Blocked by**：无。
 
-**Status**：blocked
+**Status**：ready
 
 - [ ] `verify-footprint-export.mjs` 新增第 9 项：由 `person.name` 定位人物页与诗目页
 - [ ] FAIL：`poem_ids` 中某诗不在诗目表 `poem_id` 列

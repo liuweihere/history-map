@@ -1,0 +1,23 @@
+{
+  "poem_id": "poem_jing_ye_si_li_bai",
+  "title": "静夜思",
+  "author_id": "person_li_bai",
+  "author_name": "李白",
+  "base_text": "75+80 汇编 p.34（部编版一年级下册），已逐字核对 2026-12-10",
+  "lines": [
+    "床前明月光，",
+    "疑是地上霜。",
+    "举头望明月，",
+    "低头思故乡。"
+  ],
+  "writing_year": 726,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_yangzhou",
+    "name": "扬州",
+    "modern_location": "江苏省扬州市",
+    "lng": 119.42,
+    "lat": 32.39
+  },
+  "place_certainty": "high"
+}

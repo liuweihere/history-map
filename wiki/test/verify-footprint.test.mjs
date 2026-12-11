@@ -242,7 +242,9 @@ test("search_keys 首项不是 name → FAIL，命中第 1 条", async () => {
 test("站点坐标越界（lat=60）→ FAIL，命中第 2 条", async () => {
   await withFixture(async (dirs) => {
     const person = dirs.person;
-    person.stops[1].place.lat = 60;
+    const idx = person.stops.findIndex((stop) => stop.place?.name === "江夏");
+    assert.ok(idx >= 0, "真实产物应含 727 江夏站");
+    person.stops[idx].place.lat = 60;
     await writeJsonBothSides(dirs, `${PERSON_ID}.json`, person);
 
     const result = await runVerify(dirs.rootDir, [PERSON_ID, "--strict"]);
@@ -255,8 +257,8 @@ test("站点坐标越界（lat=60）→ FAIL，命中第 2 条", async () => {
       `应命中站点坐标，实际输出：${output}`,
     );
     assert.ok(
-      output.includes("stops[1].place.lng/lat"),
-      `错误信息应带字段路径 stops[1].place，实际输出：${output}`,
+      output.includes(`stops[${idx}].place.lng/lat`),
+      `错误信息应带字段路径 stops[${idx}].place，实际输出：${output}`,
     );
   });
 });
@@ -287,8 +289,13 @@ test("诗页 author_id 与人物不符 → FAIL，命中第 3 条", async () => 
 test("solid 段跨过 connects=false 的站 → FAIL，命中第 7 条", async () => {
   await withFixture(async (dirs) => {
     const person = dirs.person;
-    // 中间站改为不可连线，但 route 仍画一条 724→759 的实线（跨过它）。
-    person.stops[1].connects = false;
+    assert.ok(person.stops.length >= 3, "真实产物至少 3 站");
+    // 首尾之间的中间站全部改为不可连线，但 route 仍画一条首→尾的实线（跨过它们）。
+    for (let i = 1; i < person.stops.length - 1; i += 1) {
+      person.stops[i].connects = false;
+    }
+    const firstPlace = person.stops[0].place;
+    const lastPlace = person.stops.at(-1).place;
     person.route.features = [
       {
         type: "Feature",
@@ -297,8 +304,8 @@ test("solid 段跨过 connects=false 的站 → FAIL，命中第 7 条", async (
           type: "MultiLineString",
           coordinates: [
             [
-              [106.55, 29.56],
-              [109.57, 31.04],
+              [firstPlace.lng, firstPlace.lat],
+              [lastPlace.lng, lastPlace.lat],
             ],
           ],
         },

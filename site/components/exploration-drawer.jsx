@@ -84,6 +84,19 @@ export function ExplorationDrawer({
   ];
   const reading = Boolean(activeStory);
   const footprintMode = Boolean(footprintPerson);
+  const currentPersonId = footprintPerson?.person_id ?? null;
+
+  // 「其他诗」折叠态挂在抽屉级并绑定当前 person_id：
+  // 同一次足迹会话内（含「诗单↔诗页」及抽屉临时收起/展开）保持展开；退出足迹态或换人即复位（spec §10.7）。
+  const [otherOpenPersonId, setOtherOpenPersonId] = useState(null);
+  if (!currentPersonId && otherOpenPersonId !== null) {
+    setOtherOpenPersonId(null);
+  }
+  const otherOpen = Boolean(currentPersonId && otherOpenPersonId === currentPersonId);
+  const toggleOtherOpen = () => {
+    if (!currentPersonId) return;
+    setOtherOpenPersonId((prev) => (prev === currentPersonId ? null : currentPersonId));
+  };
 
   return (
     <aside className={`exploration-drawer${open ? " is-open" : ""}${reading ? " is-reading" : ""}`} aria-label={footprintMode ? "诗人足迹" : "故事与事件"}>
@@ -128,10 +141,13 @@ export function ExplorationDrawer({
         <div className="exploration-drawer__body" ref={bodyRef}>
           {footprintMode ? (
             <FootprintPanel
+              key={footprintPerson.person_id}
               person={footprintPerson}
               poemsById={footprintPoemsById}
               activeOrder={footprintActiveOrder}
               poemId={footprintPoemId}
+              otherOpen={otherOpen}
+              onToggleOther={toggleOtherOpen}
               onSelectStop={onSelectFootprintStop}
               onOpenPoem={onOpenFootprintPoem}
               onClosePoem={onCloseFootprintPoem}
@@ -500,8 +516,64 @@ function FootprintIdentity({ person, onExit }) {
   );
 }
 
+// 仅年份可考（非 low）且为整数时才显示「其他诗」年份前缀（ADR 0002 / spec §10.7）。
+function defensiblePoemYear(poem) {
+  return poem?.year_certainty !== "low" && Number.isInteger(poem?.writing_year)
+    ? poem.writing_year
+    : null;
+}
+
+// 诗按写作年份升序、无年份排末尾（保持 §4.4 零站整单既有排序规则不变，并与「其他诗」共用）。
+function sortPoemsByYear(poems) {
+  return [...poems].sort((a, b) => {
+    const ya = Number.isInteger(a.writing_year) ? a.writing_year : Infinity;
+    const yb = Number.isInteger(b.writing_year) ? b.writing_year : Infinity;
+    if (ya !== yb) return ya - yb;
+    return String(a.poem_id).localeCompare(String(b.poem_id));
+  });
+}
+
+function FootprintOtherPoems({ poems, open, onToggle, onOpenPoem }) {
+  return (
+    <section className="footprint-other">
+      <button
+        type="button"
+        className="footprint-other__toggle"
+        aria-expanded={open}
+        onClick={onToggle}
+      >
+        <span>其他诗 · {poems.length} 首</span>
+        <span className="footprint-other__chevron" aria-hidden="true">{open ? "▾" : "▸"}</span>
+      </button>
+      {open ? (
+        <ul className="footprint-other__list">
+          {poems.map((p) => {
+            const year = defensiblePoemYear(p);
+            return (
+              <li key={p.poem_id} className="footprint-other__item">
+                <button
+                  type="button"
+                  className="footprint-other__btn"
+                  aria-label={`读诗：${p.title}`}
+                  onClick={() => onOpenPoem?.(p.poem_id)}
+                >
+                  {year !== null ? (
+                    <span className="footprint-other__year">{year}</span>
+                  ) : null}
+                  <span className="footprint-other__title">{p.title}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </section>
+  );
+}
+
 function FootprintPanel({
   person, poemsById, activeOrder, poemId,
+  otherOpen = false, onToggleOther,
   onSelectStop, onOpenPoem, onClosePoem, onExit,
 }) {
   const poem = lookupPoem(poemsById, poemId);
@@ -514,20 +586,18 @@ function FootprintPanel({
   const hasDashed = Array.isArray(person.route?.features)
     && person.route.features.some((f) => f?.properties?.segment === "dashed");
 
-  // 零站：直接列诗单（按 writing_year 升序，无年份排末尾）。
-  let emptyPoems = [];
-  if (stops.length === 0) {
-    const ids = Array.isArray(person.poem_ids) ? person.poem_ids : [];
-    emptyPoems = ids
+  // 统一解析该人物名下全部诗（零站整单与有站「其他诗」共用同一派生源）。
+  const allPoems = sortPoemsByYear(
+    (Array.isArray(person.poem_ids) ? person.poem_ids : [])
       .map((id) => lookupPoem(poemsById, id))
-      .filter(Boolean)
-      .sort((a, b) => {
-        const ya = Number.isInteger(a.writing_year) ? a.writing_year : Infinity;
-        const yb = Number.isInteger(b.writing_year) ? b.writing_year : Infinity;
-        if (ya !== yb) return ya - yb;
-        return String(a.poem_id).localeCompare(String(b.poem_id));
-      });
-  }
+      .filter(Boolean),
+  );
+  const stopPoemIds = new Set(stops.map((stop) => stop.poem_id).filter(Boolean));
+  // 「其他诗」：被 poem_ids 引用却未被任何站点引用的诗（spec §10.7）。
+  // 只在 hasRoute 分支渲染；零站时已由整单列出，不再重复。
+  const otherPoems = hasRoute
+    ? allPoems.filter((p) => !stopPoemIds.has(p.poem_id))
+    : [];
 
   return (
     <div className="footprint-panel">
@@ -580,7 +650,7 @@ function FootprintPanel({
         </ol>
       ) : (
         <ol className="footprint-stops">
-          {emptyPoems.map((p) => (
+          {allPoems.map((p) => (
             <li key={p.poem_id} className="footprint-stops__item">
               <button
                 type="button"
@@ -600,6 +670,15 @@ function FootprintPanel({
         <p className="footprint-panel__dashed" role="note">
           ⋯ 虚线：这一段之间还有一首诗，写作年份不可考。
         </p>
+      ) : null}
+
+      {otherPoems.length > 0 ? (
+        <FootprintOtherPoems
+          poems={otherPoems}
+          open={otherOpen}
+          onToggle={onToggleOther}
+          onOpenPoem={onOpenPoem}
+        />
       ) : null}
     </div>
   );
