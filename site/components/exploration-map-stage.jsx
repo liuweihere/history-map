@@ -67,10 +67,11 @@ function readCamera(map) {
 }
 
 function createPolityLabelNode(props) {
+  const isNeighbor = props?.role === "neighbor";
   const wrapper = document.createElement("div");
-  wrapper.className = "polity-label";
+  wrapper.className = isNeighbor ? "polity-label polity-label--neighbor" : "polity-label";
   const name = document.createElement("span");
-  name.className = "polity-label__name";
+  name.className = isNeighbor ? "polity-label__neighbor-name" : "polity-label__name";
   name.textContent = props.title ?? "";
   wrapper.append(name);
   return wrapper;

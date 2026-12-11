@@ -935,3 +935,69 @@ test("applyCorridorFilters：标签层也同步过滤（关组后名称不残留
   assert.equal(compiled.filter({ zoom: 0 }, { properties: mingLabel.properties }), false,
     "关 wall：明长城标签不可见（与 hit/line 同步）");
 });
+
+test("applyPolityToMap：移除 role=neighbor 浅灰蒙版多边形，保留中华正统/割据/都护府面层与四裔水墨暗字（lng>=66）", () => {
+  const map = createFakeMap();
+  const labelsRef = { current: [] };
+  const versionRef = { current: null };
+  const created = [];
+
+  const mixedSnapshot = {
+    type: "FeatureCollection",
+    features: [
+      {
+        type: "Feature",
+        geometry: { type: "Polygon", coordinates: [[[105, 30], [115, 30], [115, 38], [105, 38], [105, 30]]] },
+        properties: { title: "唐", role: "main", anchor: [108.9, 34.2], display_color: "#D9C7A8", tint: "#9c6317" },
+      },
+      {
+        type: "Feature",
+        geometry: { type: "Polygon", coordinates: [[[80, 40], [92, 40], [92, 45], [80, 45], [80, 40]]] },
+        properties: { title: "安西都护府", role: "protectorate", anchor: [83.0, 41.7], display_color: "#E4D5B7", tint: "#a8772e" },
+      },
+      {
+        type: "Feature",
+        geometry: { type: "Polygon", coordinates: [[[85, 28], [100, 28], [100, 36], [85, 36], [85, 28]]] },
+        properties: { title: "吐蕃", role: "rival", anchor: [91.1, 29.6], display_color: "#DFC4B8", tint: "#9e5a47" },
+      },
+      {
+        type: "Feature",
+        geometry: { type: "Polygon", coordinates: [[[95, 45], [120, 45], [120, 52], [95, 52], [95, 45]]] },
+        properties: { title: "突厥", role: "neighbor", anchor: [106.0, 48.0], display_color: "#D8D8D8", tint: "#999999" },
+      },
+      {
+        type: "Feature",
+        geometry: { type: "Polygon", coordinates: [[[58, 38], [64, 38], [64, 44], [58, 44], [58, 38]]] },
+        properties: { title: "花剌子模", role: "neighbor", anchor: [59.3, 41.7], display_color: "#D8D8D8", tint: "#999999" },
+      },
+    ],
+  };
+
+  applyPolityToMap(map, mixedSnapshot, "phase:tang-high", {
+    versionRef,
+    labelsRef,
+    createMarker: (props, anchor) => {
+      created.push({ title: props.title, role: props.role, anchor });
+      return fakeMarker();
+    },
+  });
+
+  const sourceData = map.getSource("jiangshan-polity");
+  assert.ok(sourceData, "jiangshan-polity 数据源已注册");
+  assert.deepEqual(
+    sourceData.features.map((f) => f.properties.title),
+    ["唐", "安西都护府", "吐蕃"],
+    "jiangshan-polity 面/线源中彻底剔除 role=neighbor 浅灰多边形（消除西侧 58°E 直线切割），保留 main/protectorate/rival",
+  );
+
+  assert.deepEqual(
+    created.map((m) => ({ title: m.title, role: m.role })),
+    [
+      { title: "唐", role: "main" },
+      { title: "安西都护府", role: "protectorate" },
+      { title: "吐蕃", role: "rival" },
+      { title: "突厥", role: "neighbor" },
+    ],
+    "保留 lng>=66 的邻近古国（如突厥）供渲染无框水墨暗字，过滤 lng<66 的西侧裁切残影（如花剌子模 59.3°E）",
+  );
+});

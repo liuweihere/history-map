@@ -2252,7 +2252,7 @@ button {
   position: absolute;
   top: 12px;
   left: 12px;
-  z-index: 5;
+  z-index: 22;
 }
 .layer-panel__trigger {
   display: inline-flex;
@@ -2959,6 +2959,19 @@ button {
   font-size: 0.78rem;
   letter-spacing: 0.04em;
   white-space: nowrap;
+}
+/* 周边四裔古国水墨暗字（无白框、不遮底图，替代旧版浅灰蒙版） */
+.polity-label__neighbor-name {
+  display: inline-block;
+  color: rgba(84, 68, 52, 0.66);
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  text-shadow:
+    0 0 4px rgba(248, 244, 236, 0.98),
+    0 0 9px rgba(248, 244, 236, 0.92);
 }
 
 @media (max-width: 900px) {
