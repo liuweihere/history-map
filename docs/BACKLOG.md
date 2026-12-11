@@ -19,23 +19,6 @@
 
 ---
 
-### T14 · skill 与索引
-
-**交付**：下一个 agent 能照着做，而不需要重读这份 backlog。
-
-**Blocked by**：无。
-
-**Status**：ready
-
-- [ ] 新建 `.cursor/skills/history-poet-ingest/SKILL.md`：两个入口（诗人录入 / 诗作补录）、判断条件、产物清单、验收命令
-- [ ] AGENTS.md：skill 索引表加一行；来源 id 口径加 `_life_chronology` / `_poem_catalog`；硬约束补「诗 id 带作者」
-- [ ] skill 只写 T10–T13 已跑通的步骤，不写计划
-- [ ] 删除本文件 T10–T13 的已完成行
-
-依据：spec §10、ADR 0012「一份内容只存一处」。
-
----
-
 ### T15 · 底本逐字核对（并行轨道，不阻塞代码）
 
 **交付**：已录入诗的正文能说清「据哪一版、对过没有」，而不是全部停在「待核对」。
