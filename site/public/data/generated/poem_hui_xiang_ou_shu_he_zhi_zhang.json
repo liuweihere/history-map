@@ -1,0 +1,23 @@
+{
+  "poem_id": "poem_hui_xiang_ou_shu_he_zhi_zhang",
+  "title": "回乡偶书·其一",
+  "author_id": "person_he_zhi_zhang",
+  "author_name": "贺知章",
+  "base_text": "75+80 汇编 p.14（部编版六年级上册），已逐字核对 2026-12-11",
+  "lines": [
+    "少小离家老大回，",
+    "乡音无改鬓毛衰。",
+    "儿童相见不相识，",
+    "笑问客从何处来。"
+  ],
+  "writing_year": 744,
+  "year_certainty": "high",
+  "writing_place": {
+    "place_id": "place_yue_zhou_yong_xing",
+    "name": "越州永兴",
+    "modern_location": "浙江省杭州市萧山区",
+    "lng": 120.26,
+    "lat": 30.18
+  },
+  "place_certainty": "high"
+}

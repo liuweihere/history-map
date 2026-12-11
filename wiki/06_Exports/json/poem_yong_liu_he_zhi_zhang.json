@@ -1,0 +1,23 @@
+{
+  "poem_id": "poem_yong_liu_he_zhi_zhang",
+  "title": "咏柳",
+  "author_id": "person_he_zhi_zhang",
+  "author_name": "贺知章",
+  "base_text": "75+80 汇编 p.12（部编版二年级下册），已逐字核对 2026-12-11",
+  "lines": [
+    "碧玉妆成一树高，",
+    "万条垂下绿丝绦。",
+    "不知细叶谁裁出，",
+    "二月春风似剪刀。"
+  ],
+  "writing_year": 725,
+  "year_certainty": "low",
+  "writing_place": {
+    "place_id": "place_chang_an",
+    "name": "长安",
+    "modern_location": "陕西省西安市",
+    "lng": 108.94,
+    "lat": 34.34
+  },
+  "place_certainty": "low"
+}
