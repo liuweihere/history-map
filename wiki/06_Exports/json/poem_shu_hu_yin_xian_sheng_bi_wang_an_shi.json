@@ -1,0 +1,23 @@
+{
+  "poem_id": "poem_shu_hu_yin_xian_sheng_bi_wang_an_shi",
+  "title": "书湖阴先生壁",
+  "author_id": "person_wang_an_shi",
+  "author_name": "王安石",
+  "base_text": "75+80 汇编 p.104（部编版六年级上册），已逐字核对 2026-12-11",
+  "lines": [
+    "茅檐长扫净无苔，",
+    "花木成畦手自栽。",
+    "一水护田将绿绕，",
+    "两山排闼送青来。"
+  ],
+  "writing_year": 1080,
+  "year_certainty": "low",
+  "writing_place": {
+    "place_id": "place_zhongshan",
+    "name": "钟山",
+    "modern_location": "江苏省南京市玄武区钟山（紫金山）南麓",
+    "lng": 118.85,
+    "lat": 32.06
+  },
+  "place_certainty": "high"
+}

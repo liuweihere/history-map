@@ -19,33 +19,13 @@
 
 ---
 
-### T13 · 王安石（入口 A 全链路）
-
-**交付**：一位诗人从零到地图——搜索框查得到、地图画得出足迹、点站能读诗。
-
-**Blocked by**：无。
-
-**Status**：ready
-
-- [ ] 两份 raw（生平考订、诗目与系年）+ 两份 source 页，id 为 `source_wang_an_shi_life_chronology` / `source_wang_an_shi_poem_catalog`
-- [ ] 人物页 `entities/people/王安石.md`：`lifespan`、`dynasty_label`、`aliases`、`poem_ids`、`## 足迹`
-- [ ] 诗页 N 首（PDF 底本逐字核对，或标「待核对」）
-- [ ] 写作地地点页（复用优先，一地名一页，**不建** `X-朝代` 后缀页）
-- [ ] 每首诗的年份与写作地各自考订；拿不准的标 `low` 或只进诗单，不硬凑站点
-- [ ] 导出 → 同步 → `verify:footprint person_wang_an_shi --strict` → PASS
-- [ ] 浏览器：输入「王安石」命中、进足迹态锁年、路线渲染、点站读诗、退出恢复
-
-依据：spec §10.1–§10.6。**不要**在票据内假定写作地；《元日》这类系年有争议的必须先考订再落站。
-
----
-
 ### T14 · skill 与索引
 
 **交付**：下一个 agent 能照着做，而不需要重读这份 backlog。
 
-**Blocked by**：T13。
+**Blocked by**：无。
 
-**Status**：blocked
+**Status**：ready
 
 - [ ] 新建 `.cursor/skills/history-poet-ingest/SKILL.md`：两个入口（诗人录入 / 诗作补录）、判断条件、产物清单、验收命令
 - [ ] AGENTS.md：skill 索引表加一行；来源 id 口径加 `_life_chronology` / `_poem_catalog`；硬约束补「诗 id 带作者」

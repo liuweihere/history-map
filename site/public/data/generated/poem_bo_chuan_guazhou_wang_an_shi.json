@@ -1,0 +1,23 @@
+{
+  "poem_id": "poem_bo_chuan_guazhou_wang_an_shi",
+  "title": "泊船瓜洲",
+  "author_id": "person_wang_an_shi",
+  "author_name": "王安石",
+  "base_text": "75+80 汇编 p.102（部编版五年级下册），已逐字核对 2026-12-11",
+  "lines": [
+    "京口瓜洲一水间，",
+    "钟山只隔数重山。",
+    "春风又绿江南岸，",
+    "明月何时照我还？"
+  ],
+  "writing_year": 1075,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_guazhou",
+    "name": "瓜洲",
+    "modern_location": "江苏省扬州市邗江区瓜洲镇",
+    "lng": 119.39,
+    "lat": 32.24
+  },
+  "place_certainty": "high"
+}
