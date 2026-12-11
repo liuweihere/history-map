@@ -4368,3 +4368,61 @@ button {
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+
+/* ═════════ 触控命中区补齐（2026-12-11 · Variant C 复审）═════════
+   Variant C 把可视尺寸收小了：tab 32px、抽屉收起钮 34px、事件/故事阅读的
+   古地名胶囊 ~22px、诗页圆点 24px、诗页导航 35px、退出故事 36px。视觉上更
+   紧凑，但这套界面是给 6-7 岁的手指用的，44px 是可用下限。
+   这里只扩**命中区**、不动视觉尺寸：伪元素外扩（不影响布局）或抬 min-height。
+   —— 与 789cbbb 的 .layer-panel z-index 无关，纯触控。 */
+.exploration-drawer__toggle {
+  position: relative;
+}
+.exploration-drawer__toggle::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+}
+.exploration-drawer__tab {
+  position: relative;
+}
+/* 注：__tab[data-count]::after 已被条数徽章占用，命中区用 ::before */
+.exploration-drawer__tab::before {
+  content: "";
+  position: absolute;
+  inset: -6px -2px;
+  border-radius: 999px;
+}
+.exploration-event-list__locate,
+.story-reader__locate {
+  position: relative;
+}
+.exploration-event-list__locate::after,
+.story-reader__locate::after {
+  content: "";
+  position: absolute;
+  inset: -10px -6px;
+  border-radius: 999px;
+}
+/* 圆点间距 5→12：外扩后相邻命中区不再互相抢点击 */
+.footprint-poem__dots {
+  gap: 12px;
+}
+.footprint-poem__dot {
+  position: relative;
+}
+.footprint-poem__dot::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+}
+.footprint-poem__nav-btn {
+  min-height: 44px;
+}
+.story-reader__exit {
+  min-height: 44px;
+}
+

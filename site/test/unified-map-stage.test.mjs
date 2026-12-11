@@ -18,6 +18,7 @@ import { matchPeople } from "../lib/footprint-search.js";
 import { resolveDynasty, resolvePhase } from "../lib/jiangshan-data.js";
 import { loadStoryMapReference, storyMapStatusText } from "../lib/story-map-reference.js";
 import { regionIdForStory } from "../lib/history-regions.js";
+import { corePolitySnapshot } from "../lib/exploration-map-layers.js";
 
 const PUBLIC_DIR = fileURLToPath(new URL("../public", import.meta.url));
 const appPath = fileURLToPath(new URL("../components/history-atlas-app.jsx", import.meta.url));
@@ -357,10 +358,14 @@ async function exitStory() {
 }
 const polityData = () => map().sources.get("jiangshan-polity")?.data ?? null;
 const snapCache = new Map();
-const snapshotJson = (id) => {
+const rawSnapshotJson = (id) => {
   if (!snapCache.has(id)) snapCache.set(id, JSON.parse(readFileSync(`${PUBLIC_DIR}/data/jiangshan/snapshots/${id}.geojson`, "utf8")));
   return snapCache.get(id);
 };
+// 地图源不再等于快照原文：applyPolityToMap 经 corePolitySnapshot 剔除 role=neighbor
+// （2026-12-11 水墨邻国改版，见 lib/exploration-map-layers.js）。期望值必须走同一条过滤，
+// 否则 sameData 永远等不到相等——这正是本条合同要盯的东西。
+const snapshotJson = (id) => corePolitySnapshot(rawSnapshotJson(id));
 const sameData = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // ═════════════ 只用 HEAD 既有 selector 的行为探针（RED 不依赖新 hook）═════════════
