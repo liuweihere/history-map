@@ -1,0 +1,23 @@
+{
+  "poem_id": "poem_qiu_pu_ge_li_bai",
+  "title": "秋浦歌·其十五",
+  "author_id": "person_li_bai",
+  "author_name": "李白",
+  "base_text": "75+80 汇编 p.184（75+80 拓展篇目），已逐字核对 2026-12-11",
+  "lines": [
+    "白发三千丈，",
+    "缘愁似个长。",
+    "不知明镜里，",
+    "何处得秋霜？"
+  ],
+  "writing_year": 754,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_qiu_pu",
+    "name": "秋浦",
+    "modern_location": "安徽省池州市贵池区",
+    "lng": 117.5,
+    "lat": 30.48
+  },
+  "place_certainty": "high"
+}

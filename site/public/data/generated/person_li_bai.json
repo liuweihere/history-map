@@ -18,8 +18,14 @@
   "has_footprint": true,
   "poem_ids": [
     "poem_emei_shan_yue_ge_li_bai",
+    "poem_wang_tian_men_shan_li_bai",
     "poem_jing_ye_si_li_bai",
     "poem_huang_he_lou_song_meng_haoran_li_bai",
+    "poem_chun_ye_luo_cheng_wen_di_li_bai",
+    "poem_wang_lu_shan_pu_bu_li_bai",
+    "poem_du_zuo_jing_ting_shan_li_bai",
+    "poem_qiu_pu_ge_li_bai",
+    "poem_zeng_wang_lun_li_bai",
     "poem_zao_fa_baidicheng_li_bai",
     "poem_gu_lang_yue_xing_li_bai"
   ],
@@ -42,6 +48,22 @@
     },
     {
       "order": 2,
+      "year": 725,
+      "year_certainty": "medium",
+      "kind": "poem",
+      "poem_id": "poem_wang_tian_men_shan_li_bai",
+      "line": "两岸青山相对出，孤帆一片日边来",
+      "place": {
+        "place_id": "place_tian_men_shan",
+        "name": "天门山",
+        "lng": 118.47,
+        "lat": 31.6
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 3,
       "year": 726,
       "year_certainty": "medium",
       "kind": "poem",
@@ -57,7 +79,7 @@
       "connects": true
     },
     {
-      "order": 3,
+      "order": 4,
       "year": 727,
       "year_certainty": "medium",
       "kind": "poem",
@@ -73,7 +95,87 @@
       "connects": true
     },
     {
-      "order": 4,
+      "order": 5,
+      "year": 734,
+      "year_certainty": "medium",
+      "kind": "poem",
+      "poem_id": "poem_chun_ye_luo_cheng_wen_di_li_bai",
+      "line": "此夜曲中闻折柳，何人不起故园情",
+      "place": {
+        "place_id": "place_luoyang",
+        "name": "洛阳",
+        "lng": 112.45,
+        "lat": 34.66
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 6,
+      "year": 750,
+      "year_certainty": "low",
+      "kind": "poem",
+      "poem_id": "poem_wang_lu_shan_pu_bu_li_bai",
+      "line": "飞流直下三千尺，疑是银河落九天",
+      "place": {
+        "place_id": "place_lu_shan",
+        "name": "庐山",
+        "lng": 115.98,
+        "lat": 29.55
+      },
+      "place_certainty": "high",
+      "connects": false
+    },
+    {
+      "order": 7,
+      "year": 753,
+      "year_certainty": "medium",
+      "kind": "poem",
+      "poem_id": "poem_du_zuo_jing_ting_shan_li_bai",
+      "line": "相看两不厌，只有敬亭山",
+      "place": {
+        "place_id": "place_jing_ting_shan",
+        "name": "敬亭山",
+        "lng": 118.69,
+        "lat": 31
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 8,
+      "year": 754,
+      "year_certainty": "medium",
+      "kind": "poem",
+      "poem_id": "poem_qiu_pu_ge_li_bai",
+      "line": "白发三千丈，缘愁似个长",
+      "place": {
+        "place_id": "place_qiu_pu",
+        "name": "秋浦",
+        "lng": 117.5,
+        "lat": 30.48
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 9,
+      "year": 755,
+      "year_certainty": "medium",
+      "kind": "poem",
+      "poem_id": "poem_zeng_wang_lun_li_bai",
+      "line": "桃花潭水深千尺，不及汪伦送我情",
+      "place": {
+        "place_id": "place_tao_hua_tan",
+        "name": "桃花潭",
+        "lng": 118.15,
+        "lat": 30.48
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 10,
       "year": 759,
       "year_certainty": "high",
       "kind": "poem",
@@ -106,6 +208,10 @@
                 29.56
               ],
               [
+                118.47,
+                31.6
+              ],
+              [
                 119.42,
                 32.39
               ],
@@ -114,8 +220,47 @@
                 30.59
               ],
               [
+                112.45,
+                34.66
+              ]
+            ],
+            [
+              [
+                118.69,
+                31
+              ],
+              [
+                117.5,
+                30.48
+              ],
+              [
+                118.15,
+                30.48
+              ],
+              [
                 109.57,
                 31.04
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "dashed"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                112.45,
+                34.66
+              ],
+              [
+                118.69,
+                31
               ]
             ]
           ]

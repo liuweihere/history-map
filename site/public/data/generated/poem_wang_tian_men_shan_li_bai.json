@@ -1,0 +1,23 @@
+{
+  "poem_id": "poem_wang_tian_men_shan_li_bai",
+  "title": "望天门山",
+  "author_id": "person_li_bai",
+  "author_name": "李白",
+  "base_text": "75+80 汇编 p.46（部编版三年级上册），已逐字核对 2026-12-11",
+  "lines": [
+    "天门中断楚江开，",
+    "碧水东流至此回。",
+    "两岸青山相对出，",
+    "孤帆一片日边来。"
+  ],
+  "writing_year": 725,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_tian_men_shan",
+    "name": "天门山",
+    "modern_location": "安徽省马鞍山市当涂县与和县之间",
+    "lng": 118.47,
+    "lat": 31.6
+  },
+  "place_certainty": "high"
+}

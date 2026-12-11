@@ -1,0 +1,23 @@
+{
+  "poem_id": "poem_du_zuo_jing_ting_shan_li_bai",
+  "title": "独坐敬亭山",
+  "author_id": "person_li_bai",
+  "author_name": "李白",
+  "base_text": "75+80 汇编 p.182（部编版四年级下册），已逐字核对 2026-12-11",
+  "lines": [
+    "众鸟高飞尽，",
+    "孤云独去闲。",
+    "相看两不厌，",
+    "只有敬亭山。"
+  ],
+  "writing_year": 753,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_jing_ting_shan",
+    "name": "敬亭山",
+    "modern_location": "安徽省宣城市区北",
+    "lng": 118.69,
+    "lat": 31
+  },
+  "place_certainty": "high"
+}

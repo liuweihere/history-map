@@ -1,0 +1,23 @@
+{
+  "poem_id": "poem_chun_ye_luo_cheng_wen_di_li_bai",
+  "title": "春夜洛城闻笛",
+  "author_id": "person_li_bai",
+  "author_name": "李白",
+  "base_text": "75+80 汇编 p.194（75+80 拓展篇目），已逐字核对 2026-12-11",
+  "lines": [
+    "谁家玉笛暗飞声，",
+    "散入春风满洛城。",
+    "此夜曲中闻折柳，",
+    "何人不起故园情。"
+  ],
+  "writing_year": 734,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_luoyang",
+    "name": "洛阳",
+    "modern_location": "河南省洛阳市",
+    "lng": 112.45,
+    "lat": 34.66
+  },
+  "place_certainty": "high"
+}

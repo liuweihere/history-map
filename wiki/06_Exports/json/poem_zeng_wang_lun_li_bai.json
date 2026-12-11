@@ -1,0 +1,23 @@
+{
+  "poem_id": "poem_zeng_wang_lun_li_bai",
+  "title": "赠汪伦",
+  "author_id": "person_li_bai",
+  "author_name": "李白",
+  "base_text": "75+80 汇编 p.40（部编版一年级下册），已逐字核对 2026-12-11",
+  "lines": [
+    "李白乘舟将欲行，",
+    "忽闻岸上踏歌声。",
+    "桃花潭水深千尺，",
+    "不及汪伦送我情。"
+  ],
+  "writing_year": 755,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_tao_hua_tan",
+    "name": "桃花潭",
+    "modern_location": "安徽省宣城市泾县桃花潭镇",
+    "lng": 118.15,
+    "lat": 30.48
+  },
+  "place_certainty": "high"
+}
