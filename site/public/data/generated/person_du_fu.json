@@ -1,0 +1,258 @@
+{
+  "person_id": "person_du_fu",
+  "name": "杜甫",
+  "aliases": [
+    "杜工部",
+    "杜拾遗",
+    "少陵野老",
+    "杜少陵",
+    "诗圣"
+  ],
+  "search_keys": [
+    "杜甫",
+    "子美",
+    "杜工部",
+    "杜拾遗",
+    "少陵野老",
+    "杜少陵",
+    "诗圣"
+  ],
+  "lifespan": "712-770",
+  "dynasty_label": "唐",
+  "has_footprint": true,
+  "poem_ids": [
+    "poem_jue_ju_liang_ge_huang_li_du_fu",
+    "poem_chun_ye_xi_yu_du_fu",
+    "poem_jue_ju_chi_ri_jiang_shan_du_fu",
+    "poem_jiang_pan_du_bu_xun_hua_qi_wu_du_fu",
+    "poem_jiang_pan_du_bu_xun_hua_qi_liu_du_fu",
+    "poem_zeng_hua_qing_du_fu",
+    "poem_qian_chu_sai_du_fu",
+    "poem_wang_yue_du_fu",
+    "poem_chun_wang_du_fu",
+    "poem_jiang_nan_feng_li_gui_nian_du_fu",
+    "poem_jue_ju_man_xing_qi_qi_du_fu",
+    "poem_ba_zhen_tu_du_fu",
+    "poem_yue_ye_yi_she_di_du_fu"
+  ],
+  "stops": [
+    {
+      "order": 1,
+      "year": 712,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "生于巩县，今河南巩义",
+      "place": {
+        "place_id": "place_gongxian",
+        "name": "巩县",
+        "lng": 112.98,
+        "lat": 34.75
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 2,
+      "year": 736,
+      "year_certainty": "medium",
+      "kind": "poem",
+      "poem_id": "poem_wang_yue_du_fu",
+      "line": "会当凌绝顶，一览众山小",
+      "place": {
+        "place_id": "place_donglu",
+        "name": "东鲁",
+        "lng": 116.78,
+        "lat": 35.55
+      },
+      "place_certainty": "medium",
+      "connects": true
+    },
+    {
+      "order": 3,
+      "year": 744,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "在洛阳遇见李白，同游梁宋",
+      "place": {
+        "place_id": "place_luoyang",
+        "name": "洛阳",
+        "lng": 112.45,
+        "lat": 34.66
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 4,
+      "year": 751,
+      "year_certainty": "medium",
+      "kind": "poem",
+      "poem_id": "poem_qian_chu_sai_du_fu",
+      "line": "杀人亦有限，列国自有疆",
+      "place": {
+        "place_id": "place_chang_an",
+        "name": "长安",
+        "lng": 108.94,
+        "lat": 34.34
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 5,
+      "year": 755,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "自长安往奉先探家，归时幼子饿死，安史之乱起",
+      "place": {
+        "place_id": "place_fengxian",
+        "name": "奉先",
+        "lng": 109.59,
+        "lat": 34.96
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 6,
+      "year": 757,
+      "year_certainty": "high",
+      "kind": "poem",
+      "poem_id": "poem_chun_wang_du_fu",
+      "line": "烽火连三月，家书抵万金",
+      "place": {
+        "place_id": "place_chang_an",
+        "name": "长安",
+        "lng": 108.94,
+        "lat": 34.34
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 7,
+      "year": 759,
+      "year_certainty": "high",
+      "kind": "poem",
+      "poem_id": "poem_yue_ye_yi_she_di_du_fu",
+      "line": "露从今夜白，月是故乡明",
+      "place": {
+        "place_id": "place_qinzhou",
+        "name": "秦州",
+        "lng": 105.72,
+        "lat": 34.58
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 8,
+      "year": 761,
+      "year_certainty": "high",
+      "kind": "poem",
+      "poem_id": "poem_chun_ye_xi_yu_du_fu",
+      "line": "随风潜入夜，润物细无声",
+      "place": {
+        "place_id": "place_chengdu",
+        "name": "成都",
+        "lng": 104.07,
+        "lat": 30.57
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 9,
+      "year": 766,
+      "year_certainty": "high",
+      "kind": "poem",
+      "poem_id": "poem_ba_zhen_tu_du_fu",
+      "line": "江流石不转，遗恨失吞吴",
+      "place": {
+        "place_id": "place_kuizhou",
+        "name": "夔州",
+        "lng": 109.46,
+        "lat": 31.02
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 10,
+      "year": 770,
+      "year_certainty": "high",
+      "kind": "poem",
+      "poem_id": "poem_jiang_nan_feng_li_gui_nian_du_fu",
+      "line": "正是江南好风景，落花时节又逢君",
+      "place": {
+        "place_id": "place_tanzhou",
+        "name": "潭州",
+        "lng": 112.98,
+        "lat": 28.19
+      },
+      "place_certainty": "high",
+      "connects": true
+    }
+  ],
+  "route": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "solid"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                112.98,
+                34.75
+              ],
+              [
+                116.78,
+                35.55
+              ],
+              [
+                112.45,
+                34.66
+              ],
+              [
+                108.94,
+                34.34
+              ],
+              [
+                109.59,
+                34.96
+              ],
+              [
+                108.94,
+                34.34
+              ],
+              [
+                105.72,
+                34.58
+              ],
+              [
+                104.07,
+                30.57
+              ],
+              [
+                109.46,
+                31.02
+              ],
+              [
+                112.98,
+                28.19
+              ]
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

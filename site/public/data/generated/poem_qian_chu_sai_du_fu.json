@@ -1,0 +1,27 @@
+{
+  "poem_id": "poem_qian_chu_sai_du_fu",
+  "title": "前出塞·其六",
+  "author_id": "person_du_fu",
+  "author_name": "杜甫",
+  "base_text": "75+80 汇编 p.210（75+80 拓展篇目），已逐字核对 2026-12-12",
+  "lines": [
+    "挽弓当挽强，",
+    "用箭当用长。",
+    "射人先射马，",
+    "擒贼先擒王。",
+    "杀人亦有限，",
+    "列国自有疆。",
+    "苟能制侵陵，",
+    "岂在多杀伤？"
+  ],
+  "writing_year": 751,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_chang_an",
+    "name": "长安",
+    "modern_location": "陕西省西安市",
+    "lng": 108.94,
+    "lat": 34.34
+  },
+  "place_certainty": "high"
+}

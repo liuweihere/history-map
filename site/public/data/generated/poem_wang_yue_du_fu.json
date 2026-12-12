@@ -1,0 +1,27 @@
+{
+  "poem_id": "poem_wang_yue_du_fu",
+  "title": "望岳",
+  "author_id": "person_du_fu",
+  "author_name": "杜甫",
+  "base_text": "75+80 汇编 p.212（75+80 拓展篇目），已逐字核对 2026-12-12",
+  "lines": [
+    "岱宗夫如何？",
+    "齐鲁青未了。",
+    "造化钟神秀，",
+    "阴阳割昏晓。",
+    "荡胸生层云，",
+    "决眦入归鸟。",
+    "会当凌绝顶，",
+    "一览众山小。"
+  ],
+  "writing_year": 736,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_donglu",
+    "name": "东鲁",
+    "modern_location": "山东省济宁市兖州区",
+    "lng": 116.78,
+    "lat": 35.55
+  },
+  "place_certainty": "medium"
+}

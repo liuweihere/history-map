@@ -1,0 +1,27 @@
+{
+  "poem_id": "poem_chun_ye_xi_yu_du_fu",
+  "title": "春夜喜雨",
+  "author_id": "person_du_fu",
+  "author_name": "杜甫",
+  "base_text": "75+80 汇编 p.52（部编版六年级下册），已逐字核对 2026-12-12",
+  "lines": [
+    "好雨知时节，",
+    "当春乃发生。",
+    "随风潜入夜，",
+    "润物细无声。",
+    "野径云俱黑，",
+    "江船火独明。",
+    "晓看红湿处，",
+    "花重锦官城。"
+  ],
+  "writing_year": 761,
+  "year_certainty": "high",
+  "writing_place": {
+    "place_id": "place_chengdu",
+    "name": "成都",
+    "modern_location": "四川省成都市",
+    "lng": 104.07,
+    "lat": 30.57
+  },
+  "place_certainty": "high"
+}

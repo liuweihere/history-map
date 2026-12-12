@@ -1,0 +1,23 @@
+{
+  "poem_id": "poem_jiang_nan_feng_li_gui_nian_du_fu",
+  "title": "江南逢李龟年",
+  "author_id": "person_du_fu",
+  "author_name": "杜甫",
+  "base_text": "75+80 汇编 p.216（75+80 拓展篇目），已逐字核对 2026-12-12",
+  "lines": [
+    "岐王宅里寻常见，",
+    "崔九堂前几度闻。",
+    "正是江南好风景，",
+    "落花时节又逢君。"
+  ],
+  "writing_year": 770,
+  "year_certainty": "high",
+  "writing_place": {
+    "place_id": "place_tanzhou",
+    "name": "潭州",
+    "modern_location": "湖南省长沙市",
+    "lng": 112.98,
+    "lat": 28.19
+  },
+  "place_certainty": "high"
+}
