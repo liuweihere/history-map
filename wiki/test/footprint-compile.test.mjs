@@ -316,9 +316,10 @@ test("诗文站的诗不在人物页 poem_ids 里 → 抛错（T2 N3）", async 
 
 test("年份可信度 low 的站 connects=false，不进出线几何，且产生 dashed 段", async () => {
   await withFixture("footprint-low-stop", async (rootDir) => {
-    // 真实人物页自带一个低可信站（T16.2 的 750 庐山）；本用例只保留自己新改的 727，
-    // 先把既有低可信站还原为可连线，避免两个 low 站把虚线合并成多段。
+    // 真实人物页自带低可信站（T16.2 的 750 庐山、T16.3 的 740 兰陵）；本用例只保留自己新改的 727，
+    // 先把既有低可信站逐行还原为可连线，避免多个 low 站把虚线合并成多段（只改锚定行，不放松断言）。
     await editPage(rootDir, LIBAI_REL, "| 750 | low | 庐山（今江西九江）", "| 750 | high | 庐山（今江西九江）");
+    await editPage(rootDir, LIBAI_REL, "| 740 | low | 兰陵（今山东兰陵）", "| 740 | high | 兰陵（今山东兰陵）");
     // 把 727 江夏站改为 low，并在末站后补一个 760 洛阳站（保底 ≥4 站，确保既有 solid 又有 dashed 段）。
     await editPage(rootDir, LIBAI_REL, "| 727 | medium | 江夏（今武汉）", "| 727 | low | 江夏（今武汉）");
     await editPage(

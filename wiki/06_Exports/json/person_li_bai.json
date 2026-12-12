@@ -22,11 +22,19 @@
     "poem_jing_ye_si_li_bai",
     "poem_huang_he_lou_song_meng_haoran_li_bai",
     "poem_chun_ye_luo_cheng_wen_di_li_bai",
+    "poem_ke_zhong_zuo_li_bai",
+    "poem_xing_lu_nan_li_bai",
+    "poem_meng_you_tian_mu_yin_liu_bie_li_bai",
     "poem_wang_lu_shan_pu_bu_li_bai",
+    "poem_jiang_jin_jiu_li_bai",
     "poem_du_zuo_jing_ting_shan_li_bai",
     "poem_qiu_pu_ge_li_bai",
     "poem_zeng_wang_lun_li_bai",
     "poem_zao_fa_baidicheng_li_bai",
+    "poem_song_you_ren_li_bai",
+    "poem_ye_su_shan_si_li_bai",
+    "poem_wen_wang_chang_ling_zuo_qian_long_biao_yao_you_ci_ji_li_bai",
+    "poem_cong_jun_xing_li_bai",
     "poem_gu_lang_yue_xing_li_bai"
   ],
   "stops": [
@@ -112,6 +120,54 @@
     },
     {
       "order": 6,
+      "year": 740,
+      "year_certainty": "low",
+      "kind": "poem",
+      "poem_id": "poem_ke_zhong_zuo_li_bai",
+      "line": "兰陵美酒郁金香，玉碗盛来琥珀光",
+      "place": {
+        "place_id": "place_lanling",
+        "name": "兰陵",
+        "lng": 118,
+        "lat": 34.73
+      },
+      "place_certainty": "high",
+      "connects": false
+    },
+    {
+      "order": 7,
+      "year": 744,
+      "year_certainty": "medium",
+      "kind": "poem",
+      "poem_id": "poem_xing_lu_nan_li_bai",
+      "line": "长风破浪会有时，直挂云帆济沧海",
+      "place": {
+        "place_id": "place_chang_an",
+        "name": "长安",
+        "lng": 108.94,
+        "lat": 34.34
+      },
+      "place_certainty": "medium",
+      "connects": true
+    },
+    {
+      "order": 8,
+      "year": 746,
+      "year_certainty": "medium",
+      "kind": "poem",
+      "poem_id": "poem_meng_you_tian_mu_yin_liu_bie_li_bai",
+      "line": "安能摧眉折腰事权贵，使我不得开心颜",
+      "place": {
+        "place_id": "place_donglu",
+        "name": "东鲁",
+        "lng": 116.78,
+        "lat": 35.55
+      },
+      "place_certainty": "medium",
+      "connects": true
+    },
+    {
+      "order": 9,
       "year": 750,
       "year_certainty": "low",
       "kind": "poem",
@@ -127,7 +183,23 @@
       "connects": false
     },
     {
-      "order": 7,
+      "order": 10,
+      "year": 752,
+      "year_certainty": "medium",
+      "kind": "poem",
+      "poem_id": "poem_jiang_jin_jiu_li_bai",
+      "line": "天生我材必有用，千金散尽还复来",
+      "place": {
+        "place_id": "place_songshan",
+        "name": "嵩山",
+        "lng": 113.03,
+        "lat": 34.49
+      },
+      "place_certainty": "medium",
+      "connects": true
+    },
+    {
+      "order": 11,
       "year": 753,
       "year_certainty": "medium",
       "kind": "poem",
@@ -143,7 +215,7 @@
       "connects": true
     },
     {
-      "order": 8,
+      "order": 12,
       "year": 754,
       "year_certainty": "medium",
       "kind": "poem",
@@ -159,7 +231,7 @@
       "connects": true
     },
     {
-      "order": 9,
+      "order": 13,
       "year": 755,
       "year_certainty": "medium",
       "kind": "poem",
@@ -175,7 +247,7 @@
       "connects": true
     },
     {
-      "order": 10,
+      "order": 14,
       "year": 759,
       "year_certainty": "high",
       "kind": "poem",
@@ -226,6 +298,20 @@
             ],
             [
               [
+                108.94,
+                34.34
+              ],
+              [
+                116.78,
+                35.55
+              ]
+            ],
+            [
+              [
+                113.03,
+                34.49
+              ],
+              [
                 118.69,
                 31
               ],
@@ -259,8 +345,18 @@
                 34.66
               ],
               [
-                118.69,
-                31
+                108.94,
+                34.34
+              ]
+            ],
+            [
+              [
+                116.78,
+                35.55
+              ],
+              [
+                113.03,
+                34.49
               ]
             ]
           ]

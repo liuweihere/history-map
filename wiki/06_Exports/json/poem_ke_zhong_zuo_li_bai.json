@@ -1,0 +1,23 @@
+{
+  "poem_id": "poem_ke_zhong_zuo_li_bai",
+  "title": "客中作",
+  "author_id": "person_li_bai",
+  "author_name": "李白",
+  "base_text": "75+80 汇编 p.198（75+80 拓展篇目），已逐字核对 2026-12-12",
+  "lines": [
+    "兰陵美酒郁金香，",
+    "玉碗盛来琥珀光。",
+    "但使主人能醉客，",
+    "不知何处是他乡。"
+  ],
+  "writing_year": 740,
+  "year_certainty": "low",
+  "writing_place": {
+    "place_id": "place_lanling",
+    "name": "兰陵",
+    "modern_location": "山东省临沂市兰陵县兰陵镇",
+    "lng": 118,
+    "lat": 34.73
+  },
+  "place_certainty": "high"
+}

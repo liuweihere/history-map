@@ -232,6 +232,94 @@ test("base_text 为空 → FAIL（不得因为含「核对」就放行）", asyn
   });
 });
 
+// ---------------------------------------------------------------- 第 4 条：底本内外与核对状态（SPEC 0003）
+
+test("底本外仍写「已逐字核对」→ FAIL（不得冒充核对过）", async () => {
+  await withFixture(async (dirs) => {
+    const name = "poem_emei_shan_yue_ge_li_bai.json";
+    const poem = await readJson(path.join(dirs.exportDir, name));
+    poem.base_text = "非 75+80 底本，正文据《全唐诗》卷一百六十二网络版，已逐字核对 2026-12-12";
+    await writeJsonBothSides(dirs, name, poem);
+
+    const result = await runVerify(dirs.rootDir, [PERSON_ID, "--strict"]);
+    const output = outputOf(result);
+    assert.equal(result.code, 1, output);
+    assert.match(output, /RESULT: FAIL/);
+    assert.ok(
+      output
+        .split("\n")
+        .some((line) => line.includes("✗") && line.includes("诗正文 poem_emei_shan_yue_ge_li_bai")),
+      `应命中「诗正文」失败项，实际输出：${output}`,
+    );
+    assert.ok(
+      output.includes("不得写「已逐字核对」"),
+      `错误信息应指出底本外不得写「已逐字核对」，实际输出：${output}`,
+    );
+  });
+});
+
+test("底本外漏写「待逐字核对」→ FAIL", async () => {
+  await withFixture(async (dirs) => {
+    const name = "poem_emei_shan_yue_ge_li_bai.json";
+    const poem = await readJson(path.join(dirs.exportDir, name));
+    poem.base_text = "非 75+80 底本，正文据《全唐诗》卷一百六十二网络版，核对中";
+    await writeJsonBothSides(dirs, name, poem);
+
+    const result = await runVerify(dirs.rootDir, [PERSON_ID, "--strict"]);
+    const output = outputOf(result);
+    assert.equal(result.code, 1, output);
+    assert.ok(
+      output.includes("必须写「待逐字核对」"),
+      `错误信息应指出底本外必须写「待逐字核对」，实际输出：${output}`,
+    );
+  });
+});
+
+test("底本内写「已逐字核对」但缺印刷页码 → FAIL（不得用 PDF 页序冒充）", async () => {
+  await withFixture(async (dirs) => {
+    const name = "poem_emei_shan_yue_ge_li_bai.json";
+    const poem = await readJson(path.join(dirs.exportDir, name));
+    poem.base_text = "75+80 汇编（部编版二年级上册），已逐字核对 2026-12-12";
+    await writeJsonBothSides(dirs, name, poem);
+
+    const result = await runVerify(dirs.rootDir, [PERSON_ID, "--strict"]);
+    const output = outputOf(result);
+    assert.equal(result.code, 1, output);
+    assert.ok(
+      output.includes("必须带印刷页码"),
+      `错误信息应指出「已逐字核对」必须带印刷页码，实际输出：${output}`,
+    );
+  });
+});
+
+test("合规的底本外「待逐字核对」→ PASS", async () => {
+  await withFixture(async (dirs) => {
+    const name = "poem_emei_shan_yue_ge_li_bai.json";
+    const poem = await readJson(path.join(dirs.exportDir, name));
+    poem.base_text = "非 75+80 底本，正文据《全唐诗》卷一百六十二网络版，待逐字核对";
+    await writeJsonBothSides(dirs, name, poem);
+
+    const result = await runVerify(dirs.rootDir, [PERSON_ID, "--strict"]);
+    const output = outputOf(result);
+    assert.equal(result.code, 0, output);
+    assert.match(output, /RESULT: PASS/);
+  });
+});
+
+test("合规的底本内「已逐字核对 + p.页码」→ PASS（印刷页码不必是 PDF 页序）", async () => {
+  await withFixture(async (dirs) => {
+    const name = "poem_emei_shan_yue_ge_li_bai.json";
+    const poem = await readJson(path.join(dirs.exportDir, name));
+    poem.base_text = "75+80 汇编 p.186（75+80 拓展篇目），已逐字核对 2026-12-12";
+    await writeJsonBothSides(dirs, name, poem);
+
+    const result = await runVerify(dirs.rootDir, [PERSON_ID, "--strict"]);
+    const output = outputOf(result);
+    assert.equal(result.code, 0, output);
+    assert.match(output, /RESULT: PASS/);
+  });
+});
+
 // ---------------------------------------------------------------- 第 1/2/3/7 条
 
 test("search_keys 首项不是 name → FAIL，命中第 1 条", async () => {
