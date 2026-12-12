@@ -144,19 +144,3 @@ export function createFootprintMarkerNode(stop, index = 0) {
   wrapper.append(anchor);
   return wrapper;
 }
-
-/**
- * 路线流光点（纯装饰：不吃点击、无文本，读屏忽略）。
- * 由 footprint-anim 每帧改位置与透明度；opacity 初值 0，没动画时不可见。
- */
-export function createFootprintCometNode() {
-  const wrapper = document.createElement("div");
-  wrapper.className = "footprint-comet";
-  wrapper.setAttribute("aria-hidden", "true");
-  for (const cls of ["footprint-comet__halo", "footprint-comet__core"]) {
-    const span = document.createElement("span");
-    span.className = cls;
-    wrapper.append(span);
-  }
-  return wrapper;
-}

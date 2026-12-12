@@ -1821,6 +1821,24 @@ test("T11 真实数据端到端：李白《古朗月行（节选）》不上地�
   unmount();
 });
 
+test("T17.1 静默生长：李白足迹动画期间/之后没有流光节点，站点数与 stops 一致", async () => {
+  const footprint = await getFootprintData();
+  const searchIndex = buildSearchIndex(footprint.people);
+  const liBai = footprint.peopleById.get("person_li_bai");
+  assert.ok(liBai, "真实产物含李白");
+
+  const { unmount } = await mountApp({ footprint, searchIndex });
+  await pickPerson("李白");
+  await waitFor(() => $(".footprint-stops"), "李白诗单渲染");
+  await waitFor(() => liveFootprintMarkers().length === liBai.stops.length, "站点 marker 就绪");
+
+  assert.equal(document.querySelector(".footprint-comet"), null, "不再构造流光 DOM 节点（T17.1 删流光）");
+  await sleep(120); // 让动画/揭示定时器跑一段
+  assert.equal(document.querySelector(".footprint-comet"), null, "动画进行中也没有流光节点");
+  assert.equal(liveFootprintMarkers().length, liBai.stops.length, "站点数与 stops 一致");
+  unmount();
+});
+
 test("T13 真实数据端到端：王安石人物检索（姓名与字号）→ 进足迹态锁年与足迹线 → 选站/低信站/其他诗读诗 → 退出恢复", async () => {
   const footprint = await getFootprintData();
   const searchIndex = buildSearchIndex(footprint.people);

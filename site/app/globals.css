@@ -3725,7 +3725,7 @@ button {
   opacity: 0.55;
 }
 
-/* 线到它才浮出来（180ms 淡入，和流光头同步）。 */
+/* 线到它才浮出来（180ms 淡入，和线头同步）。 */
 .map-marker--footprint.is-pending .map-marker__anchor,
 .map-marker--footprint.is-pending .map-marker__label {
   opacity: 0;
@@ -3751,7 +3751,7 @@ button {
   }
 }
 
-/* 减少动态效果：连过渡一起关掉（只隐藏流光是不够的）。 */
+/* 减少动态效果：连过渡一起关掉（站点直接出现，不淡入）。 */
 @media (prefers-reduced-motion: reduce) {
   .map-marker--footprint .map-marker__anchor,
   .map-marker--footprint .map-marker__label {
@@ -3761,47 +3761,6 @@ button {
 
 /* 选中不做「放大 + 光晕」：3 站以上放大只会让画面更挤，
    40px 同心红环读起来像报警角标。选中交给「红字 + 下划线 + 其余站后退」。 */
-
-/* 路线流光点（footprint-anim 每帧改 lngLat 与 opacity）。
-   纯装饰：不吃点击、无文本；初始 opacity 0，不播放动画时不可见。 */
-.footprint-comet {
-  position: relative;
-  width: 0;
-  height: 0;
-  opacity: 0;
-  pointer-events: none;
-  z-index: 4;
-}
-
-.footprint-comet__halo,
-.footprint-comet__core {
-  position: absolute;
-  left: 0;
-  top: 0;
-  border-radius: 999px;
-  transform: translate(-50%, -50%);
-}
-
-.footprint-comet__halo {
-  width: 30px;
-  height: 30px;
-  background: radial-gradient(circle, rgba(163, 58, 43, 0.34) 0%, rgba(163, 58, 43, 0) 70%);
-}
-
-.footprint-comet__core {
-  width: 9px;
-  height: 9px;
-  background: #FFF8EF;
-  box-shadow:
-    0 0 0 2px rgba(163, 58, 43, 0.9),
-    0 0 12px 2px rgba(163, 58, 43, 0.55);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .footprint-comet {
-    display: none;
-  }
-}
 
 /* ===== 足迹态 · 抽屉诗单 / 山水诵读诗页（spec 0001 §4.5 + Variant C 定稿）===== */
 .footprint-panel {
