@@ -1,0 +1,19 @@
+{
+  "person_id": "person_bei_chao_min_ge",
+  "name": "北朝民歌",
+  "aliases": [],
+  "search_keys": [
+    "北朝民歌"
+  ],
+  "lifespan": "南北朝",
+  "dynasty_label": "北朝",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_chu_le_ge_bei_chao_min_ge"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "poem_id": "poem_fu_rong_lou_song_xin_jian_wang_chang_ling",
+  "title": "芙蓉楼送辛渐",
+  "author_id": "person_wang_chang_ling",
+  "author_name": "王昌龄",
+  "base_text": "75+80 汇编 p.26（部编版四年级下册），已逐字核对 2026-12-13",
+  "lines": [
+    "寒雨连江夜入吴，",
+    "平明送客楚山孤。",
+    "洛阳亲友如相问，",
+    "一片冰心在玉壶。"
+  ],
+  "tags": [
+    "诗文",
+    "送别"
+  ],
+  "writing_year": 742,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_runzhou",
+    "name": "润州",
+    "modern_location": "江苏省镇江市",
+    "lng": 119.42,
+    "lat": 32.19
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "person_id": "person_li_qiao",
+  "name": "李峤",
+  "aliases": [],
+  "search_keys": [
+    "李峤",
+    "巨山"
+  ],
+  "lifespan": "644-713",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_feng_li_qiao"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

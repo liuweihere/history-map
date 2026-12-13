@@ -1,0 +1,27 @@
+{
+  "poem_id": "poem_jiu_yue_jiu_ri_yi_shan_dong_xiong_di_wang_wei",
+  "title": "九月九日忆山东兄弟",
+  "author_id": "person_wang_wei",
+  "author_name": "王维",
+  "base_text": "75+80 汇编 p.32（部编版三年级下册），已逐字核对 2026-12-13",
+  "lines": [
+    "独在异乡为异客，",
+    "每逢佳节倍思亲。",
+    "遥知兄弟登高处，",
+    "遍插茱萸少一人。"
+  ],
+  "tags": [
+    "诗文",
+    "思乡",
+    "节日"
+  ],
+  "writing_year": 717,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_chang_an",
+    "name": "长安",
+    "modern_location": "陕西省西安市",
+    "lng": 108.94,
+    "lat": 34.34
+  }
+}

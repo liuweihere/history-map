@@ -1,0 +1,26 @@
+{
+  "person_id": "person_wang_wei",
+  "name": "王维",
+  "aliases": [
+    "王右丞",
+    "摩诘居士"
+  ],
+  "search_keys": [
+    "王维",
+    "王右丞",
+    "摩诘居士"
+  ],
+  "lifespan": "701-761",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_lu_zhai_wang_wei",
+    "poem_song_yuan_er_shi_an_xi_wang_wei",
+    "poem_jiu_yue_jiu_ri_yi_shan_dong_xiong_di_wang_wei"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

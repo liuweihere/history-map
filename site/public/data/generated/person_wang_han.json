@@ -1,0 +1,19 @@
+{
+  "person_id": "person_wang_han",
+  "name": "王翰",
+  "aliases": [],
+  "search_keys": [
+    "王翰"
+  ],
+  "lifespan": "约687-约726",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_liang_zhou_ci_wang_han"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

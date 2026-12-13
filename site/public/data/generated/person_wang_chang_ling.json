@@ -1,0 +1,25 @@
+{
+  "person_id": "person_wang_chang_ling",
+  "name": "王昌龄",
+  "aliases": [
+    "王江宁",
+    "王龙标"
+  ],
+  "search_keys": [
+    "王昌龄",
+    "王江宁",
+    "王龙标"
+  ],
+  "lifespan": "698-757",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_chu_sai_wang_chang_ling",
+    "poem_fu_rong_lou_song_xin_jian_wang_chang_ling"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

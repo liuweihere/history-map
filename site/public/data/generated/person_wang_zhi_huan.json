@@ -1,0 +1,20 @@
+{
+  "person_id": "person_wang_zhi_huan",
+  "name": "王之涣",
+  "aliases": [],
+  "search_keys": [
+    "王之涣"
+  ],
+  "lifespan": "688-742",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_deng_guan_que_lou_wang_zhi_huan",
+    "poem_liang_zhou_ci_wang_zhi_huan"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "poem_id": "poem_lu_zhai_wang_wei",
+  "title": "鹿柴",
+  "author_id": "person_wang_wei",
+  "author_name": "王维",
+  "base_text": "75+80 汇编 p.28（部编版三年级上册），已逐字核对 2026-12-13",
+  "lines": [
+    "空山不见人，",
+    "但闻人语响。",
+    "返景入深林，",
+    "复照青苔上。"
+  ],
+  "tags": [
+    "诗文",
+    "山水"
+  ],
+  "writing_place": {
+    "place_id": "place_lantian",
+    "name": "蓝田",
+    "modern_location": "陕西省西安市蓝田县",
+    "lng": 109.32,
+    "lat": 34.15
+  }
+}

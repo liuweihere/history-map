@@ -1,0 +1,26 @@
+{
+  "poem_id": "poem_bie_dong_da_gao_shi",
+  "title": "别董大",
+  "author_id": "person_gao_shi",
+  "author_name": "高适",
+  "base_text": "75+80 汇编 p.48（部编版四年级上册），已逐字核对 2026-12-13",
+  "lines": [
+    "千里黄云白日曛，",
+    "北风吹雁雪纷纷。",
+    "莫愁前路无知己，",
+    "天下谁人不识君？"
+  ],
+  "tags": [
+    "诗文",
+    "送别"
+  ],
+  "writing_year": 747,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_suiyang",
+    "name": "睢阳",
+    "modern_location": "河南省商丘市",
+    "lng": 115.62,
+    "lat": 34.42
+  }
+}
