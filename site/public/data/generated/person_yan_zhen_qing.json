@@ -1,0 +1,23 @@
+{
+  "person_id": "person_yan_zhen_qing",
+  "name": "颜真卿",
+  "aliases": [
+    "颜鲁公"
+  ],
+  "search_keys": [
+    "颜真卿",
+    "清臣",
+    "颜鲁公"
+  ],
+  "lifespan": "709-784",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_quan_xue_yan_zhen_qing"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

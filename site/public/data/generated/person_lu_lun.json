@@ -10,7 +10,8 @@
   "dynasty_label": "唐",
   "has_footprint": false,
   "poem_ids": [
-    "poem_sai_xia_qu_qi_san_lu_lun"
+    "poem_sai_xia_qu_qi_san_lu_lun",
+    "poem_sai_xia_qu_qi_er_lu_lun"
   ],
   "stops": [],
   "route": {

@@ -1,0 +1,23 @@
+{
+  "person_id": "person_liu_chang_qing",
+  "name": "刘长卿",
+  "aliases": [
+    "刘随州"
+  ],
+  "search_keys": [
+    "刘长卿",
+    "文房",
+    "刘随州"
+  ],
+  "lifespan": "?-789",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_feng_xue_su_fu_rong_shan_zhu_ren_liu_chang_qing"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

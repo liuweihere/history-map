@@ -1,0 +1,26 @@
+{
+  "poem_id": "poem_ju_hua_yuan_zhen",
+  "title": "菊花",
+  "author_id": "person_yuan_zhen",
+  "author_name": "元稹",
+  "base_text": "75+80 汇编 p.250（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "lines": [
+    "秋丛绕舍似陶家，",
+    "遍绕篱边日渐斜。",
+    "不是花中偏爱菊，",
+    "此花开尽更无花。"
+  ],
+  "tags": [
+    "诗文",
+    "咏物"
+  ],
+  "writing_year": 802,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_chang_an",
+    "name": "长安",
+    "modern_location": "陕西省西安市",
+    "lng": 108.94,
+    "lat": 34.34
+  }
+}

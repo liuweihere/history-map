@@ -16,7 +16,11 @@
   "has_footprint": false,
   "poem_ids": [
     "poem_wang_dong_ting_liu_yu_xi",
-    "poem_lang_tao_sha_liu_yu_xi"
+    "poem_lang_tao_sha_liu_yu_xi",
+    "poem_qiu_ci_qi_yi_liu_yu_xi",
+    "poem_zhu_zhi_ci_liu_yu_xi",
+    "poem_lang_tao_sha_qi_er_liu_yu_xi",
+    "poem_wu_yi_xiang_liu_yu_xi"
   ],
   "stops": [],
   "route": {

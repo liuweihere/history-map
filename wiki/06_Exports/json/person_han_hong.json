@@ -1,0 +1,20 @@
+{
+  "person_id": "person_han_hong",
+  "name": "韩翃",
+  "aliases": [],
+  "search_keys": [
+    "韩翃",
+    "君平"
+  ],
+  "lifespan": "生卒年不详",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_han_shi_han_hong"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

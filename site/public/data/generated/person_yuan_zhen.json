@@ -1,0 +1,25 @@
+{
+  "person_id": "person_yuan_zhen",
+  "name": "元稹",
+  "aliases": [
+    "元微之",
+    "元九"
+  ],
+  "search_keys": [
+    "元稹",
+    "微之",
+    "元微之",
+    "元九"
+  ],
+  "lifespan": "779-831",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_ju_hua_yuan_zhen"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

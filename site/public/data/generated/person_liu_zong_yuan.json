@@ -15,7 +15,8 @@
   "dynasty_label": "唐",
   "has_footprint": false,
   "poem_ids": [
-    "poem_jiang_xue_liu_zong_yuan"
+    "poem_jiang_xue_liu_zong_yuan",
+    "poem_zao_mei_liu_zong_yuan"
   ],
   "stops": [],
   "route": {

@@ -1,0 +1,27 @@
+{
+  "poem_id": "poem_wu_yi_xiang_liu_yu_xi",
+  "title": "乌衣巷",
+  "author_id": "person_liu_yu_xi",
+  "author_name": "刘禹锡",
+  "base_text": "75+80 汇编 p.232（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "lines": [
+    "朱雀桥边野草花，",
+    "乌衣巷口夕阳斜。",
+    "旧时王谢堂前燕，",
+    "飞入寻常百姓家。"
+  ],
+  "tags": [
+    "诗文",
+    "山河/都城",
+    "怀古"
+  ],
+  "writing_year": 825,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_hezhou",
+    "name": "和州",
+    "modern_location": "安徽省马鞍山市和县",
+    "lng": 118.36,
+    "lat": 31.72
+  }
+}

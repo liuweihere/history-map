@@ -1,0 +1,30 @@
+{
+  "poem_id": "poem_zao_mei_liu_zong_yuan",
+  "title": "早梅",
+  "author_id": "person_liu_zong_yuan",
+  "author_name": "柳宗元",
+  "base_text": "75+80 汇编 p.248（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "lines": [
+    "早梅发高树，",
+    "迥映楚天碧。",
+    "朔风飘夜香，",
+    "繁霜滋晓白。",
+    "欲为万里赠，",
+    "杳杳山水隔。",
+    "寒英坐销落，",
+    "何用慰远客。"
+  ],
+  "tags": [
+    "诗文",
+    "咏物"
+  ],
+  "writing_year": 814,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_yongzhou",
+    "name": "永州",
+    "modern_location": "湖南省永州市",
+    "lng": 111.61,
+    "lat": 26.42
+  }
+}
