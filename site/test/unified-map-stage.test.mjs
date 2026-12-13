@@ -1933,6 +1933,102 @@ test("T13 真实数据端到端：王安石人物检索（姓名与字号）→ 
   unmount();
 });
 
+// ═════════════ T19.7 诗页车票：年份与可信度同显（SPEC 0005 系年取值口径 / ADR 0002）═════════════
+// 只把年份写进车票，等于把代表年伪装成史实——比留空更糟（SPEC 0005）。
+// 三档口气必须能分辨：high「公元 727 年」/ medium「约 727 年」/ low「约 727 年（据作者活动期推定）」。
+// 地点按同样精神：可信度 low 时写「大致」（ADR 0002 / GLOSSARY）。
+// 期望值与入选诗都从真实产物现取，不写死年份、不写死条数。
+test("T19.7 诗页车票：medium 写「约」，low 写「约 … （据作者活动期推定）」", async () => {
+  const footprint = await getFootprintData();
+  const searchIndex = buildSearchIndex(footprint.people);
+  const person = footprint.peopleById.get("person_wang_an_shi");
+  assert.ok(person, "真实产物含王安石");
+
+  const stopOfCertainty = (certainty) => {
+    for (const stop of person.stops) {
+      const poem = footprint.poemsById.get(stop.poem_id);
+      if (poem && Number.isInteger(poem.writing_year) && poem.year_certainty === certainty) {
+        return { stop, poem };
+      }
+    }
+    return null;
+  };
+  const medium = stopOfCertainty("medium");
+  const low = stopOfCertainty("low");
+  assert.ok(medium, "王安石名下有 medium 年份的站");
+  assert.ok(low, "王安石名下有 low 年份的站");
+
+  const { unmount } = await mountApp({ footprint, searchIndex });
+  await pickPerson("王安石");
+  await waitFor(() => $(".footprint-stops"), "诗单渲染");
+  await waitFor(() => liveFootprintMarkers().length === person.stops.length, "站点 marker 就绪");
+
+  const stopRow = (placeName) => [...document.querySelectorAll(".footprint-stop")]
+    .find((el) => el.textContent.includes(placeName));
+  const poemPageId = (poemId) => '.footprint-poem[data-poem-id="' + poemId + '"]';
+  const ticketText = () => $(".footprint-poem__ticket")?.textContent ?? "";
+  const backToStops = async () => {
+    click($(".footprint-poem__back"));
+    await waitFor(() => $(".footprint-stops"), "返回诗单");
+  };
+
+  // medium：通行系年里的主流说——写「约」，但不冒充代表年
+  click(stopRow(medium.stop.place.name));
+  await waitFor(() => $(poemPageId(medium.poem.poem_id)), "打开 medium 诗页");
+  assert.match(ticketText(), new RegExp("约 " + medium.poem.writing_year + " 年"), "medium 车票写「约」");
+  assert.doesNotMatch(ticketText(), /推定/, "medium 不是代表年，不写「推定」");
+  assert.doesNotMatch(ticketText(), /公元/, "medium 不写成公元确年");
+  await backToStops();
+
+  // low：代表年——必须让读者看出这只是代表性年份
+  click(stopRow(low.stop.place.name));
+  await waitFor(() => $(poemPageId(low.poem.poem_id)), "打开 low 诗页");
+  assert.match(ticketText(), new RegExp("约 " + low.poem.writing_year + " 年"), "low 车票写「约」");
+  assert.match(ticketText(), /据作者活动期推定/, "low 必须标明是代表性年份");
+  unmount();
+});
+
+test("T19.7 诗页车票：地点可信度 low 写「大致」，高信年份照写公元", async () => {
+  const footprint = await getFootprintData();
+  const searchIndex = buildSearchIndex(footprint.people);
+  const person = footprint.peopleById.get("person_he_zhi_zhang");
+  assert.ok(person, "真实产物含贺知章");
+
+  const lowPlaceStop = person.stops.find((s) => s.place_certainty === "low" && s.poem_id);
+  const highStop = person.stops.find(
+    (s) => s.place_certainty !== "low" && s.connects !== false && s.poem_id,
+  );
+  assert.ok(lowPlaceStop, "贺知章名下有地点可信度 low 的站");
+  assert.ok(highStop, "贺知章名下有高信站");
+
+  const { unmount } = await mountApp({ footprint, searchIndex });
+  await pickPerson("贺知章");
+  await waitFor(() => $(".footprint-stops"), "诗单渲染");
+  await waitFor(() => liveFootprintMarkers().length === person.stops.length, "站点 marker 就绪");
+
+  const stopRow = (placeName) => [...document.querySelectorAll(".footprint-stop")]
+    .find((el) => el.textContent.includes(placeName));
+  const poemPageId = (poemId) => '.footprint-poem[data-poem-id="' + poemId + '"]';
+  const ticketText = () => $(".footprint-poem__ticket")?.textContent ?? "";
+
+  click(stopRow(lowPlaceStop.place.name));
+  await waitFor(() => $(poemPageId(lowPlaceStop.poem_id)), "打开低信地点诗页");
+  assert.match(
+    ticketText(),
+    new RegExp("大致" + lowPlaceStop.place.name),
+    "地点可信度 low 写「大致」，与人物页「写作地」的写法一致",
+  );
+
+  click($(".footprint-poem__back"));
+  await waitFor(() => $(".footprint-stops"), "返回诗单");
+  const highPoem = footprint.poemsById.get(highStop.poem_id);
+  click(stopRow(highStop.place.name));
+  await waitFor(() => $(poemPageId(highStop.poem_id)), "打开高信诗页");
+  assert.match(ticketText(), new RegExp("公元 " + highPoem.writing_year + " 年"), "高信年份照写公元");
+  assert.doesNotMatch(ticketText(), /约|大致/, "高信年份与地点不加「约」「大致」");
+  unmount();
+});
+
 test("星槎联调：位于时间轴左端弹性槽位（非 fixed 压色带），展开手账显示真实故事与朝代并持久化切换进度", async () => {
   globalThis.window?.localStorage?.removeItem("history_map_voyage_v1");
   const { unmount } = await mountApp();

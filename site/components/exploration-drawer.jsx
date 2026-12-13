@@ -592,6 +592,22 @@ function defensiblePoemYear(poem) {
     : null;
 }
 
+// 诗页年份票的口气必须与可信度同显（SPEC 0005 系年取值口径 / T19.7）：
+// high「公元 727 年」/ medium「约 727 年」/ low「约 727 年（据作者活动期推定）」。
+// 只写年份等于把代表年伪装成史实，比留空更糟；老产物没有可信度字段时退回只写年份。
+function poemYearLabel(year, certainty) {
+  if (!Number.isInteger(year)) return "年份待考";
+  if (certainty === "low") return `约 ${year} 年（据作者活动期推定）`;
+  if (certainty === "medium") return `约 ${year} 年`;
+  return `公元 ${year} 年`;
+}
+
+// 地点可信度 low 时写作地须标「大致」（ADR 0002 / GLOSSARY），与人物页「写作地」同一写法。
+function poemPlaceLabel(placeName, certainty) {
+  if (!placeName) return "地点待考";
+  return certainty === "low" ? `大致${placeName}` : placeName;
+}
+
 // 诗按写作年份升序、无年份排末尾（保持 §4.4 零站整单既有排序规则不变，并与「其他诗」共用）。
 function sortPoemsByYear(poems) {
   return [...poems].sort((a, b) => {
@@ -795,11 +811,15 @@ function FootprintPoemPage({ person, poem, stops = [], onBack, onSelectStop, onF
   const prevStop = matchedIdx > 0 ? stops[matchedIdx - 1] : null;
   const nextStop = matchedIdx >= 0 && matchedIdx < stops.length - 1 ? stops[matchedIdx + 1] : null;
 
-  const year = defensiblePoemYear(poem) ?? (
-    matchedStop && matchedStop.connects !== false && Number.isInteger(matchedStop.year)
+  // 年份取诗产物（诗目表是系年的唯一权威，SPEC 0005）；老产物没有时退回站点。
+  const year = Number.isInteger(poem.writing_year)
+    ? poem.writing_year
+    : matchedStop && matchedStop.connects !== false && Number.isInteger(matchedStop.year)
       ? matchedStop.year
-      : null
-  );
+      : null;
+  const yearCertainty = Number.isInteger(poem.writing_year)
+    ? poem.year_certainty ?? null
+    : matchedStop?.year_certainty ?? null;
   const placeObj = poem.writing_place ?? matchedStop?.place ?? null;
   const placeName = placeObj?.name ?? null;
   const modernLocation = poem.writing_place?.modern_location ?? null;
@@ -876,12 +896,12 @@ function FootprintPoemPage({ person, poem, stops = [], onBack, onSelectStop, onF
       <div className="footprint-poem__ticket">
         <div className="footprint-poem__ticket-col">
           <small>写作时间</small>
-          <strong>{year !== null ? `公元 ${year} 年` : "年份待考"}</strong>
+          <strong>{poemYearLabel(year, yearCertainty)}</strong>
         </div>
         <div className="footprint-poem__ticket-divider" aria-hidden="true" />
         <div className="footprint-poem__ticket-col footprint-poem__ticket-col--wide">
           <small>写作地点</small>
-          <strong>{placeName ?? "地点待考"}</strong>
+          <strong>{poemPlaceLabel(placeName, poem.place_certainty ?? matchedStop?.place_certainty ?? null)}</strong>
           {modernLocation ? <span>今{modernLocation}</span> : null}
         </div>
         {coord && onFocusSite ? (

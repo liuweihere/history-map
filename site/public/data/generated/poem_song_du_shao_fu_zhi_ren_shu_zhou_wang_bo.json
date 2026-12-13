@@ -18,6 +18,8 @@
     "诗文",
     "送别"
   ],
+  "writing_year": 668,
+  "year_certainty": "low",
   "writing_place": {
     "place_id": "place_chang_an",
     "name": "长安",

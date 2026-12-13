@@ -3,7 +3,7 @@
   "title": "过故人庄",
   "author_id": "person_meng_haoran",
   "author_name": "孟浩然",
-  "base_text": "75+80 汇编 p.168（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "base_text": "75+80 汇编 p.168（部编版六年级上册），已逐字核对 2026-12-13",
   "lines": [
     "故人具鸡黍，",
     "邀我至田家。",
@@ -19,6 +19,8 @@
     "人物",
     "田园"
   ],
+  "writing_year": 708,
+  "year_certainty": "low",
   "writing_place": {
     "place_id": "place_xiangyang",
     "name": "襄阳",

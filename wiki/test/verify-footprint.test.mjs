@@ -496,15 +496,33 @@ test("poem_ids 中某诗不在诗目表 poem_id 列 → FAIL，命中第 9 条",
   });
 });
 
+// 按 poem_id 定位诗目表的行并整体重写——不写死行内年份：
+// T19.7 把「无年份」的行回填成代表年，写死 "\u2014 | \u2014 | 写作地待考 | \u2014" 的 fixture 会失配。
+function catalogRowIndex(lines, poemId) {
+  return lines.findIndex(
+    (line) => line.startsWith("|") && line.split("|")[2]?.trim() === poemId,
+  );
+}
+
+function readCatalogCells(line) {
+  return line.split("|").slice(1, -1).map((cell) => cell.trim());
+}
+
+function renderCatalogRow(cells) {
+  return "| " + cells.join(" | ") + " |";
+}
+
 test("poem_ids 中某诗在诗目表被标「待考」→ FAIL，命中第 9 条", async () => {
   await withFixture(async ({ rootDir, sourcesDir, person }) => {
     const catalogFile = path.join(sourcesDir, `${person.name}-诗目与系年.md`);
     const before = await readFile(catalogFile, "utf8");
-    const target = "| 古朗月行（节选） | poem_gu_lang_yue_xing_li_bai | — | — | 写作地待考 | — | 不进 |";
-    const replacement =
-      "| 古朗月行（节选） | poem_gu_lang_yue_xing_li_bai | — | — | 写作地待考 | — | 待考 |";
-    assert.ok(before.includes(target), "fixture 诗目页应含古朗月行（节选）不进行");
-    await writeFile(catalogFile, before.replace(target, replacement), "utf8");
+    const lines = before.split("\n");
+    const index = catalogRowIndex(lines, "poem_gu_lang_yue_xing_li_bai");
+    assert.ok(index >= 0, "fixture 诗目页应含《古朗月行（节选）》一行");
+    const cells = readCatalogCells(lines[index]);
+    cells[6] = "待考"; // 「足迹」列
+    lines[index] = renderCatalogRow(cells);
+    await writeFile(catalogFile, lines.join("\n"), "utf8");
 
     const result = await runVerify(rootDir, [PERSON_ID]);
     const output = outputOf(result);
@@ -550,9 +568,13 @@ test("诗目页缺少「## 诗目与系年」或表格结构损坏（缺分隔�
   await withFixture(async ({ rootDir, sourcesDir, person }) => {
     const catalogFile = path.join(sourcesDir, `${person.name}-诗目与系年.md`);
     const before = await readFile(catalogFile, "utf8");
-    const validRow = "| 古朗月行（节选） | poem_gu_lang_yue_xing_li_bai | — | — | 写作地待考 | — | 不进 |";
-    const brokenRow = "| 古朗月行（节选） | poem_gu_lang_yue_xing_li_bai | — | — | 写作地待考 | 不进 |";
-    await writeFile(catalogFile, before.replace(validRow, brokenRow), "utf8");
+    const lines = before.split("\n");
+    const index = catalogRowIndex(lines, "poem_gu_lang_yue_xing_li_bai");
+    assert.ok(index >= 0, "fixture 诗目页应含《古朗月行（节选）》一行");
+    const cells = readCatalogCells(lines[index]);
+    cells.splice(5, 2); // 去掉 place_id 与「依据与异说」，列数不再是 8
+    lines[index] = renderCatalogRow(cells);
+    await writeFile(catalogFile, lines.join("\n"), "utf8");
 
     const result = await runVerify(rootDir, [PERSON_ID]);
     const output = outputOf(result);
@@ -695,11 +717,15 @@ test("诗目表有真实 poem_id 但不在 poem_ids → 非 strict 为 WARN（PA
   await withFixture(async ({ rootDir, sourcesDir, person }) => {
     const catalogFile = path.join(sourcesDir, `${person.name}-诗目与系年.md`);
     const before = await readFile(catalogFile, "utf8");
-    const target = "| 古朗月行（节选） | poem_gu_lang_yue_xing_li_bai | — | — | 写作地待考 | — | 不进 |";
-    const extraRow =
-      "| 蜀道难 | poem_shu_dao_nan_li_bai | — | — | 写作地待考 | — | 待考 | 系年存异说，尚未录诗 |\n" +
-      target;
-    await writeFile(catalogFile, before.replace(target, extraRow), "utf8");
+    const lines = before.split("\n");
+    const index = catalogRowIndex(lines, "poem_gu_lang_yue_xing_li_bai");
+    assert.ok(index >= 0, "fixture 诗目页应含《古朗月行（节选）》一行");
+    lines.splice(
+      index,
+      0,
+      "| 蜀道难 | poem_shu_dao_nan_li_bai | — | — | 写作地待考 | — | 待考 | 系年存异说，尚未录诗 |",
+    );
+    await writeFile(catalogFile, lines.join("\n"), "utf8");
 
     const normal = await runVerify(rootDir, [PERSON_ID]);
     const normalOut = outputOf(normal);
