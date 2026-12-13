@@ -1,12 +1,14 @@
 // 数据契约（SPEC 0005 / T19.3）：诗目与系年表是诗页系年的唯一权威，诗页是诗目的落点。
 //
 // 条数一律从真实产物与真实源页现取，不写死——每加一批诗，断言自动覆盖新数据。
-// 钉住四条跨页不变量（导出层各自只守一半）：
+// 钉住六条跨页不变量（导出层各自只守一半）：
 //   1. 诗目表的每一行都能落到一张诗页：poem_id 存在、诗题逐字相同、作者与诗目文件同名；
 //   2. 每一张诗页都在某张诗目表里登记过，且诗目表「足迹」列只用 进 / 不进 / 待考；
-//   3. 诗目表的年份与导出产物的 writing_year 一致（诗目表是唯一权威，两处不许各说各话）；
-//   4. 有作地（place_id 非「—」）的行，导出产物必须带 writing_place；有作地无作年的行
-//      不得凭空长出 writing_year。
+//   3. 诗目表按年份升序，无年份的行排末尾（ingest 契约，导出层不查）；
+//   4. 诗目表的年份与导出产物的 writing_year 一致（诗目表是唯一权威，两处不许各说各话）；
+//   5. 有作地（place_id 非「—」）的行，导出产物必须带 writing_place；有作地无作年的行
+//      不得凭空长出 writing_year；
+//   6. 诗页的 base_text 若声称「已逐字核对」，必须落在三种合法形态里。
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -134,6 +136,30 @@ test("诗目表的每一行都能落到一张诗页，且诗题、作者逐字�
     }
   }
 
+  assert.deepEqual(problems, [], problems.join("；\n"));
+});
+
+test("诗目表按年份升序排列，无年份的行排在末尾", async () => {
+  const catalogs = await readCatalogs();
+  const byFile = new Map();
+  for (const row of catalogs) {
+    if (!row.poem_id || row.poem_id === "—") continue;
+    if (!byFile.has(row.file)) byFile.set(row.file, []);
+    byFile.get(row.file).push(row);
+  }
+
+  const problems = [];
+  for (const [file, rows] of byFile) {
+    const years = rows.map((row) => (row["年份"] === "—" ? Infinity : Number(row["年份"])));
+    for (let index = 1; index < years.length; index += 1) {
+      if (years[index] < years[index - 1]) {
+        problems.push(
+          `${file}：${rows[index - 1].poem_id}（${rows[index - 1]["年份"]}）排在 ` +
+            `${rows[index].poem_id}（${rows[index]["年份"]}）之前，年份没有升序`,
+        );
+      }
+    }
+  }
   assert.deepEqual(problems, [], problems.join("；\n"));
 });
 
