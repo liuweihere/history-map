@@ -262,7 +262,7 @@ frontmatter **结构照抄「附录 · map-layer 页 · frontmatter」**。语�
 
 ### 4c · child-story 页 `wiki/wiki/synthesis/child-stories/前XXX-age7.md`
 
-frontmatter（过 `childStoryFrontmatterSchema`）：`type: child_story`、`id: story_<拼音>_age7`、`title: <故事名>：<副题>`、`event: <event id>`、`age_level: 7`、`content_mode: 儿童改写`、`child_ready: true`，其余同基础字段；`source_refs` 必须含全部 source 页 id。
+frontmatter（过 `childStoryFrontmatterSchema`）：`type: child_story`、`id: story_<拼音>_age7`、`title: <故事名>：<副题>`、`event: <event id>`、`age_level: 7`、`content_mode: 儿童改写`、`child_ready: true`、`tags: [<标签>…]`（星槎标签闭集，见 ADR 0015；写错导出会硬失败），其余同基础字段；`source_refs` 必须含全部 source 页 id。
 正文 = 给 7 岁孩子的完整故事（开场钩子、拟声词、对话体、结尾一个温和提问；200-500 字；不写史实争议）。
 
 ### 4d · parent-note 页 `wiki/wiki/synthesis/parent-notes/前XXX-家长说明.md`
@@ -536,6 +536,9 @@ event: event_<拼音>_<年份>_<bce|ce>
 age_level: 7
 content_mode: 儿童改写
 child_ready: true
+# 星槎星宿图谱的标签，闭集：人物 / 山河/都城 / 器物/发明 / 制度/战事 / 典故
+# （故事不写「诗文」——那条标签专属诗页）。写词汇表之外的词，导出直接硬失败。
+tags: [人物, 典故]
 created: YYYY-MM-DD
 updated: YYYY-MM-DD
 review_status: draft

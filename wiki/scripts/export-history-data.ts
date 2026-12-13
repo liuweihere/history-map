@@ -512,6 +512,7 @@ const childStoryFrontmatterSchema = z.object({
   age_level: z.number().int(),
   content_mode: z.string().min(1),
   child_ready: z.boolean(),
+  tags: z.array(z.string().min(1)).min(1),
 });
 
 const parentNoteFrontmatterSchema = z.object({
@@ -617,6 +618,7 @@ const sourceFrontmatterSchema = z.object({
 
 const storyBundleSchema = z.object({
   story_id: z.string().min(1),
+  tags: z.array(z.string().min(1)).min(1),
   review_status: z.string().min(1),
   // narration_status：真实口述状态，从「小星星讲述」source 正文编译。
   // recorded = 已有真实转写；placeholder = 占位待回填；unknown = 无法判定。
@@ -802,6 +804,7 @@ const poemOutputSchema = z.object({
   author_name: z.string().min(1),
   base_text: z.string().min(1),
   lines: z.array(z.string().min(1)).min(1),
+  tags: z.array(z.string().min(1)).min(1),
   // 以下四键只由人物页「## 足迹」站点行反向回填；无站点引用的诗不出现这些键。
   writing_year: z.number().int().optional(),
   year_certainty: footprintCertaintySchema.optional(),
@@ -1475,6 +1478,10 @@ async function compileStory(
 
   const storyJson = storyBundleSchema.parse({
     story_id: config.storyId,
+    tags: assertKnowledgeTags(
+      `child-stories/${config.storyId}`,
+      Array.isArray(childStory.tags) ? childStory.tags : [],
+    ),
     review_status: event.review_status,
     narration_status: narrationStatus,
     timeline: {
@@ -1923,7 +1930,27 @@ type CompiledPoem = {
   author_name: string;
   base_text: string;
   lines: string[];
+  tags: string[];
 };
+
+// 星槎「星宿图谱」的标签词汇表（ADR 0015）。标签是一等数据：写在 wiki 页
+// frontmatter 的 tags 里，导出时原样透传；写错/写随意词会在这里硬失败，
+// 而不是在站点上静默消失。
+const KNOWLEDGE_TAGS = ["人物", "山河/都城", "器物/发明", "制度/战事", "诗文", "典故"] as const;
+
+function assertKnowledgeTags(relPath: string, tags: string[]): string[] {
+  if (tags.length === 0) {
+    throw new Error(`${relPath}: 缺少 tags（至少一个星宿图谱标签，见 ADR 0015）。`);
+  }
+  for (const tag of tags) {
+    if (!(KNOWLEDGE_TAGS as readonly string[]).includes(tag)) {
+      throw new Error(
+        `${relPath}: 未知标签 ${JSON.stringify(tag)}；只允许 ${KNOWLEDGE_TAGS.join(" / ")}（ADR 0015）。`,
+      );
+    }
+  }
+  return tags;
+}
 
 type CompiledStop = {
   order: number;
@@ -2180,6 +2207,11 @@ async function compilePoemPages(rootDir: string): Promise<Map<string, CompiledPo
       throw new Error(`${relPath}: 诗 id "${poemId}" 重复，诗页 id 必须唯一。`);
     }
 
+    const tags = assertKnowledgeTags(relPath, frontmatterStringArray(frontmatter, "tags"));
+    if (!tags.includes("诗文")) {
+      throw new Error(`${relPath}: 诗页的 tags 必须包含「诗文」（ADR 0015）。`);
+    }
+
     poems.set(poemId, {
       poem_id: poemId,
       title,
@@ -2187,6 +2219,7 @@ async function compilePoemPages(rootDir: string): Promise<Map<string, CompiledPo
       author_name: authorName,
       base_text: baseText,
       lines,
+      tags,
     });
   }
 
@@ -2502,6 +2535,7 @@ function buildPoemOutputs(
       author_name: poem.author_name,
       base_text: poem.base_text,
       lines: poem.lines,
+      tags: poem.tags,
     };
 
     if (stamp) {

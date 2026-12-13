@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-  CONSTELLATION_THEMES,
+  CONSTELLATION_TAGS,
   loadVoyageProgress,
   nextVoyageStatus,
   normalizeVoyageEntry,
@@ -11,12 +11,13 @@ import {
   summarizeVoyage,
 } from "../lib/voyage-progress";
 
-const THEME_VISUAL_META = Object.freeze({
+const TAG_VISUAL_META = Object.freeze({
   person: { icon: "✦", color: "#fbbf24" },
   geography: { icon: "◈", color: "#38bdf8" },
   artifact: { icon: "⚙", color: "#a78bfa" },
   institution: { icon: "❖", color: "#fb7185" },
   literature: { icon: "❧", color: "#34d399" },
+  allusion: { icon: "✽", color: "#f9a8d4" },
 });
 
 const STATUS_BADGE_CONFIG = Object.freeze({
@@ -128,10 +129,10 @@ function ConstellationFilterBar({
     <div
       style={{
         display: "flex",
-        alignItems: "center",
-        gap: "8px",
         flexWrap: "wrap",
+        gap: "8px",
         marginBottom: "12px",
+        alignItems: "center",
       }}
     >
       <span
@@ -161,7 +162,7 @@ function ConstellationFilterBar({
         全部 ({totalCount})
       </button>
       {themes.map((theme) => {
-        const meta = THEME_VISUAL_META[theme.key] ?? {
+        const meta = TAG_VISUAL_META[theme.key] ?? {
           icon: "✦",
           color: "#fbbf24",
         };
@@ -171,6 +172,7 @@ function ConstellationFilterBar({
             key={theme.key}
             type="button"
             onClick={() => onSelectTheme(theme.key)}
+            data-tag={theme.label}
             style={{
               padding: "4px 10px",
               borderRadius: "999px",
@@ -181,7 +183,7 @@ function ConstellationFilterBar({
               color: isSelected ? "#fff" : "#cbd5e1",
             }}
           >
-            {meta.icon} {theme.label} (★{theme.litCount})
+            {meta.icon} {theme.label} ({theme.totalCount} · ★{theme.litCount})
           </button>
         );
       })}
@@ -189,33 +191,90 @@ function ConstellationFilterBar({
   );
 }
 
+const CARD_STYLE = Object.freeze({
+  padding: "10px 12px",
+  borderRadius: "10px",
+  background: "rgba(255,255,255,0.04)",
+  border: "1px solid rgba(255,255,255,0.1)",
+  color: "#f8fafc",
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center",
+  gap: "8px",
+});
+
+const CARD_BODY_STYLE = Object.freeze({
+  flex: "1 1 auto",
+  minWidth: 0,
+  textAlign: "left",
+  background: "transparent",
+  border: "none",
+  color: "inherit",
+  padding: 0,
+  cursor: "pointer",
+});
+
+/** 故事卡：整张卡就是状态轮转按钮（既有行为，不改）。 */
 function StoryVoyageCard({ entry, status, onToggle }) {
   return (
     <button
       type="button"
       onClick={() => onToggle(entry.id)}
-      style={{
-        textAlign: "left",
-        padding: "10px 12px",
-        borderRadius: "10px",
-        background: "rgba(255,255,255,0.04)",
-        border: "1px solid rgba(255,255,255,0.1)",
-        color: "#f8fafc",
-        cursor: "pointer",
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        gap: "8px",
-      }}
+      data-voyage-id={entry.id}
+      data-voyage-kind="story"
+      style={{ ...CARD_STYLE, cursor: "pointer" }}
     >
-      <div>
+      <div style={{ minWidth: 0 }}>
         <div style={{ fontSize: "13px", fontWeight: 500 }}>{entry.title}</div>
         <div style={{ fontSize: "11px", color: "#94a3b8" }}>
-          {entry.dynasty}
+          {entry.subtitle}
         </div>
       </div>
       <StatusBadge status={status} />
     </button>
+  );
+}
+
+/**
+ * 诗卡：卡体打开诗页（进诗人足迹态），右侧徽章单独轮转进度。
+ * 卡体与徽章是两个并列按钮，不嵌套（避免非法 HTML 与点击冒泡串台）。
+ */
+function PoemVoyageCard({ entry, status, onToggle, onOpen }) {
+  return (
+    <div
+      style={{ ...CARD_STYLE, border: "1px solid rgba(52, 211, 153, 0.28)" }}
+      data-voyage-id={entry.id}
+      data-voyage-kind="poem"
+    >
+      <button
+        type="button"
+        onClick={() => onOpen(entry)}
+        style={CARD_BODY_STYLE}
+        aria-label={`读 ${entry.title}`}
+      >
+        <div style={{ fontSize: "13px", fontWeight: 500 }}>{entry.title}</div>
+        <div style={{ fontSize: "11px", color: "#94a3b8" }}>
+          {entry.subtitle} ▸ 读
+        </div>
+      </button>
+      <button
+        type="button"
+        onClick={() => onToggle(entry.id)}
+        style={{
+          background: STATUS_BADGE_CONFIG[status]?.background,
+          border: STATUS_BADGE_CONFIG[status]?.border,
+          color: STATUS_BADGE_CONFIG[status]?.color,
+          fontSize: "11px",
+          padding: "2px 8px",
+          borderRadius: "999px",
+          cursor: "pointer",
+          whiteSpace: "nowrap",
+        }}
+        aria-label={`切换 ${entry.title} 的进度`}
+      >
+        {STATUS_BADGE_CONFIG[status]?.label}
+      </button>
+    </div>
   );
 }
 
@@ -226,6 +285,7 @@ function StarRaftOverlay({
   selectedTheme,
   onSelectTheme,
   onToggle,
+  onOpenPoem,
   onClose,
 }) {
   return (
@@ -263,7 +323,7 @@ function StarRaftOverlay({
             乘槎手账 · 天河星图卷
           </div>
           <div style={{ fontSize: "12px", color: "#94a3b8", marginTop: "2px" }}>
-            点击任意故事可切换：未涉足 → 泊岸（听过）→ 点亮星辰（能讲出来）
+            故事卡点一下切换进度；诗卡点「读」进诗页，点右边小徽章切换进度
           </div>
         </div>
         <button
@@ -300,14 +360,24 @@ function StarRaftOverlay({
             gap: "8px",
           }}
         >
-          {filteredEntries.map((entry) => (
-            <StoryVoyageCard
-              key={entry.id}
-              entry={entry}
-              status={progress[entry.id] ?? "none"}
-              onToggle={onToggle}
-            />
-          ))}
+          {filteredEntries.map((entry) =>
+            entry.kind === "poem" ? (
+              <PoemVoyageCard
+                key={entry.id}
+                entry={entry}
+                status={progress[entry.id] ?? "none"}
+                onToggle={onToggle}
+                onOpen={onOpenPoem}
+              />
+            ) : (
+              <StoryVoyageCard
+                key={entry.id}
+                entry={entry}
+                status={progress[entry.id] ?? "none"}
+                onToggle={onToggle}
+              />
+            ),
+          )}
         </div>
       </div>
     </div>
@@ -318,6 +388,7 @@ export function StarRaftJournal({
   entries = [],
   progress: controlledProgress,
   onProgressChange,
+  onOpenPoem,
   open: controlledOpen,
   onOpenChange,
 }) {
@@ -347,26 +418,44 @@ export function StarRaftJournal({
     [isOpenControlled, onOpenChange]
   );
 
-  const handleToggleStory = useCallback(
-    (storyId) => {
-      const currentStatus = progress[storyId] ?? "none";
+  const handleToggleEntry = useCallback(
+    (entryId) => {
+      const currentStatus = progress[entryId] ?? "none";
       const nextStatus = nextVoyageStatus(currentStatus);
       const nextProgress = {
         ...progress,
-        [storyId]: nextStatus,
+        [entryId]: nextStatus,
       };
       if (!isProgressControlled) {
         setInternalProgress(nextProgress);
         saveVoyageProgress(nextProgress);
       }
-      onProgressChange?.(nextProgress, storyId, nextStatus);
+      onProgressChange?.(nextProgress, entryId, nextStatus);
     },
     [isProgressControlled, onProgressChange, progress]
   );
 
+  const handleOpenPoem = useCallback(
+    (entry) => {
+      if (!entry?.poemId) return;
+      setOpen(false);
+      onOpenPoem?.({ personId: entry.personId, poemId: entry.poemId });
+    },
+    [onOpenPoem, setOpen]
+  );
+
+  // 按年份升序（待考的条目不参与排序，排在末尾），同年内故事在前、诗在后。
   const normalizedEntries = useMemo(() => {
     const safeEntries = Array.isArray(entries) ? entries : [];
-    return safeEntries.map((entry, index) => normalizeVoyageEntry(entry, index));
+    return safeEntries
+      .map((entry, index) => normalizeVoyageEntry(entry, index))
+      .sort((a, b) => {
+        const ay = Number.isInteger(a.year) ? a.year : Number.POSITIVE_INFINITY;
+        const by = Number.isInteger(b.year) ? b.year : Number.POSITIVE_INFINITY;
+        if (ay !== by) return ay - by;
+        if (a.kind !== b.kind) return a.kind === "story" ? -1 : 1;
+        return a.title.localeCompare(b.title, "zh-Hans-CN");
+      });
   }, [entries]);
 
   const summary = useMemo(
@@ -378,7 +467,7 @@ export function StarRaftJournal({
     if (selectedTheme === "all") {
       return normalizedEntries;
     }
-    return normalizedEntries.filter((entry) => entry.theme === selectedTheme);
+    return normalizedEntries.filter((entry) => entry.tags.includes(selectedTheme));
   }, [normalizedEntries, selectedTheme]);
 
   const overlayNode = isOpen ? (
@@ -388,7 +477,8 @@ export function StarRaftJournal({
       progress={progress}
       selectedTheme={selectedTheme}
       onSelectTheme={setSelectedTheme}
-      onToggle={handleToggleStory}
+      onToggle={handleToggleEntry}
+      onOpenPoem={handleOpenPoem}
       onClose={() => setOpen(false)}
     />
   ) : null;

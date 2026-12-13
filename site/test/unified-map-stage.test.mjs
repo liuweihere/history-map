@@ -1976,3 +1976,63 @@ test("星槎联调：位于时间轴左端弹性槽位（非 fixed 压色带）�
   window.localStorage.removeItem("history_map_voyage_v1");
   unmount();
 });
+
+test("星槎联调：诗文与典故分栏，诗卡点「读」进诗人足迹并打开诗页（ADR 0015）", async () => {
+  globalThis.window?.localStorage?.removeItem("history_map_voyage_v1");
+  const footprint = await getFootprintData();
+  const { unmount } = await mountApp({ footprint, searchIndex: buildSearchIndex(footprint.people) });
+
+  const raftBtn = [...document.querySelectorAll("button")].find((b) =>
+    b.textContent.includes("星槎"),
+  );
+  assert.ok(raftBtn, "有星槎入口");
+  click(raftBtn);
+
+  let dialog = await waitFor(
+    () => document.querySelector('[role="dialog"][aria-label*="乘槎手账"]'),
+    "展开天河星图卷浮层",
+  );
+
+  const buttons = () => [...dialog.querySelectorAll("button")];
+  const literaryChip = buttons().find((b) => b.textContent.includes("诗文"));
+  const allusionChip = buttons().find((b) => b.textContent.includes("典故"));
+  assert.ok(literaryChip, "有独立的「诗文」标签（不再与典故合并）");
+  assert.ok(allusionChip, "有独立的「典故」标签");
+  assert.match(literaryChip.textContent, /\(52 · ★0\)/, "诗文栏命中全部 52 首诗");
+  assert.match(allusionChip.textContent, /\(16 · ★0\)/, "典故栏命中 16 条典故故事");
+
+  // 筛「典故」：故事卡还在，诗卡不该出现
+  click(allusionChip);
+  await waitFor(
+    () => buttons().some((b) => b.textContent.includes("咏絮之才") || b.textContent.includes("谢道韫")),
+    "典故栏出现谢道韫咏雪",
+  );
+  assert.ok(
+    !buttons().some((b) => b.getAttribute("data-voyage-kind") === "poem"),
+    "典故栏里不混入诗卡",
+  );
+
+  // 回到「诗文」：诗卡出现，点卡体进诗页
+  click(literaryChip);
+  const chunXiaoCard = await waitFor(
+    () =>
+      [...dialog.querySelectorAll('[data-voyage-kind="poem"]')].find((el) =>
+        el.textContent.includes("春晓"),
+      ),
+    "诗文栏出现《春晓》",
+  );
+  const readButton = [...chunXiaoCard.querySelectorAll("button")].find((b) =>
+    b.getAttribute("aria-label")?.startsWith("读"),
+  );
+  assert.ok(readButton, "诗卡有「读」按钮");
+  click(readButton);
+
+  await waitFor(
+    () => document.querySelector('[data-poem-id="poem_chun_xiao_meng_haoran"]'),
+    "点「读」后抽屉打开《春晓》诗页",
+  );
+  await waitFor(() => !document.querySelector('[aria-label*="乘槎手账"]'), "星槎浮层自动收起");
+
+  window.localStorage.removeItem("history_map_voyage_v1");
+  unmount();
+});

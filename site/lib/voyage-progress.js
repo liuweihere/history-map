@@ -1,10 +1,15 @@
 /**
- * 「星槎」漫游进度与天河星宿主题聚合模块。
+ * 「星槎」漫游进度与天河星宿标签聚合模块（ADR 0015）。
  *
  * 职责边界：
- * - 纯函数：状态流转、星宿主题推断、朝代/星宿统计汇总。
+ * - 纯函数：状态流转、条目归一化、朝代/标签统计汇总。
  * - 副作用隔离：localStorage 读写通过可注入的 storage 参数与容错包装完成，
  *   在 SSR / 无 window / JSON 损坏 / 配额异常时均安全降级。
+ *
+ * 标签是一等数据：条目的星宿归属只读导出产物里的 `tags`，不在前端按标题
+ * 关键词猜（ADR 0015）。条目有两类——**故事**（`{event, story}`）与**诗**
+ * （`poem_*` 产物）。一条条目可以同时属于多个标签，所以标签计数会重叠，
+ * 「全部」才是分母。
  */
 
 export const VOYAGE_STORAGE_KEY = "history_map_voyage_v1";
@@ -17,37 +22,20 @@ const NEXT_STATUS_MAP = Object.freeze({
   lit: "none",
 });
 
-export const CONSTELLATION_THEMES = Object.freeze([
+/**
+ * 星宿图谱的六个标签（ADR 0015：原「诗文/典故」拆成「诗文」与「典故」）。
+ * `key` 只用于内部与图标映射；数据里存的是 `label`（导出产物 `tags` 的原文）。
+ */
+export const CONSTELLATION_TAGS = Object.freeze([
   Object.freeze({ key: "person", label: "人物" }),
   Object.freeze({ key: "geography", label: "山河/都城" }),
   Object.freeze({ key: "artifact", label: "器物/发明" }),
   Object.freeze({ key: "institution", label: "制度/战事" }),
-  Object.freeze({ key: "literature", label: "诗文/典故" }),
+  Object.freeze({ key: "literature", label: "诗文" }),
+  Object.freeze({ key: "allusion", label: "典故" }),
 ]);
 
-const THEME_KEYWORDS = Object.freeze({
-  person: [
-    "帝", "王", "公", "侯", "将", "相", "子", "圣", "太史", "孔子", "老子",
-    "秦始皇", "汉武帝", "张骞", "司马迁", "诸葛亮", "李白", "杜甫", "苏轼",
-    "人物", "英雄", "名臣", "诗人", "学者",
-  ],
-  geography: [
-    "山", "河", "江", "海", "湖", "关", "城", "都", "京", "洛阳", "长安",
-    "咸阳", "丝绸之路", "西域", "中原", "江南", "长城", "运河", "地理", "山河", "都城",
-  ],
-  artifact: [
-    "器", "鼎", "钟", "剑", "车", "船", "纸", "印", "瓷", "丝", "茶", "药",
-    "指南针", "火药", "活字", "青铜", "甲骨", "发明", "工艺", "器物", "科技",
-  ],
-  institution: [
-    "制", "法", "律", "政", "朝", "战", "役", "伐", "盟", "变法", "科举",
-    "郡县", "分封", "统一", "起义", "制度", "战事", "军事", "政治",
-  ],
-  literature: [
-    "诗", "词", "赋", "文", "书", "经", "史", "典", "故", "成语", "寓言",
-    "论语", "史记", "唐诗", "宋词", "诗文", "典故", "文学", "艺术",
-  ],
-});
+const TAG_KEY_BY_LABEL = new Map(CONSTELLATION_TAGS.map((tag) => [tag.label, tag.key]));
 
 const VALID_STATUS_SET = new Set(VOYAGE_STATUSES);
 
@@ -111,40 +99,6 @@ export function saveVoyageProgress(progress, storage) {
   }
 }
 
-function matchThemeByText(text) {
-  if (!text) {
-    return null;
-  }
-  for (const theme of CONSTELLATION_THEMES) {
-    if (text.includes(theme.key) || text.includes(theme.label)) {
-      return theme.key;
-    }
-    const keywords = THEME_KEYWORDS[theme.key] ?? [];
-    if (keywords.some((kw) => text.includes(kw))) {
-      return theme.key;
-    }
-  }
-  return null;
-}
-
-function collectEntryTags(entry) {
-  const direct = Array.isArray(entry?.tags) ? entry.tags : [];
-  const yearTags = Array.isArray(entry?.story?.panel?.year_tags)
-    ? entry.story.panel.year_tags
-    : [];
-  return [...direct, ...yearTags];
-}
-
-function extractEntryTitle(entry) {
-  return (
-    entry?.title ??
-    entry?.event?.title ??
-    entry?.story?.timeline?.label ??
-    entry?.story?.child_story?.title ??
-    "未命名故事"
-  );
-}
-
 const MACRO_DYNASTY_SPANS = Object.freeze([
   Object.freeze({ key: "xia", label: "夏", from: -2070, to: -1601 }),
   Object.freeze({ key: "shang", label: "商", from: -1600, to: -1047 }),
@@ -188,75 +142,86 @@ function resolveMacroDynasty(year, rawPeriod) {
   return null;
 }
 
-function extractEntryDynasty(entry) {
-  if (entry?.dynastyLabel || entry?.dynastyKey || entry?.dynasty) {
+function isPoemEntry(entry) {
+  return typeof entry?.poem_id === "string" && entry.poem_id.length > 0;
+}
+
+function readTags(entry) {
+  const raw = isPoemEntry(entry) ? entry.tags : entry?.story?.tags ?? entry?.tags;
+  const list = Array.isArray(raw) ? raw : [];
+  const keys = [];
+  for (const label of list) {
+    const key = TAG_KEY_BY_LABEL.get(label);
+    if (key && !keys.includes(key)) keys.push(key);
+  }
+  return keys;
+}
+
+function readStoryYear(entry) {
+  const year = entry?.story?.timeline?.year ?? entry?.event?.year ?? entry?.year;
+  return Number.isInteger(year) ? year : null;
+}
+
+/**
+ * 归一化一个条目（故事或诗），供星槎列表与统计使用。
+ *
+ * - 故事：`{ event, story }`，标题取 child_story.title，年份取 timeline.year；
+ * - 诗：`poem_*` 产物，标题取 title，副标题取诗人名，年份取 writing_year
+ *   （待考的诗歌没有年份，排序时排末尾）。
+ * 两类的 id 分别是 story_id 与 poem_id，同一个 localStorage 里不会撞车。
+ */
+export function normalizeVoyageEntry(entry, index = 0) {
+  const safeIndex = Number.isFinite(index) ? Math.abs(Math.trunc(index)) : 0;
+
+  if (isPoemEntry(entry)) {
+    const year = Number.isInteger(entry.writing_year) ? entry.writing_year : null;
+    const dynasty = resolveMacroDynasty(year, entry.dynasty_label ?? null) ?? {
+      dynastyKey: "unknown",
+      dynastyLabel: "未知朝代",
+    };
     return {
-      dynastyKey: entry?.dynastyKey ?? entry?.dynasty ?? entry?.dynastyLabel ?? "unknown",
-      dynastyLabel: entry?.dynastyLabel ?? entry?.dynasty ?? entry?.dynastyKey ?? "未知朝代",
+      id: entry.poem_id,
+      kind: "poem",
+      title: typeof entry.title === "string" && entry.title ? entry.title : "未命名诗",
+      subtitle: entry.author_name ?? "",
+      personId: entry.author_id ?? null,
+      poemId: entry.poem_id,
+      year,
+      ...dynasty,
+      tags: readTags(entry),
     };
   }
-  const year =
-    entry?.year ??
-    entry?.story?.timeline?.year ??
-    entry?.event?.year ??
-    entry?.story?.event?.year ??
-    null;
-  const rawPeriod =
-    entry?.event?.period ?? entry?.story?.event?.period ?? entry?.event?.era ?? null;
-  const macro = resolveMacroDynasty(year, rawPeriod);
-  if (macro) {
-    return macro;
-  }
-  return { dynastyKey: "unknown", dynastyLabel: "未知朝代" };
-}
 
-export function inferConstellationTheme(entry, index = 0) {
-  const tags = collectEntryTags(entry);
-  for (const tag of tags) {
-    const matched = matchThemeByText(String(tag ?? ""));
-    if (matched) {
-      return matched;
-    }
-  }
-
-  const text = [
-    entry?.title,
-    entry?.summary,
-    entry?.subtitle,
-    entry?.event?.title,
-    entry?.story?.child_story?.title,
-    entry?.story?.timeline?.lesson,
-    entry?.event?.result,
-    entry?.event?.child_summary,
-  ]
-    .filter(Boolean)
-    .join(" ");
-  const matchedByText = matchThemeByText(text);
-  if (matchedByText) {
-    return matchedByText;
-  }
-
-  const safeIndex = Number.isFinite(index) ? Math.abs(Math.trunc(index)) : 0;
-  return CONSTELLATION_THEMES[safeIndex % CONSTELLATION_THEMES.length].key;
-}
-
-export function normalizeVoyageEntry(entry, index = 0) {
   const id =
-    entry?.id ??
-    entry?.storyId ??
     entry?.story?.story_id ??
     entry?.event?.id ??
-    String(index);
-  const title = extractEntryTitle(entry);
-  const { dynastyKey, dynastyLabel } = extractEntryDynasty(entry);
-  const theme = inferConstellationTheme(entry, index);
+    entry?.id ??
+    entry?.storyId ??
+    String(safeIndex);
+  // 卡片用短标题（时间线上的故事名），完整副标题留给故事页；顺序与旧版一致。
+  const title =
+    entry?.story?.timeline?.label ??
+    entry?.event?.title ??
+    entry?.title ??
+    entry?.story?.child_story?.title ??
+    "未命名故事";
+  const year = readStoryYear(entry);
+  const rawPeriod = entry?.event?.period ?? entry?.story?.event?.period ?? null;
+  const dynasty = resolveMacroDynasty(year, rawPeriod) ?? {
+    dynastyKey: "unknown",
+    dynastyLabel: "未知朝代",
+  };
+
   return {
     id,
+    kind: "story",
     title,
-    dynasty: dynastyLabel,
-    dynastyKey,
-    dynastyLabel,
-    theme,
+    subtitle: dynasty.dynastyLabel,
+    personId: null,
+    poemId: null,
+    year,
+    ...dynasty,
+    tags: readTags(entry),
   };
 }
 
@@ -281,6 +246,12 @@ function recordEntryInBucket(bucket, entry, status) {
   bucket.entries.push(entry);
 }
 
+/**
+ * 汇总漫游进度。
+ *
+ * `totalCount` 是条目总数（故事 + 诗），各标签桶的计数会重叠——一条典故可以
+ * 同时属于「典故」与「人物」，所以标签计数之和大于总数是正常现象。
+ */
 export function summarizeVoyage(entries = [], progress = {}) {
   const safeEntries = Array.isArray(entries) ? entries : [];
   const safeProgress = progress && typeof progress === "object" ? progress : {};
@@ -289,8 +260,8 @@ export function summarizeVoyage(entries = [], progress = {}) {
   let dockedCount = 0;
 
   const dynastyMap = new Map();
-  const themeBuckets = CONSTELLATION_THEMES.map((t) => createBucket(t.key, t.label));
-  const themeMap = new Map(themeBuckets.map((b) => [b.key, b]));
+  const tagBuckets = CONSTELLATION_TAGS.map((tag) => createBucket(tag.key, tag.label));
+  const bucketByKey = new Map(tagBuckets.map((bucket) => [bucket.key, bucket]));
 
   safeEntries.forEach((rawEntry, index) => {
     const normalized = normalizeVoyageEntry(rawEntry, index);
@@ -311,7 +282,10 @@ export function summarizeVoyage(entries = [], progress = {}) {
       );
     }
     recordEntryInBucket(dynastyMap.get(normalized.dynastyKey), rawEntry, status);
-    recordEntryInBucket(themeMap.get(normalized.theme), rawEntry, status);
+    for (const tagKey of normalized.tags) {
+      const bucket = bucketByKey.get(tagKey);
+      if (bucket) recordEntryInBucket(bucket, rawEntry, status);
+    }
   });
 
   return {
@@ -319,6 +293,6 @@ export function summarizeVoyage(entries = [], progress = {}) {
     dockedCount,
     totalCount: safeEntries.length,
     dynasties: Array.from(dynastyMap.values()),
-    themes: themeBuckets,
+    themes: tagBuckets,
   };
 }

@@ -241,7 +241,8 @@ review_status: draft
 child_ready: true
 created: YYYY-MM-DD
 updated: YYYY-MM-DD
-tags: [<唐诗|宋诗>, <诗人>]
+# 星槎标签闭集（ADR 0015）：诗页必须且只能是「诗文」
+tags: [诗文]
 source_refs: [source_<作者拼音>_poem_catalog]
 ---
 
