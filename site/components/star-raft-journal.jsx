@@ -142,6 +142,8 @@ function FilterRow({ rowKey, label, options, selected, onSelect }) {
   return (
     <div
       data-filter-row={rowKey}
+      role="group"
+      aria-label={`${label}筛选`}
       style={{
         display: "flex",
         flexWrap: "wrap",
