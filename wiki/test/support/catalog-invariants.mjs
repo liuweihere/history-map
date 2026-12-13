@@ -102,7 +102,7 @@ export async function readPersonStopPoems(peopleDir) {
   return people;
 }
 
-function sectionBody(text, heading) {
+export function sectionBody(text, heading) {
   const body = text.replace(/^---\n[\s\S]*?\n---\n?/, "");
   const sections = new Map();
   let current = "__intro__";

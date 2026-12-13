@@ -23,5 +23,6 @@
     "modern_location": "安徽省马鞍山市和县",
     "lng": 118.36,
     "lat": 31.72
-  }
+  },
+  "place_certainty": "high"
 }

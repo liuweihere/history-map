@@ -22,5 +22,6 @@
     "modern_location": "湖南省株洲市攸县新市镇",
     "lng": 113.36,
     "lat": 27.08
-  }
+  },
+  "place_certainty": "medium"
 }

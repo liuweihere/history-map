@@ -23,5 +23,6 @@
     "modern_location": "陕西省西安市临潼区",
     "lng": 109.21,
     "lat": 34.36
-  }
+  },
+  "place_certainty": "high"
 }

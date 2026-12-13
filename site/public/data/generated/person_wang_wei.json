@@ -12,7 +12,7 @@
   ],
   "lifespan": "701-761",
   "dynasty_label": "唐",
-  "has_footprint": false,
+  "has_footprint": true,
   "poem_ids": [
     "poem_lu_zhai_wang_wei",
     "poem_song_yuan_er_shi_an_xi_wang_wei",
@@ -23,9 +23,137 @@
     "poem_shao_nian_xing_qi_yi_wang_wei",
     "poem_niao_ming_jian_wang_wei"
   ],
-  "stops": [],
+  "stops": [
+    {
+      "order": 1,
+      "year": 701,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "生于蒲州，河东王氏子弟",
+      "place": {
+        "place_id": "place_puzhou",
+        "name": "蒲州",
+        "lng": 110.44,
+        "lat": 34.88
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 2,
+      "year": 717,
+      "year_certainty": "medium",
+      "kind": "poem",
+      "poem_id": "poem_jiu_yue_jiu_ri_yi_shan_dong_xiong_di_wang_wei",
+      "line": "独在异乡为异客，每逢佳节倍思亲",
+      "place": {
+        "place_id": "place_chang_an",
+        "name": "长安",
+        "lng": 108.94,
+        "lat": 34.34
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 3,
+      "year": 737,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "以监察御史出使河西，远行到凉州",
+      "place": {
+        "place_id": "place_liangzhou",
+        "name": "凉州",
+        "lng": 102.64,
+        "lat": 37.93
+      },
+      "place_certainty": "medium",
+      "connects": true
+    },
+    {
+      "order": 4,
+      "year": 748,
+      "year_certainty": "low",
+      "kind": "poem",
+      "poem_id": "poem_lu_zhai_wang_wei",
+      "line": "空山不见人，但闻人语响",
+      "place": {
+        "place_id": "place_lantian",
+        "name": "蓝田",
+        "lng": 109.32,
+        "lat": 34.15
+      },
+      "place_certainty": "medium",
+      "connects": false
+    },
+    {
+      "order": 5,
+      "year": 761,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "官至尚书右丞，卒于长安",
+      "place": {
+        "place_id": "place_chang_an",
+        "name": "长安",
+        "lng": 108.94,
+        "lat": 34.34
+      },
+      "place_certainty": "high",
+      "connects": true
+    }
+  ],
   "route": {
     "type": "FeatureCollection",
-    "features": []
+    "features": [
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "solid"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                110.44,
+                34.88
+              ],
+              [
+                108.94,
+                34.34
+              ],
+              [
+                102.64,
+                37.93
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "dashed"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                102.64,
+                37.93
+              ],
+              [
+                108.94,
+                34.34
+              ]
+            ]
+          ]
+        }
+      }
+    ]
   }
 }

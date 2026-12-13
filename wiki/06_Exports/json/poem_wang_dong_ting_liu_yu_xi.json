@@ -23,5 +23,6 @@
     "modern_location": "湖南省岳阳市（洞庭湖）",
     "lng": 113.13,
     "lat": 29.37
-  }
+  },
+  "place_certainty": "medium"
 }

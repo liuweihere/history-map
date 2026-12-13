@@ -23,5 +23,6 @@
     "modern_location": "四川省广元市剑阁县剑门关",
     "lng": 105.57,
     "lat": 32.21
-  }
+  },
+  "place_certainty": "high"
 }

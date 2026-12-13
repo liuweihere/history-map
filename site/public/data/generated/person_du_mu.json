@@ -13,7 +13,7 @@
   ],
   "lifespan": "803-853",
   "dynasty_label": "唐",
-  "has_footprint": false,
+  "has_footprint": true,
   "poem_ids": [
     "poem_shan_xing_du_mu",
     "poem_qing_ming_du_mu",
@@ -24,9 +24,149 @@
     "poem_bo_qin_huai_du_mu",
     "poem_chang_an_qiu_wang_du_mu"
   ],
-  "stops": [],
+  "stops": [
+    {
+      "order": 1,
+      "year": 803,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "生于京兆万年，今陕西西安",
+      "place": {
+        "place_id": "place_chang_an",
+        "name": "长安",
+        "lng": 108.94,
+        "lat": 34.34
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 2,
+      "year": 833,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "入淮南节度使幕，在扬州做掌书记",
+      "place": {
+        "place_id": "place_yangzhou",
+        "name": "扬州",
+        "lng": 119.42,
+        "lat": 32.39
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 3,
+      "year": 839,
+      "year_certainty": "low",
+      "kind": "poem",
+      "poem_id": "poem_guo_hua_qing_gong_jue_ju_qi_yi_du_mu",
+      "line": "一骑红尘妃子笑，无人知是荔枝来",
+      "place": {
+        "place_id": "place_hua_qing_gong",
+        "name": "华清宫",
+        "lng": 109.21,
+        "lat": 34.36
+      },
+      "place_certainty": "high",
+      "connects": false
+    },
+    {
+      "order": 4,
+      "year": 844,
+      "year_certainty": "low",
+      "kind": "poem",
+      "poem_id": "poem_chi_bi_du_mu",
+      "line": "东风不与周郎便，铜雀春深锁二乔",
+      "place": {
+        "place_id": "place_huangzhou",
+        "name": "黄州",
+        "lng": 114.87,
+        "lat": 30.45
+      },
+      "place_certainty": "high",
+      "connects": false
+    },
+    {
+      "order": 5,
+      "year": 848,
+      "year_certainty": "low",
+      "kind": "poem",
+      "poem_id": "poem_bo_qin_huai_du_mu",
+      "line": "商女不知亡国恨，隔江犹唱后庭花",
+      "place": {
+        "place_id": "place_jin_ling",
+        "name": "金陵",
+        "lng": 118.78,
+        "lat": 32.04
+      },
+      "place_certainty": "high",
+      "connects": false
+    },
+    {
+      "order": 6,
+      "year": 853,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "官至中书舍人，卒于长安",
+      "place": {
+        "place_id": "place_chang_an",
+        "name": "长安",
+        "lng": 108.94,
+        "lat": 34.34
+      },
+      "place_certainty": "high",
+      "connects": true
+    }
+  ],
   "route": {
     "type": "FeatureCollection",
-    "features": []
+    "features": [
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "solid"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                108.94,
+                34.34
+              ],
+              [
+                119.42,
+                32.39
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "dashed"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                119.42,
+                32.39
+              ],
+              [
+                108.94,
+                34.34
+              ]
+            ]
+          ]
+        }
+      }
+    ]
   }
 }

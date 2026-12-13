@@ -21,5 +21,6 @@
     "modern_location": "湖南省常德市",
     "lng": 111.7,
     "lat": 29.03
-  }
+  },
+  "place_certainty": "medium"
 }

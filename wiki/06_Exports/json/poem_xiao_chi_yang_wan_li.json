@@ -22,5 +22,6 @@
     "modern_location": "江西省吉安市吉水县",
     "lng": 115.13,
     "lat": 27.21
-  }
+  },
+  "place_certainty": "high"
 }

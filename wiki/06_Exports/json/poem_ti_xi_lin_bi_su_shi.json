@@ -23,5 +23,6 @@
     "modern_location": "江西省九江市",
     "lng": 115.98,
     "lat": 29.55
-  }
+  },
+  "place_certainty": "high"
 }

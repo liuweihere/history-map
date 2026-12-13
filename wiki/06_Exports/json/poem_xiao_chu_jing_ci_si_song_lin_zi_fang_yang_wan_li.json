@@ -23,5 +23,6 @@
     "modern_location": "浙江省杭州市",
     "lng": 120.17,
     "lat": 30.25
-  }
+  },
+  "place_certainty": "high"
 }

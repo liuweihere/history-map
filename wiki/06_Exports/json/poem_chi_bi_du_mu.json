@@ -23,5 +23,6 @@
     "modern_location": "湖北省黄冈市",
     "lng": 114.87,
     "lat": 30.45
-  }
+  },
+  "place_certainty": "high"
 }

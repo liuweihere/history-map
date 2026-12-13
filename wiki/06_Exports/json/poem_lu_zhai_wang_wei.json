@@ -22,5 +22,6 @@
     "modern_location": "陕西省西安市蓝田县",
     "lng": 109.32,
     "lat": 34.15
-  }
+  },
+  "place_certainty": "medium"
 }

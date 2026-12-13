@@ -21,5 +21,6 @@
     "modern_location": "重庆市奉节县",
     "lng": 109.46,
     "lat": 31.02
-  }
+  },
+  "place_certainty": "high"
 }

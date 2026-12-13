@@ -13,7 +13,7 @@
   ],
   "lifespan": "1037-1101",
   "dynasty_label": "北宋",
-  "has_footprint": false,
+  "has_footprint": true,
   "poem_ids": [
     "poem_liu_yue_er_shi_qi_ri_wang_hu_lou_zui_shu_su_shi",
     "poem_yin_hu_shang_chu_qing_hou_yu_su_shi",
@@ -23,9 +23,163 @@
     "poem_qin_shi_su_shi",
     "poem_zeng_liu_jing_wen_su_shi"
   ],
-  "stops": [],
+  "stops": [
+    {
+      "order": 1,
+      "year": 1037,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "生于眉州眉山，和父亲、弟弟一起长大",
+      "place": {
+        "place_id": "place_meishan",
+        "name": "眉山",
+        "lng": 103.83,
+        "lat": 30.05
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 2,
+      "year": 1057,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "和弟弟同榜考中进士，名动京城",
+      "place": {
+        "place_id": "place_bianjing",
+        "name": "汴京",
+        "lng": 114.35,
+        "lat": 34.79
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 3,
+      "year": 1073,
+      "year_certainty": "high",
+      "kind": "poem",
+      "poem_id": "poem_yin_hu_shang_chu_qing_hou_yu_su_shi",
+      "line": "欲把西湖比西子，淡妆浓抹总相宜",
+      "place": {
+        "place_id": "place_hangzhou",
+        "name": "杭州",
+        "lng": 120.17,
+        "lat": 30.25
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 4,
+      "year": 1080,
+      "year_certainty": "low",
+      "kind": "poem",
+      "poem_id": "poem_hai_tang_su_shi",
+      "line": "只恐夜深花睡去，故烧高烛照红妆",
+      "place": {
+        "place_id": "place_huangzhou",
+        "name": "黄州",
+        "lng": 114.87,
+        "lat": 30.45
+      },
+      "place_certainty": "high",
+      "connects": false
+    },
+    {
+      "order": 5,
+      "year": 1084,
+      "year_certainty": "high",
+      "kind": "poem",
+      "poem_id": "poem_ti_xi_lin_bi_su_shi",
+      "line": "不识庐山真面目，只缘身在此山中",
+      "place": {
+        "place_id": "place_lu_shan",
+        "name": "庐山",
+        "lng": 115.98,
+        "lat": 29.55
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 6,
+      "year": 1101,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "从海南北归，卒于常州",
+      "place": {
+        "place_id": "place_changzhou",
+        "name": "常州",
+        "lng": 119.97,
+        "lat": 31.81
+      },
+      "place_certainty": "high",
+      "connects": true
+    }
+  ],
   "route": {
     "type": "FeatureCollection",
-    "features": []
+    "features": [
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "solid"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                103.83,
+                30.05
+              ],
+              [
+                114.35,
+                34.79
+              ],
+              [
+                120.17,
+                30.25
+              ]
+            ],
+            [
+              [
+                115.98,
+                29.55
+              ],
+              [
+                119.97,
+                31.81
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "dashed"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                120.17,
+                30.25
+              ],
+              [
+                115.98,
+                29.55
+              ]
+            ]
+          ]
+        }
+      }
+    ]
   }
 }

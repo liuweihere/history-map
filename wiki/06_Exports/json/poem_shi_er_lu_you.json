@@ -23,5 +23,6 @@
     "modern_location": "浙江省绍兴市",
     "lng": 120.58,
     "lat": 30
-  }
+  },
+  "place_certainty": "high"
 }

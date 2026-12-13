@@ -23,5 +23,6 @@
     "modern_location": "江苏省南京市",
     "lng": 118.78,
     "lat": 32.04
-  }
+  },
+  "place_certainty": "high"
 }
