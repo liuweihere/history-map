@@ -17,6 +17,19 @@ const TAG_VISUAL_META = Object.freeze({
   institution: { icon: "❖", color: "#fb7185" },
   literature: { icon: "❧", color: "#34d399" },
   allusion: { icon: "✽", color: "#f9a8d4" },
+  // 题材（ADR 0016 Amendment）：挂在「诗文」这一格下面，不是第三条轴。
+  landscape: { icon: "△", color: "#5eead4" },
+  farewell: { icon: "⇢", color: "#93c5fd" },
+  homesick: { icon: "☾", color: "#c4b5fd" },
+  frontier: { icon: "⚔", color: "#fca5a5" },
+  object: { icon: "❀", color: "#fcd34d" },
+  pastoral: { icon: "❋", color: "#bef264" },
+  remembrance: { icon: "⌛", color: "#d6d3d1" },
+  satire: { icon: "⚡", color: "#fb923c" },
+  travel: { icon: "⛵", color: "#7dd3fc" },
+  festival: { icon: "✺", color: "#fda4af" },
+  philosophy: { icon: "◌", color: "#a5b4fc" },
+  patriotic: { icon: "⚑", color: "#f87171" },
 });
 
 const STATUS_BADGE_CONFIG = Object.freeze({
@@ -121,10 +134,14 @@ function DynastyMilestoneRow({ dynasties }) {
 /**
  * 一行筛选项（ADR 0016：主题轴与形式轴分开）。`options` 里每项有
  * key / label / count / lit；点「全部」清空该轴。
+ *
+ * `rowKey` 只落成 data-filter-row，供测试与读屏区分三行「全部」按钮的区别；
+ * `aria-pressed` 让「当前选中哪一格」可被断言，而不是只能看背景色。
  */
-function FilterRow({ label, options, selected, onSelect }) {
+function FilterRow({ rowKey, label, options, selected, onSelect }) {
   return (
     <div
+      data-filter-row={rowKey}
       style={{
         display: "flex",
         flexWrap: "wrap",
@@ -146,6 +163,7 @@ function FilterRow({ label, options, selected, onSelect }) {
       <button
         type="button"
         onClick={() => onSelect("all")}
+        aria-pressed={selected === "all"}
         style={{
           padding: "4px 10px",
           borderRadius: "999px",
@@ -167,6 +185,7 @@ function FilterRow({ label, options, selected, onSelect }) {
             type="button"
             onClick={() => onSelect(option.key)}
             data-tag={option.label}
+            aria-pressed={isSelected}
             style={{
               padding: "4px 10px",
               borderRadius: "999px",
@@ -281,6 +300,8 @@ function StarRaftOverlay({
   onSelectForm,
   selectedSubject,
   onSelectSubject,
+  selectedTheme,
+  onSelectTheme,
   onToggle,
   onOpenPoem,
   onClose,
@@ -347,6 +368,7 @@ function StarRaftOverlay({
           星宿图谱（{summary.totalCount} 条：诗与故事各按自己的轴筛）
         </div>
         <FilterRow
+          rowKey="form"
           label="形式"
           options={summary.forms.map((form) => ({
             key: form.key,
@@ -358,6 +380,7 @@ function StarRaftOverlay({
           onSelect={(value) => onSelectForm(value)}
         />
         <FilterRow
+          rowKey="subject"
           label="主题"
           options={summary.subjects.map((subject) => ({
             key: subject.key,
@@ -368,6 +391,22 @@ function StarRaftOverlay({
           selected={selectedSubject}
           onSelect={(value) => onSelectSubject(value)}
         />
+        {/* 题材挂在「诗文」这一格下面（ADR 0016 Amendment）：不是第三条轴，
+            只在形式=诗文时出现；题材为空的诗只在选中某题材时才被排除。 */}
+        {selectedForm === "poem" ? (
+          <FilterRow
+            rowKey="theme"
+            label="题材"
+            options={summary.themes.map((theme) => ({
+              key: theme.key,
+              label: theme.label,
+              count: theme.totalCount,
+              lit: theme.litCount,
+            }))}
+            selected={selectedTheme}
+            onSelect={(value) => onSelectTheme(value)}
+          />
+        ) : null}
 
         <div
           style={{
@@ -412,6 +451,7 @@ export function StarRaftJournal({
   const [internalOpen, setInternalOpen] = useState(false);
   const [selectedForm, setSelectedForm] = useState("all");
   const [selectedSubject, setSelectedSubject] = useState("all");
+  const [selectedTheme, setSelectedTheme] = useState("all");
 
   const isProgressControlled = controlledProgress !== undefined;
   const isOpenControlled = controlledOpen !== undefined;
@@ -480,13 +520,30 @@ export function StarRaftJournal({
     [entries, progress]
   );
 
+  // 离开「诗文」时把题材轴归位：题材行在别的形式下不显示，留着选中项会在
+  // 下次切回诗文时莫名其妙地继续生效。
+  const handleSelectForm = useCallback((value) => {
+    setSelectedForm(value);
+    if (value !== "poem") {
+      setSelectedTheme("all");
+    }
+  }, []);
+
   const filteredEntries = useMemo(() => {
     return normalizedEntries.filter((entry) => {
       if (selectedForm !== "all" && entry.kind !== selectedForm) return false;
       if (selectedSubject !== "all" && !entry.tags.includes(selectedSubject)) return false;
+      // 题材为空的诗不因该筛选项消失：只有选中某个题材时才被排除。
+      if (
+        selectedForm === "poem" &&
+        selectedTheme !== "all" &&
+        !entry.themes.includes(selectedTheme)
+      ) {
+        return false;
+      }
       return true;
     });
-  }, [normalizedEntries, selectedForm, selectedSubject]);
+  }, [normalizedEntries, selectedForm, selectedSubject, selectedTheme]);
 
   const overlayNode = isOpen ? (
     <StarRaftOverlay
@@ -494,9 +551,11 @@ export function StarRaftJournal({
       filteredEntries={filteredEntries}
       progress={progress}
       selectedForm={selectedForm}
-      onSelectForm={setSelectedForm}
+      onSelectForm={handleSelectForm}
       selectedSubject={selectedSubject}
       onSelectSubject={setSelectedSubject}
+      selectedTheme={selectedTheme}
+      onSelectTheme={setSelectedTheme}
       onToggle={handleToggleEntry}
       onOpenPoem={handleOpenPoem}
       onClose={() => setOpen(false)}

@@ -2106,3 +2106,90 @@ test("星槎联调：零站诗人的诗也能读（无足迹线，SPEC 0005 T19.
   window.localStorage.removeItem("history_map_voyage_v1");
   unmount();
 });
+
+test("星槎联调：题材是「形式=诗文」下的第三行，与主题轴 AND 组合（SPEC 0005 T19.0b）", async () => {
+  globalThis.window?.localStorage?.removeItem("history_map_voyage_v1");
+  const footprint = await getFootprintData();
+  const poems = [...footprint.poemsById.values()];
+  // 期望值只从真实产物取，不写死条数：每批导入都会改数字（SPEC 0005）。
+  const THEME_LABELS = ["山水", "送别", "思乡", "边塞", "咏物", "田园", "怀古", "讽喻", "羁旅", "节日", "哲理", "爱国"];
+  const themesOf = (poem) =>
+    (Array.isArray(poem.tags) ? poem.tags : []).filter((tag) => THEME_LABELS.includes(tag));
+  const poemsWith = (...labels) =>
+    poems.filter((poem) => labels.every((label) => themesOf(poem).includes(label)));
+  const subjectPoems = poems.filter((poem) => (poem.tags ?? []).includes("人物"));
+
+  assert.ok(poems.some((poem) => themesOf(poem).length > 0), "库里应有判出题材的诗");
+  assert.ok(poems.some((poem) => themesOf(poem).length === 0), "也应允许判不清题材的诗（不强塞）");
+
+  const { unmount } = await mountApp({ footprint, searchIndex: buildSearchIndex(footprint.people) });
+  const raftBtn = [...document.querySelectorAll("button")].find((b) => b.textContent.includes("星槎"));
+  assert.ok(raftBtn, "有星槎入口");
+  click(raftBtn);
+
+  const dialog = await waitFor(
+    () => document.querySelector('[role="dialog"][aria-label*="乘槎手账"]'),
+    "展开乘槎手账",
+  );
+  const row = (key) => dialog.querySelector(`[data-filter-row="${key}"]`);
+  const rowChip = (key, label) =>
+    [...(row(key)?.querySelectorAll("button") ?? [])].find((b) => b.getAttribute("data-tag") === label);
+  const poemCardIds = () =>
+    [...dialog.querySelectorAll('[data-voyage-kind="poem"]')].map((el) => el.getAttribute("data-voyage-id"));
+  const sorted = (ids) => [...ids].sort();
+
+  // 1. 形式轴未选诗文时不显示题材行：题材挂在「诗文」这一格下面（ADR 0016 Amendment）
+  assert.equal(row("theme"), null, "形式=全部时没有题材行");
+
+  // 2. 形式=诗文：第三行出现，十二栏计数与真实产物一致
+  click(rowChip("form", "诗文"));
+  await waitFor(() => row("theme"), "形式=诗文时出现题材行");
+  for (const label of THEME_LABELS) {
+    const chip = rowChip("theme", label);
+    assert.ok(chip, `题材行有「${label}」栏`);
+    assert.ok(
+      chip.textContent.includes(`(${poemsWith(label).length} · ★0)`),
+      `题材「${label}」计数应等于产物里挂该题材的诗数，实际 ${chip.textContent}`,
+    );
+  }
+
+  // 3. 选「送别」：命中产物里全部送别诗，题材为空的诗被排除
+  click(rowChip("theme", "送别"));
+  await waitFor(
+    () => sorted(poemCardIds()).join() === sorted(poemsWith("送别").map((p) => p.poem_id)).join(),
+    `送别筛出 ${poemsWith("送别").length} 首，实际 ${poemCardIds().length} 首`,
+  );
+
+  // 4. 叠加主题「人物」：三行 AND，只留既送别又挂人物的诗
+  click(rowChip("subject", "人物"));
+  await waitFor(
+    () => sorted(poemCardIds()).join() === sorted(poemsWith("送别").filter((p) => subjectPoems.includes(p)).map((p) => p.poem_id)).join(),
+    "题材 × 主题 AND 组合",
+  );
+  const andIds = poemCardIds();
+  assert.ok(andIds.length > 0, "AND 组合仍有命中");
+  assert.ok(andIds.length < poemsWith("送别").length, "AND 组合比单轴更窄");
+
+  // 5. 切到形式=故事：题材行收起，题材筛选不再吞掉故事
+  click(rowChip("form", "故事"));
+  await waitFor(() => !row("theme"), "形式=故事时收起题材行");
+  await waitFor(
+    () => dialog.querySelectorAll('[data-voyage-kind="story"]').length > 0,
+    "故事卡不被题材筛选吞掉",
+  );
+
+  // 6. 切回形式=诗文：题材行回来且回到「全部」，题材为空的诗照样在场
+  click(rowChip("form", "诗文"));
+  const themeRow = await waitFor(() => row("theme"), "题材行回到诗文形式下");
+  const allChip = [...themeRow.querySelectorAll("button")].find((b) => b.textContent === "全部");
+  assert.equal(allChip.getAttribute("aria-pressed"), "true", "换形式后题材轴归位到「全部」");
+  const noThemePoem = poems.find((poem) => themesOf(poem).length === 0);
+  assert.ok(
+    poemCardIds().includes(noThemePoem.poem_id),
+    `题材为空的《${noThemePoem.title}》在「全部」下照样在场`,
+  );
+
+  window.localStorage.removeItem("history_map_voyage_v1");
+  unmount();
+});
+

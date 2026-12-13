@@ -55,6 +55,30 @@ export const FORM_TAGS = Object.freeze([
   Object.freeze({ key: "story", label: "故事" }),
 ]);
 
+/**
+ * 题材轴（SPEC 0005 第二层标签，ADR 0016 Amendment）：只在「形式=诗文」这一格
+ * 下面出现，**不是**第三条轴。题材可选——判不清的诗不写，所以：
+ * - 空题材的诗不因题材行消失（选「全部」时它照样在场）；
+ * - 只有选中某个题材时，它才被排除。
+ * 故事不挂题材，题材桶只统计诗。
+ */
+export const THEME_TAGS = Object.freeze([
+  Object.freeze({ key: "landscape", label: "山水" }),
+  Object.freeze({ key: "farewell", label: "送别" }),
+  Object.freeze({ key: "homesick", label: "思乡" }),
+  Object.freeze({ key: "frontier", label: "边塞" }),
+  Object.freeze({ key: "object", label: "咏物" }),
+  Object.freeze({ key: "pastoral", label: "田园" }),
+  Object.freeze({ key: "remembrance", label: "怀古" }),
+  Object.freeze({ key: "satire", label: "讽喻" }),
+  Object.freeze({ key: "travel", label: "羁旅" }),
+  Object.freeze({ key: "festival", label: "节日" }),
+  Object.freeze({ key: "philosophy", label: "哲理" }),
+  Object.freeze({ key: "patriotic", label: "爱国" }),
+]);
+
+const THEME_KEY_BY_LABEL = new Map(THEME_TAGS.map((tag) => [tag.label, tag.key]));
+
 const VALID_STATUS_SET = new Set(VOYAGE_STATUSES);
 
 function resolveStorage(storage) {
@@ -175,6 +199,23 @@ function readTags(entry) {
   return keys;
 }
 
+/**
+ * 读题材标签——只读诗页上的（ADR 0016 Amendment：题材只允许出现在诗页）。
+ * 题材与主题正交，所以单独一列，不并进 tags，否则题材行会污染主题轴的筛选。
+ */
+function readThemeKeys(entry) {
+  if (!isPoemEntry(entry)) {
+    return [];
+  }
+  const list = Array.isArray(entry.tags) ? entry.tags : [];
+  const keys = [];
+  for (const label of list) {
+    const key = THEME_KEY_BY_LABEL.get(label);
+    if (key && !keys.includes(key)) keys.push(key);
+  }
+  return keys;
+}
+
 function readStoryYear(entry) {
   const year = entry?.story?.timeline?.year ?? entry?.event?.year ?? entry?.year;
   return Number.isInteger(year) ? year : null;
@@ -207,6 +248,7 @@ export function normalizeVoyageEntry(entry, index = 0) {
       year,
       ...dynasty,
       tags: readTags(entry),
+      themes: readThemeKeys(entry),
     };
   }
 
@@ -240,6 +282,7 @@ export function normalizeVoyageEntry(entry, index = 0) {
     year,
     ...dynasty,
     tags: readTags(entry),
+    themes: [],
   };
 }
 
@@ -282,6 +325,8 @@ export function summarizeVoyage(entries = [], progress = {}) {
   const bucketByKey = new Map(subjectBuckets.map((bucket) => [bucket.key, bucket]));
   const formBuckets = FORM_TAGS.map((tag) => createBucket(tag.key, tag.label));
   const formByKey = new Map(formBuckets.map((bucket) => [bucket.key, bucket]));
+  const themeBuckets = THEME_TAGS.map((tag) => createBucket(tag.key, tag.label));
+  const themeByKey = new Map(themeBuckets.map((bucket) => [bucket.key, bucket]));
 
   safeEntries.forEach((rawEntry, index) => {
     const normalized = normalizeVoyageEntry(rawEntry, index);
@@ -310,6 +355,11 @@ export function summarizeVoyage(entries = [], progress = {}) {
       const bucket = bucketByKey.get(tagKey);
       if (bucket) recordEntryInBucket(bucket, rawEntry, status);
     }
+
+    for (const themeKey of normalized.themes) {
+      const bucket = themeByKey.get(themeKey);
+      if (bucket) recordEntryInBucket(bucket, rawEntry, status);
+    }
   });
 
   return {
@@ -319,5 +369,6 @@ export function summarizeVoyage(entries = [], progress = {}) {
     dynasties: Array.from(dynastyMap.values()),
     subjects: subjectBuckets,
     forms: formBuckets,
+    themes: themeBuckets,
   };
 }

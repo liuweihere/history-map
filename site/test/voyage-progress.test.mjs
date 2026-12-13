@@ -5,6 +5,7 @@ import {
   VOYAGE_STORAGE_KEY,
   SUBJECT_TAGS,
   FORM_TAGS,
+  THEME_TAGS,
   nextVoyageStatus,
   loadVoyageProgress,
   saveVoyageProgress,
@@ -123,6 +124,67 @@ test("normalizeVoyageEntry：诗条目用 poem_id / 写作年 / 诗人名", () =
   const n2 = normalizeVoyageEntry(undated, 0);
   assert.equal(n2.year, null);
   assert.equal(n2.dynastyLabel, "未知朝代");
+});
+
+test("normalizeVoyageEntry：题材标签单独成 themes，不混进主题轴（ADR 0016 Amendment）", () => {
+  const poem = {
+    poem_id: "poem_song_yuan_er_shi_an_xi_wang_wei",
+    title: "送元二使安西",
+    author_id: "person_wang_wei",
+    author_name: "王维",
+    writing_year: 740,
+    tags: ["诗文", "人物", "送别"],
+  };
+  const normalized = normalizeVoyageEntry(poem, 0);
+  assert.deepEqual(normalized.tags, ["literature", "person"], "主题轴仍只认主题标签");
+  assert.deepEqual(normalized.themes, ["farewell"], "题材是第二层，单独一列");
+
+  // 题材可选：判不清就不写，空数组是合法状态，不是数据缺陷
+  const withoutTheme = normalizeVoyageEntry(
+    { poem_id: "poem_chun_xiao_meng_haoran", title: "春晓", tags: ["诗文"] },
+    0,
+  );
+  assert.deepEqual(withoutTheme.themes, []);
+
+  // 题材只允许出现在诗页上：故事即使被写了题材词，也不进题材轴
+  const story = {
+    story: { story_id: "s1", tags: ["人物", "送别"], timeline: { year: 744 }, child_story: { title: "x" } },
+  };
+  assert.deepEqual(normalizeVoyageEntry(story, 0).themes, []);
+  assert.deepEqual(normalizeVoyageEntry(story, 0).tags, ["person"], "故事的 tags 也不被题材词污染");
+
+  // 词汇表之外的题材词丢弃，不会变成幽灵桶
+  const bogus = normalizeVoyageEntry(
+    { poem_id: "poem_x", title: "y", tags: ["诗文", "悲秋"] },
+    0,
+  );
+  assert.deepEqual(bogus.themes, []);
+});
+
+test("summarizeVoyage：题材行按诗聚合，十二栏常驻，故事不占题材桶", () => {
+  const entries = [
+    { poem_id: "p1", title: "赠汪伦", author_name: "李白", tags: ["诗文", "人物", "送别"] },
+    { poem_id: "p2", title: "九月九日忆山东兄弟", author_name: "王维", tags: ["诗文", "思乡", "节日"] },
+    { poem_id: "p3", title: "春晓", author_name: "孟浩然", tags: ["诗文"] },
+    {
+      story: {
+        story_id: "s1",
+        tags: ["人物", "送别"],
+        timeline: { year: 744 },
+        child_story: { title: "某故事" },
+      },
+    },
+  ];
+  const summary = summarizeVoyage(entries, { p1: "lit", p3: "docked" });
+
+  assert.equal(summary.totalCount, 4, "分母仍是条目总数");
+  assert.equal(summary.themes.length, THEME_TAGS.length, "题材行十二栏常驻，不随数据消失");
+  const byKey = Object.fromEntries(summary.themes.map((t) => [t.key, t]));
+  assert.equal(byKey.farewell.totalCount, 1, "只有诗进题材桶，故事即使写了题材词也不算");
+  assert.equal(byKey.farewell.litCount, 1);
+  assert.equal(byKey.homesick.totalCount, 1);
+  assert.equal(byKey.festival.totalCount, 1);
+  assert.equal(byKey.landscape.totalCount, 0, "没有题材的诗不进任何题材桶");
 });
 
 test("summarizeVoyage：标签计数可以重叠，「全部」才是分母", () => {
