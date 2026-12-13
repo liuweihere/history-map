@@ -1,0 +1,20 @@
+{
+  "person_id": "person_cao_zhi",
+  "name": "曹植",
+  "aliases": [],
+  "search_keys": [
+    "曹植",
+    "子建"
+  ],
+  "lifespan": "192-232",
+  "dynasty_label": "三国·魏",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_qi_bu_shi_cao_zhi"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

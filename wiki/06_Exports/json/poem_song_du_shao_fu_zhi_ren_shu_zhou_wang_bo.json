@@ -1,0 +1,28 @@
+{
+  "poem_id": "poem_song_du_shao_fu_zhi_ren_shu_zhou_wang_bo",
+  "title": "送杜少府之任蜀州",
+  "author_id": "person_wang_bo",
+  "author_name": "王勃",
+  "base_text": "75+80 汇编 p.160（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "lines": [
+    "城阙辅三秦，",
+    "风烟望五津。",
+    "与君离别意，",
+    "同是宦游人。",
+    "海内存知己，",
+    "天涯若比邻。",
+    "无为在歧路，",
+    "儿女共沾巾。"
+  ],
+  "tags": [
+    "诗文",
+    "送别"
+  ],
+  "writing_place": {
+    "place_id": "place_chang_an",
+    "name": "长安",
+    "modern_location": "陕西省西安市",
+    "lng": 108.94,
+    "lat": 34.34
+  }
+}

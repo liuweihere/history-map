@@ -1,0 +1,21 @@
+{
+  "person_id": "person_wang_bo",
+  "name": "王勃",
+  "aliases": [],
+  "search_keys": [
+    "王勃",
+    "子安"
+  ],
+  "lifespan": "649-676",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_song_du_shao_fu_zhi_ren_shu_zhou_wang_bo",
+    "poem_shu_zhong_jiu_ri_wang_bo"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

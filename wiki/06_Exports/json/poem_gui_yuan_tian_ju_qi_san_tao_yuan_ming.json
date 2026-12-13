@@ -1,0 +1,30 @@
+{
+  "poem_id": "poem_gui_yuan_tian_ju_qi_san_tao_yuan_ming",
+  "title": "归园田居（其三）",
+  "author_id": "person_tao_yuan_ming",
+  "author_name": "陶渊明",
+  "base_text": "75+80 汇编 p.156（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "lines": [
+    "种豆南山下，",
+    "草盛豆苗稀。",
+    "晨兴理荒秽，",
+    "带月荷锄归。",
+    "道狭草木长，",
+    "夕露沾我衣。",
+    "衣沾不足惜，",
+    "但使愿无违。"
+  ],
+  "tags": [
+    "诗文",
+    "田园"
+  ],
+  "writing_year": 406,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_chaisang",
+    "name": "柴桑",
+    "modern_location": "江西省九江市柴桑区",
+    "lng": 115.98,
+    "lat": 29.7
+  }
+}

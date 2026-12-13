@@ -16,7 +16,12 @@
   "poem_ids": [
     "poem_lu_zhai_wang_wei",
     "poem_song_yuan_er_shi_an_xi_wang_wei",
-    "poem_jiu_yue_jiu_ri_yi_shan_dong_xiong_di_wang_wei"
+    "poem_jiu_yue_jiu_ri_yi_shan_dong_xiong_di_wang_wei",
+    "poem_tian_yuan_le_qi_wu_wang_wei",
+    "poem_za_shi_qi_wu_wang_wei",
+    "poem_shan_zhong_song_bie_wang_wei",
+    "poem_shao_nian_xing_qi_yi_wang_wei",
+    "poem_niao_ming_jian_wang_wei"
   ],
   "stops": [],
   "route": {

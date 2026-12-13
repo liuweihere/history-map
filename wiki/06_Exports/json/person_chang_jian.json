@@ -1,0 +1,19 @@
+{
+  "person_id": "person_chang_jian",
+  "name": "常建",
+  "aliases": [],
+  "search_keys": [
+    "常建"
+  ],
+  "lifespan": "708-卒年不详",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_sai_xia_qu_chang_jian"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}
