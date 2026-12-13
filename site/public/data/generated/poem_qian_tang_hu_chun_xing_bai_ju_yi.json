@@ -1,0 +1,27 @@
+{
+  "poem_id": "poem_qian_tang_hu_chun_xing_bai_ju_yi",
+  "title": "钱塘湖春行",
+  "author_id": "person_bai_ju_yi",
+  "author_name": "白居易",
+  "base_text": "75+80 汇编 p.246（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "lines": [
+    "孤山寺北贾亭西，",
+    "水面初平云脚低。",
+    "几处早莺争暖树，",
+    "谁家新燕啄春泥。",
+    "乱花渐欲迷人眼，",
+    "浅草才能没马蹄。",
+    "最爱湖东行不足，",
+    "绿杨阴里白沙堤。"
+  ],
+  "writing_year": 823,
+  "year_certainty": "high",
+  "writing_place": {
+    "place_id": "place_hangzhou",
+    "name": "杭州",
+    "modern_location": "浙江省杭州市",
+    "lng": 120.17,
+    "lat": 30.25
+  },
+  "place_certainty": "high"
+}

@@ -1,0 +1,24 @@
+{
+  "poem_id": "poem_yi_jiang_nan_bai_ju_yi",
+  "title": "忆江南",
+  "author_id": "person_bai_ju_yi",
+  "author_name": "白居易",
+  "base_text": "75+80 汇编 p.78（部编版三年级下册），已逐字核对 2026-12-13",
+  "lines": [
+    "江南好，",
+    "风景旧曾谙。",
+    "日出江花红胜火，",
+    "春来江水绿如蓝。",
+    "能不忆江南？"
+  ],
+  "writing_year": 838,
+  "year_certainty": "high",
+  "writing_place": {
+    "place_id": "place_luoyang",
+    "name": "洛阳",
+    "modern_location": "河南省洛阳市",
+    "lng": 112.45,
+    "lat": 34.66
+  },
+  "place_certainty": "high"
+}

@@ -1,0 +1,27 @@
+{
+  "poem_id": "poem_fu_de_gu_yuan_cao_song_bie_bai_ju_yi",
+  "title": "赋得古原草送别",
+  "author_id": "person_bai_ju_yi",
+  "author_name": "白居易",
+  "base_text": "75+80 汇编 p.74（部编版二年级下册），已逐字核对 2026-12-13",
+  "lines": [
+    "离离原上草，",
+    "一岁一枯荣。",
+    "野火烧不尽，",
+    "春风吹又生。",
+    "远芳侵古道，",
+    "晴翠接荒城。",
+    "又送王孙去，",
+    "萋萋满别情。"
+  ],
+  "writing_year": 787,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_chang_an",
+    "name": "长安",
+    "modern_location": "陕西省西安市",
+    "lng": 108.94,
+    "lat": 34.34
+  },
+  "place_certainty": "high"
+}
