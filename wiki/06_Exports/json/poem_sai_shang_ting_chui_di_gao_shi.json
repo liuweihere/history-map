@@ -22,5 +22,6 @@
     "modern_location": "甘肃省武威市",
     "lng": 102.64,
     "lat": 37.93
-  }
+  },
+  "place_certainty": "medium"
 }

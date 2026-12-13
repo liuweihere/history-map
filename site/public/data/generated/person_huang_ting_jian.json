@@ -15,14 +15,109 @@
   ],
   "lifespan": "1045-1105",
   "dynasty_label": "北宋",
-  "has_footprint": false,
+  "has_footprint": true,
   "poem_ids": [
     "poem_deng_kuai_ge_huang_ting_jian",
     "poem_yu_zhong_deng_yue_yang_lou_wang_jun_shan_qi_yi_huang_ting_jian"
   ],
-  "stops": [],
+  "stops": [
+    {
+      "order": 1,
+      "year": 1045,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "生在洪州分宁，今江西修水",
+      "place": {
+        "place_id": "place_fenning",
+        "name": "分宁",
+        "lng": 114.55,
+        "lat": 29.03
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 2,
+      "year": 1082,
+      "year_certainty": "medium",
+      "kind": "poem",
+      "poem_id": "poem_deng_kuai_ge_huang_ting_jian",
+      "line": "落木千山天远大，澄江一道月分明",
+      "place": {
+        "place_id": "place_taihe",
+        "name": "泰和",
+        "lng": 114.9,
+        "lat": 26.79
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 3,
+      "year": 1102,
+      "year_certainty": "medium",
+      "kind": "poem",
+      "poem_id": "poem_yu_zhong_deng_yue_yang_lou_wang_jun_shan_qi_yi_huang_ting_jian",
+      "line": "未到江南先一笑，岳阳楼上对君山",
+      "place": {
+        "place_id": "place_yueyang",
+        "name": "岳阳",
+        "lng": 113.09,
+        "lat": 29.38
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 4,
+      "year": 1105,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "被贬到宜州，两年后在这里去世",
+      "place": {
+        "place_id": "place_yizhou",
+        "name": "宜州",
+        "lng": 108.65,
+        "lat": 24.5
+      },
+      "place_certainty": "high",
+      "connects": true
+    }
+  ],
   "route": {
     "type": "FeatureCollection",
-    "features": []
+    "features": [
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "solid"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                114.55,
+                29.03
+              ],
+              [
+                114.9,
+                26.79
+              ],
+              [
+                113.09,
+                29.38
+              ],
+              [
+                108.65,
+                24.5
+              ]
+            ]
+          ]
+        }
+      }
+    ]
   }
 }

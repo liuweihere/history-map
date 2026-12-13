@@ -23,5 +23,6 @@
     "modern_location": "今四川省成都平原一带（取成都为代表性坐标）",
     "lng": 104.07,
     "lat": 30.57
-  }
+  },
+  "place_certainty": "low"
 }

@@ -29,7 +29,7 @@
       "year_certainty": "high",
       "kind": "narrative",
       "poem_id": null,
-      "line": "考中进士，又考上博学宏词科",
+      "line": "考中进士，在长安做官",
       "place": {
         "place_id": "place_chang_an",
         "name": "长安",
@@ -109,7 +109,7 @@
       "year_certainty": "high",
       "kind": "narrative",
       "poem_id": null,
-      "line": "以太子宾客分司东都，卒于洛阳",
+      "line": "晚年回到洛阳，在这里去世",
       "place": {
         "place_id": "place_luoyang",
         "name": "洛阳",

@@ -179,3 +179,60 @@ export function catalogStopProblems(rows, peopleByName) {
   }
   return problems;
 }
+
+// ---- T19.9b：A 档收口名单（SPEC 0005「诗人分档」） --------------------------
+// 分档是逐人考订的裁定，名单本身是内容；站数门槛才是可写死的数字。
+// 三个函数都只读已解析的人物页 Map，fixture 才能把违例植进临时目录。
+
+// 名单要求有足迹：缺「## 足迹」或站数少于门槛都算未收口。
+export function missingFootprintProblems(people, names, minStops) {
+  const problems = [];
+  for (const name of names) {
+    const person = people.get(name);
+    if (!person) {
+      problems.push(`找不到人物页：${name}`);
+      continue;
+    }
+    if (!person.hasSection) {
+      problems.push(`${person.file}：A 档名单要求建足迹，却没有「## 足迹」`);
+      continue;
+    }
+    if (person.stops.length < minStops) {
+      problems.push(
+        `${person.file}：A 档名单要求至少 ${minStops} 站，实际 ${person.stops.length} 站`,
+      );
+    }
+  }
+  return problems;
+}
+
+// 名单裁为 B 档：不得有足迹（有站就会出现一个孤点，ADR 0004 的反面）。
+export function unexpectedFootprintProblems(people, names) {
+  const problems = [];
+  for (const name of names) {
+    const person = people.get(name);
+    if (!person) {
+      problems.push(`找不到人物页：${name}`);
+      continue;
+    }
+    if (person.hasSection || person.stops.length > 0) {
+      problems.push(
+        `${person.file}：名单裁定不建足迹，却有 ${person.stops.length} 站（一个点不构成一条线）`,
+      );
+    }
+  }
+  return problems;
+}
+
+// 诗数 1 一律不建：一位诗人名下只有一首诗时，足迹只会是一个孤点。
+export function singlePoemFootprintProblems(people) {
+  const problems = [];
+  for (const [name, person] of people) {
+    if (person.poemIds.length === 1 && (person.hasSection || person.stops.length > 0)) {
+      problems.push(
+        `${person.file}（${name}）：只有 1 首诗却有 ${person.stops.length} 站足迹——一个点不构成一条线`,
+      );
+    }
+  }
+  return problems;
+}

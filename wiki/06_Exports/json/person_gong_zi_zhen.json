@@ -13,14 +13,109 @@
   ],
   "lifespan": "1792-1841",
   "dynasty_label": "清",
-  "has_footprint": false,
+  "has_footprint": true,
   "poem_ids": [
     "poem_ji_hai_za_shi_gong_zi_zhen",
     "poem_ji_hai_za_shi_qi_wu_gong_zi_zhen"
   ],
-  "stops": [],
+  "stops": [
+    {
+      "order": 1,
+      "year": 1792,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "生在杭州，家里是读书人",
+      "place": {
+        "place_id": "place_hangzhou",
+        "name": "杭州",
+        "lng": 120.17,
+        "lat": 30.25
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 2,
+      "year": 1829,
+      "year_certainty": "medium",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "考中进士，在京城做官",
+      "place": {
+        "place_id": "place_beijing",
+        "name": "北京",
+        "lng": 116.4,
+        "lat": 39.9
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 3,
+      "year": 1839,
+      "year_certainty": "high",
+      "kind": "poem",
+      "poem_id": "poem_ji_hai_za_shi_gong_zi_zhen",
+      "line": "我劝天公重抖擞，不拘一格降人才",
+      "place": {
+        "place_id": "place_zhen_jiang",
+        "name": "镇江",
+        "lng": 119.42,
+        "lat": 32.19
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 4,
+      "year": 1841,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "在丹阳的书院里突然去世",
+      "place": {
+        "place_id": "place_danyang",
+        "name": "丹阳",
+        "lng": 119.58,
+        "lat": 32
+      },
+      "place_certainty": "high",
+      "connects": true
+    }
+  ],
   "route": {
     "type": "FeatureCollection",
-    "features": []
+    "features": [
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "solid"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                120.17,
+                30.25
+              ],
+              [
+                116.4,
+                39.9
+              ],
+              [
+                119.42,
+                32.19
+              ],
+              [
+                119.58,
+                32
+              ]
+            ]
+          ]
+        }
+      }
+    ]
   }
 }

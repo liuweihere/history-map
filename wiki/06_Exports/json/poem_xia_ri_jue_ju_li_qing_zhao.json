@@ -24,5 +24,6 @@
     "modern_location": "安徽省和县乌江镇一带",
     "lng": 118.497,
     "lat": 31.727
-  }
+  },
+  "place_certainty": "medium"
 }

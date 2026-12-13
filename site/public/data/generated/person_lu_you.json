@@ -44,7 +44,7 @@
       "year_certainty": "high",
       "kind": "narrative",
       "poem_id": null,
-      "line": "入蜀任夔州通判，在蜀中八年",
+      "line": "到蜀地的夔州做官，一住八年",
       "place": {
         "place_id": "place_kuizhou",
         "name": "夔州",
@@ -92,7 +92,7 @@
       "year_certainty": "high",
       "kind": "narrative",
       "poem_id": null,
-      "line": "应召入临安修《两朝实录》",
+      "line": "奉召到临安，编写前两朝的史书",
       "place": {
         "place_id": "place_hangzhou",
         "name": "杭州",

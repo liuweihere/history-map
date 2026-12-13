@@ -10,14 +10,148 @@
   ],
   "lifespan": "约704-765",
   "dynasty_label": "唐",
-  "has_footprint": false,
+  "has_footprint": true,
   "poem_ids": [
     "poem_bie_dong_da_gao_shi",
     "poem_sai_shang_ting_chui_di_gao_shi"
   ],
-  "stops": [],
+  "stops": [
+    {
+      "order": 1,
+      "year": 747,
+      "year_certainty": "medium",
+      "kind": "poem",
+      "poem_id": "poem_bie_dong_da_gao_shi",
+      "line": "莫愁前路无知己，天下谁人不识君",
+      "place": {
+        "place_id": "place_suiyang",
+        "name": "睢阳",
+        "lng": 115.62,
+        "lat": 34.42
+      },
+      "place_certainty": "medium",
+      "connects": true
+    },
+    {
+      "order": 2,
+      "year": 749,
+      "year_certainty": "medium",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "到长安考中，被派到县里做小官",
+      "place": {
+        "place_id": "place_chang_an",
+        "name": "长安",
+        "lng": 108.94,
+        "lat": 34.34
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 3,
+      "year": 754,
+      "year_certainty": "low",
+      "kind": "poem",
+      "poem_id": "poem_sai_shang_ting_chui_di_gao_shi",
+      "line": "借问梅花何处落，风吹一夜满关山",
+      "place": {
+        "place_id": "place_liangzhou",
+        "name": "凉州",
+        "lng": 102.64,
+        "lat": 37.93
+      },
+      "place_certainty": "medium",
+      "connects": false
+    },
+    {
+      "order": 4,
+      "year": 762,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "到蜀地做管军队的大官，住在成都",
+      "place": {
+        "place_id": "place_chengdu",
+        "name": "成都",
+        "lng": 104.07,
+        "lat": 30.57
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 5,
+      "year": 765,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "被召回长安，这一年去世",
+      "place": {
+        "place_id": "place_chang_an",
+        "name": "长安",
+        "lng": 108.94,
+        "lat": 34.34
+      },
+      "place_certainty": "high",
+      "connects": true
+    }
+  ],
   "route": {
     "type": "FeatureCollection",
-    "features": []
+    "features": [
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "solid"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                115.62,
+                34.42
+              ],
+              [
+                108.94,
+                34.34
+              ]
+            ],
+            [
+              [
+                104.07,
+                30.57
+              ],
+              [
+                108.94,
+                34.34
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "dashed"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                108.94,
+                34.34
+              ],
+              [
+                104.07,
+                30.57
+              ]
+            ]
+          ]
+        }
+      }
+    ]
   }
 }

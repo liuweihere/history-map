@@ -27,5 +27,6 @@
     "modern_location": "江西省吉安市泰和县",
     "lng": 114.9,
     "lat": 26.79
-  }
+  },
+  "place_certainty": "high"
 }

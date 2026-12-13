@@ -23,5 +23,6 @@
     "modern_location": "安徽省滁州市",
     "lng": 118.31,
     "lat": 32.3
-  }
+  },
+  "place_certainty": "high"
 }

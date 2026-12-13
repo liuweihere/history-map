@@ -12,15 +12,110 @@
   ],
   "lifespan": "698-757",
   "dynasty_label": "唐",
-  "has_footprint": false,
+  "has_footprint": true,
   "poem_ids": [
     "poem_chu_sai_wang_chang_ling",
     "poem_fu_rong_lou_song_xin_jian_wang_chang_ling",
     "poem_cong_jun_xing_wang_chang_ling"
   ],
-  "stops": [],
+  "stops": [
+    {
+      "order": 1,
+      "year": 727,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "考中进士，在长安做官",
+      "place": {
+        "place_id": "place_chang_an",
+        "name": "长安",
+        "lng": 108.94,
+        "lat": 34.34
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 2,
+      "year": 740,
+      "year_certainty": "medium",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "被派到江宁（今南京）做小官",
+      "place": {
+        "place_id": "place_jin_ling",
+        "name": "金陵",
+        "lng": 118.78,
+        "lat": 32.04
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 3,
+      "year": 742,
+      "year_certainty": "medium",
+      "kind": "poem",
+      "poem_id": "poem_fu_rong_lou_song_xin_jian_wang_chang_ling",
+      "line": "洛阳亲友如相问，一片冰心在玉壶",
+      "place": {
+        "place_id": "place_runzhou",
+        "name": "润州",
+        "lng": 119.42,
+        "lat": 32.19
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 4,
+      "year": 748,
+      "year_certainty": "medium",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "被贬到很远的龙标做小官",
+      "place": {
+        "place_id": "place_longbiao",
+        "name": "龙标",
+        "lng": 109.83,
+        "lat": 27.19
+      },
+      "place_certainty": "medium",
+      "connects": true
+    }
+  ],
   "route": {
     "type": "FeatureCollection",
-    "features": []
+    "features": [
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "solid"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                108.94,
+                34.34
+              ],
+              [
+                118.78,
+                32.04
+              ],
+              [
+                119.42,
+                32.19
+              ],
+              [
+                109.83,
+                27.19
+              ]
+            ]
+          ]
+        }
+      }
+    ]
   }
 }

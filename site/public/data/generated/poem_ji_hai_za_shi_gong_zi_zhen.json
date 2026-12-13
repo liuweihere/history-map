@@ -22,5 +22,6 @@
     "modern_location": "江苏省镇江市",
     "lng": 119.42,
     "lat": 32.19
-  }
+  },
+  "place_certainty": "high"
 }

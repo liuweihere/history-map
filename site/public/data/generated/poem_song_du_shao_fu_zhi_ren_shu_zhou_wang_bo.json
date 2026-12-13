@@ -26,5 +26,6 @@
     "modern_location": "陕西省西安市",
     "lng": 108.94,
     "lat": 34.34
-  }
+  },
+  "place_certainty": "high"
 }

@@ -22,5 +22,6 @@
     "modern_location": "河南省商丘市",
     "lng": 115.62,
     "lat": 34.42
-  }
+  },
+  "place_certainty": "medium"
 }

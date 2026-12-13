@@ -23,5 +23,6 @@
     "modern_location": "湖南省永州市",
     "lng": 111.61,
     "lat": 26.42
-  }
+  },
+  "place_certainty": "high"
 }

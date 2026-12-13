@@ -21,5 +21,6 @@
     "modern_location": "江苏省苏州市",
     "lng": 120.62,
     "lat": 31.3
-  }
+  },
+  "place_certainty": "high"
 }

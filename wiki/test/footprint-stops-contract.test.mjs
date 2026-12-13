@@ -29,10 +29,11 @@ const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
 const SOURCES_DIR = path.join(REPO_ROOT, "wiki/wiki/sources");
 const PEOPLE_DIR = path.join(REPO_ROOT, "wiki/wiki/entities/people");
 
-// T19.9 9a 的 A 档口径：诗数 ≥ 4（按 poem_ids 计，不分底本内外）的诗人必须有足迹线，
-// 且至少 3 站。
-// 门槛是取法不是计数——将来 9b 把 2–3 首的诗人也建起来，这条断言照样成立。
-const A_TIER_MIN_POEMS = 4;
+// T19.9 的 A 档口径：诗数 ≥ 3（按 poem_ids 计，不分底本内外）的诗人必须有足迹线，
+// 且至少 3 站。9a 只做到 4 首以上，9b 补齐 3 首（王昌龄）后门槛才落到 3。
+// 诗数 2 的诗人不在这条口径里：够不够 A 档要看有没有可辩护的迁徙，逐人裁定
+// （T19.9b 的名单见 footprint-a-tier-batch.test.mjs）。
+const A_TIER_MIN_POEMS = 3;
 const A_TIER_MIN_STOPS = 3;
 
 const readReal = async () =>
@@ -72,7 +73,7 @@ test("人物页站点与诗目表「足迹」列逐条对齐（年份、place_id
   assert.deepEqual(problems, [], problems.join("；\n"));
 });
 
-test("诗数 ≥ 4 的诗人已经建好足迹线（T19.9 9a）", async () => {
+test("诗数 ≥ 3 的诗人已经建好足迹线（T19.9）", async () => {
   const [people] = await readReal();
   const aTier = [...people.values()].filter(
     (person) => person.poemIds.length >= A_TIER_MIN_POEMS,
