@@ -1584,6 +1584,13 @@ test("T11 其他诗：未被站点引用的诗出现在折叠区，展开可点�
   click(row);
   await waitFor(() => $('.footprint-poem[data-poem-id="poem_d"]'), "打开其他诗正文");
   assert.match($('.footprint-poem[data-poem-id="poem_d"]').textContent, /其他句一，/);
+  // T19.7 车票回退：老产物只有 writing_year、没有 year_certainty → 只写年份，不编造「约/推定」
+  assert.match(
+    $(".footprint-poem__ticket").textContent,
+    /公元 730 年/,
+    "缺可信度字段时退回只写年份（老产物）",
+  );
+  assert.doesNotMatch($(".footprint-poem__ticket").textContent, /约|推定/, "不回退成推定口气");
   unmount();
 });
 
@@ -1731,6 +1738,11 @@ test("T11 其他诗：无年份诗只显诗题且不动地图；返回诗单保�
   assert.ok(targetRow, "找到《古朗月行（节选）》");
   click(targetRow);
   await waitFor(() => $('.footprint-poem[data-poem-id="poem_undated"]'), "打开诗页");
+  assert.match(
+    $(".footprint-poem__ticket").textContent,
+    /年份待考/,
+    "真没有年份的诗仍写「年份待考」，不被代表年口气污染",
+  );
   assert.equal(liveFootprintMarkers().length, markerCountBefore, "点其他诗不新增 marker");
   assert.equal(map().cameraCalls.length, cameraCountBefore, "点其他诗不动相机");
   assert.equal($(".dynasty-timeline__bubble").textContent, yearBefore, "点其他诗不改锁年");
