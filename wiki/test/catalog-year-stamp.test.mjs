@@ -3,7 +3,7 @@
 // 背景：诗产物的 writing_year 原先只从人物页「## 足迹」的站点行反向回填，
 // 于是**不成站的诗没有年份**。把底本 155 首全部导入时，绝大多数诗不成站，
 // 星槎里会全部堆到列表末尾。本测试钉住新契约：
-//   1. 诗目表里「足迹=不进」的行同样回填 writing_year / writing_place；
+//   1. 诗目表里「足迹=不进」的行同样回填 writing_year（写作地仍只由足迹站点提供）；
 //   2. 零站人物（有 poem_ids、无 ## 足迹）也能导出，has_footprint=false；
 //   3. 诗目表与足迹表对同一首诗给出不同年份时必须失败，不许各说各话。
 
@@ -122,7 +122,7 @@ test("诗目表「足迹=不进」的行也回填系年，零站人物照样导�
   await withFixture("not-in", async (rootDir) => {
     await writeFile(
       path.join(rootDir, CATALOG_REL),
-      catalogPage({ year: "700", place: "写作地待考", placeId: "—", footprint: "不进" }),
+      catalogPage({ year: "700", place: "渝州", placeId: "place_yuzhou", footprint: "不进" }),
       "utf8",
     );
 
@@ -130,11 +130,58 @@ test("诗目表「足迹=不进」的行也回填系年，零站人物照样导�
 
     const poem = await readJson(rootDir, "out/poem_test_one.json");
     assert.equal(poem.writing_year, 700, "不进站的诗也要有年份（否则星槎里全排末尾）");
+    assert.equal(
+      poem.writing_place?.place_id,
+      "place_yuzhou",
+      "不进站的诗也要有写作地（SPEC 0005：诗目表每一行都回填）",
+    );
+    assert.equal(
+      Object.prototype.hasOwnProperty.call(poem, "place_certainty"),
+      false,
+      "诗目表没有「地点可信度」列，不得编造一个",
+    );
 
     const person = await readJson(rootDir, "out/person_ce_shi_shi_ren.json");
     assert.equal(person.has_footprint, false, "没有「## 足迹」表的人物 = 零站");
     assert.deepEqual(person.poem_ids, ["poem_test_one"]);
     assert.deepEqual(person.stops, []);
+  });
+});
+
+test("诗目表与足迹表的写作地不一致时，导出硬失败", async () => {
+  await withFixture("place-mismatch", async (rootDir) => {
+    const personPath = path.join(rootDir, PERSON_REL);
+    const body = await readFile(personPath, "utf8");
+    await writeFile(
+      personPath,
+      `${body.trimEnd()}
+
+## 足迹
+
+| 年份 | 年份可信度 | 写作地 | place_id | 地点可信度 | 类型 | 诗 | 一句 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 700 | high | 渝州（今重庆） | place_yuzhou | high | 诗文站 | poem_test_one | 测试 |
+`,
+      "utf8",
+    );
+    await writeFile(
+      path.join(rootDir, CATALOG_REL),
+      catalogPage({ year: "700", place: "白帝城", placeId: "place_baidicheng", footprint: "进" }),
+      "utf8",
+    );
+
+    await assert.rejects(
+      () => runExport({ rootDir, outputDir: path.join(rootDir, "out") }),
+      (error) => {
+        assert.ok(error instanceof Error);
+        assert.ok(
+          error.message.includes("place_yuzhou") && error.message.includes("place_baidicheng"),
+          `错误信息应指出冲突的两个 place_id，实际：${error.message}`,
+        );
+        return true;
+      },
+      "诗目表与足迹表写作地不一致必须报错",
+    );
   });
 });
 

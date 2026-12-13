@@ -337,13 +337,20 @@ function verifyPoemCatalog({ wikiRoot, person, personRel }) {
   const stops = Array.isArray(person?.stops) ? person.stops : [];
   const hasStops = personPageHasStops || Boolean(person?.has_footprint) || stops.length > 0;
 
+  const ownedPoemIds = Array.isArray(person?.poem_ids) ? person.poem_ids : [];
+
   if (!fs.existsSync(catalogPagePath)) {
-    if (hasStops) {
+    // SPEC 0005：诗目表是诗页系年的唯一权威，**只要录了诗就必须有这张表**。
+    // 零站人物不再免检——否则漏建一张表，诗页年份会静默为空，星槎里全部沉底。
+    if (hasStops || ownedPoemIds.length > 0) {
       return [
         {
-          level: "warn",
+          level: "fail",
           label: "诗目与系年",
-          detail: `${personPageRel} 有站点，但找不到诗目页 ${catalogRel}（入口 A 未完成分层，spec §10.9）`,
+          detail:
+            `${personPageRel} 名下有 ${ownedPoemIds.length} 首诗、` +
+            `${hasStops ? "且有站点" : "虽无站点"}，但找不到诗目页 ${catalogRel}` +
+            `（SPEC 0005：每位录诗的诗人必须有一张诗目与系年表）`,
         },
       ];
     }
@@ -351,7 +358,7 @@ function verifyPoemCatalog({ wikiRoot, person, personRel }) {
       {
         level: "ok",
         label: "诗目与系年",
-        detail: `零站人物且未建 ${catalogRel}（无站点系年需核对）`,
+        detail: `既无站点也无诗，未建 ${catalogRel}`,
       },
     ];
   }

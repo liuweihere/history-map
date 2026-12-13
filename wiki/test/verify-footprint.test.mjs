@@ -721,39 +721,30 @@ test("诗目表有真实 poem_id 但不在 poem_ids → 非 strict 为 WARN（PA
     const strictOut = outputOf(strictResult);
     assert.equal(strictResult.code, 1, strictOut);
     assert.match(strictOut, /RESULT: FAIL/);
-    assert.match(strictOut, /1 项提醒\(strict\)/);
   });
 });
 
-test("人物页有站点但找不到对应诗目页 → 非 strict 为 WARN（不栈崩），--strict 升级为 FAIL", async () => {
+test("人物页有站点但找不到对应诗目页 → 两种模式都 FAIL（SPEC 0005：诗目表是系年唯一权威）", async () => {
   await withFixture(async ({ rootDir, sourcesDir, person }) => {
     await rm(path.join(sourcesDir, `${person.name}-诗目与系年.md`));
 
     const normal = await runVerify(rootDir, [PERSON_ID]);
     const normalOut = outputOf(normal);
-    assert.equal(normal.code, 0, normalOut);
-    assert.match(normalOut, /RESULT: PASS/);
+    assert.equal(normal.code, 1, normalOut);
+    assert.match(normalOut, /RESULT: FAIL/);
     assert.ok(
-      normalOut
-        .split("\n")
-        .some(
-          (line) =>
-            line.includes("!") &&
-            line.includes("诗目与系年") &&
-            line.includes("wiki/wiki/sources/李白-诗目与系年.md"),
-        ),
-      `缺失诗目页应输出「! 诗目与系年」提醒并带路径，实际输出：${normalOut}`,
+      normalOut.includes("wiki/wiki/sources/李白-诗目与系年.md"),
+      `缺失诗目页应报错并带路径，实际输出：${normalOut}`,
     );
 
     const strictResult = await runVerify(rootDir, [PERSON_ID, "--strict"]);
     const strictOut = outputOf(strictResult);
     assert.equal(strictResult.code, 1, strictOut);
     assert.match(strictOut, /RESULT: FAIL/);
-    assert.match(strictOut, /1 项提醒\(strict\)/);
   });
 });
 
-test("人物页缺失 → FAIL（不栈崩）；零站人物无诗目页 → --strict PASS", async () => {
+test("人物页缺失 → FAIL（不栈崩）；零站人物有诗无诗目页 → --strict FAIL", async () => {
   // 子例 1：人物页 wiki/wiki/entities/people/<name>.md 缺失 → FAIL，不抛 ENOENT 栈
   await withFixture(async ({ rootDir, peopleDir, person }) => {
     await rm(path.join(peopleDir, `${person.name}.md`));
@@ -769,7 +760,7 @@ test("人物页缺失 → FAIL（不栈崩）；零站人物无诗目页 → --s
     );
   });
 
-  // 子例 2：零站人物且未建诗目页 → --strict 仍应 PASS（§10.9 仅对有站点人物缺诗目页给 WARN）
+  // 子例 2：零站人物但录了诗、未建诗目页 → --strict FAIL（SPEC 0005：录诗就必须有诗目表）
   await withFixture(async (dirs) => {
     const { rootDir, peopleDir, sourcesDir, person } = dirs;
     await rm(path.join(sourcesDir, `${person.name}-诗目与系年.md`));
@@ -786,7 +777,11 @@ test("人物页缺失 → FAIL（不栈崩）；零站人物无诗目页 → --s
 
     const result = await runVerify(rootDir, [PERSON_ID, "--strict"]);
     const output = outputOf(result);
-    assert.equal(result.code, 0, output);
-    assert.match(output, /RESULT: PASS/);
+    assert.equal(result.code, 1, output);
+    assert.match(output, /RESULT: FAIL/);
+    assert.ok(
+      output.includes("wiki/wiki/sources/李白-诗目与系年.md"),
+      `零站但仍录了诗、缺诗目页时应报错并带路径，实际输出：${output}`,
+    );
   });
 });

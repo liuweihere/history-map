@@ -20,5 +20,12 @@
     "人物"
   ],
   "writing_year": 730,
-  "year_certainty": "medium"
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_tonglu",
+    "name": "桐庐",
+    "modern_location": "浙江省杭州市桐庐县",
+    "lng": 119.68,
+    "lat": 29.79
+  }
 }

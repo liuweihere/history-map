@@ -12,5 +12,12 @@
   ],
   "tags": [
     "诗文"
-  ]
+  ],
+  "writing_place": {
+    "place_id": "place_xiangyang",
+    "name": "襄阳",
+    "modern_location": "湖北省襄阳市",
+    "lng": 112.12,
+    "lat": 32.01
+  }
 }

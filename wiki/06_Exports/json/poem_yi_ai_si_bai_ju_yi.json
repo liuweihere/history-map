@@ -15,5 +15,12 @@
     "山河/都城"
   ],
   "writing_year": 817,
-  "year_certainty": "medium"
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_jiangzhou",
+    "name": "江州",
+    "modern_location": "江西省九江市",
+    "lng": 116,
+    "lat": 29.71
+  }
 }

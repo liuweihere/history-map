@@ -15,5 +15,12 @@
     "山河/都城"
   ],
   "writing_year": 764,
-  "year_certainty": "medium"
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_chengdu",
+    "name": "成都",
+    "modern_location": "四川省成都市",
+    "lng": 104.07,
+    "lat": 30.57
+  }
 }

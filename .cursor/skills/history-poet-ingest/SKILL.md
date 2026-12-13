@@ -241,8 +241,11 @@ review_status: draft
 child_ready: true
 created: YYYY-MM-DD
 updated: YYYY-MM-DD
-# 星槎标签闭集（ADR 0015）：诗页必须且只能是「诗文」
-tags: [诗文]
+# 星槎标签（ADR 0015 / 0016）：诗页必须含「诗文」（形式）；
+# 主题标签（人物/山河/都城/器物/发明/制度/战事）与题材标签按内容可选，
+# 题材闭集：山水/送别/思乡/边塞/咏物/田园/怀古/讽喻/羁旅/节日/哲理/爱国。
+# 写闭集之外的词，导出会硬失败。
+tags: [诗文, <主题标签?>, <题材标签?>]
 source_refs: [source_<作者拼音>_poem_catalog]
 ---
 

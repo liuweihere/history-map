@@ -2000,7 +2000,7 @@ test("星槎联调：诗文与典故分栏，诗卡点「读」进诗人足迹�
   const formChip = (label) => buttons().find((b) => b.getAttribute("data-tag") === label && b.textContent.includes(label));
   const subjectChip = (label) => buttons().find((b) => b.getAttribute("data-tag") === label && b.textContent.includes(label));
 
-  // 形式轴：诗文 52 / 故事 21，两栏相加 = 73（ADR 0016）
+  // 形式轴：两栏相加 = 条目总数（条数从真实产物取，见下）
   assert.ok(
     formChip("诗文").textContent.includes(`(${poemCount} · ★0)`),
     `形式轴的「诗文」命中全部 ${poemCount} 首诗，实际 ${formChip("诗文").textContent}`,
@@ -2060,13 +2060,16 @@ test("星槎联调：诗文与典故分栏，诗卡点「读」进诗人足迹�
   unmount();
 });
 
-test("星槎联调：零站诗人的诗也能读（骆宾王《咏鹅》无足迹线，SPEC 0005 T19.0）", async () => {
+test("星槎联调：零站诗人的诗也能读（无足迹线，SPEC 0005 T19.0）", async () => {
   globalThis.window?.localStorage?.removeItem("history_map_voyage_v1");
   const footprint = await getFootprintData();
-  const luoBinWang = footprint.peopleById.get("person_luo_bin_wang");
-  assert.ok(luoBinWang, "真实同步产物含骆宾王");
-  assert.equal(luoBinWang.has_footprint, false, "骆宾王没有足迹线");
-  assert.deepEqual(luoBinWang.stops, [], "零站");
+  // 不绑死具体诗人：取任意一位「有诗、没有足迹线」的诗人，避免他日后补站就把测试弄红。
+  const zeroStop = footprint.people.find(
+    (person) => person.has_footprint === false && person.poem_ids.length > 0,
+  );
+  assert.ok(zeroStop, "库里应至少有一位零站诗人（SPEC 0005 的 B 档）");
+  const zeroStopPoem = footprint.poemsById.get(zeroStop.poem_ids[0]);
+  assert.ok(zeroStopPoem, "零站诗人的诗产物应存在");
 
   const { unmount } = await mountApp({ footprint, searchIndex: buildSearchIndex(footprint.people) });
 
@@ -2079,25 +2082,25 @@ test("星槎联调：零站诗人的诗也能读（骆宾王《咏鹅》无足�
     "展开星槎",
   );
 
-  const yongECard = await waitFor(
+  const poemCard = await waitFor(
     () =>
       [...dialog.querySelectorAll('[data-voyage-kind="poem"]')].find((el) =>
-        el.textContent.includes("咏鹅"),
+        el.textContent.includes(zeroStopPoem.title),
       ),
-    "诗文栏里出现《咏鹅》",
+    `诗文栏里出现《${zeroStopPoem.title}》`,
   );
-  const readButton = [...yongECard.querySelectorAll("button")].find((b) =>
+  const readButton = [...poemCard.querySelectorAll("button")].find((b) =>
     b.getAttribute("aria-label")?.startsWith("读"),
   );
   assert.ok(readButton, "零站诗人的诗卡也有「读」按钮");
   click(readButton);
 
   await waitFor(
-    () => document.querySelector('[data-poem-id="poem_yong_e_luo_bin_wang"]'),
+    () => document.querySelector(`[data-poem-id="${zeroStopPoem.poem_id}"]`),
     "没有足迹线的诗人，点「读」也能打开诗页",
   );
-  const poem = document.querySelector('[data-poem-id="poem_yong_e_luo_bin_wang"]');
-  assert.match(poem.textContent, /曲项向天歌/, "诗页显示正文");
+  const poem = document.querySelector(`[data-poem-id="${zeroStopPoem.poem_id}"]`);
+  assert.ok(poem.textContent.includes(zeroStopPoem.lines[0]), "诗页显示正文首句");
   await waitFor(() => !document.querySelector('[aria-label*="乘槎手账"]'), "星槎自动收起");
 
   window.localStorage.removeItem("history_map_voyage_v1");

@@ -15,5 +15,12 @@
     "山河/都城"
   ],
   "writing_year": 725,
-  "year_certainty": "medium"
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_hengshan",
+    "name": "恒山",
+    "modern_location": "山西省大同市浑源县",
+    "lng": 113.72,
+    "lat": 39.66
+  }
 }

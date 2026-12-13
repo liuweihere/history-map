@@ -13,5 +13,12 @@
   "tags": [
     "诗文",
     "山河/都城"
-  ]
+  ],
+  "writing_place": {
+    "place_id": "place_zhongshan",
+    "name": "钟山",
+    "modern_location": "江苏省南京市玄武区钟山（紫金山）南麓",
+    "lng": 118.85,
+    "lat": 32.06
+  }
 }

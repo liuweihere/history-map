@@ -409,10 +409,14 @@ test("零站人物（有 poem_ids 无「## 足迹」）→ has_footprint=false�
         assert.equal(typeof poem.writing_year, "number");
         assert.ok(["high", "medium", "low"].includes(poem.year_certainty));
       }
-      assert.ok(
-        !Object.prototype.hasOwnProperty.call(poem, "writing_place"),
-        `${poemId} 不成站时不得出现写作地（诗目表没有地点可信度列）`,
-      );
+      // 写作地也由诗目表回填；但诗目表没有「地点可信度」列，故不写 place_certainty。
+      if (Object.prototype.hasOwnProperty.call(poem, "writing_place")) {
+        assert.ok(typeof poem.writing_place.place_id === "string");
+        assert.ok(
+          !Object.prototype.hasOwnProperty.call(poem, "place_certainty"),
+          `${poemId} 非站诗不编造地点可信度`,
+        );
+      }
     }
     assert.ok(datedPoems > 0, "零站人物的诗也应有年份（来自诗目表）");
   });
