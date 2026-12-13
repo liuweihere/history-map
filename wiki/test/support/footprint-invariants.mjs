@@ -236,3 +236,45 @@ export function singlePoemFootprintProblems(people) {
   }
   return problems;
 }
+// 站点「地点可信度」与地点页 certainty 同口径（ADR 0002）：站点可以比地点页更保守
+// （地点页 high、这一站只能到「大致」），但不得比地点页更笃定——9a 就在这条上漂移过
+// （蒲州页 medium，站点却写 high），地图与抽屉都会把近似坐标说成确址。
+const CERTAINTY_ORDER = new Map([["low", 0], ["medium", 1], ["high", 2]]);
+
+export function placeCertaintyProblems(people, placeCertaintyById) {
+  const problems = [];
+  for (const person of people.values()) {
+    for (const stop of person.stops) {
+      const placeCertainty = placeCertaintyById.get(stop.placeId);
+      if (!placeCertainty) {
+        problems.push(
+          `${person.file}：站点 ${stop.year} 引用的 ${stop.placeId} 没有地点页（或地点页缺 certainty）`,
+        );
+        continue;
+      }
+      const stopRank = CERTAINTY_ORDER.get(stop.placeCertainty);
+      const placeRank = CERTAINTY_ORDER.get(placeCertainty);
+      if (stopRank === undefined || placeRank === undefined) continue; // 闭集由 stopShapeProblems 管
+      if (stopRank > placeRank) {
+        problems.push(
+          `${person.file}：站点 ${stop.year} ${stop.placeId} 的地点可信度写「${stop.placeCertainty}」，` +
+            `地点页却是「${placeCertainty}」——站点不得比地点页更笃定（ADR 0002）`,
+        );
+      }
+    }
+  }
+  return problems;
+}
+// 有足迹就必须成线：一个人物只有 1 站时，地图上是一个孤点，连不出任何「他走过这里」
+// （ADR 0004 的反面）。这条与「诗数 1 不建足迹」互为表里：前者管「有没有线」，后者管「一条线几个点」。
+export function oneStopFootprintProblems(people) {
+  const problems = [];
+  for (const [name, person] of people) {
+    if (person.hasSection && person.stops.length === 1) {
+      problems.push(
+        `${person.file}（${name}）：只有 1 站足迹——一个点不构成一条线，要么补齐要么不建`,
+      );
+    }
+  }
+  return problems;
+}

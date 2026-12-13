@@ -16,10 +16,12 @@ import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 
-import { readCatalogRows } from "./support/catalog-invariants.mjs";
+import { readCatalogRows, readPlacePages } from "./support/catalog-invariants.mjs";
 import {
   adjacentPlaceProblems,
   catalogStopProblems,
+  oneStopFootprintProblems,
+  placeCertaintyProblems,
   readPersonFootprints,
   stopShapeProblems,
   yearOrderProblems,
@@ -28,6 +30,7 @@ import {
 const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
 const SOURCES_DIR = path.join(REPO_ROOT, "wiki/wiki/sources");
 const PEOPLE_DIR = path.join(REPO_ROOT, "wiki/wiki/entities/people");
+const PLACES_DIR = path.join(REPO_ROOT, "wiki/wiki/entities/places");
 
 // T19.9 的 A 档口径：诗数 ≥ 3（按 poem_ids 计，不分底本内外）的诗人必须有足迹线，
 // 且至少 3 站。9a 只做到 4 首以上，9b 补齐 3 首（王昌龄）后门槛才落到 3。
@@ -54,6 +57,29 @@ test("相邻两站不得是同一地点（ADR 0014）", async () => {
   assert.ok(stops.length > 0, "应当有至少 2 站的诗人");
 
   const problems = stops.flatMap((person) => adjacentPlaceProblems(person));
+  assert.deepEqual(problems, [], problems.join("；\n"));
+});
+
+test("站点地点可信度不得高于地点页 certainty（ADR 0002 同口径）", async () => {
+  const [people, places] = await Promise.all([
+    readPersonFootprints(PEOPLE_DIR),
+    readPlacePages(PLACES_DIR),
+  ]);
+  const placeCertaintyById = new Map(
+    [...places].map(([id, place]) => [id, place.certainty]),
+  );
+  const stops = [...people.values()].filter((person) => person.stops.length > 0);
+  assert.ok(stops.length > 0, "应当有已建足迹的诗人");
+
+  const problems = placeCertaintyProblems(people, placeCertaintyById);
+  assert.deepEqual(problems, [], problems.join("；\n"));
+});
+
+test("有足迹就至少 2 站：一个点不构成一条线（ADR 0004 的反面）", async () => {
+  const people = await readPersonFootprints(PEOPLE_DIR);
+  assert.ok([...people.values()].some((person) => person.hasSection), "应当有已建足迹的诗人");
+
+  const problems = oneStopFootprintProblems(people);
   assert.deepEqual(problems, [], problems.join("；\n"));
 });
 
@@ -168,13 +194,74 @@ test("诗目表标「进」却没有站点时，对齐断言必须抓到", async
   }
 });
 
+test("站点地点可信度写成 high 而地点页是 medium 时，断言必须抓到", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "hm-place-certainty-"));
+  try {
+    const peopleDir = await writeFixture(root, {
+      stops: [
+        "| 848 | high | 金陵 | place_jin_ling | high | 诗文站 | poem_ce_shi_ce_shi_shi_ren | 测试 |",
+      ],
+      placeCertainty: "medium",
+    });
+    const places = await readPlacePages(path.join(root, "places"));
+    const people = await readPersonFootprints(peopleDir);
+    const problems = placeCertaintyProblems(
+      people,
+      new Map([...places].map(([id, place]) => [id, place.certainty])),
+    );
+    assert.equal(problems.length, 1, "站点比地点页更笃定必须报一次：" + problems.join("；"));
+    assert.match(problems[0], /不得比地点页更笃定/);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("只有 1 站的足迹被断言抓到", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "hm-one-stop-"));
+  try {
+    const peopleDir = await writeFixture(root, {
+      stops: [
+        "| 848 | high | 金陵 | place_jin_ling | high | 诗文站 | poem_ce_shi_ce_shi_shi_ren | 测试 |",
+      ],
+    });
+    const people = await readPersonFootprints(peopleDir);
+    const problems = oneStopFootprintProblems(people);
+    assert.equal(problems.length, 1, "孤点必须报一次：" + problems.join("；"));
+    assert.match(problems[0], /一个点不构成一条线/);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 // 建一份「结构合法」的人物页 + 诗目页；用例只改 stops 与诗目表年份。
 // 返回人物页目录；诗目页写在同一临时根的 sources/ 下。
-async function writeFixture(root, { stops, catalogYear = "844" }) {
+async function writeFixture(root, { stops, catalogYear = "844", placeCertainty = "high" }) {
   const peopleDir = path.join(root, "people");
   const sourcesDir = path.join(root, "sources");
+  const placesDir = path.join(root, "places");
   await mkdir(peopleDir, { recursive: true });
   await mkdir(sourcesDir, { recursive: true });
+  await mkdir(placesDir, { recursive: true });
+
+  await writeFile(
+    path.join(placesDir, "金陵.md"),
+    [
+      "---",
+      "type: place",
+      "id: place_jin_ling",
+      "title: 金陵",
+      "name: 金陵",
+      "lat: 32.04",
+      "lng: 118.78",
+      "modern_location: 江苏省南京市",
+      `certainty: ${placeCertainty}`,
+      "---",
+      "",
+      "# 金陵",
+      "",
+    ].join("\n"),
+    "utf8",
+  );
 
   await writeFile(
     path.join(peopleDir, "测试诗人.md"),

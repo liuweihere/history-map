@@ -67,6 +67,7 @@ export async function readPlacePages(placesDir) {
     places.set(fields.id, {
       name: fields.name ?? fields.title ?? "",
       modern_location: fields.modern_location ?? "",
+      certainty: fields.certainty ?? "",
     });
   }
   return places;
