@@ -47,7 +47,7 @@
       "year_certainty": "high",
       "kind": "narrative",
       "poem_id": null,
-      "line": "入淮南节度使幕，在扬州做掌书记",
+      "line": "到扬州，在淮南节度使府里做文书",
       "place": {
         "place_id": "place_yangzhou",
         "name": "扬州",
@@ -111,7 +111,7 @@
       "year_certainty": "high",
       "kind": "narrative",
       "poem_id": null,
-      "line": "官至中书舍人，卒于长安",
+      "line": "做到中书舍人，卒于长安",
       "place": {
         "place_id": "place_chang_an",
         "name": "长安",

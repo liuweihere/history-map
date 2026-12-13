@@ -30,14 +30,14 @@
       "year_certainty": "high",
       "kind": "narrative",
       "poem_id": null,
-      "line": "生于蒲州，河东王氏子弟",
+      "line": "生于蒲州，今山西永济",
       "place": {
         "place_id": "place_puzhou",
         "name": "蒲州",
         "lng": 110.44,
         "lat": 34.88
       },
-      "place_certainty": "high",
+      "place_certainty": "medium",
       "connects": true
     },
     {
@@ -62,7 +62,7 @@
       "year_certainty": "high",
       "kind": "narrative",
       "poem_id": null,
-      "line": "以监察御史出使河西，远行到凉州",
+      "line": "奉命出使河西，远行到凉州",
       "place": {
         "place_id": "place_liangzhou",
         "name": "凉州",
@@ -94,7 +94,7 @@
       "year_certainty": "high",
       "kind": "narrative",
       "poem_id": null,
-      "line": "官至尚书右丞，卒于长安",
+      "line": "做到尚书右丞，卒于长安",
       "place": {
         "place_id": "place_chang_an",
         "name": "长安",

@@ -72,6 +72,27 @@ export async function readPlacePages(placesDir) {
   return places;
 }
 
+// 人物页 `## 足迹` 的数据行（8 列），表头与分隔行跳过。
+// 只做词法切分（与导出器同一张表），业务不变量留给各调用方。
+export function parseFootprintStops(text) {
+  const section = sectionBody(text, "足迹");
+  if (!section) return [];
+  const stops = [];
+  for (const line of section
+    .split("\n")
+    .map((item) => item.trim())
+    .filter((item) => item.startsWith("|"))) {
+    const cells = line
+      .split("|")
+      .slice(1, -1)
+      .map((cell) => cell.trim());
+    if (cells.length !== 8) continue;
+    if (cells[0] === "年份" || /^:?-+:?$/.test(cells[0])) continue;
+    stops.push(cells);
+  }
+  return stops;
+}
+
 // 人物页的 `## 足迹` 第 7 列（「诗」）即该站承担的诗；骨架站写「—」。
 // 返回 Map(人物 name → { personId, poemIds })，键用 name 是因为诗目表以作者姓名开头。
 export async function readPersonStopPoems(peopleDir) {
@@ -81,21 +102,9 @@ export async function readPersonStopPoems(peopleDir) {
     const text = await readFile(path.join(peopleDir, name), "utf8");
     const fields = parseFrontmatter(text);
     if (fields.type !== "person" || !fields.id || !fields.name) continue;
-    const section = sectionBody(text, "足迹");
     const poemIds = new Set();
-    if (section) {
-      for (const line of section
-        .split("\n")
-        .map((item) => item.trim())
-        .filter((item) => item.startsWith("|"))) {
-        const cells = line
-          .split("|")
-          .slice(1, -1)
-          .map((cell) => cell.trim());
-        if (cells.length !== 8) continue;
-        if (cells[0] === "年份" || /^:?-+$/.test(cells[0])) continue;
-        if (cells[6] && cells[6] !== "—") poemIds.add(cells[6]);
-      }
+    for (const cells of parseFootprintStops(text)) {
+      if (cells[6] && cells[6] !== "—") poemIds.add(cells[6]);
     }
     people.set(fields.name, { personId: fields.id, poemIds });
   }

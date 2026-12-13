@@ -11,7 +11,7 @@
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 
-import { parseFrontmatter, sectionBody } from "./catalog-invariants.mjs";
+import { parseFootprintStops, parseFrontmatter } from "./catalog-invariants.mjs";
 
 const CERTAINTIES = new Set(["high", "medium", "low"]);
 const SKELETON_LIMIT = 3; // ADR 0005：每位人物一到三站
@@ -25,35 +25,20 @@ export async function readPersonFootprints(peopleDir) {
     const text = await readFile(path.join(peopleDir, file), "utf8");
     const fields = parseFrontmatter(text);
     if (fields.type !== "person" || !fields.id || !fields.name) continue;
-    const section = sectionBody(text, "足迹");
-    const stops = [];
-    if (section) {
-      for (const line of section
-        .split("\n")
-        .map((item) => item.trim())
-        .filter((item) => item.startsWith("|"))) {
-        const cells = line
-          .split("|")
-          .slice(1, -1)
-          .map((cell) => cell.trim());
-        if (cells.length !== 8) continue;
-        if (cells[0] === "年份" || /^:?-+:?$/.test(cells[0])) continue;
-        stops.push({
-          year: cells[0],
-          yearCertainty: cells[1],
-          place: cells[2],
-          placeId: cells[3],
-          placeCertainty: cells[4],
-          kind: cells[5],
-          poemId: cells[6],
-          line: cells[7],
-        });
-      }
-    }
+    const stops = parseFootprintStops(text).map((cells) => ({
+      year: cells[0],
+      yearCertainty: cells[1],
+      place: cells[2],
+      placeId: cells[3],
+      placeCertainty: cells[4],
+      kind: cells[5],
+      poemId: cells[6],
+      line: cells[7],
+    }));
     people.set(fields.name, {
       personId: fields.id,
       poemIds: Array.isArray(fields.poem_ids) ? fields.poem_ids : [],
-      hasSection: Boolean(section),
+      hasSection: /^##\s+足迹\s*$/m.test(text),
       stops,
       file,
     });
