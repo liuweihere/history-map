@@ -379,7 +379,7 @@ test("年份可信度 low 的站 connects=false，不进出线几何，且产生
   });
 });
 
-test("零站人物（有 poem_ids 无「## 足迹」）→ has_footprint=false、无路线、诗无 writing_year", async () => {
+test("零站人物（有 poem_ids 无「## 足迹」）→ has_footprint=false、无路线、年份仍取诗目表（SPEC 0005）", async () => {
   await withFixture("footprint-zero-stop", async (rootDir) => {
     const file = path.join(rootDir, LIBAI_REL);
     const before = await readFile(file, "utf8");
@@ -399,13 +399,22 @@ test("零站人物（有 poem_ids 无「## 足迹」）→ has_footprint=false�
     assert.deepEqual(person.route, { type: "FeatureCollection", features: [] });
     assert.equal(person.poem_ids.length, expectedPoemCount, "零站人物仍保留诗单");
 
+    // SPEC 0005：年份以「诗目与系年」表为准，不成站的诗同样有年份
+    // （否则一次性导入上百首后，星槎里会全部堆到列表末尾）。
+    let datedPoems = 0;
     for (const poemId of person.poem_ids) {
       const poem = JSON.parse(await readFile(path.join(outputDir, `${poemId}.json`), "utf8"));
+      if (Object.prototype.hasOwnProperty.call(poem, "writing_year")) {
+        datedPoems += 1;
+        assert.equal(typeof poem.writing_year, "number");
+        assert.ok(["high", "medium", "low"].includes(poem.year_certainty));
+      }
       assert.ok(
-        !Object.prototype.hasOwnProperty.call(poem, "writing_year"),
-        `${poemId} 无站点引用时不得出现 writing_year 键`,
+        !Object.prototype.hasOwnProperty.call(poem, "writing_place"),
+        `${poemId} 不成站时不得出现写作地（诗目表没有地点可信度列）`,
       );
     }
+    assert.ok(datedPoems > 0, "零站人物的诗也应有年份（来自诗目表）");
   });
 });
 

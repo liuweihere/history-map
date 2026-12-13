@@ -1,0 +1,20 @@
+{
+  "person_id": "person_zhang_ji",
+  "name": "张继",
+  "aliases": [],
+  "search_keys": [
+    "张继",
+    "懿孙"
+  ],
+  "lifespan": "不详",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_feng_qiao_ye_bo_zhang_ji"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

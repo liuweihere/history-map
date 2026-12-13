@@ -1,0 +1,20 @@
+{
+  "person_id": "person_luo_bin_wang",
+  "name": "骆宾王",
+  "aliases": [],
+  "search_keys": [
+    "骆宾王",
+    "观光"
+  ],
+  "lifespan": "约638-684",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_yong_e_luo_bin_wang"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

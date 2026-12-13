@@ -1478,9 +1478,11 @@ async function compileStory(
 
   const storyJson = storyBundleSchema.parse({
     story_id: config.storyId,
-    tags: assertKnowledgeTags(
+    tags: assertTags(
       `child-stories/${config.storyId}`,
       Array.isArray(childStory.tags) ? childStory.tags : [],
+      STORY_TAGS,
+      "故事页",
     ),
     review_status: event.review_status,
     narration_status: narrationStatus,
@@ -1936,16 +1938,32 @@ type CompiledPoem = {
 // 星槎「星宿图谱」的标签词汇表（ADR 0015）。标签是一等数据：写在 wiki 页
 // frontmatter 的 tags 里，导出时原样透传；写错/写随意词会在这里硬失败，
 // 而不是在站点上静默消失。
-const KNOWLEDGE_TAGS = ["人物", "山河/都城", "器物/发明", "制度/战事", "诗文", "典故"] as const;
+const SUBJECT_TAGS = ["人物", "山河/都城", "器物/发明", "制度/战事"] as const;
 
-function assertKnowledgeTags(relPath: string, tags: string[]): string[] {
+// 题材是第二层标签（SPEC 0005）：回答「这首诗写的是什么类型的情感/场景」，
+// 与主题轴（写的是人/地方/器物/制度）正交。可选，判不清就不写。
+const THEME_TAGS = [
+  "山水", "送别", "思乡", "边塞", "咏物", "田园", "怀古", "讽喻", "羁旅", "节日", "哲理", "爱国",
+] as const;
+
+// 故事允许：四个主题标签 + 典故徽章（ADR 0016）。故事不写「诗文」，也不写题材。
+const STORY_TAGS = [...SUBJECT_TAGS, "典故"] as const;
+// 诗页允许：诗文（形式，必填）+ 主题标签 + 题材标签。
+const POEM_TAGS = ["诗文", ...SUBJECT_TAGS, ...THEME_TAGS] as const;
+
+function assertTags(
+  relPath: string,
+  tags: string[],
+  allowed: readonly string[],
+  label: string,
+): string[] {
   if (tags.length === 0) {
-    throw new Error(`${relPath}: 缺少 tags（至少一个星宿图谱标签，见 ADR 0015）。`);
+    throw new Error(`${relPath}: 缺少 tags（${label}，见 ADR 0015 / SPEC 0005）。`);
   }
   for (const tag of tags) {
-    if (!(KNOWLEDGE_TAGS as readonly string[]).includes(tag)) {
+    if (!allowed.includes(tag)) {
       throw new Error(
-        `${relPath}: 未知标签 ${JSON.stringify(tag)}；只允许 ${KNOWLEDGE_TAGS.join(" / ")}（ADR 0015）。`,
+        `${relPath}: 未知标签 ${JSON.stringify(tag)}；${label}只允许 ${allowed.join(" / ")}。`,
       );
     }
   }
@@ -2207,7 +2225,7 @@ async function compilePoemPages(rootDir: string): Promise<Map<string, CompiledPo
       throw new Error(`${relPath}: 诗 id "${poemId}" 重复，诗页 id 必须唯一。`);
     }
 
-    const tags = assertKnowledgeTags(relPath, frontmatterStringArray(frontmatter, "tags"));
+    const tags = assertTags(relPath, frontmatterStringArray(frontmatter, "tags"), POEM_TAGS, "诗页");
     if (!tags.includes("诗文")) {
       throw new Error(`${relPath}: 诗页的 tags 必须包含「诗文」（ADR 0015）。`);
     }
@@ -2489,10 +2507,77 @@ async function compileFootprintPages(
 
 // 反向回填：站点引用的诗补 writing_year / year_certainty / writing_place /
 // place_certainty；没有站点引用的诗不带这四个键（键直接不出现，不写 null）。
+// 诗目与系年表 → 诗的系年（SPEC 0005）：诗目表是诗页年份的**唯一权威**。
+// 「足迹=不进」的行同样回填年份与写作地；不成站的诗因此也有年份。
+type CatalogStamp = {
+  year: number | null;
+  year_certainty: FootprintCertainty | null;
+  place_id: string | null;
+};
+
+async function compilePoemCatalogStamps(
+  rootDir: string,
+): Promise<Map<string, CatalogStamp>> {
+  const stamps = new Map<string, CatalogStamp>();
+  const directory = path.join(rootDir, "wiki/sources");
+  const fileNames = await listMarkdownFileNames(directory);
+  if (!fileNames) return stamps;
+
+  for (const fileName of fileNames) {
+    if (!fileName.endsWith("-诗目与系年.md")) continue;
+    const relPath = `wiki/sources/${fileName}`;
+    const page = await readMarkdownPageWithLineOffset(relPath, rootDir);
+    const section = page.sections.get("诗目与系年");
+    if (!section) continue;
+
+    let rows: Array<Record<string, string>>;
+    try {
+      rows = parseMarkdownTable(section);
+    } catch (error) {
+      throw new Error(
+        `${relPath}: 「## 诗目与系年」表格解析失败：${(error as Error).message}`,
+      );
+    }
+
+    for (const row of rows) {
+      const poemId = (row["poem_id"] ?? "").trim();
+      if (!poemId || poemId === "—") continue;
+
+      const rawYear = (row["年份"] ?? "").trim();
+      const rawCertainty = (row["年份可信度"] ?? "").trim();
+      const rawPlaceId = (row["place_id"] ?? "").trim();
+
+      let year: number | null = null;
+      if (rawYear !== "—" && rawYear !== "") {
+        if (!/^-?\d+$/.test(rawYear)) {
+          throw new Error(`${relPath}: 诗 "${poemId}" 的年份必须是整数或「—」，实际 "${rawYear}"。`);
+        }
+        year = Number(rawYear);
+      }
+
+      const placeId = rawPlaceId === "—" || rawPlaceId === "" ? null : rawPlaceId;
+
+      const existing = stamps.get(poemId);
+      if (existing) {
+        throw new Error(`${relPath}: 诗 "${poemId}" 在多张诗目表里重复登记，系年必须唯一。`);
+      }
+
+      stamps.set(poemId, {
+        year,
+        year_certainty: year === null ? null : (rawCertainty as FootprintCertainty),
+        place_id: placeId,
+      });
+    }
+  }
+
+  return stamps;
+}
+
 function buildPoemOutputs(
   poems: Map<string, CompiledPoem>,
   footprints: CompiledFootprint[],
   placeIndex: Map<string, PlaceIndexEntry>,
+  catalogStamps: Map<string, CatalogStamp>,
 ): Array<Record<string, unknown>> {
   const stamps = new Map<
     string,
@@ -2525,9 +2610,31 @@ function buildPoemOutputs(
     }
   }
 
+  // 诗目表与足迹表对同一首诗必须给出一致的年份与写作地，否则各说各话。
+  for (const [poemId, catalog] of catalogStamps) {
+    const fromStop = stamps.get(poemId);
+    if (!fromStop) continue;
+    const yearConflict = catalog.year !== null && catalog.year !== fromStop.year;
+    const placeConflict =
+      catalog.place_id !== null && catalog.place_id !== fromStop.place_id;
+    if (yearConflict || placeConflict) {
+      throw new Error(
+        `诗 "${poemId}" 的系年在诗目表与足迹表不一致：` +
+          `诗目表 ${catalog.year ?? "—"} 年 / ${catalog.place_id ?? "—"}，` +
+          `足迹表 ${fromStop.year} 年 / ${fromStop.place_id}。`,
+      );
+    }
+  }
+
   return [...poems.keys()].sort(sortChinese).map((poemId) => {
     const poem = poems.get(poemId)!;
-    const stamp = stamps.get(poemId);
+    const fromStop = stamps.get(poemId);
+    const fromCatalog = catalogStamps.get(poemId);
+    // 年份以诗目表为准（SPEC 0005：不成站的诗也要有年份）；缺失时退回足迹表。
+    const year = fromCatalog?.year ?? fromStop?.year ?? null;
+    const yearCertainty =
+      fromCatalog?.year_certainty ?? fromStop?.year_certainty ?? null;
+
     const output: Record<string, unknown> = {
       poem_id: poem.poem_id,
       title: poem.title,
@@ -2538,13 +2645,17 @@ function buildPoemOutputs(
       tags: poem.tags,
     };
 
-    if (stamp) {
-      const place = placeIndex.get(stamp.place_id);
+    if (year !== null) {
+      output.writing_year = year;
+      output.year_certainty = yearCertainty;
+    }
+
+    // 写作地只由足迹站点提供：诗目表没有「地点可信度」列，非站诗不编造地点可信度。
+    if (fromStop) {
+      const place = placeIndex.get(fromStop.place_id);
       if (!place) {
-        throw new Error(`诗 "${poemId}" 的写作地 ${stamp.place_id} 不在地点索引里。`);
+        throw new Error(`诗 "${poemId}" 的写作地 ${fromStop.place_id} 不在地点索引里。`);
       }
-      output.writing_year = stamp.year;
-      output.year_certainty = stamp.year_certainty;
       output.writing_place = {
         place_id: place.place_id,
         name: place.name,
@@ -2552,8 +2663,9 @@ function buildPoemOutputs(
         lng: place.lng,
         lat: place.lat,
       };
-      output.place_certainty = stamp.place_certainty;
+      output.place_certainty = fromStop.place_certainty;
     }
+
 
     try {
       return poemOutputSchema.parse(output) as Record<string, unknown>;
@@ -2571,7 +2683,8 @@ async function compileFootprintArtifacts(
   const placeIndex = await buildPlaceIndex(rootDir);
   const poems = await compilePoemPages(rootDir);
   const footprints = await compileFootprintPages(rootDir, placeIndex, poems);
-  const poemOutputs = buildPoemOutputs(poems, footprints, placeIndex);
+  const catalogStamps = await compilePoemCatalogStamps(rootDir);
+  const poemOutputs = buildPoemOutputs(poems, footprints, placeIndex, catalogStamps);
 
   for (const poem of poemOutputs) {
     await writeFile(

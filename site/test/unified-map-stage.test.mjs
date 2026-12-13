@@ -1980,6 +1980,9 @@ test("星槎联调：位于时间轴左端弹性槽位（非 fixed 压色带）�
 test("星槎联调：诗文与典故分栏，诗卡点「读」进诗人足迹并打开诗页（ADR 0015）", async () => {
   globalThis.window?.localStorage?.removeItem("history_map_voyage_v1");
   const footprint = await getFootprintData();
+  // 条数不写死：每批导入都会变。分母取真实产物。
+  const poemCount = footprint.poemsById.size;
+  const storyCount = (await realEntries()).length;
   const { unmount } = await mountApp({ footprint, searchIndex: buildSearchIndex(footprint.people) });
 
   const raftBtn = [...document.querySelectorAll("button")].find((b) =>
@@ -1998,8 +2001,14 @@ test("星槎联调：诗文与典故分栏，诗卡点「读」进诗人足迹�
   const subjectChip = (label) => buttons().find((b) => b.getAttribute("data-tag") === label && b.textContent.includes(label));
 
   // 形式轴：诗文 52 / 故事 21，两栏相加 = 73（ADR 0016）
-  assert.match(formChip("诗文").textContent, /\(52 · ★0\)/, "形式轴的「诗文」命中全部 52 首诗");
-  assert.match(formChip("故事").textContent, /\(21 · ★0\)/, "形式轴的「故事」命中 21 条故事");
+  assert.ok(
+    formChip("诗文").textContent.includes(`(${poemCount} · ★0)`),
+    `形式轴的「诗文」命中全部 ${poemCount} 首诗，实际 ${formChip("诗文").textContent}`,
+  );
+  assert.ok(
+    formChip("故事").textContent.includes(`(${storyCount} · ★0)`),
+    `形式轴的「故事」命中 ${storyCount} 条故事，实际 ${formChip("故事").textContent}`,
+  );
   // 主题轴只有四栏，典故不再是 chip
   for (const label of ["人物", "山河/都城", "器物/发明", "制度/战事"]) {
     assert.ok(subjectChip(label), `主题轴有「${label}」栏`);
@@ -2046,6 +2055,50 @@ test("星槎联调：诗文与典故分栏，诗卡点「读」进诗人足迹�
     "点「读」后抽屉打开《春晓》诗页",
   );
   await waitFor(() => !document.querySelector('[aria-label*="乘槎手账"]'), "星槎浮层自动收起");
+
+  window.localStorage.removeItem("history_map_voyage_v1");
+  unmount();
+});
+
+test("星槎联调：零站诗人的诗也能读（骆宾王《咏鹅》无足迹线，SPEC 0005 T19.0）", async () => {
+  globalThis.window?.localStorage?.removeItem("history_map_voyage_v1");
+  const footprint = await getFootprintData();
+  const luoBinWang = footprint.peopleById.get("person_luo_bin_wang");
+  assert.ok(luoBinWang, "真实同步产物含骆宾王");
+  assert.equal(luoBinWang.has_footprint, false, "骆宾王没有足迹线");
+  assert.deepEqual(luoBinWang.stops, [], "零站");
+
+  const { unmount } = await mountApp({ footprint, searchIndex: buildSearchIndex(footprint.people) });
+
+  const raftBtn = [...document.querySelectorAll("button")].find((b) =>
+    b.textContent.includes("星槎"),
+  );
+  click(raftBtn);
+  const dialog = await waitFor(
+    () => document.querySelector('[role="dialog"][aria-label*="乘槎手账"]'),
+    "展开星槎",
+  );
+
+  const yongECard = await waitFor(
+    () =>
+      [...dialog.querySelectorAll('[data-voyage-kind="poem"]')].find((el) =>
+        el.textContent.includes("咏鹅"),
+      ),
+    "诗文栏里出现《咏鹅》",
+  );
+  const readButton = [...yongECard.querySelectorAll("button")].find((b) =>
+    b.getAttribute("aria-label")?.startsWith("读"),
+  );
+  assert.ok(readButton, "零站诗人的诗卡也有「读」按钮");
+  click(readButton);
+
+  await waitFor(
+    () => document.querySelector('[data-poem-id="poem_yong_e_luo_bin_wang"]'),
+    "没有足迹线的诗人，点「读」也能打开诗页",
+  );
+  const poem = document.querySelector('[data-poem-id="poem_yong_e_luo_bin_wang"]');
+  assert.match(poem.textContent, /曲项向天歌/, "诗页显示正文");
+  await waitFor(() => !document.querySelector('[aria-label*="乘槎手账"]'), "星槎自动收起");
 
   window.localStorage.removeItem("history_map_voyage_v1");
   unmount();
