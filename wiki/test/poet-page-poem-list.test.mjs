@@ -124,3 +124,44 @@ test("人物页的 related 与 poem_ids 逐首同序，keywords 非空，source_
 
   assert.deepEqual(problems, [], problems.join("；\n"));
 });
+
+test("诗页文件名是「诗题」或「诗题（作者）」；加了作者括注就必须有同题/同题的兄弟页", async () => {
+  const names = (await readdir(POEMS_DIR)).filter((name) => name.endsWith(".md"));
+  const pages = [];
+  for (const name of names) {
+    const fields = parseFrontmatter(await readFile(path.join(POEMS_DIR, name), "utf8"));
+    if (fields.type !== "poem" || !fields.id) continue;
+    pages.push({
+      stem: name.replace(/\.md$/, ""),
+      title: fields.title,
+      author: fields.author,
+      base: String(fields.title).split("（")[0],
+    });
+  }
+  assert.ok(pages.length > 0, "应当有诗页");
+
+  const baseTitles = new Map();
+  for (const page of pages) {
+    baseTitles.set(page.base, (baseTitles.get(page.base) ?? 0) + 1);
+  }
+
+  const problems = [];
+  for (const page of pages) {
+    const expectedQualified = `${page.title}（${page.author}）`;
+    if (page.stem === page.title) continue;
+    if (page.stem !== expectedQualified) {
+      problems.push(
+        `${page.stem}.md：文件名既不是诗题「${page.title}」，也不是「${expectedQualified}」`,
+      );
+      continue;
+    }
+    // 带作者括注的唯一理由：同名 / 同底本组诗题在库里不止一页（AGENTS 硬约束 #9）。
+    if ((baseTitles.get(page.base) ?? 0) < 2) {
+      problems.push(
+        `${page.stem}.md：加了作者括注，但底本内没有同题「${page.base}」的兄弟页`,
+      );
+    }
+  }
+
+  assert.deepEqual(problems, [], problems.join("；\n"));
+});
