@@ -1,0 +1,28 @@
+{
+  "person_id": "person_li_shang_yin",
+  "name": "李商隐",
+  "aliases": [
+    "玉溪生",
+    "樊南生",
+    "李义山"
+  ],
+  "search_keys": [
+    "李商隐",
+    "义山",
+    "玉溪生",
+    "樊南生",
+    "李义山"
+  ],
+  "lifespan": "约813-858",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_jia_sheng_li_shang_yin",
+    "poem_le_you_yuan_li_shang_yin"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

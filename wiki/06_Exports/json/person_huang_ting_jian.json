@@ -1,0 +1,28 @@
+{
+  "person_id": "person_huang_ting_jian",
+  "name": "黄庭坚",
+  "aliases": [
+    "山谷道人",
+    "涪翁",
+    "豫章黄先生"
+  ],
+  "search_keys": [
+    "黄庭坚",
+    "鲁直",
+    "山谷道人",
+    "涪翁",
+    "豫章黄先生"
+  ],
+  "lifespan": "1045-1105",
+  "dynasty_label": "北宋",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_deng_kuai_ge_huang_ting_jian",
+    "poem_yu_zhong_deng_yue_yang_lou_wang_jun_shan_qi_yi_huang_ting_jian"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

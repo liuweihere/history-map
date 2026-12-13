@@ -1,0 +1,25 @@
+{
+  "person_id": "person_lin_bu",
+  "name": "林逋",
+  "aliases": [
+    "和靖先生",
+    "林和靖"
+  ],
+  "search_keys": [
+    "林逋",
+    "君复",
+    "和靖先生",
+    "林和靖"
+  ],
+  "lifespan": "967-1028",
+  "dynasty_label": "北宋",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_shan_yuan_xiao_mei_lin_bu"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

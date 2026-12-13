@@ -1,0 +1,25 @@
+{
+  "person_id": "person_wen_ting_yun",
+  "name": "温庭筠",
+  "aliases": [
+    "温八叉",
+    "温飞卿"
+  ],
+  "search_keys": [
+    "温庭筠",
+    "飞卿",
+    "温八叉",
+    "温飞卿"
+  ],
+  "lifespan": "约812-866",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_shang_shan_zao_xing_wen_ting_yun"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

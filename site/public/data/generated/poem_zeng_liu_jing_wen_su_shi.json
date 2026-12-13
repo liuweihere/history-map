@@ -1,0 +1,25 @@
+{
+  "poem_id": "poem_zeng_liu_jing_wen_su_shi",
+  "title": "赠刘景文",
+  "author_id": "person_su_shi",
+  "author_name": "苏轼",
+  "base_text": "75+80 汇编 p.282（部编版三年级上册），已逐字核对 2026-12-13",
+  "lines": [
+    "荷尽已无擎雨盖，",
+    "菊残犹有傲霜枝。",
+    "一年好景君须记，",
+    "正是橙黄橘绿时。"
+  ],
+  "tags": [
+    "诗文"
+  ],
+  "writing_year": 1090,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_hangzhou",
+    "name": "杭州",
+    "modern_location": "浙江省杭州市",
+    "lng": 120.17,
+    "lat": 30.25
+  }
+}

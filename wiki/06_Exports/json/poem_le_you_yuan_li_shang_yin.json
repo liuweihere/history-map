@@ -1,0 +1,25 @@
+{
+  "poem_id": "poem_le_you_yuan_li_shang_yin",
+  "title": "乐游原",
+  "author_id": "person_li_shang_yin",
+  "author_name": "李商隐",
+  "base_text": "75+80 汇编 p.262（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "lines": [
+    "向晚意不适，",
+    "驱车登古原。",
+    "夕阳无限好，",
+    "只是近黄昏。"
+  ],
+  "tags": [
+    "诗文"
+  ],
+  "writing_year": 856,
+  "year_certainty": "low",
+  "writing_place": {
+    "place_id": "place_chang_an",
+    "name": "长安",
+    "modern_location": "陕西省西安市",
+    "lng": 108.94,
+    "lat": 34.34
+  }
+}

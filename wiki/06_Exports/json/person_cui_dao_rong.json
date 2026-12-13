@@ -1,0 +1,24 @@
+{
+  "person_id": "person_cui_dao_rong",
+  "name": "崔道融",
+  "aliases": [
+    "东瓯散人",
+    "江陵才子"
+  ],
+  "search_keys": [
+    "崔道融",
+    "东瓯散人",
+    "江陵才子"
+  ],
+  "lifespan": "生卒年不详",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_xi_shang_yu_yu_qi_er_cui_dao_rong"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

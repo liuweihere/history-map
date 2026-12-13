@@ -1,0 +1,26 @@
+{
+  "poem_id": "poem_hai_tang_su_shi",
+  "title": "海棠",
+  "author_id": "person_su_shi",
+  "author_name": "苏轼",
+  "base_text": "75+80 汇编 p.280（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "lines": [
+    "东风袅袅泛崇光，",
+    "香雾空蒙月转廊。",
+    "只恐夜深花睡去，",
+    "故烧高烛照红妆。"
+  ],
+  "tags": [
+    "诗文",
+    "咏物"
+  ],
+  "writing_year": 1080,
+  "year_certainty": "low",
+  "writing_place": {
+    "place_id": "place_huangzhou",
+    "name": "黄州",
+    "modern_location": "湖北省黄冈市",
+    "lng": 114.87,
+    "lat": 30.45
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "poem_id": "poem_yu_zhong_deng_yue_yang_lou_wang_jun_shan_qi_yi_huang_ting_jian",
+  "title": "雨中登岳阳楼望君山（其一）",
+  "author_id": "person_huang_ting_jian",
+  "author_name": "黄庭坚",
+  "base_text": "75+80 汇编 p.286（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "lines": [
+    "投荒万死鬓毛斑，",
+    "生出瞿塘滟滪关。",
+    "未到江南先一笑，",
+    "岳阳楼上对君山。"
+  ],
+  "tags": [
+    "诗文",
+    "山河/都城"
+  ],
+  "writing_year": 1102,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_yueyang",
+    "name": "岳阳",
+    "modern_location": "湖南省岳阳市",
+    "lng": 113.13,
+    "lat": 29.36
+  }
+}

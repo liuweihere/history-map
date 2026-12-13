@@ -1,0 +1,23 @@
+{
+  "person_id": "person_su_shun_qin",
+  "name": "苏舜钦",
+  "aliases": [
+    "梅苏"
+  ],
+  "search_keys": [
+    "苏舜钦",
+    "子美",
+    "梅苏"
+  ],
+  "lifespan": "1008-1048",
+  "dynasty_label": "北宋",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_ti_hua_shan_si_bi_su_shun_qin"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}
