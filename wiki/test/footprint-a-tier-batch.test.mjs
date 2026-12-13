@@ -43,6 +43,12 @@ const A_TIER_BUILT = [
 // 逐人理由写在各自「诗目与系年」的「存疑」里（下方断言逐页检查）。
 const B_TIER_DECIDED = ["卢纶", "李商隐", "范成大", "朱熹", "李峤", "李绅", "汉乐府"];
 
+// T19.9c（2026-12-13）：9b 的候选名单把王之涣误记为「诗数 1」，实际他名下是
+// 2 首（登鹳雀楼 / 凉州词），按「诗数 ≥2 且生平有明确可辩护的迁徙」够 A 档。
+// 名单是内容，写错一次就会有一个人和别人不一样——把这位单独钉在名单里，
+// 防止下一轮再按「2 首默认 B 档」把他漏掉。
+const A_TIER_BUILT_T19_9C = ["王之涣"];
+
 const MIN_STOPS = 2;
 
 const readPeople = () => readPersonFootprints(PEOPLE_DIR);
@@ -50,6 +56,25 @@ const readPeople = () => readPersonFootprints(PEOPLE_DIR);
 test("T19.9b 建足迹的 8 位诗人都有足迹线，且不少于 2 站", async () => {
   const people = await readPeople();
   const problems = missingFootprintProblems(people, A_TIER_BUILT, MIN_STOPS);
+  assert.deepEqual(problems, [], problems.join("；\n"));
+});
+
+test("T19.9c 补建的 2 首诗人（名单误记为 1 首）有 ≥3 站且与诗目表对齐", async () => {
+  const [people, rows] = await Promise.all([readPeople(), readCatalogRows(SOURCES_DIR)]);
+  const scoped = new Map(
+    A_TIER_BUILT_T19_9C.filter((name) => people.has(name)).map((name) => [name, people.get(name)]),
+  );
+  assert.equal(scoped.size, A_TIER_BUILT_T19_9C.length, "名单里的人都应当有人物页");
+
+  // 2 首诗人没有「诗数 ≥3」的硬门槛，弧线靠骨架站撑（ADR 0005 允许 1–3 站）；
+  // 但「补建」意味着这条线已经成形，至少 3 站才讲得出「出生—转折—终老」。
+  const missing = missingFootprintProblems(people, A_TIER_BUILT_T19_9C, 3);
+  assert.deepEqual(missing, [], missing.join("；\n"));
+
+  // 只把本批的行交给对齐断言：其它诗人的对齐由全库用例负责，
+  // 否则「名单外的作者没有人物页」会把本批的检查淹掉。
+  const scopedRows = rows.filter((row) => A_TIER_BUILT_T19_9C.includes(row.author));
+  const problems = catalogStopProblems(scopedRows, scoped);
   assert.deepEqual(problems, [], problems.join("；\n"));
 });
 

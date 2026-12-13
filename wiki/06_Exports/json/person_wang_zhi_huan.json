@@ -3,18 +3,127 @@
   "name": "王之涣",
   "aliases": [],
   "search_keys": [
-    "王之涣"
+    "王之涣",
+    "季凌"
   ],
   "lifespan": "688-742",
   "dynasty_label": "唐",
-  "has_footprint": false,
+  "has_footprint": true,
   "poem_ids": [
     "poem_deng_guan_que_lou_wang_zhi_huan",
     "poem_liang_zhou_ci_wang_zhi_huan"
   ],
-  "stops": [],
+  "stops": [
+    {
+      "order": 1,
+      "year": 688,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "生在绛州，家里人是从晋阳搬来的",
+      "place": {
+        "place_id": "place_jiangzhou_hedong",
+        "name": "绛州",
+        "lng": 111.23,
+        "lat": 35.62
+      },
+      "place_certainty": "medium",
+      "connects": true
+    },
+    {
+      "order": 2,
+      "year": 727,
+      "year_certainty": "medium",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "在衡水的县衙里管文书，后来不做官了",
+      "place": {
+        "place_id": "place_hengshui",
+        "name": "衡水",
+        "lng": 115.67,
+        "lat": 37.74
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 3,
+      "year": 731,
+      "year_certainty": "low",
+      "kind": "poem",
+      "poem_id": "poem_deng_guan_que_lou_wang_zhi_huan",
+      "line": "欲穷千里目，更上一层楼",
+      "place": {
+        "place_id": "place_puzhou",
+        "name": "蒲州",
+        "lng": 110.44,
+        "lat": 34.88
+      },
+      "place_certainty": "medium",
+      "connects": false
+    },
+    {
+      "order": 4,
+      "year": 742,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "到文安当小官，就在这一年去世",
+      "place": {
+        "place_id": "place_wen_an",
+        "name": "文安",
+        "lng": 116.46,
+        "lat": 38.87
+      },
+      "place_certainty": "high",
+      "connects": true
+    }
+  ],
   "route": {
     "type": "FeatureCollection",
-    "features": []
+    "features": [
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "solid"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                111.23,
+                35.62
+              ],
+              [
+                115.67,
+                37.74
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "dashed"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                115.67,
+                37.74
+              ],
+              [
+                116.46,
+                38.87
+              ]
+            ]
+          ]
+        }
+      }
+    ]
   }
 }

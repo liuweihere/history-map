@@ -22,8 +22,8 @@
       "poem_id": null,
       "line": "生在绛州龙门，今山西河津",
       "place": {
-        "place_id": "place_jiangzhou_hedong",
-        "name": "绛州",
+        "place_id": "place_longmen_hedong",
+        "name": "龙门",
         "lng": 110.71,
         "lat": 35.6
       },

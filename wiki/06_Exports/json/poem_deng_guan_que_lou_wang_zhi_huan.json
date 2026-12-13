@@ -23,5 +23,6 @@
     "modern_location": "山西省永济市",
     "lng": 110.44,
     "lat": 34.88
-  }
+  },
+  "place_certainty": "medium"
 }
