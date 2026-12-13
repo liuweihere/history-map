@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-  CONSTELLATION_TAGS,
   loadVoyageProgress,
   nextVoyageStatus,
   normalizeVoyageEntry,
@@ -119,19 +118,18 @@ function DynastyMilestoneRow({ dynasties }) {
   );
 }
 
-function ConstellationFilterBar({
-  themes,
-  totalCount,
-  selectedTheme,
-  onSelectTheme,
-}) {
+/**
+ * 一行筛选项（ADR 0016：主题轴与形式轴分开）。`options` 里每项有
+ * key / label / count / lit；点「全部」清空该轴。
+ */
+function FilterRow({ label, options, selected, onSelect }) {
   return (
     <div
       style={{
         display: "flex",
         flexWrap: "wrap",
         gap: "8px",
-        marginBottom: "12px",
+        marginBottom: "8px",
         alignItems: "center",
       }}
     >
@@ -143,36 +141,32 @@ function ConstellationFilterBar({
           letterSpacing: "0.06em",
         }}
       >
-        星宿图谱
+        {label}
       </span>
       <button
         type="button"
-        onClick={() => onSelectTheme("all")}
+        onClick={() => onSelect("all")}
         style={{
           padding: "4px 10px",
           borderRadius: "999px",
           fontSize: "12px",
           cursor: "pointer",
           border: "1px solid rgba(255,255,255,0.2)",
-          background:
-            selectedTheme === "all" ? "rgba(251, 191, 36, 0.25)" : "transparent",
-          color: selectedTheme === "all" ? "#fde68a" : "#cbd5e1",
+          background: selected === "all" ? "rgba(251, 191, 36, 0.25)" : "transparent",
+          color: selected === "all" ? "#fde68a" : "#cbd5e1",
         }}
       >
-        全部 ({totalCount})
+        全部
       </button>
-      {themes.map((theme) => {
-        const meta = TAG_VISUAL_META[theme.key] ?? {
-          icon: "✦",
-          color: "#fbbf24",
-        };
-        const isSelected = selectedTheme === theme.key;
+      {options.map((option) => {
+        const meta = TAG_VISUAL_META[option.key] ?? { icon: "✦", color: "#fbbf24" };
+        const isSelected = selected === option.key;
         return (
           <button
-            key={theme.key}
+            key={option.key}
             type="button"
-            onClick={() => onSelectTheme(theme.key)}
-            data-tag={theme.label}
+            onClick={() => onSelect(option.key)}
+            data-tag={option.label}
             style={{
               padding: "4px 10px",
               borderRadius: "999px",
@@ -183,7 +177,7 @@ function ConstellationFilterBar({
               color: isSelected ? "#fff" : "#cbd5e1",
             }}
           >
-            {meta.icon} {theme.label} ({theme.totalCount} · ★{theme.litCount})
+            {meta.icon} {option.label} ({option.count} · ★{option.lit})
           </button>
         );
       })}
@@ -228,6 +222,7 @@ function StoryVoyageCard({ entry, status, onToggle }) {
         <div style={{ fontSize: "13px", fontWeight: 500 }}>{entry.title}</div>
         <div style={{ fontSize: "11px", color: "#94a3b8" }}>
           {entry.subtitle}
+          {entry.tags.includes("allusion") ? " · ✽ 典故" : ""}
         </div>
       </div>
       <StatusBadge status={status} />
@@ -282,8 +277,10 @@ function StarRaftOverlay({
   summary,
   filteredEntries,
   progress,
-  selectedTheme,
-  onSelectTheme,
+  selectedForm,
+  onSelectForm,
+  selectedSubject,
+  onSelectSubject,
   onToggle,
   onOpenPoem,
   onClose,
@@ -346,11 +343,30 @@ function StarRaftOverlay({
       <DynastyMilestoneRow dynasties={summary.dynasties} />
 
       <div>
-        <ConstellationFilterBar
-          themes={summary.themes}
-          totalCount={summary.totalCount}
-          selectedTheme={selectedTheme}
-          onSelectTheme={onSelectTheme}
+        <div style={{ fontSize: "12px", color: "#7dd3fc", marginBottom: "4px", letterSpacing: "0.06em" }}>
+          星宿图谱（{summary.totalCount} 条：诗与故事各按自己的轴筛）
+        </div>
+        <FilterRow
+          label="形式"
+          options={summary.forms.map((form) => ({
+            key: form.key,
+            label: form.label,
+            count: form.totalCount,
+            lit: form.litCount,
+          }))}
+          selected={selectedForm}
+          onSelect={(value) => onSelectForm(value)}
+        />
+        <FilterRow
+          label="主题"
+          options={summary.subjects.map((subject) => ({
+            key: subject.key,
+            label: subject.label,
+            count: subject.totalCount,
+            lit: subject.litCount,
+          }))}
+          selected={selectedSubject}
+          onSelect={(value) => onSelectSubject(value)}
         />
 
         <div
@@ -394,7 +410,8 @@ export function StarRaftJournal({
 }) {
   const [internalProgress, setInternalProgress] = useState({});
   const [internalOpen, setInternalOpen] = useState(false);
-  const [selectedTheme, setSelectedTheme] = useState("all");
+  const [selectedForm, setSelectedForm] = useState("all");
+  const [selectedSubject, setSelectedSubject] = useState("all");
 
   const isProgressControlled = controlledProgress !== undefined;
   const isOpenControlled = controlledOpen !== undefined;
@@ -464,19 +481,22 @@ export function StarRaftJournal({
   );
 
   const filteredEntries = useMemo(() => {
-    if (selectedTheme === "all") {
-      return normalizedEntries;
-    }
-    return normalizedEntries.filter((entry) => entry.tags.includes(selectedTheme));
-  }, [normalizedEntries, selectedTheme]);
+    return normalizedEntries.filter((entry) => {
+      if (selectedForm !== "all" && entry.kind !== selectedForm) return false;
+      if (selectedSubject !== "all" && !entry.tags.includes(selectedSubject)) return false;
+      return true;
+    });
+  }, [normalizedEntries, selectedForm, selectedSubject]);
 
   const overlayNode = isOpen ? (
     <StarRaftOverlay
       summary={summary}
       filteredEntries={filteredEntries}
       progress={progress}
-      selectedTheme={selectedTheme}
-      onSelectTheme={setSelectedTheme}
+      selectedForm={selectedForm}
+      onSelectForm={setSelectedForm}
+      selectedSubject={selectedSubject}
+      onSelectSubject={setSelectedSubject}
       onToggle={handleToggleEntry}
       onOpenPoem={handleOpenPoem}
       onClose={() => setOpen(false)}

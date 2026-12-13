@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 
 import {
   VOYAGE_STORAGE_KEY,
-  CONSTELLATION_TAGS,
+  SUBJECT_TAGS,
+  FORM_TAGS,
   nextVoyageStatus,
   loadVoyageProgress,
   saveVoyageProgress,
@@ -149,16 +150,21 @@ test("summarizeVoyage：标签计数可以重叠，「全部」才是分母", ()
   assert.equal(summary.totalCount, 3, "分母是条目总数，不是标签计数之和");
   assert.equal(summary.litCount, 1);
   assert.equal(summary.dockedCount, 1);
-  assert.equal(summary.themes.length, CONSTELLATION_TAGS.length);
-
-  const byKey = Object.fromEntries(summary.themes.map((t) => [t.key, t]));
-  assert.equal(byKey.allusion.totalCount, 1);
+  // 主题轴只有四栏（诗文是形式轴、典故是徽章，都不占栏，ADR 0016）
+  assert.equal(summary.subjects.length, SUBJECT_TAGS.length);
+  const byKey = Object.fromEntries(summary.subjects.map((t) => [t.key, t]));
   assert.equal(byKey.person.totalCount, 1);
   assert.equal(byKey.person.litCount, 1);
   assert.equal(byKey.institution.totalCount, 1);
-  assert.equal(byKey.literature.totalCount, 1);
-  assert.equal(byKey.literature.dockedCount, 1);
   assert.equal(byKey.geography.totalCount, 0);
+  assert.equal(byKey.artifact.totalCount, 0, "器物轴没有条目");
+
+  // 形式轴按条目类型派生，两栏相加等于条目总数
+  const forms = Object.fromEntries(summary.forms.map((f) => [f.key, f]));
+  assert.equal(forms.poem.totalCount, 1);
+  assert.equal(forms.poem.dockedCount, 1);
+  assert.equal(forms.story.totalCount, 2);
+  assert.equal(forms.story.litCount, 1);
 });
 
 test("normalizeVoyageEntry / summarizeVoyage：兼容 getChronicleData() 真实 { event, story } 结构，无未命名故事或未知朝代", async () => {
@@ -172,7 +178,7 @@ test("normalizeVoyageEntry / summarizeVoyage：兼容 getChronicleData() 真实 
     assert.notEqual(item.dynastyLabel, "未知朝代", `${item.id} 不应退化为未知朝代`);
     assert.ok(item.tags.length > 0, `${item.id} 应带至少一个星槎标签`);
     assert.ok(
-      item.tags.every((key) => CONSTELLATION_TAGS.some((t) => t.key === key)),
+      item.tags.every((key) => SUBJECT_TAGS.some((t) => t.key === key) || key === "literature" || key === "allusion"),
       `${item.id} 的标签必须都在词汇表里，实际 ${item.tags.join(",")}`,
     );
   }

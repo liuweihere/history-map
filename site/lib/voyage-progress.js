@@ -37,6 +37,24 @@ export const CONSTELLATION_TAGS = Object.freeze([
 
 const TAG_KEY_BY_LABEL = new Map(CONSTELLATION_TAGS.map((tag) => [tag.label, tag.key]));
 
+/**
+ * 主题轴（ADR 0016）：条目「讲什么」——人、地方、器物、制度。
+ * 「诗文」是**形式轴**（作品原文），由条目类型派生，不是主题；「典故」降级为
+ * 卡片徽章，不再占筛选栏。
+ */
+export const SUBJECT_TAGS = Object.freeze([
+  Object.freeze({ key: "person", label: "人物" }),
+  Object.freeze({ key: "geography", label: "山河/都城" }),
+  Object.freeze({ key: "artifact", label: "器物/发明" }),
+  Object.freeze({ key: "institution", label: "制度/战事" }),
+]);
+
+/** 形式轴：由条目类型派生，不读标签。 */
+export const FORM_TAGS = Object.freeze([
+  Object.freeze({ key: "poem", label: "诗文" }),
+  Object.freeze({ key: "story", label: "故事" }),
+]);
+
 const VALID_STATUS_SET = new Set(VOYAGE_STATUSES);
 
 function resolveStorage(storage) {
@@ -260,8 +278,10 @@ export function summarizeVoyage(entries = [], progress = {}) {
   let dockedCount = 0;
 
   const dynastyMap = new Map();
-  const tagBuckets = CONSTELLATION_TAGS.map((tag) => createBucket(tag.key, tag.label));
-  const bucketByKey = new Map(tagBuckets.map((bucket) => [bucket.key, bucket]));
+  const subjectBuckets = SUBJECT_TAGS.map((tag) => createBucket(tag.key, tag.label));
+  const bucketByKey = new Map(subjectBuckets.map((bucket) => [bucket.key, bucket]));
+  const formBuckets = FORM_TAGS.map((tag) => createBucket(tag.key, tag.label));
+  const formByKey = new Map(formBuckets.map((bucket) => [bucket.key, bucket]));
 
   safeEntries.forEach((rawEntry, index) => {
     const normalized = normalizeVoyageEntry(rawEntry, index);
@@ -282,6 +302,10 @@ export function summarizeVoyage(entries = [], progress = {}) {
       );
     }
     recordEntryInBucket(dynastyMap.get(normalized.dynastyKey), rawEntry, status);
+
+    const formBucket = formByKey.get(normalized.kind);
+    if (formBucket) recordEntryInBucket(formBucket, rawEntry, status);
+
     for (const tagKey of normalized.tags) {
       const bucket = bucketByKey.get(tagKey);
       if (bucket) recordEntryInBucket(bucket, rawEntry, status);
@@ -293,6 +317,7 @@ export function summarizeVoyage(entries = [], progress = {}) {
     dockedCount,
     totalCount: safeEntries.length,
     dynasties: Array.from(dynastyMap.values()),
-    themes: tagBuckets,
+    subjects: subjectBuckets,
+    forms: formBuckets,
   };
 }

@@ -1994,32 +1994,46 @@ test("星槎联调：诗文与典故分栏，诗卡点「读」进诗人足迹�
   );
 
   const buttons = () => [...dialog.querySelectorAll("button")];
-  const literaryChip = buttons().find((b) => b.textContent.includes("诗文"));
-  const allusionChip = buttons().find((b) => b.textContent.includes("典故"));
-  assert.ok(literaryChip, "有独立的「诗文」标签（不再与典故合并）");
-  assert.ok(allusionChip, "有独立的「典故」标签");
-  assert.match(literaryChip.textContent, /\(52 · ★0\)/, "诗文栏命中全部 52 首诗");
-  assert.match(allusionChip.textContent, /\(16 · ★0\)/, "典故栏命中 16 条典故故事");
+  const formChip = (label) => buttons().find((b) => b.getAttribute("data-tag") === label && b.textContent.includes(label));
+  const subjectChip = (label) => buttons().find((b) => b.getAttribute("data-tag") === label && b.textContent.includes(label));
 
-  // 筛「典故」：故事卡还在，诗卡不该出现
-  click(allusionChip);
+  // 形式轴：诗文 52 / 故事 21，两栏相加 = 73（ADR 0016）
+  assert.match(formChip("诗文").textContent, /\(52 · ★0\)/, "形式轴的「诗文」命中全部 52 首诗");
+  assert.match(formChip("故事").textContent, /\(21 · ★0\)/, "形式轴的「故事」命中 21 条故事");
+  // 主题轴只有四栏，典故不再是 chip
+  for (const label of ["人物", "山河/都城", "器物/发明", "制度/战事"]) {
+    assert.ok(subjectChip(label), `主题轴有「${label}」栏`);
+  }
+  assert.equal(
+    buttons().filter((b) => b.getAttribute("data-tag") === "典故").length,
+    0,
+    "典故已降级为卡片徽章，不再占筛选栏",
+  );
+
+  // 筛形式「故事」：只剩故事卡
+  click(formChip("故事"));
   await waitFor(
-    () => buttons().some((b) => b.textContent.includes("咏絮之才") || b.textContent.includes("谢道韫")),
-    "典故栏出现谢道韫咏雪",
+    () => buttons().some((b) => b.textContent.includes("谢道韫咏雪")),
+    "故事栏出现谢道韫咏雪",
   );
   assert.ok(
     !buttons().some((b) => b.getAttribute("data-voyage-kind") === "poem"),
-    "典故栏里不混入诗卡",
+    "形式=故事时没有诗卡",
+  );
+  // 典故徽章挂在卡片上
+  assert.ok(
+    buttons().some((b) => b.textContent.includes("✽ 典故")),
+    "典故故事卡带「✽ 典故」徽章",
   );
 
-  // 回到「诗文」：诗卡出现，点卡体进诗页
-  click(literaryChip);
+  // 回到形式「诗文」：诗卡出现，点卡体进诗页
+  click(formChip("诗文"));
   const chunXiaoCard = await waitFor(
     () =>
       [...dialog.querySelectorAll('[data-voyage-kind="poem"]')].find((el) =>
         el.textContent.includes("春晓"),
       ),
-    "诗文栏出现《春晓》",
+    "形式=诗文时出现《春晓》",
   );
   const readButton = [...chunXiaoCard.querySelectorAll("button")].find((b) =>
     b.getAttribute("aria-label")?.startsWith("读"),
