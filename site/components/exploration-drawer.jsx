@@ -822,6 +822,7 @@ function FootprintPoemPage({ person, poem, stops = [], onBack, onSelectStop, onF
     : matchedStop?.year_certainty ?? null;
   const placeObj = poem.writing_place ?? matchedStop?.place ?? null;
   const placeName = placeObj?.name ?? null;
+  const placeCertainty = poem.place_certainty ?? matchedStop?.place_certainty ?? null;
   const modernLocation = poem.writing_place?.modern_location ?? null;
   const coord =
     Number.isFinite(placeObj?.lng) && Number.isFinite(placeObj?.lat)
@@ -901,7 +902,7 @@ function FootprintPoemPage({ person, poem, stops = [], onBack, onSelectStop, onF
         <div className="footprint-poem__ticket-divider" aria-hidden="true" />
         <div className="footprint-poem__ticket-col footprint-poem__ticket-col--wide">
           <small>写作地点</small>
-          <strong>{poemPlaceLabel(placeName, poem.place_certainty ?? matchedStop?.place_certainty ?? null)}</strong>
+          <strong>{poemPlaceLabel(placeName, placeCertainty)}</strong>
           {modernLocation ? <span>今{modernLocation}</span> : null}
         </div>
         {coord && onFocusSite ? (
