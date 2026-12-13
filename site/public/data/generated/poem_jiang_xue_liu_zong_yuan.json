@@ -1,0 +1,25 @@
+{
+  "poem_id": "poem_jiang_xue_liu_zong_yuan",
+  "title": "江雪",
+  "author_id": "person_liu_zong_yuan",
+  "author_name": "柳宗元",
+  "base_text": "75+80 汇编 p.86（部编版二年级上册），已逐字核对 2026-12-13",
+  "lines": [
+    "千山鸟飞绝，",
+    "万径人踪灭。",
+    "孤舟蓑笠翁，",
+    "独钓寒江雪。"
+  ],
+  "tags": [
+    "诗文",
+    "山河/都城",
+    "山水"
+  ],
+  "writing_place": {
+    "place_id": "place_yongzhou",
+    "name": "永州",
+    "modern_location": "湖南省永州市",
+    "lng": 111.61,
+    "lat": 26.42
+  }
+}

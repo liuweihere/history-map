@@ -1,0 +1,23 @@
+{
+  "person_id": "person_fan_zhong_yan",
+  "name": "范仲淹",
+  "aliases": [
+    "范文正公"
+  ],
+  "search_keys": [
+    "范仲淹",
+    "希文",
+    "范文正公"
+  ],
+  "lifespan": "989-1052",
+  "dynasty_label": "北宋",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_jiang_shang_yu_zhe_fan_zhong_yan"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

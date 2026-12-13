@@ -1,0 +1,23 @@
+{
+  "person_id": "person_wei_ying_wu",
+  "name": "韦应物",
+  "aliases": [
+    "韦苏州"
+  ],
+  "search_keys": [
+    "韦应物",
+    "义博",
+    "韦苏州"
+  ],
+  "lifespan": "737-792",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_chu_zhou_xi_jian_wei_ying_wu"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

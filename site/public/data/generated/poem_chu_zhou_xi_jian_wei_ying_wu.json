@@ -1,0 +1,25 @@
+{
+  "poem_id": "poem_chu_zhou_xi_jian_wei_ying_wu",
+  "title": "滁州西涧",
+  "author_id": "person_wei_ying_wu",
+  "author_name": "韦应物",
+  "base_text": "75+80 汇编 p.60（部编版三年级下册），已逐字核对 2026-12-13",
+  "lines": [
+    "独怜幽草涧边生，",
+    "上有黄鹂深树鸣。",
+    "春潮带雨晚来急，",
+    "野渡无人舟自横。"
+  ],
+  "tags": [
+    "诗文",
+    "山河/都城",
+    "山水"
+  ],
+  "writing_place": {
+    "place_id": "place_chuzhou",
+    "name": "滁州",
+    "modern_location": "安徽省滁州市",
+    "lng": 118.31,
+    "lat": 32.3
+  }
+}

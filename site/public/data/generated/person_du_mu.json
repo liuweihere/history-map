@@ -1,0 +1,27 @@
+{
+  "person_id": "person_du_mu",
+  "name": "杜牧",
+  "aliases": [
+    "杜樊川",
+    "小杜"
+  ],
+  "search_keys": [
+    "杜牧",
+    "牧之",
+    "杜樊川",
+    "小杜"
+  ],
+  "lifespan": "803-853",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_shan_xing_du_mu",
+    "poem_qing_ming_du_mu",
+    "poem_jiang_nan_chun_du_mu"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

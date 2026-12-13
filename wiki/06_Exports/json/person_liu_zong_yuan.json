@@ -1,0 +1,25 @@
+{
+  "person_id": "person_liu_zong_yuan",
+  "name": "柳宗元",
+  "aliases": [
+    "柳河东",
+    "柳柳州"
+  ],
+  "search_keys": [
+    "柳宗元",
+    "子厚",
+    "柳河东",
+    "柳柳州"
+  ],
+  "lifespan": "773-819",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_jiang_xue_liu_zong_yuan"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

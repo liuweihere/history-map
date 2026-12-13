@@ -1,0 +1,23 @@
+{
+  "person_id": "person_luo_yin",
+  "name": "罗隐",
+  "aliases": [
+    "江东生"
+  ],
+  "search_keys": [
+    "罗隐",
+    "昭谏",
+    "江东生"
+  ],
+  "lifespan": "833-910",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_feng_luo_yin"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

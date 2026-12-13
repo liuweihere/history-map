@@ -1,0 +1,27 @@
+{
+  "poem_id": "poem_zao_chun_cheng_shui_bu_zhang_shi_ba_yuan_wai_han_yu",
+  "title": "早春呈水部张十八员外",
+  "author_id": "person_han_yu",
+  "author_name": "韩愈",
+  "base_text": "75+80 汇编 p.64（部编版六年级下册），已逐字核对 2026-12-13",
+  "lines": [
+    "天街小雨润如酥，",
+    "草色遥看近却无。",
+    "最是一年春好处，",
+    "绝胜烟柳满皇都。"
+  ],
+  "tags": [
+    "诗文",
+    "山河/都城",
+    "山水"
+  ],
+  "writing_year": 823,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_chang_an",
+    "name": "长安",
+    "modern_location": "陕西省西安市",
+    "lng": 108.94,
+    "lat": 34.34
+  }
+}

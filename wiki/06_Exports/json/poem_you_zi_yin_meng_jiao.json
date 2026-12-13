@@ -1,0 +1,28 @@
+{
+  "poem_id": "poem_you_zi_yin_meng_jiao",
+  "title": "游子吟",
+  "author_id": "person_meng_jiao",
+  "author_name": "孟郊",
+  "base_text": "75+80 汇编 p.62（必背 75 首，底本未标册次），已逐字核对 2026-12-13",
+  "lines": [
+    "慈母手中线，",
+    "游子身上衣。",
+    "临行密密缝，",
+    "意恐迟迟归。",
+    "谁言寸草心，",
+    "报得三春晖。"
+  ],
+  "tags": [
+    "诗文",
+    "人物"
+  ],
+  "writing_year": 800,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_liyang",
+    "name": "溧阳",
+    "modern_location": "江苏省溧阳市",
+    "lng": 119.48,
+    "lat": 31.42
+  }
+}
