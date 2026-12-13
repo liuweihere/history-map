@@ -1,0 +1,165 @@
+{
+  "person_id": "person_meng_haoran",
+  "name": "孟浩然",
+  "aliases": [
+    "孟襄阳",
+    "孟山人"
+  ],
+  "search_keys": [
+    "孟浩然",
+    "浩然",
+    "孟襄阳",
+    "孟山人"
+  ],
+  "lifespan": "689-740",
+  "dynasty_label": "唐",
+  "has_footprint": true,
+  "poem_ids": [
+    "poem_chun_xiao_meng_haoran",
+    "poem_su_jiande_jiang_meng_haoran",
+    "poem_guo_gu_ren_zhuang_meng_haoran",
+    "poem_wang_dongting_hu_zeng_zhang_chengxiang_meng_haoran",
+    "poem_sui_mu_gui_nan_shan_meng_haoran",
+    "poem_su_tonglu_jiang_ji_guangling_jiu_you_meng_haoran"
+  ],
+  "stops": [
+    {
+      "order": 1,
+      "year": 689,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "生于襄阳，大半生在此隐居读书",
+      "place": {
+        "place_id": "place_xiangyang",
+        "name": "襄阳",
+        "lng": 112.12,
+        "lat": 32.01
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 2,
+      "year": 727,
+      "year_certainty": "medium",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "从黄鹤楼边下扬州，李白在这儿送他",
+      "place": {
+        "place_id": "place_jiangxia",
+        "name": "江夏",
+        "lng": 114.3,
+        "lat": 30.59
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 3,
+      "year": 728,
+      "year_certainty": "medium",
+      "kind": "poem",
+      "poem_id": "poem_sui_mu_gui_nan_shan_meng_haoran",
+      "line": "不才明主弃，多病故人疏",
+      "place": {
+        "place_id": "place_chang_an",
+        "name": "长安",
+        "lng": 108.94,
+        "lat": 34.34
+      },
+      "place_certainty": "medium",
+      "connects": true
+    },
+    {
+      "order": 4,
+      "year": 730,
+      "year_certainty": "high",
+      "kind": "poem",
+      "poem_id": "poem_su_jiande_jiang_meng_haoran",
+      "line": "野旷天低树，江清月近人",
+      "place": {
+        "place_id": "place_jiande",
+        "name": "建德",
+        "lng": 119.28,
+        "lat": 29.47
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 5,
+      "year": 733,
+      "year_certainty": "medium",
+      "kind": "poem",
+      "poem_id": "poem_wang_dongting_hu_zeng_zhang_chengxiang_meng_haoran",
+      "line": "气蒸云梦泽，波撼岳阳城",
+      "place": {
+        "place_id": "place_dongting",
+        "name": "洞庭",
+        "lng": 113.13,
+        "lat": 29.37
+      },
+      "place_certainty": "medium",
+      "connects": true
+    },
+    {
+      "order": 6,
+      "year": 740,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "回到襄阳，病卒于家",
+      "place": {
+        "place_id": "place_xiangyang",
+        "name": "襄阳",
+        "lng": 112.12,
+        "lat": 32.01
+      },
+      "place_certainty": "high",
+      "connects": true
+    }
+  ],
+  "route": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "solid"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                112.12,
+                32.01
+              ],
+              [
+                114.3,
+                30.59
+              ],
+              [
+                108.94,
+                34.34
+              ],
+              [
+                119.28,
+                29.47
+              ],
+              [
+                113.13,
+                29.37
+              ],
+              [
+                112.12,
+                32.01
+              ]
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

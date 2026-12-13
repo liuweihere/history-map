@@ -1,0 +1,27 @@
+{
+  "poem_id": "poem_wang_dongting_hu_zeng_zhang_chengxiang_meng_haoran",
+  "title": "望洞庭湖赠张丞相",
+  "author_id": "person_meng_haoran",
+  "author_name": "孟浩然",
+  "base_text": "非 75+80 底本，正文据《全唐诗》卷一百五十九网络版，待逐字核对",
+  "lines": [
+    "八月湖水平，",
+    "涵虚混太清。",
+    "气蒸云梦泽，",
+    "波撼岳阳城。",
+    "欲济无舟楫，",
+    "端居耻圣明。",
+    "坐观垂钓者，",
+    "徒有羡鱼情。"
+  ],
+  "writing_year": 733,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_dongting",
+    "name": "洞庭",
+    "modern_location": "湖南省岳阳市（洞庭湖）",
+    "lng": 113.13,
+    "lat": 29.37
+  },
+  "place_certainty": "medium"
+}

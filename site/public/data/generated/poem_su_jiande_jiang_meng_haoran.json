@@ -1,0 +1,23 @@
+{
+  "poem_id": "poem_su_jiande_jiang_meng_haoran",
+  "title": "宿建德江",
+  "author_id": "person_meng_haoran",
+  "author_name": "孟浩然",
+  "base_text": "75+80 汇编 p.166（部编版六年级上册），已逐字核对 2026-12-13",
+  "lines": [
+    "移舟泊烟渚，",
+    "日暮客愁新。",
+    "野旷天低树，",
+    "江清月近人。"
+  ],
+  "writing_year": 730,
+  "year_certainty": "high",
+  "writing_place": {
+    "place_id": "place_jiande",
+    "name": "建德",
+    "modern_location": "浙江省杭州市建德市",
+    "lng": 119.28,
+    "lat": 29.47
+  },
+  "place_certainty": "high"
+}

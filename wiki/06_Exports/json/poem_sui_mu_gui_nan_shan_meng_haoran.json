@@ -1,0 +1,27 @@
+{
+  "poem_id": "poem_sui_mu_gui_nan_shan_meng_haoran",
+  "title": "岁暮归南山",
+  "author_id": "person_meng_haoran",
+  "author_name": "孟浩然",
+  "base_text": "非 75+80 底本，正文据《全唐诗》卷一百五十九网络版，待逐字核对",
+  "lines": [
+    "北阙休上书，",
+    "南山归敝庐。",
+    "不才明主弃，",
+    "多病故人疏。",
+    "白发催年老，",
+    "青阳逼岁除。",
+    "永怀愁不寐，",
+    "松月夜窗虚。"
+  ],
+  "writing_year": 728,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_chang_an",
+    "name": "长安",
+    "modern_location": "陕西省西安市",
+    "lng": 108.94,
+    "lat": 34.34
+  },
+  "place_certainty": "medium"
+}
