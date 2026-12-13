@@ -1,0 +1,27 @@
+{
+  "poem_id": "poem_xiao_chu_jing_ci_si_song_lin_zi_fang_yang_wan_li",
+  "title": "晓出净慈寺送林子方",
+  "author_id": "person_yang_wan_li",
+  "author_name": "杨万里",
+  "base_text": "75+80 汇编 p.128（部编版二年级下册），已逐字核对 2026-12-13",
+  "lines": [
+    "毕竟西湖六月中，",
+    "风光不与四时同。",
+    "接天莲叶无穷碧，",
+    "映日荷花别样红。"
+  ],
+  "tags": [
+    "诗文",
+    "山河/都城",
+    "山水"
+  ],
+  "writing_year": 1187,
+  "year_certainty": "high",
+  "writing_place": {
+    "place_id": "place_hangzhou",
+    "name": "杭州",
+    "modern_location": "浙江省杭州市",
+    "lng": 120.17,
+    "lat": 30.25
+  }
+}

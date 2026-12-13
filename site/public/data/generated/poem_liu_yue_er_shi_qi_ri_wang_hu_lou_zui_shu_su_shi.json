@@ -1,0 +1,27 @@
+{
+  "poem_id": "poem_liu_yue_er_shi_qi_ri_wang_hu_lou_zui_shu_su_shi",
+  "title": "六月二十七日望湖楼醉书",
+  "author_id": "person_su_shi",
+  "author_name": "苏轼",
+  "base_text": "75+80 汇编 p.106（部编版六年级上册），已逐字核对 2026-12-13",
+  "lines": [
+    "黑云翻墨未遮山，",
+    "白雨跳珠乱入船。",
+    "卷地风来忽吹散，",
+    "望湖楼下水如天。"
+  ],
+  "tags": [
+    "诗文",
+    "山河/都城",
+    "山水"
+  ],
+  "writing_year": 1072,
+  "year_certainty": "high",
+  "writing_place": {
+    "place_id": "place_hangzhou",
+    "name": "杭州",
+    "modern_location": "浙江省杭州市",
+    "lng": 120.17,
+    "lat": 30.25
+  }
+}

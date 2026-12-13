@@ -1,0 +1,23 @@
+{
+  "person_id": "person_ye_shao_weng",
+  "name": "叶绍翁",
+  "aliases": [
+    "靖逸"
+  ],
+  "search_keys": [
+    "叶绍翁",
+    "嗣宗",
+    "靖逸"
+  ],
+  "lifespan": "生卒年不详",
+  "dynasty_label": "南宋",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_you_yuan_bu_zhi_ye_shao_weng"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "poem_id": "poem_shi_hui_yin_yu_qian",
+  "title": "石灰吟",
+  "author_id": "person_yu_qian",
+  "author_name": "于谦",
+  "base_text": "75+80 汇编 p.142（部编版六年级下册），已逐字核对 2026-12-13",
+  "lines": [
+    "千锤万凿出深山，",
+    "烈火焚烧若等闲。",
+    "粉骨碎身浑不怕，",
+    "要留清白在人间。"
+  ],
+  "tags": [
+    "诗文",
+    "咏物"
+  ],
+  "writing_year": 1414,
+  "year_certainty": "low",
+  "writing_place": {
+    "place_id": "place_hangzhou",
+    "name": "杭州",
+    "modern_location": "浙江省杭州市",
+    "lng": 120.17,
+    "lat": 30.25
+  }
+}

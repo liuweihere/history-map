@@ -1,0 +1,26 @@
+{
+  "person_id": "person_yang_wan_li",
+  "name": "杨万里",
+  "aliases": [
+    "诚斋",
+    "杨诚斋"
+  ],
+  "search_keys": [
+    "杨万里",
+    "廷秀",
+    "诚斋",
+    "杨诚斋"
+  ],
+  "lifespan": "1127-1206",
+  "dynasty_label": "南宋",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_xiao_chi_yang_wan_li",
+    "poem_xiao_chu_jing_ci_si_song_lin_zi_fang_yang_wan_li"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

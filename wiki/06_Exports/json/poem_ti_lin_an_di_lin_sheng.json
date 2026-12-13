@@ -1,0 +1,25 @@
+{
+  "poem_id": "poem_ti_lin_an_di_lin_sheng",
+  "title": "题临安邸",
+  "author_id": "person_lin_sheng",
+  "author_name": "林升",
+  "base_text": "75+80 汇编 p.134（部编版五年级上册），已逐字核对 2026-12-13",
+  "lines": [
+    "山外青山楼外楼，",
+    "西湖歌舞几时休？",
+    "暖风熏得游人醉，",
+    "直把杭州作汴州。"
+  ],
+  "tags": [
+    "诗文",
+    "山河/都城",
+    "讽喻"
+  ],
+  "writing_place": {
+    "place_id": "place_hangzhou",
+    "name": "杭州",
+    "modern_location": "浙江省杭州市",
+    "lng": 120.17,
+    "lat": 30.25
+  }
+}

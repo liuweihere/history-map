@@ -1,0 +1,27 @@
+{
+  "poem_id": "poem_yin_hu_shang_chu_qing_hou_yu_su_shi",
+  "title": "饮湖上初晴后雨",
+  "author_id": "person_su_shi",
+  "author_name": "苏轼",
+  "base_text": "75+80 汇编 p.108（部编版三年级上册），已逐字核对 2026-12-13",
+  "lines": [
+    "水光潋滟晴方好，",
+    "山色空蒙雨亦奇。",
+    "欲把西湖比西子，",
+    "淡妆浓抹总相宜。"
+  ],
+  "tags": [
+    "诗文",
+    "山河/都城",
+    "山水"
+  ],
+  "writing_year": 1073,
+  "year_certainty": "high",
+  "writing_place": {
+    "place_id": "place_hangzhou",
+    "name": "杭州",
+    "modern_location": "浙江省杭州市",
+    "lng": 120.17,
+    "lat": 30.25
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "person_id": "person_zeng_ji",
+  "name": "曾几",
+  "aliases": [
+    "茶山居士",
+    "曾茶山"
+  ],
+  "search_keys": [
+    "曾几",
+    "吉甫",
+    "茶山居士",
+    "曾茶山"
+  ],
+  "lifespan": "1084-1166",
+  "dynasty_label": "南宋",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_san_qu_dao_zhong_zeng_ji"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

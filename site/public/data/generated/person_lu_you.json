@@ -1,0 +1,26 @@
+{
+  "person_id": "person_lu_you",
+  "name": "陆游",
+  "aliases": [
+    "放翁",
+    "陆放翁"
+  ],
+  "search_keys": [
+    "陆游",
+    "务观",
+    "放翁",
+    "陆放翁"
+  ],
+  "lifespan": "1125-1210",
+  "dynasty_label": "南宋",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_shi_er_lu_you",
+    "poem_qiu_ye_jiang_xiao_chu_li_men_ying_liang_you_gan_lu_you"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

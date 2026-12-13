@@ -1,0 +1,25 @@
+{
+  "person_id": "person_weng_juan",
+  "name": "翁卷",
+  "aliases": [
+    "灵舒",
+    "翁灵舒"
+  ],
+  "search_keys": [
+    "翁卷",
+    "续古",
+    "灵舒",
+    "翁灵舒"
+  ],
+  "lifespan": "生卒年不详",
+  "dynasty_label": "南宋",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_xiang_cun_si_yue_weng_juan"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

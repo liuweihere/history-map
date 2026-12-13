@@ -1,0 +1,25 @@
+{
+  "poem_id": "poem_san_qu_dao_zhong_zeng_ji",
+  "title": "三衢道中",
+  "author_id": "person_zeng_ji",
+  "author_name": "曾几",
+  "base_text": "75+80 汇编 p.116（部编版三年级下册），已逐字核对 2026-12-13",
+  "lines": [
+    "梅子黄时日日晴，",
+    "小溪泛尽却山行。",
+    "绿阴不减来时路，",
+    "添得黄鹂四五声。"
+  ],
+  "tags": [
+    "诗文",
+    "山河/都城",
+    "山水"
+  ],
+  "writing_place": {
+    "place_id": "place_qu_zhou",
+    "name": "衢州",
+    "modern_location": "浙江省衢州市",
+    "lng": 118.87,
+    "lat": 28.94
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "poem_id": "poem_si_shi_tian_yuan_za_xing_qi_er_fan_cheng_da",
+  "title": "四时田园杂兴（其二）",
+  "author_id": "person_fan_cheng_da",
+  "author_name": "范成大",
+  "base_text": "75+80 汇编 p.124（部编版五年级下册），已逐字核对 2026-12-13",
+  "lines": [
+    "梅子金黄杏子肥，",
+    "麦花雪白菜花稀。",
+    "日长篱落无人过，",
+    "惟有蜻蜓蛱蝶飞。"
+  ],
+  "tags": [
+    "诗文",
+    "田园"
+  ],
+  "writing_year": 1186,
+  "year_certainty": "high",
+  "writing_place": {
+    "place_id": "place_suzhou",
+    "name": "苏州",
+    "modern_location": "江苏省苏州市",
+    "lng": 120.62,
+    "lat": 31.3
+  }
+}

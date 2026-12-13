@@ -1,0 +1,30 @@
+{
+  "person_id": "person_zhu_xi",
+  "name": "朱熹",
+  "aliases": [
+    "仲晦",
+    "晦庵",
+    "紫阳",
+    "朱子"
+  ],
+  "search_keys": [
+    "朱熹",
+    "元晦",
+    "仲晦",
+    "晦庵",
+    "紫阳",
+    "朱子"
+  ],
+  "lifespan": "1130-1200",
+  "dynasty_label": "南宋",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_chun_ri_zhu_xi",
+    "poem_guan_shu_you_gan_zhu_xi"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

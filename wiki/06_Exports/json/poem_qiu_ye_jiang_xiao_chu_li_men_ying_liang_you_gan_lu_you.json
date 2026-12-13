@@ -1,0 +1,28 @@
+{
+  "poem_id": "poem_qiu_ye_jiang_xiao_chu_li_men_ying_liang_you_gan_lu_you",
+  "title": "秋夜将晓出篱门迎凉有感",
+  "author_id": "person_lu_you",
+  "author_name": "陆游",
+  "base_text": "75+80 汇编 p.120（部编版五年级下册），已逐字核对 2026-12-13",
+  "lines": [
+    "三万里河东入海，",
+    "五千仞岳上摩天。",
+    "遗民泪尽胡尘里，",
+    "南望王师又一年。"
+  ],
+  "tags": [
+    "诗文",
+    "山河/都城",
+    "制度/战事",
+    "爱国"
+  ],
+  "writing_year": 1192,
+  "year_certainty": "high",
+  "writing_place": {
+    "place_id": "place_shanyin",
+    "name": "山阴",
+    "modern_location": "浙江省绍兴市",
+    "lng": 120.58,
+    "lat": 30
+  }
+}

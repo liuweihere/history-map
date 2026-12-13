@@ -1,0 +1,22 @@
+{
+  "person_id": "person_li_qing_zhao",
+  "name": "李清照",
+  "aliases": [
+    "易安居士"
+  ],
+  "search_keys": [
+    "李清照",
+    "易安居士"
+  ],
+  "lifespan": "1084-约1151",
+  "dynasty_label": "南宋",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_xia_ri_jue_ju_li_qing_zhao"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

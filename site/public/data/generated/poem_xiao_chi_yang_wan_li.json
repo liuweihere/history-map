@@ -1,0 +1,26 @@
+{
+  "poem_id": "poem_xiao_chi_yang_wan_li",
+  "title": "小池",
+  "author_id": "person_yang_wan_li",
+  "author_name": "杨万里",
+  "base_text": "75+80 汇编 p.126（部编版一年级下册），已逐字核对 2026-12-13",
+  "lines": [
+    "泉眼无声惜细流，",
+    "树阴照水爱晴柔。",
+    "小荷才露尖尖角，",
+    "早有蜻蜓立上头。"
+  ],
+  "tags": [
+    "诗文",
+    "山水"
+  ],
+  "writing_year": 1176,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_ji_shui",
+    "name": "吉水",
+    "modern_location": "江西省吉安市吉水县",
+    "lng": 115.13,
+    "lat": 27.21
+  }
+}

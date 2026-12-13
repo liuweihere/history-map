@@ -1,0 +1,27 @@
+{
+  "poem_id": "poem_shi_er_lu_you",
+  "title": "示儿",
+  "author_id": "person_lu_you",
+  "author_name": "陆游",
+  "base_text": "75+80 汇编 p.118（部编版五年级上册），已逐字核对 2026-12-13",
+  "lines": [
+    "死去元知万事空，",
+    "但悲不见九州同。",
+    "王师北定中原日，",
+    "家祭无忘告乃翁。"
+  ],
+  "tags": [
+    "诗文",
+    "制度/战事",
+    "爱国"
+  ],
+  "writing_year": 1210,
+  "year_certainty": "high",
+  "writing_place": {
+    "place_id": "place_shanyin",
+    "name": "山阴",
+    "modern_location": "浙江省绍兴市",
+    "lng": 120.58,
+    "lat": 30
+  }
+}

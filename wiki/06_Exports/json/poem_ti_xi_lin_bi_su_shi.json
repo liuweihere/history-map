@@ -1,0 +1,27 @@
+{
+  "poem_id": "poem_ti_xi_lin_bi_su_shi",
+  "title": "题西林壁",
+  "author_id": "person_su_shi",
+  "author_name": "苏轼",
+  "base_text": "75+80 汇编 p.112（部编版四年级上册），已逐字核对 2026-12-13",
+  "lines": [
+    "横看成岭侧成峰，",
+    "远近高低各不同。",
+    "不识庐山真面目，",
+    "只缘身在此山中。"
+  ],
+  "tags": [
+    "诗文",
+    "山河/都城",
+    "哲理"
+  ],
+  "writing_year": 1084,
+  "year_certainty": "high",
+  "writing_place": {
+    "place_id": "place_lu_shan",
+    "name": "庐山",
+    "modern_location": "江西省九江市",
+    "lng": 115.98,
+    "lat": 29.55
+  }
+}

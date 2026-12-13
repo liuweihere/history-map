@@ -1,0 +1,26 @@
+{
+  "poem_id": "poem_hui_chong_chun_jiang_wan_jing_su_shi",
+  "title": "惠崇《春江晚景》",
+  "author_id": "person_su_shi",
+  "author_name": "苏轼",
+  "base_text": "75+80 汇编 p.110（部编版三年级下册），已逐字核对 2026-12-13",
+  "lines": [
+    "竹外桃花三两枝，",
+    "春江水暖鸭先知。",
+    "蒌蒿满地芦芽短，",
+    "正是河豚欲上时。"
+  ],
+  "tags": [
+    "诗文",
+    "山水"
+  ],
+  "writing_year": 1085,
+  "year_certainty": "high",
+  "writing_place": {
+    "place_id": "place_bianjing",
+    "name": "汴京",
+    "modern_location": "河南省开封市",
+    "lng": 114.35,
+    "lat": 34.79
+  }
+}

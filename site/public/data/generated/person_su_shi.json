@@ -1,0 +1,28 @@
+{
+  "person_id": "person_su_shi",
+  "name": "苏轼",
+  "aliases": [
+    "东坡居士",
+    "苏东坡"
+  ],
+  "search_keys": [
+    "苏轼",
+    "子瞻",
+    "东坡居士",
+    "苏东坡"
+  ],
+  "lifespan": "1037-1101",
+  "dynasty_label": "北宋",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_liu_yue_er_shi_qi_ri_wang_hu_lou_zui_shu_su_shi",
+    "poem_yin_hu_shang_chu_qing_hou_yu_su_shi",
+    "poem_hui_chong_chun_jiang_wan_jing_su_shi",
+    "poem_ti_xi_lin_bi_su_shi"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

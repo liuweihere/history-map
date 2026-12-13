@@ -1,0 +1,26 @@
+{
+  "poem_id": "poem_mo_mei_wang_mian",
+  "title": "墨梅",
+  "author_id": "person_wang_mian",
+  "author_name": "王冕",
+  "base_text": "75+80 汇编 p.140（部编版四年级下册），已逐字核对 2026-12-13",
+  "lines": [
+    "我家洗砚池头树，",
+    "朵朵花开淡墨痕。",
+    "不要人夸好颜色，",
+    "只留清气满乾坤。"
+  ],
+  "tags": [
+    "诗文",
+    "咏物"
+  ],
+  "writing_year": 1349,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_zhu_ji",
+    "name": "诸暨",
+    "modern_location": "浙江省绍兴市诸暨市",
+    "lng": 120.24,
+    "lat": 29.71
+  }
+}

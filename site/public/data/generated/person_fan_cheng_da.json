@@ -1,0 +1,26 @@
+{
+  "person_id": "person_fan_cheng_da",
+  "name": "范成大",
+  "aliases": [
+    "石湖居士",
+    "范石湖"
+  ],
+  "search_keys": [
+    "范成大",
+    "致能",
+    "石湖居士",
+    "范石湖"
+  ],
+  "lifespan": "1126-1193",
+  "dynasty_label": "南宋",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_si_shi_tian_yuan_za_xing_qi_yi_fan_cheng_da",
+    "poem_si_shi_tian_yuan_za_xing_qi_er_fan_cheng_da"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}
