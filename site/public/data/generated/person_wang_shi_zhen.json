@@ -1,0 +1,27 @@
+{
+  "person_id": "person_wang_shi_zhen",
+  "name": "王士祯",
+  "aliases": [
+    "阮亭",
+    "渔洋山人",
+    "王士禛"
+  ],
+  "search_keys": [
+    "王士祯",
+    "贻上",
+    "阮亭",
+    "渔洋山人",
+    "王士禛"
+  ],
+  "lifespan": "1634-1711",
+  "dynasty_label": "清",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_ti_qiu_jiang_du_diao_tu_wang_shi_zhen"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

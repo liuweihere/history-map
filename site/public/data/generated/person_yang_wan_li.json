@@ -16,7 +16,9 @@
   "has_footprint": false,
   "poem_ids": [
     "poem_xiao_chi_yang_wan_li",
-    "poem_xiao_chu_jing_ci_si_song_lin_zi_fang_yang_wan_li"
+    "poem_xiao_chu_jing_ci_si_song_lin_zi_fang_yang_wan_li",
+    "poem_chu_xia_shui_qi_yang_wan_li",
+    "poem_su_xin_shi_xu_gong_dian_yang_wan_li"
   ],
   "stops": [],
   "route": {

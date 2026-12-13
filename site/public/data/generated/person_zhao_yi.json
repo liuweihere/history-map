@@ -1,0 +1,25 @@
+{
+  "person_id": "person_zhao_yi",
+  "name": "赵翼",
+  "aliases": [
+    "瓯北",
+    "三半老人"
+  ],
+  "search_keys": [
+    "赵翼",
+    "云崧",
+    "瓯北",
+    "三半老人"
+  ],
+  "lifespan": "1727-1814",
+  "dynasty_label": "清",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_lun_shi_qi_liu_zhao_yi"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

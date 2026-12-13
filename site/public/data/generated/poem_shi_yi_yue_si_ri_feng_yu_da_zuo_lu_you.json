@@ -1,0 +1,27 @@
+{
+  "poem_id": "poem_shi_yi_yue_si_ri_feng_yu_da_zuo_lu_you",
+  "title": "十一月四日风雨大作",
+  "author_id": "person_lu_you",
+  "author_name": "陆游",
+  "base_text": "75+80 汇编 p.294（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "lines": [
+    "僵卧孤村不自哀，",
+    "尚思为国戍轮台。",
+    "夜阑卧听风吹雨，",
+    "铁马冰河入梦来。"
+  ],
+  "tags": [
+    "诗文",
+    "制度/战事",
+    "爱国"
+  ],
+  "writing_year": 1192,
+  "year_certainty": "high",
+  "writing_place": {
+    "place_id": "place_shanyin",
+    "name": "山阴",
+    "modern_location": "浙江省绍兴市",
+    "lng": 120.58,
+    "lat": 30
+  }
+}

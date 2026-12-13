@@ -1,0 +1,23 @@
+{
+  "person_id": "person_tan_si_tong",
+  "name": "谭嗣同",
+  "aliases": [
+    "壮飞"
+  ],
+  "search_keys": [
+    "谭嗣同",
+    "复生",
+    "壮飞"
+  ],
+  "lifespan": "1865-1898",
+  "dynasty_label": "清",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_yu_zhong_ti_bi_tan_si_tong"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

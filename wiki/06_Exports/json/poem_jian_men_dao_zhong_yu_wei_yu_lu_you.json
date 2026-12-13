@@ -1,0 +1,27 @@
+{
+  "poem_id": "poem_jian_men_dao_zhong_yu_wei_yu_lu_you",
+  "title": "剑门道中遇微雨",
+  "author_id": "person_lu_you",
+  "author_name": "陆游",
+  "base_text": "75+80 汇编 p.290（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "lines": [
+    "衣上征尘杂酒痕，",
+    "远游无处不销魂。",
+    "此身合是诗人未？",
+    "细雨骑驴入剑门。"
+  ],
+  "tags": [
+    "诗文",
+    "山河/都城",
+    "羁旅"
+  ],
+  "writing_year": 1172,
+  "year_certainty": "high",
+  "writing_place": {
+    "place_id": "place_jian_men",
+    "name": "剑门",
+    "modern_location": "四川省广元市剑阁县剑门关",
+    "lng": 105.57,
+    "lat": 32.21
+  }
+}

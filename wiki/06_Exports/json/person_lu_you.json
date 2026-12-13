@@ -16,7 +16,10 @@
   "has_footprint": false,
   "poem_ids": [
     "poem_qiu_ye_jiang_xiao_chu_li_men_ying_liang_you_gan_lu_you",
-    "poem_shi_er_lu_you"
+    "poem_shi_er_lu_you",
+    "poem_jian_men_dao_zhong_yu_wei_yu_lu_you",
+    "poem_shu_fen_lu_you",
+    "poem_shi_yi_yue_si_ri_feng_yu_da_zuo_lu_you"
   ],
   "stops": [],
   "route": {
