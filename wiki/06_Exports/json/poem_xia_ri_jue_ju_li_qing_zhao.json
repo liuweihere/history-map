@@ -1,0 +1,29 @@
+{
+  "poem_id": "poem_xia_ri_jue_ju_li_qing_zhao",
+  "title": "夏日绝句",
+  "author_id": "person_li_qing_zhao",
+  "author_name": "李清照",
+  "base_text": "75+80 汇编 p.114（部编版四年级上册），已逐字核对 2026-12-13",
+  "lines": [
+    "生当作人杰，",
+    "死亦为鬼雄。",
+    "至今思项羽，",
+    "不肯过江东。"
+  ],
+  "tags": [
+    "诗文",
+    "人物",
+    "爱国",
+    "怀古"
+  ],
+  "writing_year": 1129,
+  "year_certainty": "high",
+  "writing_place": {
+    "place_id": "place_wujiang",
+    "name": "乌江",
+    "modern_location": "安徽省和县乌江镇一带",
+    "lng": 118.497,
+    "lat": 31.727
+  },
+  "place_certainty": "medium"
+}

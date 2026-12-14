@@ -1,0 +1,27 @@
+{
+  "person_id": "person_wang_mian",
+  "name": "王冕",
+  "aliases": [
+    "梅花屋主",
+    "煮石山农",
+    "会稽外史"
+  ],
+  "search_keys": [
+    "王冕",
+    "元章",
+    "梅花屋主",
+    "煮石山农",
+    "会稽外史"
+  ],
+  "lifespan": "1287-1359",
+  "dynasty_label": "元",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_mo_mei_wang_mian"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

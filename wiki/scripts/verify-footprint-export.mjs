@@ -16,7 +16,8 @@
  *   1 人物产物存在 · search_keys 非空且首项 === name
  *   2 每个 stop 的 place 坐标在 18≤lat≤54 / 73≤lng≤135
  *   3 每个诗文站的 poem_*.json 存在且 author_id === person_id
- *   4 每个诗 lines 非空、无空行、末字带全角标点；base_text 写明底本与核对状态
+ *   4 每个诗 lines 非空、无空行、末字带全角标点；base_text 写明底本与核对状态，且
+ *     底本外（「非 75+80 底本」）只能写「待逐字核对」，底本内写「已逐字核对」必须带印刷页码 p.N
  *   5 connects=false 的站不出现在 route 任何坐标对里（逐坐标数值比对，MultiLineString 摊平）
  *   6 route 全部 geometry 必须是 MultiLineString（无 Polygon、无裸 LineString）
  *   7 相邻 solid 段的两端站点在 stops 中确实相邻（中间无 connects=false）
@@ -336,13 +337,20 @@ function verifyPoemCatalog({ wikiRoot, person, personRel }) {
   const stops = Array.isArray(person?.stops) ? person.stops : [];
   const hasStops = personPageHasStops || Boolean(person?.has_footprint) || stops.length > 0;
 
+  const ownedPoemIds = Array.isArray(person?.poem_ids) ? person.poem_ids : [];
+
   if (!fs.existsSync(catalogPagePath)) {
-    if (hasStops) {
+    // SPEC 0005：诗目表是诗页系年的唯一权威，**只要录了诗就必须有这张表**。
+    // 零站人物不再免检——否则漏建一张表，诗页年份会静默为空，星槎里全部沉底。
+    if (hasStops || ownedPoemIds.length > 0) {
       return [
         {
-          level: "warn",
+          level: "fail",
           label: "诗目与系年",
-          detail: `${personPageRel} 有站点，但找不到诗目页 ${catalogRel}（入口 A 未完成分层，spec §10.9）`,
+          detail:
+            `${personPageRel} 名下有 ${ownedPoemIds.length} 首诗、` +
+            `${hasStops ? "且有站点" : "虽无站点"}，但找不到诗目页 ${catalogRel}` +
+            `（SPEC 0005：每位录诗的诗人必须有一张诗目与系年表）`,
         },
       ];
     }
@@ -350,7 +358,7 @@ function verifyPoemCatalog({ wikiRoot, person, personRel }) {
       {
         level: "ok",
         label: "诗目与系年",
-        detail: `零站人物且未建 ${catalogRel}（无站点系年需核对）`,
+        detail: `既无站点也无诗，未建 ${catalogRel}`,
       },
     ];
   }
@@ -598,6 +606,29 @@ for (const poemId of poemIdsInOrder) {
     problems.push(`${rel} base_text 未写明底本（应含「汇编」或「底本」）：${JSON.stringify(baseText)}`);
   } else if (!baseText.includes("核对")) {
     problems.push(`${rel} base_text 未写明核对状态（应含「核对」）：${JSON.stringify(baseText)}`);
+  }
+
+  // 诚实状态的双向机检（SPEC 0003「Testing Decisions」唯一新增断言，不新建 seam）：
+  // 底本外 ⇒ 必须写「待逐字核对」，且不得冒充「已逐字核对」；
+  // 底本内 ⇒ 写「已逐字核对」就必须带印刷页码（p.<数字>），不得用 PDF 页序。
+  const isOutsideBaseText = baseText.includes("非 75+80 底本");
+  const claimsVerified = baseText.includes("已逐字核对");
+  const hasPrintedPage = /p\.\s*\d+/.test(baseText);
+  if (isOutsideBaseText) {
+    if (!baseText.includes("待逐字核对")) {
+      problems.push(
+        `${rel} base_text 声明「非 75+80 底本」时必须写「待逐字核对」：${JSON.stringify(baseText)}`,
+      );
+    }
+    if (claimsVerified) {
+      problems.push(
+        `${rel} base_text 声明「非 75+80 底本」时不得写「已逐字核对」（底本外正文未读图核对）：${JSON.stringify(baseText)}`,
+      );
+    }
+  } else if (claimsVerified && !hasPrintedPage) {
+    problems.push(
+      `${rel} base_text 写「已逐字核对」时必须带印刷页码（如「p.186」），不得用 PDF 页序：${JSON.stringify(baseText)}`,
+    );
   }
 
   // 只在 poem_ids 里、不出现在任何站点的诗也要过作者校验（零站人物诗单）。

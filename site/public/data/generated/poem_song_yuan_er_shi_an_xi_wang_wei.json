@@ -1,0 +1,26 @@
+{
+  "poem_id": "poem_song_yuan_er_shi_an_xi_wang_wei",
+  "title": "送元二使安西",
+  "author_id": "person_wang_wei",
+  "author_name": "王维",
+  "base_text": "75+80 汇编 p.30（部编版六年级下册），已逐字核对 2026-12-13",
+  "lines": [
+    "渭城朝雨浥轻尘，",
+    "客舍青青柳色新。",
+    "劝君更尽一杯酒，",
+    "西出阳关无故人。"
+  ],
+  "tags": [
+    "诗文",
+    "送别"
+  ],
+  "writing_year": 748,
+  "year_certainty": "low",
+  "writing_place": {
+    "place_id": "place_weicheng",
+    "name": "渭城",
+    "modern_location": "陕西省咸阳市渭城区",
+    "lng": 108.71,
+    "lat": 34.33
+  }
+}

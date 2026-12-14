@@ -1,0 +1,27 @@
+{
+  "person_id": "person_wen_tian_xiang",
+  "name": "文天祥",
+  "aliases": [
+    "宋瑞",
+    "文山",
+    "浮休道人"
+  ],
+  "search_keys": [
+    "文天祥",
+    "履善",
+    "宋瑞",
+    "文山",
+    "浮休道人"
+  ],
+  "lifespan": "1236-1283",
+  "dynasty_label": "南宋",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_guo_ling_ding_yang_wen_tian_xiang"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

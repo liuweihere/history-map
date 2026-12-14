@@ -1,0 +1,20 @@
+{
+  "poem_id": "poem_sai_xia_qu_qi_er_lu_lun",
+  "title": "塞下曲（其二）",
+  "author_id": "person_lu_lun",
+  "author_name": "卢纶",
+  "base_text": "75+80 汇编 p.228（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "lines": [
+    "林暗草惊风，",
+    "将军夜引弓。",
+    "平明寻白羽，",
+    "没在石棱中。"
+  ],
+  "tags": [
+    "诗文",
+    "制度/战事",
+    "边塞"
+  ],
+  "writing_year": 792,
+  "year_certainty": "low"
+}

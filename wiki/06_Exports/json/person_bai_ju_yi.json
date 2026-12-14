@@ -1,0 +1,190 @@
+{
+  "person_id": "person_bai_ju_yi",
+  "name": "白居易",
+  "aliases": [
+    "白乐天",
+    "香山居士",
+    "醉吟先生",
+    "白傅"
+  ],
+  "search_keys": [
+    "白居易",
+    "乐天",
+    "白乐天",
+    "香山居士",
+    "醉吟先生",
+    "白傅"
+  ],
+  "lifespan": "772-846",
+  "dynasty_label": "唐",
+  "has_footprint": true,
+  "poem_ids": [
+    "poem_fu_de_gu_yuan_cao_song_bie_bai_ju_yi",
+    "poem_chi_shang_bai_ju_yi",
+    "poem_yi_jiang_nan_bai_ju_yi",
+    "poem_da_lin_si_tao_hua_bai_ju_yi",
+    "poem_mu_jiang_yin_bai_ju_yi",
+    "poem_yi_ai_si_bai_ju_yi",
+    "poem_qian_tang_hu_chun_xing_bai_ju_yi"
+  ],
+  "stops": [
+    {
+      "order": 1,
+      "year": 772,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "生于新郑，祖籍太原",
+      "place": {
+        "place_id": "place_xinzheng",
+        "name": "新郑",
+        "lng": 113.74,
+        "lat": 34.4
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 2,
+      "year": 787,
+      "year_certainty": "medium",
+      "kind": "poem",
+      "poem_id": "poem_fu_de_gu_yuan_cao_song_bie_bai_ju_yi",
+      "line": "野火烧不尽，春风吹又生",
+      "place": {
+        "place_id": "place_chang_an",
+        "name": "长安",
+        "lng": 108.94,
+        "lat": 34.34
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 3,
+      "year": 806,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "在盩厔做小官，写下长诗《长恨歌》",
+      "place": {
+        "place_id": "place_zhouzhi",
+        "name": "盩厔",
+        "lng": 108.22,
+        "lat": 34.16
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 4,
+      "year": 817,
+      "year_certainty": "high",
+      "kind": "poem",
+      "poem_id": "poem_da_lin_si_tao_hua_bai_ju_yi",
+      "line": "人间四月芳菲尽，山寺桃花始盛开",
+      "place": {
+        "place_id": "place_jiangzhou",
+        "name": "江州",
+        "lng": 116,
+        "lat": 29.71
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 5,
+      "year": 823,
+      "year_certainty": "high",
+      "kind": "poem",
+      "poem_id": "poem_qian_tang_hu_chun_xing_bai_ju_yi",
+      "line": "最爱湖东行不足，绿杨阴里白沙堤",
+      "place": {
+        "place_id": "place_hangzhou",
+        "name": "杭州",
+        "lng": 120.17,
+        "lat": 30.25
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 6,
+      "year": 825,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "到苏州做刺史，带人修了山塘河",
+      "place": {
+        "place_id": "place_suzhou",
+        "name": "苏州",
+        "lng": 120.62,
+        "lat": 31.3
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 7,
+      "year": 838,
+      "year_certainty": "high",
+      "kind": "poem",
+      "poem_id": "poem_yi_jiang_nan_bai_ju_yi",
+      "line": "日出江花红胜火，春来江水绿如蓝",
+      "place": {
+        "place_id": "place_luoyang",
+        "name": "洛阳",
+        "lng": 112.45,
+        "lat": 34.66
+      },
+      "place_certainty": "high",
+      "connects": true
+    }
+  ],
+  "route": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "solid"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                113.74,
+                34.4
+              ],
+              [
+                108.94,
+                34.34
+              ],
+              [
+                108.22,
+                34.16
+              ],
+              [
+                116,
+                29.71
+              ],
+              [
+                120.17,
+                30.25
+              ],
+              [
+                120.62,
+                31.3
+              ],
+              [
+                112.45,
+                34.66
+              ]
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

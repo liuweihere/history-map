@@ -1,0 +1,28 @@
+{
+  "poem_id": "poem_deng_guan_que_lou_wang_zhi_huan",
+  "title": "登鹳雀楼",
+  "author_id": "person_wang_zhi_huan",
+  "author_name": "王之涣",
+  "base_text": "75+80 汇编 p.16（部编版二年级上册），已逐字核对 2026-12-13",
+  "lines": [
+    "白日依山尽，",
+    "黄河入海流。",
+    "欲穷千里目，",
+    "更上一层楼。"
+  ],
+  "tags": [
+    "诗文",
+    "山水",
+    "哲理"
+  ],
+  "writing_year": 731,
+  "year_certainty": "low",
+  "writing_place": {
+    "place_id": "place_puzhou",
+    "name": "蒲州",
+    "modern_location": "山西省永济市",
+    "lng": 110.44,
+    "lat": 34.88
+  },
+  "place_certainty": "medium"
+}

@@ -1,0 +1,28 @@
+{
+  "poem_id": "poem_bo_qin_huai_du_mu",
+  "title": "泊秦淮",
+  "author_id": "person_du_mu",
+  "author_name": "杜牧",
+  "base_text": "75+80 汇编 p.258（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "lines": [
+    "烟笼寒水月笼沙，",
+    "夜泊秦淮近酒家。",
+    "商女不知亡国恨，",
+    "隔江犹唱《后庭花》。"
+  ],
+  "tags": [
+    "诗文",
+    "山河/都城",
+    "讽喻"
+  ],
+  "writing_year": 848,
+  "year_certainty": "low",
+  "writing_place": {
+    "place_id": "place_jin_ling",
+    "name": "金陵",
+    "modern_location": "江苏省南京市",
+    "lng": 118.78,
+    "lat": 32.04
+  },
+  "place_certainty": "high"
+}

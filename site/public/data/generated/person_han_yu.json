@@ -1,0 +1,25 @@
+{
+  "person_id": "person_han_yu",
+  "name": "韩愈",
+  "aliases": [
+    "韩昌黎",
+    "韩文公"
+  ],
+  "search_keys": [
+    "韩愈",
+    "退之",
+    "韩昌黎",
+    "韩文公"
+  ],
+  "lifespan": "768-824",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_zao_chun_cheng_shui_bu_zhang_shi_ba_yuan_wai_han_yu"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

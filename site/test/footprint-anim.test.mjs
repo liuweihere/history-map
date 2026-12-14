@@ -1,4 +1,4 @@
-// 足迹路线动画（时间线生长 + 流光）纯函数与驱动测试。
+// 足迹路线动画（时间线生长，长完即静）纯函数与驱动测试。
 // 运行：cd site && node --test test/footprint-anim.test.mjs
 //
 // 有一处刻意的跨包比对：分段规则必须与 wiki/scripts/footprint-route.mjs 一致，
@@ -11,9 +11,7 @@ import {
   buildFootprintLegs,
   stopRevealDelays,
   routeAtProgress,
-  pointAtProgress,
   revealDuration,
-  flowOpacity,
   playFootprintRoute,
   FOOTPRINT_REVEAL_LEG_MS,
   FOOTPRINT_REVEAL_MAX_MS,
@@ -145,16 +143,6 @@ test("routeAtProgress：0 为空、中途单调增长、1 为全量", () => {
   }
 });
 
-test("pointAtProgress：起点 / 终点 / 单调前进", () => {
-  const legs = buildFootprintLegs(stopsFixture());
-  assert.deepEqual(pointAtProgress(legs, 0), [106.55, 29.56], "0 在首站");
-  const end = pointAtProgress(legs, 1);
-  assert.deepEqual(end, [109.57, 31.04], "1 在末站");
-  const mid = pointAtProgress(legs, 0.5);
-  // 半程按「长度」算，落在第一段（渝州→江夏）上：经度应大于起点、且不超过江夏。
-  assert.ok(mid[0] > 106.55 && mid[0] <= 114.3, `半程应在第一段上，实际 ${mid[0]}`);
-});
-
 test("stopRevealDelays：点等线到才亮——单调递增、首站最早、末站最晚", () => {
   const stops = [
     { order: 1, year: 724, connects: true, place: { lng: 106.55, lat: 29.56 } },
@@ -188,30 +176,25 @@ test("stopRevealDelays：年份不可考的站随前一站出现；无可连段�
   assert.deepEqual(stopRevealDelays(null), []);
 });
 
-test("revealDuration：段数线性、封顶；flowOpacity 两端淡出", () => {  assert.equal(revealDuration([]), 0);
+test("revealDuration：段数线性、封顶", () => {
+  assert.equal(revealDuration([]), 0);
   assert.equal(revealDuration(buildFootprintLegs(stopsFixture())), 2 * FOOTPRINT_REVEAL_LEG_MS);
   const many = Array.from({ length: 20 }, (_, i) => ({
     segment: "solid",
     coordinates: [[100 + i, 30], [101 + i, 30]],
   }));
   assert.equal(revealDuration(many), FOOTPRINT_REVEAL_MAX_MS, "长途诗人封顶，不拖到 14s");
-
-  assert.equal(flowOpacity(0), 0, "回绕点透明");
-  assert.equal(flowOpacity(0.5), 1, "中段全亮");
-  assert.ok(flowOpacity(0.99) < 0.2, "末尾淡出");
 });
 
-test("驱动：逐帧裁切几何，收尾用权威 route，stop() 后不再排帧", () => {
+test("驱动：逐帧裁切几何，收尾写入权威 route 后不再排帧（静默生长）", () => {
   const map = fakeMap();
   const route = buildFootprintRoute(flatStops(stopsFixture()));
   const clock = fakeClock();
-  const comet = { positions: [], opacities: [], moveTo: (p) => comet.positions.push(p), setOpacity: (v) => comet.opacities.push(v) };
 
   const stop = playFootprintRoute({
     map,
     route,
     stops: stopsFixture(),
-    comet,
     now: () => 0,
     raf: clock.raf,
     caf: clock.caf,
@@ -227,26 +210,51 @@ test("驱动：逐帧裁切几何，收尾用权威 route，stop() 后不再排�
   clock.step(0);
   assert.equal(map.calls.length, 1, "首帧写入（0 进度 = 空集合）");
   assert.deepEqual(map.calls[0].features, [], "首帧为空");
-  assert.equal(comet.opacities.at(-1), 0, "引导期流光不亮");
 
-  for (let time = 40; time < revealEnd; time += 40) clock.step(time);
+  for (let time = FOOTPRINT_FRAME_MS; time < revealEnd; time += FOOTPRINT_FRAME_MS) clock.step(time);
   const midway = map.calls.at(-1);
   assert.ok(midway.features.length > 0, "中途已画出部分路线");
-  assert.equal(comet.opacities.at(-1), 1, "描绘期流光在笔尖");
 
   clock.step(revealEnd + 80);
   assert.deepEqual(map.calls.at(-1), route, "收尾与权威几何完全一致");
   const callsAtEnd = map.calls.length;
+  assert.equal(clock.pending, 0, "收尾那一帧后不再排队 rAF");
 
-  // 收尾后只剩流光：继续排帧，但不再 setData（几何已定型，不该反复重传）。
-  for (let time = revealEnd + 160; time < revealEnd + 2000; time += 40) clock.step(time);
+  // 再推进 10 秒也没有新帧：画面彻底静止，没有绕全程循环的流光。
+  for (let time = revealEnd + 160; time < revealEnd + 10000; time += FOOTPRINT_FRAME_MS) clock.step(time);
   assert.equal(map.calls.length, callsAtEnd, "收尾后不再 setData");
-  assert.ok(comet.positions.length > 3, "流光继续沿路线移动");
-  assert.ok(clock.pending > 0, "仍在排帧");
+  assert.equal(clock.pending, 0, "也不再有排队的帧");
 
   stop();
-  assert.equal(clock.pending, 0, "stop() 取消所有帧");
-  assert.equal(comet.opacities.at(-1), 0, "停止后流光隐藏");
+  assert.equal(clock.pending, 0, "stop() 幂等，停止后仍无帧");
+});
+
+test("驱动：动画中途 stop() 立刻取消已排队的帧（卸载路径）", () => {
+  const map = fakeMap();
+  const route = buildFootprintRoute(flatStops(stopsFixture()));
+  const clock = fakeClock();
+  const stop = playFootprintRoute({
+    map,
+    route,
+    stops: stopsFixture(),
+    now: () => 0,
+    raf: clock.raf,
+    caf: clock.caf,
+  });
+
+  clock.step(0);
+  clock.step(FOOTPRINT_REVEAL_LEAD_MS / 2);
+  assert.ok(clock.pending > 0, "生长途中确实还有帧在排队");
+
+  stop();
+  assert.equal(clock.pending, 0, "stop() 立刻取消排队帧");
+
+  const callsAfterStop = map.calls.length;
+  for (let time = FOOTPRINT_REVEAL_LEAD_MS; time < FOOTPRINT_REVEAL_LEAD_MS + 4000; time += FOOTPRINT_FRAME_MS) {
+    clock.step(time);
+  }
+  assert.equal(map.calls.length, callsAfterStop, "停止后不再写几何");
+  assert.equal(clock.pending, 0, "也不会重新排队");
 });
 
 test("驱动：无 setData 的 fake map / 减弱动态效果 / 无可连段 → 静态整条", () => {
@@ -284,17 +292,4 @@ test("驱动：无 setData 的 fake map / 减弱动态效果 / 无可连段 → 
   });
   assert.deepEqual(single.getSource(FOOTPRINT_ROUTE_SOURCE).data, route, "单站退回静态整条，不吞掉路线");
   assert.equal(singleClock.pending, 0, "不排帧");
-});
-
-test("无流光点时收尾即停（不给纯动画跑空转 rAF）", () => {
-  const map = fakeMap();
-  const route = buildFootprintRoute(flatStops(stopsFixture()));
-  const clock = fakeClock();
-  playFootprintRoute({ map, route, stops: stopsFixture(), now: () => 0, raf: clock.raf, caf: clock.caf });
-
-  const revealEnd = FOOTPRINT_REVEAL_LEAD_MS + revealDuration(buildFootprintLegs(stopsFixture()));
-  clock.step(0);
-  for (let time = 40; time <= revealEnd + 120; time += FOOTPRINT_FRAME_MS) clock.step(time);
-  assert.deepEqual(map.calls.at(-1), route, "已收尾");
-  assert.equal(clock.pending, 0, "无流光时不继续排帧");
 });

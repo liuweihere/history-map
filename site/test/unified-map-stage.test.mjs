@@ -18,6 +18,7 @@ import { matchPeople } from "../lib/footprint-search.js";
 import { resolveDynasty, resolvePhase } from "../lib/jiangshan-data.js";
 import { loadStoryMapReference, storyMapStatusText } from "../lib/story-map-reference.js";
 import { regionIdForStory } from "../lib/history-regions.js";
+import { corePolitySnapshot } from "../lib/exploration-map-layers.js";
 
 const PUBLIC_DIR = fileURLToPath(new URL("../public", import.meta.url));
 const appPath = fileURLToPath(new URL("../components/history-atlas-app.jsx", import.meta.url));
@@ -357,10 +358,14 @@ async function exitStory() {
 }
 const polityData = () => map().sources.get("jiangshan-polity")?.data ?? null;
 const snapCache = new Map();
-const snapshotJson = (id) => {
+const rawSnapshotJson = (id) => {
   if (!snapCache.has(id)) snapCache.set(id, JSON.parse(readFileSync(`${PUBLIC_DIR}/data/jiangshan/snapshots/${id}.geojson`, "utf8")));
   return snapCache.get(id);
 };
+// 地图源不再等于快照原文：applyPolityToMap 经 corePolitySnapshot 剔除 role=neighbor
+// （2026-12-11 水墨邻国改版，见 lib/exploration-map-layers.js）。期望值必须走同一条过滤，
+// 否则 sameData 永远等不到相等——这正是本条合同要盯的东西。
+const snapshotJson = (id) => corePolitySnapshot(rawSnapshotJson(id));
 const sameData = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // ═════════════ 只用 HEAD 既有 selector 的行为探针（RED 不依赖新 hook）═════════════
@@ -1579,6 +1584,13 @@ test("T11 其他诗：未被站点引用的诗出现在折叠区，展开可点�
   click(row);
   await waitFor(() => $('.footprint-poem[data-poem-id="poem_d"]'), "打开其他诗正文");
   assert.match($('.footprint-poem[data-poem-id="poem_d"]').textContent, /其他句一，/);
+  // T19.7 车票回退：老产物只有 writing_year、没有 year_certainty → 只写年份，不编造「约/推定」
+  assert.match(
+    $(".footprint-poem__ticket").textContent,
+    /公元 730 年/,
+    "缺可信度字段时退回只写年份（老产物）",
+  );
+  assert.doesNotMatch($(".footprint-poem__ticket").textContent, /约|推定/, "不回退成推定口气");
   unmount();
 });
 
@@ -1726,6 +1738,11 @@ test("T11 其他诗：无年份诗只显诗题且不动地图；返回诗单保�
   assert.ok(targetRow, "找到《古朗月行（节选）》");
   click(targetRow);
   await waitFor(() => $('.footprint-poem[data-poem-id="poem_undated"]'), "打开诗页");
+  assert.match(
+    $(".footprint-poem__ticket").textContent,
+    /年份待考/,
+    "真没有年份的诗仍写「年份待考」，不被代表年口气污染",
+  );
   assert.equal(liveFootprintMarkers().length, markerCountBefore, "点其他诗不新增 marker");
   assert.equal(map().cameraCalls.length, cameraCountBefore, "点其他诗不动相机");
   assert.equal($(".dynasty-timeline__bubble").textContent, yearBefore, "点其他诗不改锁年");
@@ -1813,6 +1830,24 @@ test("T11 真实数据端到端：李白《古朗月行（节选）》不上地�
   assert.equal(document.querySelectorAll(".footprint-poem__lines p").length, 8, "节选正文八行");
   assert.match($(".footprint-poem").textContent, /小时不识月，/);
   assert.match($(".footprint-poem").textContent, /问言与谁餐？/);
+  unmount();
+});
+
+test("T17.1 静默生长：李白足迹动画期间/之后没有流光节点，站点数与 stops 一致", async () => {
+  const footprint = await getFootprintData();
+  const searchIndex = buildSearchIndex(footprint.people);
+  const liBai = footprint.peopleById.get("person_li_bai");
+  assert.ok(liBai, "真实产物含李白");
+
+  const { unmount } = await mountApp({ footprint, searchIndex });
+  await pickPerson("李白");
+  await waitFor(() => $(".footprint-stops"), "李白诗单渲染");
+  await waitFor(() => liveFootprintMarkers().length === liBai.stops.length, "站点 marker 就绪");
+
+  assert.equal(document.querySelector(".footprint-comet"), null, "不再构造流光 DOM 节点（T17.1 删流光）");
+  await sleep(120); // 让动画/揭示定时器跑一段
+  assert.equal(document.querySelector(".footprint-comet"), null, "动画进行中也没有流光节点");
+  assert.equal(liveFootprintMarkers().length, liBai.stops.length, "站点数与 stops 一致");
   unmount();
 });
 
@@ -1910,6 +1945,102 @@ test("T13 真实数据端到端：王安石人物检索（姓名与字号）→ 
   unmount();
 });
 
+// ═════════════ T19.7 诗页车票：年份与可信度同显（SPEC 0005 系年取值口径 / ADR 0002）═════════════
+// 只把年份写进车票，等于把代表年伪装成史实——比留空更糟（SPEC 0005）。
+// 三档口气必须能分辨：high「公元 727 年」/ medium「约 727 年」/ low「约 727 年（据作者活动期推定）」。
+// 地点按同样精神：可信度 low 时写「大致」（ADR 0002 / GLOSSARY）。
+// 期望值与入选诗都从真实产物现取，不写死年份、不写死条数。
+test("T19.7 诗页车票：medium 写「约」，low 写「约 … （据作者活动期推定）」", async () => {
+  const footprint = await getFootprintData();
+  const searchIndex = buildSearchIndex(footprint.people);
+  const person = footprint.peopleById.get("person_wang_an_shi");
+  assert.ok(person, "真实产物含王安石");
+
+  const stopOfCertainty = (certainty) => {
+    for (const stop of person.stops) {
+      const poem = footprint.poemsById.get(stop.poem_id);
+      if (poem && Number.isInteger(poem.writing_year) && poem.year_certainty === certainty) {
+        return { stop, poem };
+      }
+    }
+    return null;
+  };
+  const medium = stopOfCertainty("medium");
+  const low = stopOfCertainty("low");
+  assert.ok(medium, "王安石名下有 medium 年份的站");
+  assert.ok(low, "王安石名下有 low 年份的站");
+
+  const { unmount } = await mountApp({ footprint, searchIndex });
+  await pickPerson("王安石");
+  await waitFor(() => $(".footprint-stops"), "诗单渲染");
+  await waitFor(() => liveFootprintMarkers().length === person.stops.length, "站点 marker 就绪");
+
+  const stopRow = (placeName) => [...document.querySelectorAll(".footprint-stop")]
+    .find((el) => el.textContent.includes(placeName));
+  const poemPageId = (poemId) => '.footprint-poem[data-poem-id="' + poemId + '"]';
+  const ticketText = () => $(".footprint-poem__ticket")?.textContent ?? "";
+  const backToStops = async () => {
+    click($(".footprint-poem__back"));
+    await waitFor(() => $(".footprint-stops"), "返回诗单");
+  };
+
+  // medium：通行系年里的主流说——写「约」，但不冒充代表年
+  click(stopRow(medium.stop.place.name));
+  await waitFor(() => $(poemPageId(medium.poem.poem_id)), "打开 medium 诗页");
+  assert.match(ticketText(), new RegExp("约 " + medium.poem.writing_year + " 年"), "medium 车票写「约」");
+  assert.doesNotMatch(ticketText(), /推定/, "medium 不是代表年，不写「推定」");
+  assert.doesNotMatch(ticketText(), /公元/, "medium 不写成公元确年");
+  await backToStops();
+
+  // low：代表年——必须让读者看出这只是代表性年份
+  click(stopRow(low.stop.place.name));
+  await waitFor(() => $(poemPageId(low.poem.poem_id)), "打开 low 诗页");
+  assert.match(ticketText(), new RegExp("约 " + low.poem.writing_year + " 年"), "low 车票写「约」");
+  assert.match(ticketText(), /据作者活动期推定/, "low 必须标明是代表性年份");
+  unmount();
+});
+
+test("T19.7 诗页车票：地点可信度 low 写「大致」，高信年份照写公元", async () => {
+  const footprint = await getFootprintData();
+  const searchIndex = buildSearchIndex(footprint.people);
+  const person = footprint.peopleById.get("person_he_zhi_zhang");
+  assert.ok(person, "真实产物含贺知章");
+
+  const lowPlaceStop = person.stops.find((s) => s.place_certainty === "low" && s.poem_id);
+  const highStop = person.stops.find(
+    (s) => s.place_certainty !== "low" && s.connects !== false && s.poem_id,
+  );
+  assert.ok(lowPlaceStop, "贺知章名下有地点可信度 low 的站");
+  assert.ok(highStop, "贺知章名下有高信站");
+
+  const { unmount } = await mountApp({ footprint, searchIndex });
+  await pickPerson("贺知章");
+  await waitFor(() => $(".footprint-stops"), "诗单渲染");
+  await waitFor(() => liveFootprintMarkers().length === person.stops.length, "站点 marker 就绪");
+
+  const stopRow = (placeName) => [...document.querySelectorAll(".footprint-stop")]
+    .find((el) => el.textContent.includes(placeName));
+  const poemPageId = (poemId) => '.footprint-poem[data-poem-id="' + poemId + '"]';
+  const ticketText = () => $(".footprint-poem__ticket")?.textContent ?? "";
+
+  click(stopRow(lowPlaceStop.place.name));
+  await waitFor(() => $(poemPageId(lowPlaceStop.poem_id)), "打开低信地点诗页");
+  assert.match(
+    ticketText(),
+    new RegExp("大致" + lowPlaceStop.place.name),
+    "地点可信度 low 写「大致」，与人物页「写作地」的写法一致",
+  );
+
+  click($(".footprint-poem__back"));
+  await waitFor(() => $(".footprint-stops"), "返回诗单");
+  const highPoem = footprint.poemsById.get(highStop.poem_id);
+  click(stopRow(highStop.place.name));
+  await waitFor(() => $(poemPageId(highStop.poem_id)), "打开高信诗页");
+  assert.match(ticketText(), new RegExp("公元 " + highPoem.writing_year + " 年"), "高信年份照写公元");
+  assert.doesNotMatch(ticketText(), /约|大致/, "高信年份与地点不加「约」「大致」");
+  unmount();
+});
+
 test("星槎联调：位于时间轴左端弹性槽位（非 fixed 压色带），展开手账显示真实故事与朝代并持久化切换进度", async () => {
   globalThis.window?.localStorage?.removeItem("history_map_voyage_v1");
   const { unmount } = await mountApp();
@@ -1953,3 +2084,220 @@ test("星槎联调：位于时间轴左端弹性槽位（非 fixed 压色带）�
   window.localStorage.removeItem("history_map_voyage_v1");
   unmount();
 });
+
+test("星槎联调：诗文与典故分栏，诗卡点「读」进诗人足迹并打开诗页（ADR 0015）", async () => {
+  globalThis.window?.localStorage?.removeItem("history_map_voyage_v1");
+  const footprint = await getFootprintData();
+  // 条数不写死：每批导入都会变。分母取真实产物。
+  const poemCount = footprint.poemsById.size;
+  const storyCount = (await realEntries()).length;
+  const { unmount } = await mountApp({ footprint, searchIndex: buildSearchIndex(footprint.people) });
+
+  const raftBtn = [...document.querySelectorAll("button")].find((b) =>
+    b.textContent.includes("星槎"),
+  );
+  assert.ok(raftBtn, "有星槎入口");
+  click(raftBtn);
+
+  let dialog = await waitFor(
+    () => document.querySelector('[role="dialog"][aria-label*="乘槎手账"]'),
+    "展开天河星图卷浮层",
+  );
+
+  const buttons = () => [...dialog.querySelectorAll("button")];
+  const formChip = (label) => buttons().find((b) => b.getAttribute("data-tag") === label && b.textContent.includes(label));
+  const subjectChip = (label) => buttons().find((b) => b.getAttribute("data-tag") === label && b.textContent.includes(label));
+
+  // 形式轴：两栏相加 = 条目总数（条数从真实产物取，见下）
+  assert.ok(
+    formChip("诗文").textContent.includes(`(${poemCount} · ★0)`),
+    `形式轴的「诗文」命中全部 ${poemCount} 首诗，实际 ${formChip("诗文").textContent}`,
+  );
+  assert.ok(
+    formChip("故事").textContent.includes(`(${storyCount} · ★0)`),
+    `形式轴的「故事」命中 ${storyCount} 条故事，实际 ${formChip("故事").textContent}`,
+  );
+  // 主题轴只有四栏，典故不再是 chip
+  for (const label of ["人物", "山河/都城", "器物/发明", "制度/战事"]) {
+    assert.ok(subjectChip(label), `主题轴有「${label}」栏`);
+  }
+  assert.equal(
+    buttons().filter((b) => b.getAttribute("data-tag") === "典故").length,
+    0,
+    "典故已降级为卡片徽章，不再占筛选栏",
+  );
+
+  // 筛形式「故事」：只剩故事卡
+  click(formChip("故事"));
+  await waitFor(
+    () => buttons().some((b) => b.textContent.includes("谢道韫咏雪")),
+    "故事栏出现谢道韫咏雪",
+  );
+  assert.ok(
+    !buttons().some((b) => b.getAttribute("data-voyage-kind") === "poem"),
+    "形式=故事时没有诗卡",
+  );
+  // 典故徽章挂在卡片上
+  assert.ok(
+    buttons().some((b) => b.textContent.includes("✽ 典故")),
+    "典故故事卡带「✽ 典故」徽章",
+  );
+
+  // 回到形式「诗文」：诗卡出现，点卡体进诗页
+  click(formChip("诗文"));
+  const chunXiaoCard = await waitFor(
+    () =>
+      [...dialog.querySelectorAll('[data-voyage-kind="poem"]')].find((el) =>
+        el.textContent.includes("春晓"),
+      ),
+    "形式=诗文时出现《春晓》",
+  );
+  const readButton = [...chunXiaoCard.querySelectorAll("button")].find((b) =>
+    b.getAttribute("aria-label")?.startsWith("读"),
+  );
+  assert.ok(readButton, "诗卡有「读」按钮");
+  click(readButton);
+
+  await waitFor(
+    () => document.querySelector('[data-poem-id="poem_chun_xiao_meng_haoran"]'),
+    "点「读」后抽屉打开《春晓》诗页",
+  );
+  await waitFor(() => !document.querySelector('[aria-label*="乘槎手账"]'), "星槎浮层自动收起");
+
+  window.localStorage.removeItem("history_map_voyage_v1");
+  unmount();
+});
+
+test("星槎联调：零站诗人的诗也能读（无足迹线，SPEC 0005 T19.0）", async () => {
+  globalThis.window?.localStorage?.removeItem("history_map_voyage_v1");
+  const footprint = await getFootprintData();
+  // 不绑死具体诗人：取任意一位「有诗、没有足迹线」的诗人，避免他日后补站就把测试弄红。
+  const zeroStop = footprint.people.find(
+    (person) => person.has_footprint === false && person.poem_ids.length > 0,
+  );
+  assert.ok(zeroStop, "库里应至少有一位零站诗人（SPEC 0005 的 B 档）");
+  const zeroStopPoem = footprint.poemsById.get(zeroStop.poem_ids[0]);
+  assert.ok(zeroStopPoem, "零站诗人的诗产物应存在");
+
+  const { unmount } = await mountApp({ footprint, searchIndex: buildSearchIndex(footprint.people) });
+
+  const raftBtn = [...document.querySelectorAll("button")].find((b) =>
+    b.textContent.includes("星槎"),
+  );
+  click(raftBtn);
+  const dialog = await waitFor(
+    () => document.querySelector('[role="dialog"][aria-label*="乘槎手账"]'),
+    "展开星槎",
+  );
+
+  const poemCard = await waitFor(
+    () =>
+      [...dialog.querySelectorAll('[data-voyage-kind="poem"]')].find((el) =>
+        el.textContent.includes(zeroStopPoem.title),
+      ),
+    `诗文栏里出现《${zeroStopPoem.title}》`,
+  );
+  const readButton = [...poemCard.querySelectorAll("button")].find((b) =>
+    b.getAttribute("aria-label")?.startsWith("读"),
+  );
+  assert.ok(readButton, "零站诗人的诗卡也有「读」按钮");
+  click(readButton);
+
+  await waitFor(
+    () => document.querySelector(`[data-poem-id="${zeroStopPoem.poem_id}"]`),
+    "没有足迹线的诗人，点「读」也能打开诗页",
+  );
+  const poem = document.querySelector(`[data-poem-id="${zeroStopPoem.poem_id}"]`);
+  assert.ok(poem.textContent.includes(zeroStopPoem.lines[0]), "诗页显示正文首句");
+  await waitFor(() => !document.querySelector('[aria-label*="乘槎手账"]'), "星槎自动收起");
+
+  window.localStorage.removeItem("history_map_voyage_v1");
+  unmount();
+});
+
+test("星槎联调：题材是「形式=诗文」下的第三行，与主题轴 AND 组合（SPEC 0005 T19.0b）", async () => {
+  globalThis.window?.localStorage?.removeItem("history_map_voyage_v1");
+  const footprint = await getFootprintData();
+  const poems = [...footprint.poemsById.values()];
+  // 期望值只从真实产物取，不写死条数：每批导入都会改数字（SPEC 0005）。
+  const THEME_LABELS = ["山水", "送别", "思乡", "边塞", "咏物", "田园", "怀古", "讽喻", "羁旅", "节日", "哲理", "爱国"];
+  const themesOf = (poem) =>
+    (Array.isArray(poem.tags) ? poem.tags : []).filter((tag) => THEME_LABELS.includes(tag));
+  const poemsWith = (...labels) =>
+    poems.filter((poem) => labels.every((label) => themesOf(poem).includes(label)));
+  const subjectPoems = poems.filter((poem) => (poem.tags ?? []).includes("人物"));
+
+  assert.ok(poems.some((poem) => themesOf(poem).length > 0), "库里应有判出题材的诗");
+  assert.ok(poems.some((poem) => themesOf(poem).length === 0), "也应允许判不清题材的诗（不强塞）");
+
+  const { unmount } = await mountApp({ footprint, searchIndex: buildSearchIndex(footprint.people) });
+  const raftBtn = [...document.querySelectorAll("button")].find((b) => b.textContent.includes("星槎"));
+  assert.ok(raftBtn, "有星槎入口");
+  click(raftBtn);
+
+  const dialog = await waitFor(
+    () => document.querySelector('[role="dialog"][aria-label*="乘槎手账"]'),
+    "展开乘槎手账",
+  );
+  const row = (key) => dialog.querySelector(`[data-filter-row="${key}"]`);
+  const rowChip = (key, label) =>
+    [...(row(key)?.querySelectorAll("button") ?? [])].find((b) => b.getAttribute("data-tag") === label);
+  const poemCardIds = () =>
+    [...dialog.querySelectorAll('[data-voyage-kind="poem"]')].map((el) => el.getAttribute("data-voyage-id"));
+  const sorted = (ids) => [...ids].sort();
+
+  // 1. 形式轴未选诗文时不显示题材行：题材挂在「诗文」这一格下面（ADR 0016 Amendment）
+  assert.equal(row("theme"), null, "形式=全部时没有题材行");
+
+  // 2. 形式=诗文：第三行出现，十二栏计数与真实产物一致
+  click(rowChip("form", "诗文"));
+  await waitFor(() => row("theme"), "形式=诗文时出现题材行");
+  for (const label of THEME_LABELS) {
+    const chip = rowChip("theme", label);
+    assert.ok(chip, `题材行有「${label}」栏`);
+    assert.ok(
+      chip.textContent.includes(`(${poemsWith(label).length} · ★0)`),
+      `题材「${label}」计数应等于产物里挂该题材的诗数，实际 ${chip.textContent}`,
+    );
+  }
+
+  // 3. 选「送别」：命中产物里全部送别诗，题材为空的诗被排除
+  click(rowChip("theme", "送别"));
+  await waitFor(
+    () => sorted(poemCardIds()).join() === sorted(poemsWith("送别").map((p) => p.poem_id)).join(),
+    `送别筛出 ${poemsWith("送别").length} 首，实际 ${poemCardIds().length} 首`,
+  );
+
+  // 4. 叠加主题「人物」：三行 AND，只留既送别又挂人物的诗
+  click(rowChip("subject", "人物"));
+  await waitFor(
+    () => sorted(poemCardIds()).join() === sorted(poemsWith("送别").filter((p) => subjectPoems.includes(p)).map((p) => p.poem_id)).join(),
+    "题材 × 主题 AND 组合",
+  );
+  const andIds = poemCardIds();
+  assert.ok(andIds.length > 0, "AND 组合仍有命中");
+  assert.ok(andIds.length < poemsWith("送别").length, "AND 组合比单轴更窄");
+
+  // 5. 切到形式=故事：题材行收起，题材筛选不再吞掉故事
+  click(rowChip("form", "故事"));
+  await waitFor(() => !row("theme"), "形式=故事时收起题材行");
+  await waitFor(
+    () => dialog.querySelectorAll('[data-voyage-kind="story"]').length > 0,
+    "故事卡不被题材筛选吞掉",
+  );
+
+  // 6. 切回形式=诗文：题材行回来且回到「全部」，题材为空的诗照样在场
+  click(rowChip("form", "诗文"));
+  const themeRow = await waitFor(() => row("theme"), "题材行回到诗文形式下");
+  const allChip = [...themeRow.querySelectorAll("button")].find((b) => b.textContent === "全部");
+  assert.equal(allChip.getAttribute("aria-pressed"), "true", "换形式后题材轴归位到「全部」");
+  const noThemePoem = poems.find((poem) => themesOf(poem).length === 0);
+  assert.ok(
+    poemCardIds().includes(noThemePoem.poem_id),
+    `题材为空的《${noThemePoem.title}》在「全部」下照样在场`,
+  );
+
+  window.localStorage.removeItem("history_map_voyage_v1");
+  unmount();
+});
+

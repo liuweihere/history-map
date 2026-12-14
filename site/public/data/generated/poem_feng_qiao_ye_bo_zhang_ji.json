@@ -1,0 +1,27 @@
+{
+  "poem_id": "poem_feng_qiao_ye_bo_zhang_ji",
+  "title": "枫桥夜泊",
+  "author_id": "person_zhang_ji",
+  "author_name": "张继",
+  "base_text": "75+80 汇编 p.58（必背 75 首，底本未标册次），已逐字核对 2026-12-13",
+  "lines": [
+    "月落乌啼霜满天，",
+    "江枫渔火对愁眠。",
+    "姑苏城外寒山寺，",
+    "夜半钟声到客船。"
+  ],
+  "tags": [
+    "诗文",
+    "羁旅",
+    "思乡"
+  ],
+  "writing_year": 756,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_suzhou",
+    "name": "苏州",
+    "modern_location": "江苏省苏州市",
+    "lng": 120.62,
+    "lat": 31.3
+  }
+}

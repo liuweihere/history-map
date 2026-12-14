@@ -1,0 +1,20 @@
+{
+  "poem_id": "poem_min_nong_er_li_shen",
+  "title": "悯农（二）",
+  "author_id": "person_li_shen",
+  "author_name": "李绅",
+  "base_text": "75+80 汇编 p.84（部编版二年级上册），已逐字核对 2026-12-13",
+  "lines": [
+    "春种一粒粟，",
+    "秋收万颗子。",
+    "四海无闲田，",
+    "农夫犹饿死。"
+  ],
+  "tags": [
+    "诗文",
+    "人物",
+    "讽喻"
+  ],
+  "writing_year": 789,
+  "year_certainty": "low"
+}

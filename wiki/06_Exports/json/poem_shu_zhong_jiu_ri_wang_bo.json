@@ -1,0 +1,28 @@
+{
+  "poem_id": "poem_shu_zhong_jiu_ri_wang_bo",
+  "title": "蜀中九日",
+  "author_id": "person_wang_bo",
+  "author_name": "王勃",
+  "base_text": "75+80 汇编 p.162（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "lines": [
+    "九月九日望乡台，",
+    "他席他乡送客杯。",
+    "人情已厌南中苦，",
+    "鸿雁那从北地来？"
+  ],
+  "tags": [
+    "诗文",
+    "思乡",
+    "节日"
+  ],
+  "writing_year": 670,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_shuzhong",
+    "name": "蜀中",
+    "modern_location": "今四川省成都平原一带（取成都为代表性坐标）",
+    "lng": 104.07,
+    "lat": 30.57
+  },
+  "place_certainty": "low"
+}

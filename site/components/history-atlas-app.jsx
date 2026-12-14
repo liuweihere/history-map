@@ -37,7 +37,9 @@ export function HistoryAtlasApp({
     savedExploreState: null,
   });
   const [restoreRequest, setRestoreRequest] = useState(null);
+  const [pendingPoem, setPendingPoem] = useState(null);
   const nonceRef = useRef(0);
+  const poemNonceRef = useRef(0);
 
   const activeEntry =
     stage.mode === "story" ? selectEntryByStoryId(chronicleEntries, stage.storyId) : null;
@@ -84,6 +86,25 @@ export function HistoryAtlasApp({
     setRestoreRequest(saved ? { state: saved, nonce: nonceRef.current } : null);
   };
 
+  // 星槎里点开一首诗：切到该诗人足迹态，并把「要打开哪首诗」交给舞台消费。
+  // 星槎浮层与足迹抽屉是两块互斥界面，所以必须先切态再开诗。
+  const openPoemFromJournal = ({ personId, poemId } = {}) => {
+    if (!personId || !poemId) return;
+    if (!footprint.peopleById?.has?.(personId)) return;
+    setStage({
+      mode: "footprint",
+      storyId: null,
+      personId,
+      savedExploreState: null,
+    });
+    poemNonceRef.current += 1;
+    setPendingPoem({ personId, poemId, nonce: poemNonceRef.current });
+  };
+
+  // 星槎的条目 = 21 条故事 + 全部诗（诗按 author_id 回到诗人足迹，ADR 0015）。
+  const poemEntries = footprint.poemsById ? [...footprint.poemsById.values()] : [];
+  const raftEntries = [...chronicleEntries, ...poemEntries];
+
   const title = activePerson
     ? `${activePerson.name} · 足迹`
     : activeEntry
@@ -111,7 +132,10 @@ export function HistoryAtlasApp({
         footprintIndex={searchIndex}
         poemsById={footprint.poemsById}
         restoreRequest={restoreRequest}
-        timelineLeading={<StarRaftJournal entries={chronicleEntries} />}
+        pendingPoem={pendingPoem}
+        timelineLeading={
+          <StarRaftJournal entries={raftEntries} onOpenPoem={openPoemFromJournal} />
+        }
       />
     </main>
   );

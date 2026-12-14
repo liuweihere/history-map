@@ -1,0 +1,23 @@
+{
+  "person_id": "person_huang_zun_xian",
+  "name": "黄遵宪",
+  "aliases": [
+    "人境庐主人"
+  ],
+  "search_keys": [
+    "黄遵宪",
+    "公度",
+    "人境庐主人"
+  ],
+  "lifespan": "1848-1905",
+  "dynasty_label": "清",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_zeng_liang_ren_fu_tong_nian_huang_zun_xian"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

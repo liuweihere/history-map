@@ -1,0 +1,19 @@
+{
+  "poem_id": "poem_qin_shi_su_shi",
+  "title": "琴诗",
+  "author_id": "person_su_shi",
+  "author_name": "苏轼",
+  "base_text": "75+80 汇编 p.278（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "lines": [
+    "若言琴上有琴声，",
+    "放在匣中何不鸣？",
+    "若言声在指头上，",
+    "何不于君指上听？"
+  ],
+  "tags": [
+    "诗文",
+    "哲理"
+  ],
+  "writing_year": 1082,
+  "year_certainty": "low"
+}

@@ -1,0 +1,27 @@
+{
+  "person_id": "person_yuan_mei",
+  "name": "袁枚",
+  "aliases": [
+    "简斋",
+    "随园老人",
+    "仓山居士"
+  ],
+  "search_keys": [
+    "袁枚",
+    "子才",
+    "简斋",
+    "随园老人",
+    "仓山居士"
+  ],
+  "lifespan": "1716-1798",
+  "dynasty_label": "清",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_suo_jian_yuan_mei"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

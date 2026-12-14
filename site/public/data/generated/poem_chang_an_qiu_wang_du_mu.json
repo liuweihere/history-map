@@ -1,0 +1,27 @@
+{
+  "poem_id": "poem_chang_an_qiu_wang_du_mu",
+  "title": "长安秋望",
+  "author_id": "person_du_mu",
+  "author_name": "杜牧",
+  "base_text": "75+80 汇编 p.260（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "lines": [
+    "楼倚霜树外，",
+    "镜天无一毫。",
+    "南山与秋色，",
+    "气势两相高。"
+  ],
+  "tags": [
+    "诗文",
+    "山河/都城",
+    "山水"
+  ],
+  "writing_year": 849,
+  "year_certainty": "low",
+  "writing_place": {
+    "place_id": "place_chang_an",
+    "name": "长安",
+    "modern_location": "陕西省西安市",
+    "lng": 108.94,
+    "lat": 34.34
+  }
+}

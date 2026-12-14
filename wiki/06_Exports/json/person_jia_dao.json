@@ -1,0 +1,25 @@
+{
+  "person_id": "person_jia_dao",
+  "name": "贾岛",
+  "aliases": [
+    "贾长江",
+    "无本"
+  ],
+  "search_keys": [
+    "贾岛",
+    "浪仙",
+    "贾长江",
+    "无本"
+  ],
+  "lifespan": "779-843",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_xun_yin_zhe_bu_yu_jia_dao"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

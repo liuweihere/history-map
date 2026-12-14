@@ -1,0 +1,31 @@
+{
+  "poem_id": "poem_guo_ling_ding_yang_wen_tian_xiang",
+  "title": "过零丁洋",
+  "author_id": "person_wen_tian_xiang",
+  "author_name": "文天祥",
+  "base_text": "75+80 汇编 p.300（部编版九年级下册），已逐字核对 2026-12-13",
+  "lines": [
+    "辛苦遭逢起一经，",
+    "干戈寥落四周星。",
+    "山河破碎风飘絮，",
+    "身世浮沉雨打萍。",
+    "惶恐滩头说惶恐，",
+    "零丁洋里叹零丁。",
+    "人生自古谁无死？",
+    "留取丹心照汗青。"
+  ],
+  "tags": [
+    "诗文",
+    "制度/战事",
+    "爱国"
+  ],
+  "writing_year": 1279,
+  "year_certainty": "high",
+  "writing_place": {
+    "place_id": "place_ling_ding_yang",
+    "name": "零丁洋",
+    "modern_location": "广东省珠江口伶仃洋（今深圳、珠海与香港之间海域）",
+    "lng": 113.76,
+    "lat": 22.45
+  }
+}

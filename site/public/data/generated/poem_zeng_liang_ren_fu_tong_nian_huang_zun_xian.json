@@ -1,0 +1,26 @@
+{
+  "poem_id": "poem_zeng_liang_ren_fu_tong_nian_huang_zun_xian",
+  "title": "赠梁任父同年",
+  "author_id": "person_huang_zun_xian",
+  "author_name": "黄遵宪",
+  "base_text": "75+80 汇编 p.310（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "lines": [
+    "寸寸山河寸寸金，",
+    "侉离分裂力谁任。",
+    "杜鹃再拜忧天泪，",
+    "精卫无穷填海心。"
+  ],
+  "tags": [
+    "诗文",
+    "爱国"
+  ],
+  "writing_year": 1896,
+  "year_certainty": "high",
+  "writing_place": {
+    "place_id": "place_shanghai",
+    "name": "上海",
+    "modern_location": "上海市",
+    "lng": 121.47,
+    "lat": 31.23
+  }
+}

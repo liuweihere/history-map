@@ -1,0 +1,8 @@
+.DS_Store
+.xcode/
+
+# 商用扫描底本（75+80 汇编），只在本机读图核对，不入库
+wiki/raw/sources/classical-texts/*.pdf
+
+# 临时执行记录（AGENTS.md：临时执行记录不建文件；BACKLOG 是唯一开放清单）
+.scratch/

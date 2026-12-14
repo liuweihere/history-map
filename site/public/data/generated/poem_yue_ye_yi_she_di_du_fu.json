@@ -1,0 +1,33 @@
+{
+  "poem_id": "poem_yue_ye_yi_she_di_du_fu",
+  "title": "月夜忆舍弟",
+  "author_id": "person_du_fu",
+  "author_name": "杜甫",
+  "base_text": "75+80 汇编 p.222（75+80 拓展篇目），已逐字核对 2026-12-12",
+  "lines": [
+    "戍鼓断人行，",
+    "边秋一雁声。",
+    "露从今夜白，",
+    "月是故乡明。",
+    "有弟皆分散，",
+    "无家问死生。",
+    "寄书长不达，",
+    "况乃未休兵。"
+  ],
+  "tags": [
+    "诗文",
+    "人物",
+    "制度/战事",
+    "思乡"
+  ],
+  "writing_year": 759,
+  "year_certainty": "high",
+  "writing_place": {
+    "place_id": "place_qinzhou",
+    "name": "秦州",
+    "modern_location": "甘肃省天水市",
+    "lng": 105.72,
+    "lat": 34.58
+  },
+  "place_certainty": "high"
+}

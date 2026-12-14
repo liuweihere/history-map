@@ -8,6 +8,8 @@
 
 **铁律：故事内容永不写进 `site/`。任何新故事 = 只改 `wiki/` + 跑导出同步，`site/` 代码一行不动。**
 
+**领域语言**：时间、空间、人物、事件、地点、势力、朝代疆域、政权并立等术语以 `GLOSSARY.md` 为准；本文件不复述定义。
+
 ## 唯一入口：ingest 管线
 
 任何内容进入系统都走同一条 L1→L4 管线，**没有捷径**：
@@ -76,8 +78,6 @@ ls wiki/06_Exports/json/poem_*.json wiki/06_Exports/json/person_*.json 2>/dev/nu
 10. wiki 所有 frontmatter 禁写 YAML 行内 `#` 注释（`parseScalar` 会把 `# ...` 原样吞进字段值而不报错）。
 
 **导出轮次**：故事必须**两轮导出**（只跑一轮 = 假上线，`verify:story` 必挂）：`export` → 点亮时间线 → `export` → `sync:data` → `verify:story --strict`；诗与足迹不点亮时间线，单轮 `export` → `sync:data` → `verify:footprint -- person_<拼音> --strict`。
-
-**术语**：点亮 = rail 里 `story_status=recorded`；上线 = 三条硬指标全过；占位 = `narration_status=placeholder`。
 
 ## 自动驾驶
 

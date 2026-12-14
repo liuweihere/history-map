@@ -1,0 +1,25 @@
+{
+  "person_id": "person_zheng_xie",
+  "name": "郑燮",
+  "aliases": [
+    "板桥",
+    "郑板桥"
+  ],
+  "search_keys": [
+    "郑燮",
+    "克柔",
+    "板桥",
+    "郑板桥"
+  ],
+  "lifespan": "1693-1765",
+  "dynasty_label": "清",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_zhu_shi_zheng_xie"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

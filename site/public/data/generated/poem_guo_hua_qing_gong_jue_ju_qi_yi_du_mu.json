@@ -1,0 +1,28 @@
+{
+  "poem_id": "poem_guo_hua_qing_gong_jue_ju_qi_yi_du_mu",
+  "title": "过华清宫绝句（其一）",
+  "author_id": "person_du_mu",
+  "author_name": "杜牧",
+  "base_text": "75+80 汇编 p.254（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "lines": [
+    "长安回望绣成堆，",
+    "山顶千门次第开。",
+    "一骑红尘妃子笑，",
+    "无人知是荔枝来。"
+  ],
+  "tags": [
+    "诗文",
+    "山河/都城",
+    "怀古"
+  ],
+  "writing_year": 839,
+  "year_certainty": "low",
+  "writing_place": {
+    "place_id": "place_hua_qing_gong",
+    "name": "华清宫",
+    "modern_location": "陕西省西安市临潼区",
+    "lng": 109.21,
+    "lat": 34.36
+  },
+  "place_certainty": "high"
+}

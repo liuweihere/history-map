@@ -252,11 +252,12 @@ for (const { label, actual } of [
 
 test("站点年份倒序 → 抛错", async () => {
   await withFixture("footprint-year-desc", async (rootDir) => {
+    // 取真实人物页里相邻的两行（724 渝州、725 天门山），换序即构成年份倒序。
     const row724 =
       "| 724 | high | 渝州（今重庆） | place_yuzhou | high | 诗文站 | poem_emei_shan_yue_ge_li_bai | 峨眉山月半轮秋，影入平羌江水流 |";
-    const row726 =
-      "| 726 | medium | 扬州（今扬州） | place_yangzhou | high | 诗文站 | poem_jing_ye_si_li_bai | 举头望明月，低头思故乡 |";
-    await editPage(rootDir, LIBAI_REL, `${row724}\n${row726}`, `${row726}\n${row724}`);
+    const row725 =
+      "| 725 | medium | 天门山（今安徽马鞍山） | place_tian_men_shan | high | 诗文站 | poem_wang_tian_men_shan_li_bai | 两岸青山相对出，孤帆一片日边来 |";
+    await editPage(rootDir, LIBAI_REL, `${row724}\n${row725}`, `${row725}\n${row724}`);
     await expectReject(rootDir, LIBAI_REL, /严格升序且不重复/, "年份倒序");
   });
 });
@@ -315,6 +316,10 @@ test("诗文站的诗不在人物页 poem_ids 里 → 抛错（T2 N3）", async 
 
 test("年份可信度 low 的站 connects=false，不进出线几何，且产生 dashed 段", async () => {
   await withFixture("footprint-low-stop", async (rootDir) => {
+    // 真实人物页自带低可信站（T16.2 的 750 庐山、T16.3 的 740 兰陵）；本用例只保留自己新改的 727，
+    // 先把既有低可信站逐行还原为可连线，避免多个 low 站把虚线合并成多段（只改锚定行，不放松断言）。
+    await editPage(rootDir, LIBAI_REL, "| 750 | low | 庐山（今江西九江）", "| 750 | high | 庐山（今江西九江）");
+    await editPage(rootDir, LIBAI_REL, "| 740 | low | 兰陵（今山东兰陵）", "| 740 | high | 兰陵（今山东兰陵）");
     // 把 727 江夏站改为 low，并在末站后补一个 760 洛阳站（保底 ≥4 站，确保既有 solid 又有 dashed 段）。
     await editPage(rootDir, LIBAI_REL, "| 727 | medium | 江夏（今武汉）", "| 727 | low | 江夏（今武汉）");
     await editPage(
@@ -331,26 +336,35 @@ test("年份可信度 low 的站 connects=false，不进出线几何，且产生
     const lowIdx = person.stops.findIndex((stop) => stop.year === 727);
     assert.ok(lowIdx > 0 && lowIdx < person.stops.length - 1, "727 low 站应夹在可考站之间");
     assert.equal(person.stops[lowIdx].connects, false, "low 站必须 connects=false 且保留在 stops 里");
+    // 真实人物页可能自带低可信站（如 750 庐山），断言按「全部 connects=false 的站」取集合，
+    // 不假设只有本测试新改的这一个。
+    const lowIndexes = person.stops.flatMap((stop, idx) => (stop.connects ? [] : [idx]));
+    assert.ok(lowIndexes.includes(lowIdx), "727 站应属于 connects=false 的站");
     assert.ok(
-      person.stops.every((stop, idx) => (idx === lowIdx ? !stop.connects : stop.connects)),
-      "其余站点均应 connects=true",
+      person.stops.every((stop, idx) => (lowIndexes.includes(idx) ? !stop.connects : stop.connects)),
+      "非低可信站均应 connects=true",
     );
 
     assert.equal(person.route.features.length, 2, "应有 solid + dashed 两个 feature");
     const segments = person.route.features.map((feature) => feature.properties.segment).sort();
     assert.deepEqual(segments, ["dashed", "solid"]);
 
-    const lowPlace = person.stops[lowIdx].place;
     const allPairs = person.route.features.flatMap((feature) =>
       feature.geometry.coordinates.flatMap((line) => line),
     );
-    assert.ok(
-      !allPairs.some(([lng, lat]) => lng === lowPlace.lng && lat === lowPlace.lat),
-      `low 站坐标不应出现在 route 里，实际：${JSON.stringify(allPairs)}`,
-    );
+    for (const idx of lowIndexes) {
+      const lowPlace = person.stops[idx].place;
+      assert.ok(
+        !allPairs.some(([lng, lat]) => lng === lowPlace.lng && lat === lowPlace.lat),
+        `low 站 ${person.stops[idx].year} 坐标不应出现在 route 里，实际：${JSON.stringify(allPairs)}`,
+      );
+    }
 
+    // 虚线从 low 站之前的最后一个可连线站，直接跨到它之后第一个可连线站。
     const prevPlace = person.stops[lowIdx - 1].place;
-    const nextPlace = person.stops[lowIdx + 1].place;
+    const nextConnectedIdx = person.stops.findIndex((stop, idx) => idx > lowIdx && stop.connects);
+    assert.ok(nextConnectedIdx > lowIdx, "low 站之后应还有可连线站");
+    const nextPlace = person.stops[nextConnectedIdx].place;
     const dashed = person.route.features.find((feature) => feature.properties.segment === "dashed");
     assert.deepEqual(
       dashed.geometry.coordinates,
@@ -365,7 +379,7 @@ test("年份可信度 low 的站 connects=false，不进出线几何，且产生
   });
 });
 
-test("零站人物（有 poem_ids 无「## 足迹」）→ has_footprint=false、无路线、诗无 writing_year", async () => {
+test("零站人物（有 poem_ids 无「## 足迹」）→ has_footprint=false、无路线、年份仍取诗目表（SPEC 0005）", async () => {
   await withFixture("footprint-zero-stop", async (rootDir) => {
     const file = path.join(rootDir, LIBAI_REL);
     const before = await readFile(file, "utf8");
@@ -385,13 +399,26 @@ test("零站人物（有 poem_ids 无「## 足迹」）→ has_footprint=false�
     assert.deepEqual(person.route, { type: "FeatureCollection", features: [] });
     assert.equal(person.poem_ids.length, expectedPoemCount, "零站人物仍保留诗单");
 
+    // SPEC 0005：年份以「诗目与系年」表为准，不成站的诗同样有年份
+    // （否则一次性导入上百首后，星槎里会全部堆到列表末尾）。
+    let datedPoems = 0;
     for (const poemId of person.poem_ids) {
       const poem = JSON.parse(await readFile(path.join(outputDir, `${poemId}.json`), "utf8"));
-      assert.ok(
-        !Object.prototype.hasOwnProperty.call(poem, "writing_year"),
-        `${poemId} 无站点引用时不得出现 writing_year 键`,
-      );
+      if (Object.prototype.hasOwnProperty.call(poem, "writing_year")) {
+        datedPoems += 1;
+        assert.equal(typeof poem.writing_year, "number");
+        assert.ok(["high", "medium", "low"].includes(poem.year_certainty));
+      }
+      // 写作地也由诗目表回填；但诗目表没有「地点可信度」列，故不写 place_certainty。
+      if (Object.prototype.hasOwnProperty.call(poem, "writing_place")) {
+        assert.ok(typeof poem.writing_place.place_id === "string");
+        assert.ok(
+          !Object.prototype.hasOwnProperty.call(poem, "place_certainty"),
+          `${poemId} 非站诗不编造地点可信度`,
+        );
+      }
     }
+    assert.ok(datedPoems > 0, "零站人物的诗也应有年份（来自诗目表）");
   });
 });
 

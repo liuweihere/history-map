@@ -1,0 +1,27 @@
+{
+  "poem_id": "poem_yu_ge_zi_zhang_zhi_he",
+  "title": "渔歌子",
+  "author_id": "person_zhang_zhi_he",
+  "author_name": "张志和",
+  "base_text": "75+80 汇编 p.66（部编版五年级上册），已逐字核对 2026-12-13",
+  "lines": [
+    "西塞山前白鹭飞，",
+    "桃花流水鳜鱼肥。",
+    "青箬笠，绿蓑衣，",
+    "斜风细雨不须归。"
+  ],
+  "tags": [
+    "诗文",
+    "山河/都城",
+    "山水"
+  ],
+  "writing_year": 773,
+  "year_certainty": "low",
+  "writing_place": {
+    "place_id": "place_huzhou",
+    "name": "湖州",
+    "modern_location": "浙江省湖州市",
+    "lng": 120.09,
+    "lat": 30.89
+  }
+}

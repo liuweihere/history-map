@@ -3,21 +3,25 @@
   "title": "鹿柴",
   "author_id": "person_wang_wei",
   "author_name": "王维",
-  "base_text": "75+80 汇编 p.28（部编版四年级上册），已逐字核对 2026-12-11",
+  "base_text": "75+80 汇编 p.28（部编版三年级上册），已逐字核对 2026-12-13",
   "lines": [
     "空山不见人，",
     "但闻人语响。",
     "返景入深林，",
     "复照青苔上。"
   ],
-  "writing_year": 750,
+  "tags": [
+    "诗文",
+    "山水"
+  ],
+  "writing_year": 748,
   "year_certainty": "low",
   "writing_place": {
-    "place_id": "place_wangchuan",
-    "name": "辋川",
-    "modern_location": "陕西省西安市蓝田县辋川镇",
-    "lng": 109.33,
-    "lat": 34.05
+    "place_id": "place_lantian",
+    "name": "蓝田",
+    "modern_location": "陕西省西安市蓝田县",
+    "lng": 109.32,
+    "lat": 34.15
   },
-  "place_certainty": "high"
+  "place_certainty": "medium"
 }

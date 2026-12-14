@@ -1,0 +1,19 @@
+{
+  "poem_id": "poem_min_nong_yi_li_shen",
+  "title": "悯农（一）",
+  "author_id": "person_li_shen",
+  "author_name": "李绅",
+  "base_text": "75+80 汇编 p.82（部编版一年级上册），已逐字核对 2026-12-13",
+  "lines": [
+    "锄禾日当午，",
+    "汗滴禾下土。",
+    "谁知盘中餐，",
+    "粒粒皆辛苦。"
+  ],
+  "tags": [
+    "诗文",
+    "人物"
+  ],
+  "writing_year": 789,
+  "year_certainty": "low"
+}

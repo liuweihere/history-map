@@ -3725,7 +3725,7 @@ button {
   opacity: 0.55;
 }
 
-/* 线到它才浮出来（180ms 淡入，和流光头同步）。 */
+/* 线到它才浮出来（180ms 淡入，和线头同步）。 */
 .map-marker--footprint.is-pending .map-marker__anchor,
 .map-marker--footprint.is-pending .map-marker__label {
   opacity: 0;
@@ -3751,7 +3751,7 @@ button {
   }
 }
 
-/* 减少动态效果：连过渡一起关掉（只隐藏流光是不够的）。 */
+/* 减少动态效果：连过渡一起关掉（站点直接出现，不淡入）。 */
 @media (prefers-reduced-motion: reduce) {
   .map-marker--footprint .map-marker__anchor,
   .map-marker--footprint .map-marker__label {
@@ -3761,47 +3761,6 @@ button {
 
 /* 选中不做「放大 + 光晕」：3 站以上放大只会让画面更挤，
    40px 同心红环读起来像报警角标。选中交给「红字 + 下划线 + 其余站后退」。 */
-
-/* 路线流光点（footprint-anim 每帧改 lngLat 与 opacity）。
-   纯装饰：不吃点击、无文本；初始 opacity 0，不播放动画时不可见。 */
-.footprint-comet {
-  position: relative;
-  width: 0;
-  height: 0;
-  opacity: 0;
-  pointer-events: none;
-  z-index: 4;
-}
-
-.footprint-comet__halo,
-.footprint-comet__core {
-  position: absolute;
-  left: 0;
-  top: 0;
-  border-radius: 999px;
-  transform: translate(-50%, -50%);
-}
-
-.footprint-comet__halo {
-  width: 30px;
-  height: 30px;
-  background: radial-gradient(circle, rgba(163, 58, 43, 0.34) 0%, rgba(163, 58, 43, 0) 70%);
-}
-
-.footprint-comet__core {
-  width: 9px;
-  height: 9px;
-  background: #FFF8EF;
-  box-shadow:
-    0 0 0 2px rgba(163, 58, 43, 0.9),
-    0 0 12px 2px rgba(163, 58, 43, 0.55);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .footprint-comet {
-    display: none;
-  }
-}
 
 /* ===== 足迹态 · 抽屉诗单 / 山水诵读诗页（spec 0001 §4.5 + Variant C 定稿）===== */
 .footprint-panel {
@@ -4368,3 +4327,61 @@ button {
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+
+/* ═════════ 触控命中区补齐（2026-12-11 · Variant C 复审）═════════
+   Variant C 把可视尺寸收小了：tab 32px、抽屉收起钮 34px、事件/故事阅读的
+   古地名胶囊 ~22px、诗页圆点 24px、诗页导航 35px、退出故事 36px。视觉上更
+   紧凑，但这套界面是给 6-7 岁的手指用的，44px 是可用下限。
+   这里只扩**命中区**、不动视觉尺寸：伪元素外扩（不影响布局）或抬 min-height。
+   —— 与 789cbbb 的 .layer-panel z-index 无关，纯触控。 */
+.exploration-drawer__toggle {
+  position: relative;
+}
+.exploration-drawer__toggle::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+}
+.exploration-drawer__tab {
+  position: relative;
+}
+/* 注：__tab[data-count]::after 已被条数徽章占用，命中区用 ::before */
+.exploration-drawer__tab::before {
+  content: "";
+  position: absolute;
+  inset: -6px -2px;
+  border-radius: 999px;
+}
+.exploration-event-list__locate,
+.story-reader__locate {
+  position: relative;
+}
+.exploration-event-list__locate::after,
+.story-reader__locate::after {
+  content: "";
+  position: absolute;
+  inset: -10px -6px;
+  border-radius: 999px;
+}
+/* 圆点间距 5→12：外扩后相邻命中区不再互相抢点击 */
+.footprint-poem__dots {
+  gap: 12px;
+}
+.footprint-poem__dot {
+  position: relative;
+}
+.footprint-poem__dot::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+}
+.footprint-poem__nav-btn {
+  min-height: 44px;
+}
+.story-reader__exit {
+  min-height: 44px;
+}
+

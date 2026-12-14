@@ -1,0 +1,27 @@
+{
+  "poem_id": "poem_yu_yi_shui_song_ren_luo_bin_wang",
+  "title": "于易水送人",
+  "author_id": "person_luo_bin_wang",
+  "author_name": "骆宾王",
+  "base_text": "75+80 汇编 p.158（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "lines": [
+    "此地别燕丹，",
+    "壮士发冲冠。",
+    "昔时人已没，",
+    "今日水犹寒。"
+  ],
+  "tags": [
+    "诗文",
+    "送别",
+    "怀古"
+  ],
+  "writing_year": 677,
+  "year_certainty": "low",
+  "writing_place": {
+    "place_id": "place_yishui",
+    "name": "易水",
+    "modern_location": "河北省保定市易县",
+    "lng": 115.5,
+    "lat": 39.35
+  }
+}

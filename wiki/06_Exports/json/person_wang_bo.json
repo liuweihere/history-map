@@ -1,0 +1,92 @@
+{
+  "person_id": "person_wang_bo",
+  "name": "王勃",
+  "aliases": [],
+  "search_keys": [
+    "王勃",
+    "子安"
+  ],
+  "lifespan": "649-676",
+  "dynasty_label": "唐",
+  "has_footprint": true,
+  "poem_ids": [
+    "poem_song_du_shao_fu_zhi_ren_shu_zhou_wang_bo",
+    "poem_shu_zhong_jiu_ri_wang_bo"
+  ],
+  "stops": [
+    {
+      "order": 1,
+      "year": 649,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "生在绛州龙门，今山西河津",
+      "place": {
+        "place_id": "place_longmen_hedong",
+        "name": "龙门",
+        "lng": 110.71,
+        "lat": 35.6
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 2,
+      "year": 668,
+      "year_certainty": "low",
+      "kind": "poem",
+      "poem_id": "poem_song_du_shao_fu_zhi_ren_shu_zhou_wang_bo",
+      "line": "海内存知己，天涯若比邻",
+      "place": {
+        "place_id": "place_chang_an",
+        "name": "长安",
+        "lng": 108.94,
+        "lat": 34.34
+      },
+      "place_certainty": "high",
+      "connects": false
+    },
+    {
+      "order": 3,
+      "year": 670,
+      "year_certainty": "medium",
+      "kind": "poem",
+      "poem_id": "poem_shu_zhong_jiu_ri_wang_bo",
+      "line": "九月九日望乡台，他席他乡送客杯",
+      "place": {
+        "place_id": "place_shuzhong",
+        "name": "蜀中",
+        "lng": 104.07,
+        "lat": 30.57
+      },
+      "place_certainty": "low",
+      "connects": true
+    }
+  ],
+  "route": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "dashed"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                110.71,
+                35.6
+              ],
+              [
+                104.07,
+                30.57
+              ]
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

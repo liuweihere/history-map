@@ -1,0 +1,23 @@
+{
+  "person_id": "person_wen_jia",
+  "name": "文嘉",
+  "aliases": [
+    "文水"
+  ],
+  "search_keys": [
+    "文嘉",
+    "休承",
+    "文水"
+  ],
+  "lifespan": "1501-1583",
+  "dynasty_label": "明",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_jin_ri_ge_jie_xuan_wen_jia"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

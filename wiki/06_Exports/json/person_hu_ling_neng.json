@@ -1,0 +1,22 @@
+{
+  "person_id": "person_hu_ling_neng",
+  "name": "胡令能",
+  "aliases": [
+    "胡钉铰"
+  ],
+  "search_keys": [
+    "胡令能",
+    "胡钉铰"
+  ],
+  "lifespan": "生卒年不详",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_xiao_er_chui_diao_hu_ling_neng"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

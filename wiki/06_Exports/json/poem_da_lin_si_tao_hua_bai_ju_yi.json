@@ -1,0 +1,28 @@
+{
+  "poem_id": "poem_da_lin_si_tao_hua_bai_ju_yi",
+  "title": "大林寺桃花",
+  "author_id": "person_bai_ju_yi",
+  "author_name": "白居易",
+  "base_text": "75+80 汇编 p.240（部编版三年级下册），已逐字核对 2026-12-13",
+  "lines": [
+    "人间四月芳菲尽，",
+    "山寺桃花始盛开。",
+    "长恨春归无觅处，",
+    "不知转入此中来。"
+  ],
+  "tags": [
+    "诗文",
+    "山河/都城",
+    "山水"
+  ],
+  "writing_year": 817,
+  "year_certainty": "high",
+  "writing_place": {
+    "place_id": "place_jiangzhou",
+    "name": "江州",
+    "modern_location": "江西省九江市",
+    "lng": 116,
+    "lat": 29.71
+  },
+  "place_certainty": "high"
+}

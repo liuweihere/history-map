@@ -1,0 +1,132 @@
+{
+  "person_id": "person_wei_ying_wu",
+  "name": "韦应物",
+  "aliases": [
+    "韦苏州"
+  ],
+  "search_keys": [
+    "韦应物",
+    "义博",
+    "韦苏州"
+  ],
+  "lifespan": "737-792",
+  "dynasty_label": "唐",
+  "has_footprint": true,
+  "poem_ids": [
+    "poem_chu_zhou_xi_jian_wei_ying_wu",
+    "poem_qiu_ye_ji_qiu_yuan_wai_wei_ying_wu"
+  ],
+  "stops": [
+    {
+      "order": 1,
+      "year": 737,
+      "year_certainty": "medium",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "生在长安，家里是关中大族",
+      "place": {
+        "place_id": "place_chang_an",
+        "name": "长安",
+        "lng": 108.94,
+        "lat": 34.34
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 2,
+      "year": 784,
+      "year_certainty": "low",
+      "kind": "poem",
+      "poem_id": "poem_chu_zhou_xi_jian_wei_ying_wu",
+      "line": "春潮带雨晚来急，野渡无人舟自横",
+      "place": {
+        "place_id": "place_chuzhou",
+        "name": "滁州",
+        "lng": 118.31,
+        "lat": 32.3
+      },
+      "place_certainty": "high",
+      "connects": false
+    },
+    {
+      "order": 3,
+      "year": 786,
+      "year_certainty": "medium",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "调到江州做刺史",
+      "place": {
+        "place_id": "place_jiangzhou",
+        "name": "江州",
+        "lng": 116,
+        "lat": 29.71
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 4,
+      "year": 788,
+      "year_certainty": "medium",
+      "kind": "poem",
+      "poem_id": "poem_qiu_ye_ji_qiu_yuan_wai_wei_ying_wu",
+      "line": "空山松子落，幽人应未眠",
+      "place": {
+        "place_id": "place_suzhou",
+        "name": "苏州",
+        "lng": 120.62,
+        "lat": 31.3
+      },
+      "place_certainty": "high",
+      "connects": true
+    }
+  ],
+  "route": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "solid"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                116,
+                29.71
+              ],
+              [
+                120.62,
+                31.3
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "dashed"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                108.94,
+                34.34
+              ],
+              [
+                116,
+                29.71
+              ]
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

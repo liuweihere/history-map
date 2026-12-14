@@ -1,0 +1,20 @@
+{
+  "poem_id": "poem_sai_xia_qu_qi_san_lu_lun",
+  "title": "塞下曲（其三）",
+  "author_id": "person_lu_lun",
+  "author_name": "卢纶",
+  "base_text": "75+80 汇编 p.68（部编版四年级下册），已逐字核对 2026-12-13",
+  "lines": [
+    "月黑雁飞高，",
+    "单于夜遁逃。",
+    "欲将轻骑逐，",
+    "大雪满弓刀。"
+  ],
+  "tags": [
+    "诗文",
+    "制度/战事",
+    "边塞"
+  ],
+  "writing_year": 792,
+  "year_certainty": "low"
+}

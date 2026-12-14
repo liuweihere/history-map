@@ -28,7 +28,6 @@ import {
   clearFootprintRoute,
   keepFootprintRouteOnTop,
   createFootprintMarkerNode,
-  createFootprintCometNode,
   footprintPlace,
 } from "../lib/footprint-layers.js";
 import { playFootprintRoute, prefersReducedMotion, stopRevealDelays } from "../lib/footprint-anim.js";
@@ -338,9 +337,8 @@ export function ExplorationMapStage({
     };
   }, [storyRoutes, storyPlaces, storyYearLabel, mapReady]);
 
-  // ── 足迹态：路线（实/虚线，按时间线逐段生长）+ 站点标记；退出全部移除，不留残余 ──
+  // ── 足迹态：路线（实/虚线，按时间线逐段生长、长完即静）+ 站点标记；退出全部移除，不留残余 ──
   const footprintMarkersRef = useRef([]);
-  const footprintCometRef = useRef(null);
   const revealTimersRef = useRef([]);
   const activeOrderRef = useRef(footprintActiveOrder);
   activeOrderRef.current = footprintActiveOrder;
@@ -365,29 +363,11 @@ export function ExplorationMapStage({
       const ml = maplibreglRef.current;
       const reducedMotion = prefersReducedMotion();
       const animate = !reducedMotion && Boolean(footprintRoute) && drawable.length >= 2;
-      // 流光点：先建好但 opacity 0，是否真的亮起由 playFootprintRoute 决定
-      // （零站 / 无可连段 / 减弱动态效果 时会一直保持不可见）。
-      const cometNode = ml && footprintRoute && drawable.length >= 2 ? createFootprintCometNode() : null;
-      const cometMarker =
-        cometNode && ml
-          ? new ml.Marker({ element: cometNode, anchor: "center" })
-              .setLngLat([footprintPlace(drawable[0]).lng, footprintPlace(drawable[0]).lat])
-              .addTo(map)
-          : null;
-      footprintCometRef.current = cometMarker;
       stopReveal = playFootprintRoute({
         map,
         route: footprintRoute,
         stops,
         reducedMotion,
-        comet: cometMarker
-          ? {
-              moveTo: (lngLat) => cometMarker.setLngLat(lngLat),
-              setOpacity: (value) => {
-                cometNode.style.opacity = String(value);
-              },
-            }
-          : null,
       });
       footprintMarkersRef.current = ml
         ? drawable.map((stop, i) => {
@@ -426,8 +406,6 @@ export function ExplorationMapStage({
       stopReveal();
       for (const timer of revealTimersRef.current) clearTimeout(timer);
       revealTimersRef.current = [];
-      footprintCometRef.current?.remove();
-      footprintCometRef.current = null;
       footprintMarkersRef.current.forEach((m) => m.remove());
       footprintMarkersRef.current = [];
       if (mapRef.current === map) clearFootprintRoute(map);

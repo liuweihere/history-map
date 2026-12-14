@@ -3,81 +3,157 @@
   "name": "王维",
   "aliases": [
     "王右丞",
-    "诗佛",
     "摩诘居士"
   ],
   "search_keys": [
     "王维",
-    "摩诘",
     "王右丞",
-    "诗佛",
     "摩诘居士"
   ],
   "lifespan": "701-761",
   "dynasty_label": "唐",
   "has_footprint": true,
   "poem_ids": [
-    "poem_jiu_yue_jiu_ri_yi_shandong_xiongdi_wang_wei",
-    "poem_song_yuan_er_shi_anxi_wang_wei",
     "poem_lu_zhai_wang_wei",
-    "poem_tian_yuan_le_qi_liu_wang_wei",
-    "poem_niao_ming_jian_wang_wei",
+    "poem_song_yuan_er_shi_an_xi_wang_wei",
+    "poem_jiu_yue_jiu_ri_yi_shan_dong_xiong_di_wang_wei",
+    "poem_tian_yuan_le_qi_wu_wang_wei",
+    "poem_za_shi_qi_wu_wang_wei",
     "poem_shan_zhong_song_bie_wang_wei",
-    "poem_za_shi_qi_er_wang_wei",
-    "poem_shao_nian_xing_qi_yi_wang_wei"
+    "poem_shao_nian_xing_qi_yi_wang_wei",
+    "poem_niao_ming_jian_wang_wei"
   ],
   "stops": [
     {
       "order": 1,
+      "year": 701,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "生于蒲州，今山西永济",
+      "place": {
+        "place_id": "place_puzhou",
+        "name": "蒲州",
+        "lng": 110.44,
+        "lat": 34.88
+      },
+      "place_certainty": "medium",
+      "connects": true
+    },
+    {
+      "order": 2,
       "year": 717,
       "year_certainty": "medium",
       "kind": "poem",
-      "poem_id": "poem_jiu_yue_jiu_ri_yi_shandong_xiongdi_wang_wei",
+      "poem_id": "poem_jiu_yue_jiu_ri_yi_shan_dong_xiong_di_wang_wei",
       "line": "独在异乡为异客，每逢佳节倍思亲",
       "place": {
-        "place_id": "place_changan",
+        "place_id": "place_chang_an",
         "name": "长安",
         "lng": 108.94,
-        "lat": 34.26
+        "lat": 34.34
       },
       "place_certainty": "high",
       "connects": true
     },
     {
-      "order": 2,
-      "year": 740,
-      "year_certainty": "low",
-      "kind": "poem",
-      "poem_id": "poem_song_yuan_er_shi_anxi_wang_wei",
-      "line": "劝君更尽一杯酒，西出阳关无故人",
+      "order": 3,
+      "year": 737,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "奉命出使河西，远行到凉州",
       "place": {
-        "place_id": "place_weicheng",
-        "name": "渭城",
-        "lng": 108.78,
-        "lat": 34.38
+        "place_id": "place_liangzhou",
+        "name": "凉州",
+        "lng": 102.64,
+        "lat": 37.93
       },
-      "place_certainty": "high",
-      "connects": false
+      "place_certainty": "medium",
+      "connects": true
     },
     {
-      "order": 3,
-      "year": 750,
+      "order": 4,
+      "year": 748,
       "year_certainty": "low",
       "kind": "poem",
       "poem_id": "poem_lu_zhai_wang_wei",
       "line": "空山不见人，但闻人语响",
       "place": {
-        "place_id": "place_wangchuan",
-        "name": "辋川",
-        "lng": 109.33,
-        "lat": 34.05
+        "place_id": "place_lantian",
+        "name": "蓝田",
+        "lng": 109.32,
+        "lat": 34.15
+      },
+      "place_certainty": "medium",
+      "connects": false
+    },
+    {
+      "order": 5,
+      "year": 761,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "在长安做大官，在这里去世",
+      "place": {
+        "place_id": "place_chang_an",
+        "name": "长安",
+        "lng": 108.94,
+        "lat": 34.34
       },
       "place_certainty": "high",
-      "connects": false
+      "connects": true
     }
   ],
   "route": {
     "type": "FeatureCollection",
-    "features": []
+    "features": [
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "solid"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                110.44,
+                34.88
+              ],
+              [
+                108.94,
+                34.34
+              ],
+              [
+                102.64,
+                37.93
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "dashed"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                102.64,
+                37.93
+              ],
+              [
+                108.94,
+                34.34
+              ]
+            ]
+          ]
+        }
+      }
+    ]
   }
 }

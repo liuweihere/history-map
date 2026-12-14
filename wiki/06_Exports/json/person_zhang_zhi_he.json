@@ -1,0 +1,25 @@
+{
+  "person_id": "person_zhang_zhi_he",
+  "name": "张志和",
+  "aliases": [
+    "烟波钓徒",
+    "玄真子"
+  ],
+  "search_keys": [
+    "张志和",
+    "子同",
+    "烟波钓徒",
+    "玄真子"
+  ],
+  "lifespan": "生卒年不详",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_yu_ge_zi_zhang_zhi_he"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

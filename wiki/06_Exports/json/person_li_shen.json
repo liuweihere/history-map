@@ -1,0 +1,24 @@
+{
+  "person_id": "person_li_shen",
+  "name": "李绅",
+  "aliases": [
+    "李赵公"
+  ],
+  "search_keys": [
+    "李绅",
+    "公垂",
+    "李赵公"
+  ],
+  "lifespan": "772-846",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_min_nong_yi_li_shen",
+    "poem_min_nong_er_li_shen"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

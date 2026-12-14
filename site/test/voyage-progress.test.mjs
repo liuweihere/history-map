@@ -3,12 +3,13 @@ import assert from "node:assert/strict";
 
 import {
   VOYAGE_STORAGE_KEY,
-  CONSTELLATION_THEMES,
+  SUBJECT_TAGS,
+  FORM_TAGS,
+  THEME_TAGS,
   nextVoyageStatus,
   loadVoyageProgress,
   saveVoyageProgress,
   normalizeVoyageEntry,
-  inferConstellationTheme,
   summarizeVoyage,
 } from "../lib/voyage-progress.js";
 import { getChronicleData } from "../lib/history-data.js";
@@ -59,58 +60,173 @@ test("loadVoyageProgress / saveVoyageProgress：正常读写与异常容错", ()
   assert.equal(saveVoyageProgress({ s1: "lit" }, throwingStorage), false);
 });
 
-test("inferConstellationTheme：优先读取 tags，其次标题/摘要关键词，最后按 index 均分兜底", () => {
-  assert.equal(inferConstellationTheme({ tags: ["artifact"], title: "人物传记" }, 0), "artifact");
-  assert.equal(inferConstellationTheme({ title: "张骞出使西域" }, 0), "person");
-  assert.equal(inferConstellationTheme({ title: "大运河开凿" }, 0), "geography");
-  assert.equal(inferConstellationTheme({ title: "蔡伦造纸" }, 0), "artifact");
-  assert.equal(inferConstellationTheme({ title: "商鞅变法" }, 0), "institution");
-  assert.equal(inferConstellationTheme({ title: "唐诗三百首" }, 0), "literature");
+test("normalizeVoyageEntry：标签只读数据里的 tags，不在前端按标题猜（ADR 0015）", () => {
+  const story = {
+    event: { id: "event_x", period: "唐" },
+    story: {
+      story_id: "story_x",
+      tags: ["典故", "人物"],
+      timeline: { year: 744 },
+      child_story: { title: "某典故" },
+    },
+  };
+  const normalized = normalizeVoyageEntry(story, 0);
+  assert.equal(normalized.kind, "story");
+  assert.equal(normalized.id, "story_x");
+  assert.deepEqual(normalized.tags, ["allusion", "person"]);
+  assert.equal(normalized.dynastyLabel, "唐");
 
-  // 无匹配时按 index 均分到 5 个星宿
-  const fallback = [0, 1, 2, 3, 4].map((i) =>
-    inferConstellationTheme({ title: "示例条目" }, i),
-  );
-  assert.deepEqual(
-    fallback,
-    CONSTELLATION_THEMES.map((t) => t.key),
-  );
+  // 标题里带「王 / 子 / 帝」这类字样不再影响归属（旧关键词分诊的事故点）
+  const decoy = {
+    event: { id: "event_y" },
+    story: {
+      story_id: "story_y",
+      tags: ["器物/发明"],
+      timeline: { year: 105 },
+      child_story: { title: "王的儿子和皇帝" },
+    },
+  };
+  assert.deepEqual(normalizeVoyageEntry(decoy, 0).tags, ["artifact"]);
+
+  // 词汇表之外的词直接丢弃，不会变成幽灵桶
+  const unknown = {
+    event: { id: "event_z" },
+    story: {
+      story_id: "story_z",
+      tags: ["随便写的"],
+      timeline: { year: 200 },
+      child_story: { title: "x" },
+    },
+  };
+  assert.deepEqual(normalizeVoyageEntry(unknown, 0).tags, []);
 });
 
-test("summarizeVoyage：正确汇总总数、泊岸/点亮数、朝代里程与五维星宿", () => {
-  const entries = [
-    { id: "s1", title: "孔子周游列国", dynastyKey: "chunqiu", dynastyLabel: "春秋" },
-    { id: "s2", title: "商鞅变法", dynastyKey: "zhanguo", dynastyLabel: "战国" },
-    { id: "s3", title: "都江堰修建", dynastyKey: "zhanguo", dynastyLabel: "战国", tags: ["geography"] },
-  ];
-  const progress = { s1: "lit", s2: "docked" };
+test("normalizeVoyageEntry：诗条目用 poem_id / 写作年 / 诗人名", () => {
+  const poem = {
+    poem_id: "poem_chun_xiao_meng_haoran",
+    title: "春晓",
+    author_id: "person_meng_haoran",
+    author_name: "孟浩然",
+    writing_year: 730,
+    tags: ["诗文"],
+  };
+  const normalized = normalizeVoyageEntry(poem, 0);
+  assert.equal(normalized.kind, "poem");
+  assert.equal(normalized.id, "poem_chun_xiao_meng_haoran");
+  assert.equal(normalized.poemId, "poem_chun_xiao_meng_haoran");
+  assert.equal(normalized.personId, "person_meng_haoran");
+  assert.equal(normalized.subtitle, "孟浩然");
+  assert.equal(normalized.dynastyLabel, "唐");
+  assert.deepEqual(normalized.tags, ["literature"]);
 
-  const summary = summarizeVoyage(entries, progress);
-  assert.equal(summary.totalCount, 3);
+  // 未系年的诗：年份 null、朝代未知，列表里排在末尾
+  const undated = { poem_id: "poem_x", title: "池上", author_name: "白居易", tags: ["诗文"] };
+  const n2 = normalizeVoyageEntry(undated, 0);
+  assert.equal(n2.year, null);
+  assert.equal(n2.dynastyLabel, "未知朝代");
+});
+
+test("normalizeVoyageEntry：题材标签单独成 themes，不混进主题轴（ADR 0016 Amendment）", () => {
+  const poem = {
+    poem_id: "poem_song_yuan_er_shi_an_xi_wang_wei",
+    title: "送元二使安西",
+    author_id: "person_wang_wei",
+    author_name: "王维",
+    writing_year: 740,
+    tags: ["诗文", "人物", "送别"],
+  };
+  const normalized = normalizeVoyageEntry(poem, 0);
+  assert.deepEqual(normalized.tags, ["literature", "person"], "主题轴仍只认主题标签");
+  assert.deepEqual(normalized.themes, ["farewell"], "题材是第二层，单独一列");
+
+  // 题材可选：判不清就不写，空数组是合法状态，不是数据缺陷
+  const withoutTheme = normalizeVoyageEntry(
+    { poem_id: "poem_chun_xiao_meng_haoran", title: "春晓", tags: ["诗文"] },
+    0,
+  );
+  assert.deepEqual(withoutTheme.themes, []);
+
+  // 题材只允许出现在诗页上：故事即使被写了题材词，也不进题材轴
+  const story = {
+    story: { story_id: "s1", tags: ["人物", "送别"], timeline: { year: 744 }, child_story: { title: "x" } },
+  };
+  assert.deepEqual(normalizeVoyageEntry(story, 0).themes, []);
+  assert.deepEqual(normalizeVoyageEntry(story, 0).tags, ["person"], "故事的 tags 也不被题材词污染");
+
+  // 词汇表之外的题材词丢弃，不会变成幽灵桶
+  const bogus = normalizeVoyageEntry(
+    { poem_id: "poem_x", title: "y", tags: ["诗文", "悲秋"] },
+    0,
+  );
+  assert.deepEqual(bogus.themes, []);
+});
+
+test("summarizeVoyage：题材行按诗聚合，十二栏常驻，故事不占题材桶", () => {
+  const entries = [
+    { poem_id: "p1", title: "赠汪伦", author_name: "李白", tags: ["诗文", "人物", "送别"] },
+    { poem_id: "p2", title: "九月九日忆山东兄弟", author_name: "王维", tags: ["诗文", "思乡", "节日"] },
+    { poem_id: "p3", title: "春晓", author_name: "孟浩然", tags: ["诗文"] },
+    {
+      story: {
+        story_id: "s1",
+        tags: ["人物", "送别"],
+        timeline: { year: 744 },
+        child_story: { title: "某故事" },
+      },
+    },
+  ];
+  const summary = summarizeVoyage(entries, { p1: "lit", p3: "docked" });
+
+  assert.equal(summary.totalCount, 4, "分母仍是条目总数");
+  assert.equal(summary.themes.length, THEME_TAGS.length, "题材行十二栏常驻，不随数据消失");
+  const byKey = Object.fromEntries(summary.themes.map((t) => [t.key, t]));
+  assert.equal(byKey.farewell.totalCount, 1, "只有诗进题材桶，故事即使写了题材词也不算");
+  assert.equal(byKey.farewell.litCount, 1);
+  assert.equal(byKey.homesick.totalCount, 1);
+  assert.equal(byKey.festival.totalCount, 1);
+  assert.equal(byKey.landscape.totalCount, 0, "没有题材的诗不进任何题材桶");
+});
+
+test("summarizeVoyage：标签计数可以重叠，「全部」才是分母", () => {
+  const entries = [
+    {
+      story: {
+        story_id: "s1",
+        tags: ["典故", "人物"],
+        timeline: { year: -551 },
+        child_story: { title: "孔子" },
+      },
+    },
+    {
+      story: {
+        story_id: "s2",
+        tags: ["制度/战事"],
+        timeline: { year: -356 },
+        child_story: { title: "商鞅变法" },
+      },
+    },
+    { poem_id: "p1", title: "春晓", author_name: "孟浩然", writing_year: 730, tags: ["诗文"] },
+  ];
+  const summary = summarizeVoyage(entries, { s1: "lit", p1: "docked" });
+
+  assert.equal(summary.totalCount, 3, "分母是条目总数，不是标签计数之和");
   assert.equal(summary.litCount, 1);
   assert.equal(summary.dockedCount, 1);
+  // 主题轴只有四栏（诗文是形式轴、典故是徽章，都不占栏，ADR 0016）
+  assert.equal(summary.subjects.length, SUBJECT_TAGS.length);
+  const byKey = Object.fromEntries(summary.subjects.map((t) => [t.key, t]));
+  assert.equal(byKey.person.totalCount, 1);
+  assert.equal(byKey.person.litCount, 1);
+  assert.equal(byKey.institution.totalCount, 1);
+  assert.equal(byKey.geography.totalCount, 0);
+  assert.equal(byKey.artifact.totalCount, 0, "器物轴没有条目");
 
-  assert.equal(summary.dynasties.length, 2);
-  assert.deepEqual(
-    summary.dynasties.map((d) => ({
-      key: d.key,
-      total: d.totalCount,
-      docked: d.dockedCount,
-      lit: d.litCount,
-    })),
-    [
-      { key: "chunqiu", total: 1, docked: 0, lit: 1 },
-      { key: "zhanguo", total: 2, docked: 1, lit: 0 },
-    ],
-  );
-
-  assert.equal(summary.themes.length, 5);
-  const personTheme = summary.themes.find((t) => t.key === "person");
-  const geoTheme = summary.themes.find((t) => t.key === "geography");
-  const instTheme = summary.themes.find((t) => t.key === "institution");
-  assert.equal(personTheme.litCount, 1);
-  assert.equal(geoTheme.totalCount, 1);
-  assert.equal(instTheme.dockedCount, 1);
+  // 形式轴按条目类型派生，两栏相加等于条目总数
+  const forms = Object.fromEntries(summary.forms.map((f) => [f.key, f]));
+  assert.equal(forms.poem.totalCount, 1);
+  assert.equal(forms.poem.dockedCount, 1);
+  assert.equal(forms.story.totalCount, 2);
+  assert.equal(forms.story.litCount, 1);
 });
 
 test("normalizeVoyageEntry / summarizeVoyage：兼容 getChronicleData() 真实 { event, story } 结构，无未命名故事或未知朝代", async () => {
@@ -122,9 +238,10 @@ test("normalizeVoyageEntry / summarizeVoyage：兼容 getChronicleData() 真实 
     assert.match(item.id, /^story_/, `应提取真实 story_id，实际为 ${item.id}`);
     assert.notEqual(item.title, "未命名故事", `${item.id} 不应退化为未命名故事`);
     assert.notEqual(item.dynastyLabel, "未知朝代", `${item.id} 不应退化为未知朝代`);
+    assert.ok(item.tags.length > 0, `${item.id} 应带至少一个星槎标签`);
     assert.ok(
-      CONSTELLATION_THEMES.some((t) => t.key === item.theme),
-      `${item.id} 应归入合法五维星宿`,
+      item.tags.every((key) => SUBJECT_TAGS.some((t) => t.key === key) || key === "literature" || key === "allusion"),
+      `${item.id} 的标签必须都在词汇表里，实际 ${item.tags.join(",")}`,
     );
   }
 

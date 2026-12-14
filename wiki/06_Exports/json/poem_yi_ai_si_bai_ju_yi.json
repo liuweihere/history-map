@@ -1,0 +1,27 @@
+{
+  "poem_id": "poem_yi_ai_si_bai_ju_yi",
+  "title": "遗爱寺",
+  "author_id": "person_bai_ju_yi",
+  "author_name": "白居易",
+  "base_text": "75+80 汇编 p.244（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "lines": [
+    "弄石临溪坐，",
+    "寻花绕寺行。",
+    "时时闻鸟语，",
+    "处处是泉声。"
+  ],
+  "tags": [
+    "诗文",
+    "山河/都城",
+    "山水"
+  ],
+  "writing_year": 817,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_jiangzhou",
+    "name": "江州",
+    "modern_location": "江西省九江市",
+    "lng": 116,
+    "lat": 29.71
+  }
+}

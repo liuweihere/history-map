@@ -1,0 +1,26 @@
+{
+  "poem_id": "poem_zhu_zhi_ci_liu_yu_xi",
+  "title": "竹枝词",
+  "author_id": "person_liu_yu_xi",
+  "author_name": "刘禹锡",
+  "base_text": "75+80 汇编 p.234（部编版四年级下册），已逐字核对 2026-12-13",
+  "lines": [
+    "杨柳青青江水平，",
+    "闻郎江上踏歌声。",
+    "东边日出西边雨，",
+    "道是无晴却有晴。"
+  ],
+  "tags": [
+    "诗文"
+  ],
+  "writing_year": 823,
+  "year_certainty": "low",
+  "writing_place": {
+    "place_id": "place_kuizhou",
+    "name": "夔州",
+    "modern_location": "重庆市奉节县",
+    "lng": 109.46,
+    "lat": 31.02
+  },
+  "place_certainty": "high"
+}

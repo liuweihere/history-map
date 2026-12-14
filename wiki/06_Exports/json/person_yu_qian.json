@@ -1,0 +1,25 @@
+{
+  "person_id": "person_yu_qian",
+  "name": "于谦",
+  "aliases": [
+    "节庵",
+    "于忠肃"
+  ],
+  "search_keys": [
+    "于谦",
+    "廷益",
+    "节庵",
+    "于忠肃"
+  ],
+  "lifespan": "1398-1457",
+  "dynasty_label": "明",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_shi_hui_yin_yu_qian"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

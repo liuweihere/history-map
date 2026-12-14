@@ -1,0 +1,32 @@
+{
+  "poem_id": "poem_deng_kuai_ge_huang_ting_jian",
+  "title": "登快阁",
+  "author_id": "person_huang_ting_jian",
+  "author_name": "黄庭坚",
+  "base_text": "75+80 汇编 p.284（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "lines": [
+    "痴儿了却公家事，",
+    "快阁东西倚晚晴。",
+    "落木千山天远大，",
+    "澄江一道月分明。",
+    "朱弦已为佳人绝，",
+    "青眼聊因美酒横。",
+    "万里归船弄长笛，",
+    "此心吾与白鸥盟。"
+  ],
+  "tags": [
+    "诗文",
+    "山河/都城",
+    "山水"
+  ],
+  "writing_year": 1082,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_taihe",
+    "name": "泰和",
+    "modern_location": "江西省吉安市泰和县",
+    "lng": 114.9,
+    "lat": 26.79
+  },
+  "place_certainty": "high"
+}

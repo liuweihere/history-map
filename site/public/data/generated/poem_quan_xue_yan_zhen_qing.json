@@ -1,0 +1,19 @@
+{
+  "poem_id": "poem_quan_xue_yan_zhen_qing",
+  "title": "劝学",
+  "author_id": "person_yan_zhen_qing",
+  "author_name": "颜真卿",
+  "base_text": "75+80 汇编 p.204（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "lines": [
+    "三更灯火五更鸡，",
+    "正是男儿读书时。",
+    "黑发不知勤学早，",
+    "白首方悔读书迟。"
+  ],
+  "tags": [
+    "诗文",
+    "哲理"
+  ],
+  "writing_year": 734,
+  "year_certainty": "low"
+}

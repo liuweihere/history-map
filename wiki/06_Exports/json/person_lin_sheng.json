@@ -1,0 +1,23 @@
+{
+  "person_id": "person_lin_sheng",
+  "name": "林升",
+  "aliases": [
+    "云友"
+  ],
+  "search_keys": [
+    "林升",
+    "梦屏",
+    "云友"
+  ],
+  "lifespan": "生卒年不详",
+  "dynasty_label": "南宋",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_ti_lin_an_di_lin_sheng"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "poem_id": "poem_su_xin_shi_xu_gong_dian_yang_wan_li",
+  "title": "宿新市徐公店",
+  "author_id": "person_yang_wan_li",
+  "author_name": "杨万里",
+  "base_text": "75+80 汇编 p.298（部编版四年级下册），已逐字核对 2026-12-13",
+  "lines": [
+    "篱落疏疏一径深，",
+    "树头新绿未成阴。",
+    "儿童急走追黄蝶，",
+    "飞入菜花无处寻。"
+  ],
+  "tags": [
+    "诗文",
+    "田园"
+  ],
+  "writing_year": 1159,
+  "year_certainty": "low",
+  "writing_place": {
+    "place_id": "place_xin_shi",
+    "name": "新市",
+    "modern_location": "湖南省株洲市攸县新市镇",
+    "lng": 113.36,
+    "lat": 27.08
+  },
+  "place_certainty": "medium"
+}

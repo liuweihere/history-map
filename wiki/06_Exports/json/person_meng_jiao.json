@@ -1,0 +1,20 @@
+{
+  "person_id": "person_meng_jiao",
+  "name": "孟郊",
+  "aliases": [],
+  "search_keys": [
+    "孟郊",
+    "东野"
+  ],
+  "lifespan": "751-814",
+  "dynasty_label": "唐",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_you_zi_yin_meng_jiao"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

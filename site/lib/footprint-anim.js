@@ -1,4 +1,4 @@
-// 足迹路线「按时间线生长」动画 + 沿线流光（spec 0001 §4.7 增强）。
+// 足迹路线「按时间线生长」动画（spec 0001 §4.7 增强；SPEC 0004 收敛为「静默生长」）。
 //
 // 三条不能省的约束（都是实测得出的）：
 // 1. 时间顺序只能从 stops 还原。导出的 route 按 segment 分组（solid 在前、dashed 在后），
@@ -25,12 +25,8 @@ export const FOOTPRINT_REVEAL_MAX_MS = 3600;
  *  相机 flyTo 是 900ms（§4.8），lead 必须盖住它：否则线在用户视线还没落到地图上时
  *  就已经画完一半，观感是「一进来点就已经全在」。 */
 export const FOOTPRINT_REVEAL_LEAD_MS = 900;
-/** 生长结束后沿线的循环流光周期。 */
-export const FOOTPRINT_FLOW_PERIOD_MS = 6000;
 /** 帧率上限 30fps：DOM marker 的 setLngLat 本身很轻，没必要每帧算。 */
 export const FOOTPRINT_FRAME_MS = 33;
-/** 流光两端淡入淡出的相位宽度（避免回绕瞬间「瞬移」）。 */
-const FLOW_FADE = 0.08;
 
 const EMPTY_ROUTE = Object.freeze({ type: "FeatureCollection", features: [] });
 
@@ -82,8 +78,8 @@ export function buildFootprintLegs(stops) {
  * 每个站点的「线到达它」时刻（毫秒，从播放开始算）。
  *
  * 站点不能一开始就全亮：线在长、点已经全在，孩子读到的是「一堆点 + 一条乱线」。
- * 时刻按线段长度的累计比例换算，与播放用的缓动（ease-out cubic）反解对齐，
- * 所以点是在流光头触到它的那一刻才浮出来的。
+ * 时刻按线段长度的累计比例换算，与播放用的线性时间轴对齐，
+ * 所以点是在线头触到它的那一刻才浮出来的。
  *
  * 年份不可考的站不在线上：跟随前一个可连站同时出现（没有前站则一开始就在）。
  *
@@ -192,43 +188,7 @@ export function routeAtProgress(legs, progress) {
   return { type: "FeatureCollection", features };
 }
 
-/**
- * 进度 → 坐标（流光用）。
- * @returns {[number, number]|null}
- */
-export function pointAtProgress(legs, progress) {
-  const list = drawableLegs(legs);
-  const ratio = Number(progress);
-  if (list.length === 0 || !Number.isFinite(ratio)) return null;
-  const clamped = Math.min(1, Math.max(0, ratio));
-  const total = list.reduce((sum, leg) => sum + legLength(leg.coordinates), 0);
-  if (!(total > 0)) return null;
-  let target = total * clamped;
-
-  for (const leg of list) {
-    const length = legLength(leg.coordinates);
-    if (target <= length) {
-      const [from, to] = leg.coordinates;
-      const t = length === 0 ? 0 : target / length;
-      return [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t];
-    }
-    target -= length;
-  }
-  const last = list[list.length - 1].coordinates;
-  return [last[1][0], last[1][1]];
-}
-
-/** 流光不透明度：两端各淡出 FLOW_FADE，回绕时不瞬移。 */
-export function flowOpacity(phase) {
-  const p = Number(phase);
-  if (!Number.isFinite(p)) return 0;
-  const wrapped = ((p % 1) + 1) % 1;
-  if (wrapped < FLOW_FADE) return wrapped / FLOW_FADE;
-  if (wrapped > 1 - FLOW_FADE) return (1 - wrapped) / FLOW_FADE;
-  return 1;
-}
-
-/** 系统级「减少动态效果」——尊重即不做任何动画（含流光）。 */
+/** 系统级「减少动态效果」——尊重即不做任何动画，直接写完整路线。 */
 export function prefersReducedMotion() {
   try {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
@@ -248,7 +208,7 @@ const defaultCaf = (handle) => {
 };
 
 /**
- * 在地图上播放一次「按时间线生长」，结束后沿路线循环流光。
+ * 在地图上播放一次「按时间线生长」，生长结束即停——画面完全静止，不再循环。
  *
  * 无法动画的三种情况一律退回静态整条（不静默不画）：
  *   - 没有 route / 没有可连的段；
@@ -259,7 +219,6 @@ const defaultCaf = (handle) => {
  * @param {object} options.map
  * @param {object|null} options.route  person.route（导出的权威几何，收尾用它，避免与裁切结果不一致）
  * @param {Array|null} options.stops
- * @param {{moveTo?:Function,setOpacity?:Function}|null} options.comet 流光点
  * @param {boolean} [options.reducedMotion]
  * @returns {() => void} 停止函数
  */
@@ -267,7 +226,6 @@ export function playFootprintRoute({
   map,
   route,
   stops,
-  comet = null,
   reducedMotion = false,
   now = defaultNow,
   raf = defaultRaf,
@@ -292,11 +250,9 @@ export function playFootprintRoute({
   }
 
   const duration = revealDuration(legs);
-  const period = Math.max(FOOTPRINT_FLOW_PERIOD_MS, duration);
   let stopped = false;
   let startedAt = null;
   let lastFrameAt = -Infinity;
-  let revealDoneAt = null;
   let handle = null;
 
   const stop = () => {
@@ -304,16 +260,6 @@ export function playFootprintRoute({
     stopped = true;
     if (handle != null) caf(handle);
     handle = null;
-    comet?.setOpacity?.(0);
-  };
-
-  const paint = (progress, opacity) => {
-    source.setData(routeAtProgress(legs, progress));
-    const tip = pointAtProgress(legs, progress);
-    if (tip && comet) {
-      comet.moveTo?.(tip);
-      comet.setOpacity?.(opacity);
-    }
   };
 
   const tick = (stamp) => {
@@ -329,36 +275,20 @@ export function playFootprintRoute({
     }
     lastFrameAt = time;
 
-    if (revealDoneAt == null) {
-      const elapsed = time - startedAt - FOOTPRINT_REVEAL_LEAD_MS;
-      const raw = elapsed <= 0 ? 0 : Math.min(1, elapsed / duration);
-      // 线性生长（不用 ease-out）。
-      // ease-out 前段极快，2 段线里前两个站在 391ms 内接连到达，观感就是「一起来了」；
-      // 线性让各站按路程等距到达，站点出现的先后才读得出来。
-      const eased = raw;
-      if (raw >= 1) {
-        // 收尾用导出器给的权威几何，保证最终帧与静态态逐字节一致。
-        source.setData(full);
-        revealDoneAt = time;
-        const tip = pointAtProgress(legs, 1);
-        if (tip && comet) comet.moveTo?.(tip);
-      } else {
-        paint(eased, elapsed <= 0 ? 0 : 1);
-      }
-      if (revealDoneAt != null && !comet) {
-        stopped = true;
-        handle = null;
-        return;
-      }
-    } else if (comet) {
-      const phase = ((time - revealDoneAt) / period) % 1;
-      const tip = pointAtProgress(legs, phase);
-      if (tip) {
-        comet.moveTo?.(tip);
-        comet.setOpacity?.(flowOpacity(phase));
-      }
+    const elapsed = time - startedAt - FOOTPRINT_REVEAL_LEAD_MS;
+    const raw = elapsed <= 0 ? 0 : Math.min(1, elapsed / duration);
+    // 线性生长（不用 ease-out）。
+    // ease-out 前段极快，2 段线里前两个站在 391ms 内接连到达，观感就是「一起来了」；
+    // 线性让各站按路程等距到达，站点出现的先后才读得出来。
+    if (raw >= 1) {
+      // 收尾用导出器给的权威几何，保证最终帧与静态态逐字节一致；
+      // 写完这一帧立刻停机，不再排队 rAF（静默生长，不循环）。
+      source.setData(full);
+      stopped = true;
+      handle = null;
+      return;
     }
-
+    source.setData(routeAtProgress(legs, raw));
     handle = raf(tick);
   };
 

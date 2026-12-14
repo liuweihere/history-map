@@ -232,6 +232,94 @@ test("base_text 为空 → FAIL（不得因为含「核对」就放行）", asyn
   });
 });
 
+// ---------------------------------------------------------------- 第 4 条：底本内外与核对状态（SPEC 0003）
+
+test("底本外仍写「已逐字核对」→ FAIL（不得冒充核对过）", async () => {
+  await withFixture(async (dirs) => {
+    const name = "poem_emei_shan_yue_ge_li_bai.json";
+    const poem = await readJson(path.join(dirs.exportDir, name));
+    poem.base_text = "非 75+80 底本，正文据《全唐诗》卷一百六十二网络版，已逐字核对 2026-12-12";
+    await writeJsonBothSides(dirs, name, poem);
+
+    const result = await runVerify(dirs.rootDir, [PERSON_ID, "--strict"]);
+    const output = outputOf(result);
+    assert.equal(result.code, 1, output);
+    assert.match(output, /RESULT: FAIL/);
+    assert.ok(
+      output
+        .split("\n")
+        .some((line) => line.includes("✗") && line.includes("诗正文 poem_emei_shan_yue_ge_li_bai")),
+      `应命中「诗正文」失败项，实际输出：${output}`,
+    );
+    assert.ok(
+      output.includes("不得写「已逐字核对」"),
+      `错误信息应指出底本外不得写「已逐字核对」，实际输出：${output}`,
+    );
+  });
+});
+
+test("底本外漏写「待逐字核对」→ FAIL", async () => {
+  await withFixture(async (dirs) => {
+    const name = "poem_emei_shan_yue_ge_li_bai.json";
+    const poem = await readJson(path.join(dirs.exportDir, name));
+    poem.base_text = "非 75+80 底本，正文据《全唐诗》卷一百六十二网络版，核对中";
+    await writeJsonBothSides(dirs, name, poem);
+
+    const result = await runVerify(dirs.rootDir, [PERSON_ID, "--strict"]);
+    const output = outputOf(result);
+    assert.equal(result.code, 1, output);
+    assert.ok(
+      output.includes("必须写「待逐字核对」"),
+      `错误信息应指出底本外必须写「待逐字核对」，实际输出：${output}`,
+    );
+  });
+});
+
+test("底本内写「已逐字核对」但缺印刷页码 → FAIL（不得用 PDF 页序冒充）", async () => {
+  await withFixture(async (dirs) => {
+    const name = "poem_emei_shan_yue_ge_li_bai.json";
+    const poem = await readJson(path.join(dirs.exportDir, name));
+    poem.base_text = "75+80 汇编（部编版二年级上册），已逐字核对 2026-12-12";
+    await writeJsonBothSides(dirs, name, poem);
+
+    const result = await runVerify(dirs.rootDir, [PERSON_ID, "--strict"]);
+    const output = outputOf(result);
+    assert.equal(result.code, 1, output);
+    assert.ok(
+      output.includes("必须带印刷页码"),
+      `错误信息应指出「已逐字核对」必须带印刷页码，实际输出：${output}`,
+    );
+  });
+});
+
+test("合规的底本外「待逐字核对」→ PASS", async () => {
+  await withFixture(async (dirs) => {
+    const name = "poem_emei_shan_yue_ge_li_bai.json";
+    const poem = await readJson(path.join(dirs.exportDir, name));
+    poem.base_text = "非 75+80 底本，正文据《全唐诗》卷一百六十二网络版，待逐字核对";
+    await writeJsonBothSides(dirs, name, poem);
+
+    const result = await runVerify(dirs.rootDir, [PERSON_ID, "--strict"]);
+    const output = outputOf(result);
+    assert.equal(result.code, 0, output);
+    assert.match(output, /RESULT: PASS/);
+  });
+});
+
+test("合规的底本内「已逐字核对 + p.页码」→ PASS（印刷页码不必是 PDF 页序）", async () => {
+  await withFixture(async (dirs) => {
+    const name = "poem_emei_shan_yue_ge_li_bai.json";
+    const poem = await readJson(path.join(dirs.exportDir, name));
+    poem.base_text = "75+80 汇编 p.186（75+80 拓展篇目），已逐字核对 2026-12-12";
+    await writeJsonBothSides(dirs, name, poem);
+
+    const result = await runVerify(dirs.rootDir, [PERSON_ID, "--strict"]);
+    const output = outputOf(result);
+    assert.equal(result.code, 0, output);
+    assert.match(output, /RESULT: PASS/);
+  });
+});
+
 // ---------------------------------------------------------------- 第 1/2/3/7 条
 
 test("search_keys 首项不是 name → FAIL，命中第 1 条", async () => {
@@ -408,15 +496,33 @@ test("poem_ids 中某诗不在诗目表 poem_id 列 → FAIL，命中第 9 条",
   });
 });
 
+// 按 poem_id 定位诗目表的行并整体重写——不写死行内年份：
+// T19.7 把「无年份」的行回填成代表年，写死 "\u2014 | \u2014 | 写作地待考 | \u2014" 的 fixture 会失配。
+function catalogRowIndex(lines, poemId) {
+  return lines.findIndex(
+    (line) => line.startsWith("|") && line.split("|")[2]?.trim() === poemId,
+  );
+}
+
+function readCatalogCells(line) {
+  return line.split("|").slice(1, -1).map((cell) => cell.trim());
+}
+
+function renderCatalogRow(cells) {
+  return "| " + cells.join(" | ") + " |";
+}
+
 test("poem_ids 中某诗在诗目表被标「待考」→ FAIL，命中第 9 条", async () => {
   await withFixture(async ({ rootDir, sourcesDir, person }) => {
     const catalogFile = path.join(sourcesDir, `${person.name}-诗目与系年.md`);
     const before = await readFile(catalogFile, "utf8");
-    const target = "| 古朗月行（节选） | poem_gu_lang_yue_xing_li_bai | — | — | 写作地待考 | — | 不进 |";
-    const replacement =
-      "| 古朗月行（节选） | poem_gu_lang_yue_xing_li_bai | — | — | 写作地待考 | — | 待考 |";
-    assert.ok(before.includes(target), "fixture 诗目页应含古朗月行（节选）不进行");
-    await writeFile(catalogFile, before.replace(target, replacement), "utf8");
+    const lines = before.split("\n");
+    const index = catalogRowIndex(lines, "poem_gu_lang_yue_xing_li_bai");
+    assert.ok(index >= 0, "fixture 诗目页应含《古朗月行（节选）》一行");
+    const cells = readCatalogCells(lines[index]);
+    cells[6] = "待考"; // 「足迹」列
+    lines[index] = renderCatalogRow(cells);
+    await writeFile(catalogFile, lines.join("\n"), "utf8");
 
     const result = await runVerify(rootDir, [PERSON_ID]);
     const output = outputOf(result);
@@ -462,9 +568,13 @@ test("诗目页缺少「## 诗目与系年」或表格结构损坏（缺分隔�
   await withFixture(async ({ rootDir, sourcesDir, person }) => {
     const catalogFile = path.join(sourcesDir, `${person.name}-诗目与系年.md`);
     const before = await readFile(catalogFile, "utf8");
-    const validRow = "| 古朗月行（节选） | poem_gu_lang_yue_xing_li_bai | — | — | 写作地待考 | — | 不进 |";
-    const brokenRow = "| 古朗月行（节选） | poem_gu_lang_yue_xing_li_bai | — | — | 写作地待考 | 不进 |";
-    await writeFile(catalogFile, before.replace(validRow, brokenRow), "utf8");
+    const lines = before.split("\n");
+    const index = catalogRowIndex(lines, "poem_gu_lang_yue_xing_li_bai");
+    assert.ok(index >= 0, "fixture 诗目页应含《古朗月行（节选）》一行");
+    const cells = readCatalogCells(lines[index]);
+    cells.splice(5, 2); // 去掉 place_id 与「依据与异说」，列数不再是 8
+    lines[index] = renderCatalogRow(cells);
+    await writeFile(catalogFile, lines.join("\n"), "utf8");
 
     const result = await runVerify(rootDir, [PERSON_ID]);
     const output = outputOf(result);
@@ -607,11 +717,15 @@ test("诗目表有真实 poem_id 但不在 poem_ids → 非 strict 为 WARN（PA
   await withFixture(async ({ rootDir, sourcesDir, person }) => {
     const catalogFile = path.join(sourcesDir, `${person.name}-诗目与系年.md`);
     const before = await readFile(catalogFile, "utf8");
-    const target = "| 古朗月行（节选） | poem_gu_lang_yue_xing_li_bai | — | — | 写作地待考 | — | 不进 |";
-    const extraRow =
-      "| 蜀道难 | poem_shu_dao_nan_li_bai | — | — | 写作地待考 | — | 待考 | 系年存异说，尚未录诗 |\n" +
-      target;
-    await writeFile(catalogFile, before.replace(target, extraRow), "utf8");
+    const lines = before.split("\n");
+    const index = catalogRowIndex(lines, "poem_gu_lang_yue_xing_li_bai");
+    assert.ok(index >= 0, "fixture 诗目页应含《古朗月行（节选）》一行");
+    lines.splice(
+      index,
+      0,
+      "| 蜀道难 | poem_shu_dao_nan_li_bai | — | — | 写作地待考 | — | 待考 | 系年存异说，尚未录诗 |",
+    );
+    await writeFile(catalogFile, lines.join("\n"), "utf8");
 
     const normal = await runVerify(rootDir, [PERSON_ID]);
     const normalOut = outputOf(normal);
@@ -633,39 +747,30 @@ test("诗目表有真实 poem_id 但不在 poem_ids → 非 strict 为 WARN（PA
     const strictOut = outputOf(strictResult);
     assert.equal(strictResult.code, 1, strictOut);
     assert.match(strictOut, /RESULT: FAIL/);
-    assert.match(strictOut, /1 项提醒\(strict\)/);
   });
 });
 
-test("人物页有站点但找不到对应诗目页 → 非 strict 为 WARN（不栈崩），--strict 升级为 FAIL", async () => {
+test("人物页有站点但找不到对应诗目页 → 两种模式都 FAIL（SPEC 0005：诗目表是系年唯一权威）", async () => {
   await withFixture(async ({ rootDir, sourcesDir, person }) => {
     await rm(path.join(sourcesDir, `${person.name}-诗目与系年.md`));
 
     const normal = await runVerify(rootDir, [PERSON_ID]);
     const normalOut = outputOf(normal);
-    assert.equal(normal.code, 0, normalOut);
-    assert.match(normalOut, /RESULT: PASS/);
+    assert.equal(normal.code, 1, normalOut);
+    assert.match(normalOut, /RESULT: FAIL/);
     assert.ok(
-      normalOut
-        .split("\n")
-        .some(
-          (line) =>
-            line.includes("!") &&
-            line.includes("诗目与系年") &&
-            line.includes("wiki/wiki/sources/李白-诗目与系年.md"),
-        ),
-      `缺失诗目页应输出「! 诗目与系年」提醒并带路径，实际输出：${normalOut}`,
+      normalOut.includes("wiki/wiki/sources/李白-诗目与系年.md"),
+      `缺失诗目页应报错并带路径，实际输出：${normalOut}`,
     );
 
     const strictResult = await runVerify(rootDir, [PERSON_ID, "--strict"]);
     const strictOut = outputOf(strictResult);
     assert.equal(strictResult.code, 1, strictOut);
     assert.match(strictOut, /RESULT: FAIL/);
-    assert.match(strictOut, /1 项提醒\(strict\)/);
   });
 });
 
-test("人物页缺失 → FAIL（不栈崩）；零站人物无诗目页 → --strict PASS", async () => {
+test("人物页缺失 → FAIL（不栈崩）；零站人物有诗无诗目页 → --strict FAIL", async () => {
   // 子例 1：人物页 wiki/wiki/entities/people/<name>.md 缺失 → FAIL，不抛 ENOENT 栈
   await withFixture(async ({ rootDir, peopleDir, person }) => {
     await rm(path.join(peopleDir, `${person.name}.md`));
@@ -681,7 +786,7 @@ test("人物页缺失 → FAIL（不栈崩）；零站人物无诗目页 → --s
     );
   });
 
-  // 子例 2：零站人物且未建诗目页 → --strict 仍应 PASS（§10.9 仅对有站点人物缺诗目页给 WARN）
+  // 子例 2：零站人物但录了诗、未建诗目页 → --strict FAIL（SPEC 0005：录诗就必须有诗目表）
   await withFixture(async (dirs) => {
     const { rootDir, peopleDir, sourcesDir, person } = dirs;
     await rm(path.join(sourcesDir, `${person.name}-诗目与系年.md`));
@@ -698,7 +803,11 @@ test("人物页缺失 → FAIL（不栈崩）；零站人物无诗目页 → --s
 
     const result = await runVerify(rootDir, [PERSON_ID, "--strict"]);
     const output = outputOf(result);
-    assert.equal(result.code, 0, output);
-    assert.match(output, /RESULT: PASS/);
+    assert.equal(result.code, 1, output);
+    assert.match(output, /RESULT: FAIL/);
+    assert.ok(
+      output.includes("wiki/wiki/sources/李白-诗目与系年.md"),
+      `零站但仍录了诗、缺诗目页时应报错并带路径，实际输出：${output}`,
+    );
   });
 });

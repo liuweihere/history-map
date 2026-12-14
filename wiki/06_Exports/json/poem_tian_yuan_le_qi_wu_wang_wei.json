@@ -1,0 +1,26 @@
+{
+  "poem_id": "poem_tian_yuan_le_qi_wu_wang_wei",
+  "title": "田园乐（其五）",
+  "author_id": "person_wang_wei",
+  "author_name": "王维",
+  "base_text": "75+80 汇编 p.172（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "lines": [
+    "桃红复含宿雨，",
+    "柳绿更带朝烟。",
+    "花落家童未扫，",
+    "莺啼山客犹眠。"
+  ],
+  "tags": [
+    "诗文",
+    "田园"
+  ],
+  "writing_year": 748,
+  "year_certainty": "low",
+  "writing_place": {
+    "place_id": "place_lantian",
+    "name": "蓝田",
+    "modern_location": "陕西省西安市蓝田县",
+    "lng": 109.32,
+    "lat": 34.15
+  }
+}

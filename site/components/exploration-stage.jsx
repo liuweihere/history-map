@@ -71,6 +71,7 @@ export function ExplorationStage({
   footprintIndex = [], poemsById = null,
   restoreRequest = null,
   timelineLeading = null,
+  pendingPoem = null,
   onGoToStories, onCameraChange, restoredState, onStateChange,
 }) {
   const [index, setIndex] = useState(null);
@@ -351,6 +352,24 @@ export function ExplorationStage({
       if (place) mapApiRef.current?.focusPlaces([place]);
     }
   };
+
+  // 星槎里点开一首诗（ADR 0015）：进入该诗人足迹态后，把抽屉切到那首诗。
+  // 有对应站点的诗连年份与相机一起过去；只在「其他诗」里的诗只开诗页。
+  const handledPoemRequestRef = useRef(null);
+  useEffect(() => {
+    if (!inFootprint || !pendingPoem?.poemId) return;
+    if (handledPoemRequestRef.current === pendingPoem) return;
+    handledPoemRequestRef.current = pendingPoem;
+    const stop = (activePerson?.stops ?? []).find(
+      (item) => item.poem_id === pendingPoem.poemId,
+    );
+    if (stop) {
+      selectFootprintStop(stop);
+    } else {
+      openFootprintPoem(pendingPoem.poemId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingPoem, inFootprint]);
 
   // Esc 逃逸口（§4.5）：抽屉展开时 诗页 → 诗单 → 退出足迹。
   const handleFootprintEscape = () => {

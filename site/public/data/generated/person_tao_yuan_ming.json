@@ -1,0 +1,27 @@
+{
+  "person_id": "person_tao_yuan_ming",
+  "name": "陶渊明",
+  "aliases": [
+    "陶潜",
+    "五柳先生",
+    "靖节先生"
+  ],
+  "search_keys": [
+    "陶渊明",
+    "元亮",
+    "陶潜",
+    "五柳先生",
+    "靖节先生"
+  ],
+  "lifespan": "约365-427",
+  "dynasty_label": "东晋",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_gui_yuan_tian_ju_qi_san_tao_yuan_ming"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

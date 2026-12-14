@@ -1,0 +1,62 @@
+{
+  "person_id": "person_he_zhi_zhang",
+  "name": "贺知章",
+  "aliases": [
+    "季真",
+    "四明狂客",
+    "贺监",
+    "秘书外监"
+  ],
+  "search_keys": [
+    "贺知章",
+    "季真",
+    "四明狂客",
+    "贺监",
+    "秘书外监"
+  ],
+  "lifespan": "659-744",
+  "dynasty_label": "唐",
+  "has_footprint": true,
+  "poem_ids": [
+    "poem_yong_liu_he_zhi_zhang",
+    "poem_hui_xiang_ou_shu_he_zhi_zhang"
+  ],
+  "stops": [
+    {
+      "order": 1,
+      "year": 725,
+      "year_certainty": "low",
+      "kind": "poem",
+      "poem_id": "poem_yong_liu_he_zhi_zhang",
+      "line": "二月春风似剪刀",
+      "place": {
+        "place_id": "place_chang_an",
+        "name": "长安",
+        "lng": 108.94,
+        "lat": 34.34
+      },
+      "place_certainty": "low",
+      "connects": false
+    },
+    {
+      "order": 2,
+      "year": 744,
+      "year_certainty": "high",
+      "kind": "poem",
+      "poem_id": "poem_hui_xiang_ou_shu_he_zhi_zhang",
+      "line": "少小离家老大回，乡音无改鬓毛衰",
+      "place": {
+        "place_id": "place_yue_zhou_yong_xing",
+        "name": "越州永兴",
+        "lng": 120.26,
+        "lat": 30.18
+      },
+      "place_certainty": "high",
+      "connects": true
+    }
+  ],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}

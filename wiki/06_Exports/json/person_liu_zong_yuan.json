@@ -1,0 +1,97 @@
+{
+  "person_id": "person_liu_zong_yuan",
+  "name": "柳宗元",
+  "aliases": [
+    "柳河东",
+    "柳柳州"
+  ],
+  "search_keys": [
+    "柳宗元",
+    "子厚",
+    "柳河东",
+    "柳柳州"
+  ],
+  "lifespan": "773-819",
+  "dynasty_label": "唐",
+  "has_footprint": true,
+  "poem_ids": [
+    "poem_jiang_xue_liu_zong_yuan",
+    "poem_zao_mei_liu_zong_yuan"
+  ],
+  "stops": [
+    {
+      "order": 1,
+      "year": 773,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "生在长安，祖上是从河东搬来的",
+      "place": {
+        "place_id": "place_chang_an",
+        "name": "长安",
+        "lng": 108.94,
+        "lat": 34.34
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 2,
+      "year": 810,
+      "year_certainty": "low",
+      "kind": "poem",
+      "poem_id": "poem_jiang_xue_liu_zong_yuan",
+      "line": "孤舟蓑笠翁，独钓寒江雪",
+      "place": {
+        "place_id": "place_yongzhou",
+        "name": "永州",
+        "lng": 111.61,
+        "lat": 26.42
+      },
+      "place_certainty": "high",
+      "connects": false
+    },
+    {
+      "order": 3,
+      "year": 819,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "到柳州做刺史，两年后在这里去世",
+      "place": {
+        "place_id": "place_liuzhou",
+        "name": "柳州",
+        "lng": 109.42,
+        "lat": 24.33
+      },
+      "place_certainty": "high",
+      "connects": true
+    }
+  ],
+  "route": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "dashed"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                108.94,
+                34.34
+              ],
+              [
+                109.42,
+                24.33
+              ]
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

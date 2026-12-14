@@ -1,0 +1,156 @@
+{
+  "person_id": "person_yang_wan_li",
+  "name": "杨万里",
+  "aliases": [
+    "诚斋",
+    "杨诚斋"
+  ],
+  "search_keys": [
+    "杨万里",
+    "廷秀",
+    "诚斋",
+    "杨诚斋"
+  ],
+  "lifespan": "1127-1206",
+  "dynasty_label": "南宋",
+  "has_footprint": true,
+  "poem_ids": [
+    "poem_xiao_chi_yang_wan_li",
+    "poem_xiao_chu_jing_ci_si_song_lin_zi_fang_yang_wan_li",
+    "poem_chu_xia_shui_qi_yang_wan_li",
+    "poem_su_xin_shi_xu_gong_dian_yang_wan_li"
+  ],
+  "stops": [
+    {
+      "order": 1,
+      "year": 1127,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "生于吉州吉水，今江西吉水",
+      "place": {
+        "place_id": "place_ji_shui",
+        "name": "吉水",
+        "lng": 115.13,
+        "lat": 27.21
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 2,
+      "year": 1159,
+      "year_certainty": "low",
+      "kind": "poem",
+      "poem_id": "poem_su_xin_shi_xu_gong_dian_yang_wan_li",
+      "line": "儿童急走追黄蝶，飞入菜花无处寻",
+      "place": {
+        "place_id": "place_xin_shi",
+        "name": "新市",
+        "lng": 113.36,
+        "lat": 27.08
+      },
+      "place_certainty": "medium",
+      "connects": false
+    },
+    {
+      "order": 3,
+      "year": 1176,
+      "year_certainty": "medium",
+      "kind": "poem",
+      "poem_id": "poem_xiao_chi_yang_wan_li",
+      "line": "小荷才露尖尖角，早有蜻蜓立上头",
+      "place": {
+        "place_id": "place_ji_shui",
+        "name": "吉水",
+        "lng": 115.13,
+        "lat": 27.21
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 4,
+      "year": 1187,
+      "year_certainty": "high",
+      "kind": "poem",
+      "poem_id": "poem_xiao_chu_jing_ci_si_song_lin_zi_fang_yang_wan_li",
+      "line": "接天莲叶无穷碧，映日荷花别样红",
+      "place": {
+        "place_id": "place_hangzhou",
+        "name": "杭州",
+        "lng": 120.17,
+        "lat": 30.25
+      },
+      "place_certainty": "high",
+      "connects": true
+    },
+    {
+      "order": 5,
+      "year": 1206,
+      "year_certainty": "high",
+      "kind": "narrative",
+      "poem_id": null,
+      "line": "退居吉水，卒于家",
+      "place": {
+        "place_id": "place_ji_shui",
+        "name": "吉水",
+        "lng": 115.13,
+        "lat": 27.21
+      },
+      "place_certainty": "high",
+      "connects": true
+    }
+  ],
+  "route": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "solid"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                115.13,
+                27.21
+              ],
+              [
+                120.17,
+                30.25
+              ],
+              [
+                115.13,
+                27.21
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "segment": "dashed"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                115.13,
+                27.21
+              ],
+              [
+                115.13,
+                27.21
+              ]
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

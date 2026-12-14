@@ -1,0 +1,30 @@
+{
+  "poem_id": "poem_shang_shan_zao_xing_wen_ting_yun",
+  "title": "商山早行",
+  "author_id": "person_wen_ting_yun",
+  "author_name": "温庭筠",
+  "base_text": "75+80 汇编 p.266（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "lines": [
+    "晨起动征铎，",
+    "客行悲故乡。",
+    "鸡声茅店月，",
+    "人迹板桥霜。",
+    "槲叶落山路，",
+    "枳花明驿墙。",
+    "因思杜陵梦，",
+    "凫雁满回塘。"
+  ],
+  "tags": [
+    "诗文",
+    "羁旅"
+  ],
+  "writing_year": 859,
+  "year_certainty": "low",
+  "writing_place": {
+    "place_id": "place_shang_shan",
+    "name": "商山",
+    "modern_location": "陕西省商洛市丹凤县",
+    "lng": 110.33,
+    "lat": 33.72
+  }
+}

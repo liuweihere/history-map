@@ -1,0 +1,28 @@
+{
+  "poem_id": "poem_wang_dong_ting_liu_yu_xi",
+  "title": "望洞庭",
+  "author_id": "person_liu_yu_xi",
+  "author_name": "刘禹锡",
+  "base_text": "75+80 汇编 p.70（部编版三年级上册），已逐字核对 2026-12-13",
+  "lines": [
+    "湖光秋月两相和，",
+    "潭面无风镜未磨。",
+    "遥望洞庭山水翠，",
+    "白银盘里一青螺。"
+  ],
+  "tags": [
+    "诗文",
+    "山河/都城",
+    "山水"
+  ],
+  "writing_year": 824,
+  "year_certainty": "medium",
+  "writing_place": {
+    "place_id": "place_dongting",
+    "name": "洞庭",
+    "modern_location": "湖南省岳阳市（洞庭湖）",
+    "lng": 113.13,
+    "lat": 29.37
+  },
+  "place_certainty": "medium"
+}

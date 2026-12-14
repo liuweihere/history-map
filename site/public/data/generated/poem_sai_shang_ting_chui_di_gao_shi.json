@@ -1,0 +1,27 @@
+{
+  "poem_id": "poem_sai_shang_ting_chui_di_gao_shi",
+  "title": "塞上听吹笛",
+  "author_id": "person_gao_shi",
+  "author_name": "高适",
+  "base_text": "75+80 汇编 p.200（75+80 拓展篇目），已逐字核对 2026-12-13",
+  "lines": [
+    "雪净胡天牧马还，",
+    "月明羌笛戍楼间。",
+    "借问梅花何处落，",
+    "风吹一夜满关山。"
+  ],
+  "tags": [
+    "诗文",
+    "边塞"
+  ],
+  "writing_year": 754,
+  "year_certainty": "low",
+  "writing_place": {
+    "place_id": "place_liangzhou",
+    "name": "凉州",
+    "modern_location": "甘肃省武威市",
+    "lng": 102.64,
+    "lat": 37.93
+  },
+  "place_certainty": "medium"
+}

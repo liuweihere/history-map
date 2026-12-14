@@ -1,0 +1,23 @@
+{
+  "person_id": "person_gao_ding",
+  "name": "高鼎",
+  "aliases": [
+    "拙吾"
+  ],
+  "search_keys": [
+    "高鼎",
+    "象一",
+    "拙吾"
+  ],
+  "lifespan": "生卒年不详",
+  "dynasty_label": "清",
+  "has_footprint": false,
+  "poem_ids": [
+    "poem_cun_ju_gao_ding"
+  ],
+  "stops": [],
+  "route": {
+    "type": "FeatureCollection",
+    "features": []
+  }
+}
