@@ -6,6 +6,7 @@ import { ExplorationMapStage } from "./exploration-map-stage";
 import { DynastyTimeline } from "./dynasty-timeline";
 import { ExplorationDrawer } from "./exploration-drawer";
 import { PersonSearch } from "./person-search";
+import { FootprintJourneyPlayer } from "./footprint-journey-player";
 import {
   clampYear,
   formatYear,
@@ -25,7 +26,7 @@ import {
 } from "../lib/jiangshan-data.js";
 import { loadStoryMapReference, storyMapStatusText } from "../lib/story-map-reference.js";
 import { trustedStoryPlaces, storyRouteCollection } from "../lib/story-map-layers.js";
-import { footprintPlace } from "../lib/footprint-layers.js";
+import { footprintPlace, buildActiveFootprintLeg } from "../lib/footprint-layers.js";
 
 /** 「公元220年」/「公元前202年」：阶段信息一行用语。 */
 function formatYearCN(year) {
@@ -110,13 +111,29 @@ export function ExplorationStage({
   // 三态互斥：故事优先，其次足迹；没有 activePerson 数据时不进入足迹态。
   const inFootprint = !inStory && Boolean(activePerson);
   const activePersonId = activePerson?.person_id ?? null;
-  // 当前选中站（首帧取 stops[0]，之后由抽屉诗单 / 地图 marker 换站）。
+  // 当前选中站（首帧取 stops[0]，之后由播放器 / 诗卷跳站带 / 地图 marker 换站）。
   const [footprintStop, setFootprintStop] = useState(null);
-  // 当前打开的诗（非空 = 抽屉诗页）。
+  // 显式点开的集外/零站诗 id（null = 自动跟随当前选中站的诗文或纪事）。
   const [footprintPoemId, setFootprintPoemId] = useState(null);
+  const [playerInterruptNonce, setPlayerInterruptNonce] = useState(0);
+  const [stageMapReady, setStageMapReady] = useState(false);
   const footprintEntryRef = useRef(null);
+  const pendingFootprintFitRef = useRef(false);
   // 锁年条件唯一（§4.3 / §4.6）：当前选中站 connects === true。
   const footprintLocked = inFootprint && footprintStop?.connects === true;
+
+  const fitPoetTrajectory = (personObj) => {
+    const stops = Array.isArray(personObj?.stops) ? personObj.stops : [];
+    const places = stops.map((s) => footprintPlace(s)).filter(Boolean);
+    if (!places.length) return false;
+    if (!mapApiRef.current) return false;
+    return mapApiRef.current.focusPlaces(places, {
+      top: 76,
+      right: 528,
+      bottom: 68,
+      left: 64,
+    });
+  };
 
   useEffect(() => {
     const next = { selectedYear, drawerOpen, drawerTab, enabledKinds, camera: cameraRef.current };
@@ -326,30 +343,37 @@ export function ExplorationStage({
       setSelectedYear(clampYear(first.year));
     }
 
-    const place = footprintPlace(first);
-    if (place) mapApiRef.current?.focusPlaces([place]);
+    const didFit = fitPoetTrajectory(activePerson);
+    pendingFootprintFitRef.current = !didFit && stops.some((s) => footprintPlace(s));
 
     setDrawerOpen(true);
   }, [activePersonId, inFootprint]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // 打开诗页：站点行、零站诗单与「其他诗」共用的单一入口（spec §4.5 / §10.7）。
+  // 若进入足迹态早于地图实例就绪，就绪后补一次全程框选
+  useEffect(() => {
+    if (!inFootprint || !stageMapReady || !pendingFootprintFitRef.current) return;
+    if (fitPoetTrajectory(activePerson)) {
+      pendingFootprintFitRef.current = false;
+    }
+  }, [inFootprint, stageMapReady, activePerson]);
+
+  // 打开集外/指定诗页（不改年、不动相机，自动暂停播放器）。
   const openFootprintPoem = (poemId) => {
+    setPlayerInterruptNonce((n) => n + 1);
     setDrawerOpen(true);
     setFootprintPoemId(poemId ?? null);
   };
 
-  // 选站：抽屉诗单与地图 marker 的唯一入口（§4.5 / §4.7，决议 5「选站换正文」）。
-  // - 无论 connects 与否，诗站都打开该诗正文（选站即换正文）；
-  // - connects === true：再改年 + 移相机；
-  // - connects === false：不改年、不动相机（不锁到不可辩护的年份）。
-  const selectFootprintStop = (stop) => {
+  // 选站：播放器、诗卷跳站带与地图 marker 的唯一入口。
+  // - 保持全程总览镜头稳定（不再每点一站就拉近跳动），仅由地图聚光层点亮当前航段；
+  // - connects === true 时同步锁定时间轴到该站年份。
+  const selectFootprintStop = (stop, { fromAutoPlay = false } = {}) => {
     if (!stop) return;
+    if (!fromAutoPlay) setPlayerInterruptNonce((n) => n + 1);
     setFootprintStop(stop);
-    openFootprintPoem(stop.kind === "poem" ? stop.poem_id : null);
-    if (stop.connects === true) {
-      if (Number.isInteger(stop.year)) setSelectedYear(clampYear(stop.year));
-      const place = footprintPlace(stop);
-      if (place) mapApiRef.current?.focusPlaces([place]);
+    setFootprintPoemId(null);
+    if (stop.connects === true && Number.isInteger(stop.year)) {
+      setSelectedYear(clampYear(stop.year));
     }
   };
 
@@ -461,6 +485,14 @@ export function ExplorationStage({
     [milestones, dynasty],
   );
 
+  const footprintActiveLeg = useMemo(
+    () =>
+      inFootprint
+        ? buildActiveFootprintLeg(activePerson?.stops ?? [], footprintStop?.order ?? null, 0.16)
+        : null,
+    [inFootprint, activePerson, footprintStop?.order],
+  );
+
   const storyStatus = inStory ? storyMapStatusText(currentStoryRef?.kind === "loading" ? null : currentStoryRef, storyYear) : null;
 
   const drawer = (
@@ -558,7 +590,9 @@ export function ExplorationStage({
             footprintRoute={inFootprint ? activePerson?.route ?? null : null}
             footprintStops={inFootprint ? activePerson?.stops ?? null : null}
             footprintActiveOrder={inFootprint ? footprintStop?.order ?? null : null}
+            footprintActiveLeg={footprintActiveLeg}
             onSelectFootprintStop={inFootprint ? selectFootprintStop : null}
+            onMapReady={() => setStageMapReady(true)}
             onCameraChange={(cam) => {
               // 故事态 / 足迹态拖动不写入探索现场（退出时用进入前保存的快照恢复）
               if (!inStory && !inFootprint) cameraRef.current = cam;
@@ -580,6 +614,17 @@ export function ExplorationStage({
             onEscapeEmpty={inFootprint ? handleFootprintEscape : undefined}
           />
         </div>
+
+        {inFootprint ? (
+          <FootprintJourneyPlayer
+            person={activePerson}
+            poemsById={poemsById}
+            activeOrder={footprintStop?.order ?? null}
+            drawerOpen={drawerOpen}
+            onSelectStop={selectFootprintStop}
+            manualInterruptNonce={playerInterruptNonce}
+          />
+        ) : null}
 
         {corridorsError ? (
           <div className="exploration-corridor-error" data-corridor-error role="note">
@@ -650,7 +695,7 @@ function PhaseCard({
   return (
     <div className="exploration-phase-card">
       <p className="exploration-phase-line">
-        <span>{line}</span>
+        <span className="sr-only">{line}</span>
         <button
           type="button"
           className="exploration-phase-info-btn"
@@ -659,11 +704,11 @@ function PhaseCard({
           aria-controls="exploration-phase-details"
           onClick={() => onOpenChange(!open)}
         >
-          ⓘ
+          ⓘ 示意舆图
         </button>
       </p>
       {storyStatus ? (
-        <p className={`story-map-ref-status story-map-ref-status--${storyStatus.tone}`} role="status">
+        <p className={`sr-only story-map-ref-status story-map-ref-status--${storyStatus.tone}`} role="status">
           {storyStatus.text}
         </p>
       ) : null}

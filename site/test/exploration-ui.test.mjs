@@ -425,20 +425,25 @@ test("数据缺失首屏：空态卡含明显可发现的「进入故事目录�
   }
 });
 
-test("数据来源与示意提醒显示：江山时序 / historical-basemaps / 未经法律审核", async () => {
-  // ExplorationMapStage 依赖 maplibre/WebGL（jsdom 无），直接挂载会触发
-  // 异步 init 失败后 setState 泄漏。归因文案是静态 JSX，用源文件字符串断言
-  // 验证存在性（构建保证 JSX 语法正确）。
+test("数据来源与示意提醒显示：收纳于右下角「ⓘ 示意舆图」说明卡，保留江山时序 / historical-basemaps / 未经法律审核 / 现代底图参考", async () => {
+  // 地图左下角旧常驻双行白框（.exploration-map-notice）已移除，全部合规与现代底图提醒
+  // 统一收纳进 exploration-stage.jsx 右下角「ⓘ 示意舆图」（PhaseCard）弹窗，既清净又不丢合规声明。
   const { readFile } = await import("node:fs/promises");
   const { fileURLToPath } = await import("node:url");
-  const src = await readFile(
+  const stageSrc = await readFile(
+    fileURLToPath(new URL("../components/exploration-stage.jsx", import.meta.url)),
+    "utf8",
+  );
+  const mapSrc = await readFile(
     fileURLToPath(new URL("../components/exploration-map-stage.jsx", import.meta.url)),
     "utf8",
   );
-  assert.match(src, /江山时序/, "组件含江山时序来源标注");
-  assert.match(src, /historical-basemaps/, "组件含 historical-basemaps 来源标注");
-  assert.match(src, /未经法律/, "组件明确未通过法律审核");
-  assert.match(src, /示意/, "组件保留示意提醒");
+  assert.doesNotMatch(mapSrc, /exploration-map-notice/, "移除地图左下角常驻白框贴片");
+  assert.match(stageSrc, /ⓘ 示意舆图/, "右下角提供收纳式「ⓘ 示意舆图」入口");
+  assert.match(stageSrc, /江山时序/, "保留江山时序来源标注");
+  assert.match(stageSrc, /historical-basemaps/, "保留 historical-basemaps 来源标注");
+  assert.match(stageSrc, /未经法律/, "明确未通过法律审核");
+  assert.match(stageSrc, /底图为现代地理参考/, "保留现代地理底图参考提醒");
 });
 
 test("走廊过滤：无 from/to 的走廊一直显示（与 corridorActiveAt 一致）", async () => {
@@ -993,9 +998,10 @@ test("博物手账事件条卡：移除「有可信坐标」冗余行，改为�
   assert.deepEqual(focused, [[110, 30]], "点击内联地名胶囊触发地图定位");
 });
 
-test("山水诵读诗页：展示路线圆点进度、远山底纹诵读卡、古今地名时空车票与上/下一站漫游", async () => {
+test("宣纸竖吟立轴与行旅播放器：无框宣纸竖排/横排切换、水墨跳站带、一行时空落款与自动漫游控制", async () => {
   const { createElement } = await import("react");
   const { ExplorationDrawer } = await import("../components/exploration-drawer.jsx");
+  const { FootprintJourneyPlayer } = await import("../components/footprint-journey-player.jsx");
   const poemsById = new Map([
     [
       "poem_jiangxia",
@@ -1005,6 +1011,7 @@ test("山水诵读诗页：展示路线圆点进度、远山底纹诵读卡、�
         lines: ["故人西辞黄鹤楼，", "烟花三月下扬州。"],
         writing_year: 727,
         year_certainty: "medium",
+        tags: ["送别"],
         writing_place: { name: "江夏", modern_location: "湖北省武汉市", lng: 114.3, lat: 30.59 },
       },
     ],
@@ -1016,6 +1023,8 @@ test("山水诵读诗页：展示路线圆点进度、远山底纹诵读卡、�
         lines: ["朝辞白帝彩云间，", "千里江陵一日还。"],
         writing_year: 759,
         year_certainty: "high",
+        tags: ["山水"],
+        base_text: "人教版（部编版三年级上册）",
         writing_place: { name: "白帝城", modern_location: "重庆市奉节县", lng: 109.57, lat: 31.04 },
       },
     ],
@@ -1032,6 +1041,7 @@ test("山水诵读诗页：展示路线圆点进度、远山底纹诵读卡、�
       {
         order: 1,
         year: 727,
+        year_certainty: "medium",
         connects: true,
         kind: "poem",
         poem_id: "poem_jiangxia",
@@ -1040,7 +1050,17 @@ test("山水诵读诗页：展示路线圆点进度、远山底纹诵读卡、�
       },
       {
         order: 2,
+        year: 730,
+        year_certainty: "high",
+        connects: true,
+        kind: "narrative",
+        line: "安陆隐居，漫游襄汉",
+        place: { name: "安陆", lng: 113.69, lat: 31.26 },
+      },
+      {
+        order: 3,
         year: 759,
+        year_certainty: "high",
         connects: true,
         kind: "poem",
         poem_id: "poem_baidi",
@@ -1051,8 +1071,81 @@ test("山水诵读诗页：展示路线圆点进度、远山底纹诵读卡、�
     route: { type: "FeatureCollection", features: [] },
   };
   const selectedStops = [];
-  const focusedCoords = [];
   const { document } = await render(
+    createElement(
+      "div",
+      null,
+      createElement(FootprintJourneyPlayer, {
+        person,
+        poemsById,
+        activeOrder: 3,
+        drawerOpen: true,
+        onSelectStop: (s) => selectedStops.push(s.order),
+      }),
+      createElement(ExplorationDrawer, {
+        open: true,
+        onToggle: () => {},
+        tab: "stories",
+        onTabChange: () => {},
+        dynasty: null,
+        dynastyStories: [],
+        dynastyMilestones: [],
+        selectedYear: 759,
+        bridge: { entries: [] },
+        onSelectStory: () => {},
+        onSelectYear: () => {},
+        footprintPerson: person,
+        footprintPoemsById: poemsById,
+        footprintActiveOrder: 3,
+        footprintPoemId: null,
+        onSelectFootprintStop: (s) => selectedStops.push(s.order),
+      }),
+    ),
+  );
+
+  // 1. 宣纸立轴：无红色印章方框，水墨跳站带与诗正文同屏并存，默认古典右起竖排
+  assert.equal(document.querySelector(".c-scroll__seal"), null, "卷首不渲染抢眼红色方印");
+  const poemEl = document.querySelector('.footprint-poem[data-poem-id="poem_baidi"]');
+  assert.ok(poemEl, "宣纸诗境挂载当前站诗作");
+  assert.ok(poemEl.classList.contains("is-vertical"), "短句古诗默认采用古典右起竖排");
+
+  const toggleBtn = document.querySelector(".footprint-scroll__text-toggle");
+  assert.equal(toggleBtn?.textContent, "切横排");
+  toggleBtn.click();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(poemEl.classList.contains("is-vertical"), false, "点击「切横排」切换为现代横排");
+
+  const stopBtns = [...document.querySelectorAll(".footprint-stop")];
+  assert.equal(stopBtns.length, 3, "水墨跳站带列出全部 3 站");
+  assert.match(stopBtns[0].textContent, /起·江夏/);
+  assert.match(stopBtns[2].textContent, /终·白帝城/);
+  assert.ok(stopBtns[2].classList.contains("is-active"), "当前站朱砂底线高亮");
+
+  // 2. 一行水墨时空落款：诚实年份 + 确年诗人岁数 + 古地名 + 今地名 + 题材 + 课本年级
+  const ticketText = document.querySelector(".footprint-poem__ticket")?.textContent ?? "";
+  assert.match(ticketText, /公元 759 年（58 岁）/, "高信年份显示公元与诚实年龄");
+  assert.match(ticketText, /白帝城/, "显示古地名");
+  assert.match(ticketText, /今重庆市奉节县/, "显示今地位置");
+  assert.match(ticketText, /山水/, "显示诗题材");
+  assert.match(ticketText, /三年级上册/, "显示课本年级");
+
+  // 3. 极简行旅播放器：无「全图」废按钮，显示「漫游」与上/下一程步进
+  const playerEl = document.querySelector(".footprint-player");
+  assert.ok(playerEl, "行旅播放器挂载");
+  assert.equal(playerEl.textContent.includes("全图"), false, "已移除无用「全图」按钮");
+  assert.match(playerEl.textContent, /第 3 \/ 3 程\s*·\s*公元 759 年\s*·\s*58 岁/);
+  assert.match(playerEl.textContent, /白帝城/);
+  assert.match(playerEl.textContent, /《早发白帝城》/);
+
+  const prevStepBtn = playerEl.querySelector('[aria-label="上一程"]');
+  const nextStepBtn = playerEl.querySelector('[aria-label="下一程"]');
+  assert.equal(prevStepBtn.disabled, false);
+  assert.equal(nextStepBtn.disabled, true, "末程时下一程禁用");
+  prevStepBtn.click();
+  assert.deepEqual(selectedStops, [2], "点击播放器「上一程」步进到第 2 站");
+
+  // 4. 骨架站（kind=narrative）：渲染端庄「行旅纪事」卡片
+  const narrativeRender = await render(
     createElement(ExplorationDrawer, {
       open: true,
       onToggle: () => {},
@@ -1061,36 +1154,19 @@ test("山水诵读诗页：展示路线圆点进度、远山底纹诵读卡、�
       dynasty: null,
       dynastyStories: [],
       dynastyMilestones: [],
-      selectedYear: 759,
+      selectedYear: 730,
       bridge: { entries: [] },
       onSelectStory: () => {},
       onSelectYear: () => {},
-      onFocusSite: (c) => focusedCoords.push(c),
       footprintPerson: person,
       footprintPoemsById: poemsById,
       footprintActiveOrder: 2,
-      footprintPoemId: "poem_baidi",
-      onSelectFootprintStop: (s) => selectedStops.push(s.order),
+      footprintPoemId: null,
+      onSelectFootprintStop: () => {},
     }),
   );
-
-  const poemEl = document.querySelector('.footprint-poem[data-poem-id="poem_baidi"]');
-  assert.ok(poemEl, "诗页容器挂载");
-  assert.ok(poemEl.querySelector(".footprint-poem__landscape"), "渲染远山轻舟水墨底纹 SVG");
-  assert.equal(poemEl.querySelectorAll(".footprint-poem__dot").length, 2, "顶部渲染路线进度圆点");
-  assert.ok(poemEl.querySelector(".footprint-poem__dot.is-active")?.textContent.includes("2"), "当前站圆点高亮");
-
-  const ticketText = poemEl.querySelector(".footprint-poem__ticket")?.textContent ?? "";
-  assert.match(ticketText, /公元 759 年/, "时空车票显示写作年份");
-  assert.match(ticketText, /白帝城/, "时空车票显示古地名");
-  assert.match(ticketText, /今重庆市奉节县/, "时空车票显示今地位置");
-
-  poemEl.querySelector(".footprint-poem__locate")?.click();
-  assert.deepEqual(focusedCoords, [[109.57, 31.04]], "时空车票「看地图」定位写作地点");
-
-  const [prevBtn, nextBtn] = [...poemEl.querySelectorAll(".footprint-poem__nav-btn")];
-  assert.equal(prevBtn.disabled, false, "存在上一站时可点击");
-  assert.equal(nextBtn.disabled, true, "末站时下一站按钮禁用");
-  prevBtn.click();
-  assert.deepEqual(selectedStops, [1], "点击「上一站」切换到前一站");
+  const milestoneEl = narrativeRender.document.querySelector(".footprint-scroll__milestone");
+  assert.ok(milestoneEl, "骨架站渲染行旅纪事");
+  assert.match(milestoneEl.textContent, /行旅纪事/);
+  assert.match(milestoneEl.textContent, /安陆隐居，漫游襄汉/);
 });

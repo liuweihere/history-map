@@ -9,11 +9,20 @@ import {
   FOOTPRINT_ROUTE_SOURCE,
   FOOTPRINT_ROUTE_SOLID_LAYER,
   FOOTPRINT_ROUTE_DASHED_LAYER,
+  FOOTPRINT_ACTIVE_LEG_SOURCE,
+  FOOTPRINT_ACTIVE_LEG_HALO_LAYER,
+  FOOTPRINT_ACTIVE_LEG_LINE_LAYER,
   validFootprintStop,
+  sampleFootprintArc,
+  buildActiveFootprintLeg,
+  applyActiveFootprintLeg,
+  clearActiveFootprintLeg,
   applyFootprintRoute,
   clearFootprintRoute,
   keepFootprintRouteOnTop,
   createFootprintMarkerNode,
+  groupFootprintStopsByCity,
+  createFootprintCityMarkerNode,
 } from "../lib/footprint-layers.js";
 
 const dom = new JSDOM("<!DOCTYPE html><html><body></body></html>");
@@ -173,4 +182,83 @@ test("createFootprintMarkerNode：纯 textContent，不注入 HTML", () => {
   });
   assert.equal(node.querySelector("img"), null, "不产生元素注入");
   assert.match(node.textContent, /<img src=x onerror=alert\(1\)>/);
+});
+
+test("sampleFootprintArc：往返同城自动向两侧分弧成环，curvature=0 退回直线弦", () => {
+  const changan = [108.94, 34.26];
+  const liangzhou = [102.64, 37.93];
+  const straight = sampleFootprintArc(changan, liangzhou, 0);
+  assert.deepEqual(straight, [changan, liangzhou]);
+
+  const outbound = sampleFootprintArc(changan, liangzhou, 0.16, 20);
+  const inbound = sampleFootprintArc(liangzhou, changan, 0.16, 20);
+  assert.equal(outbound.length, 21);
+  assert.deepEqual(outbound[0], changan);
+  assert.deepEqual(outbound.at(-1), liangzhou);
+
+  // 去程中点与返程中点必须分居直线弦两侧（不重合）
+  const midChord = [(changan[0] + liangzhou[0]) / 2, (changan[1] + liangzhou[1]) / 2];
+  const outMid = outbound[10];
+  const inMid = inbound[10];
+  const dot =
+    (outMid[0] - midChord[0]) * (inMid[0] - midChord[0]) +
+    (outMid[1] - midChord[1]) * (inMid[1] - midChord[1]);
+  assert.ok(dot < 0, "往返弧中点向法线相反两侧偏移，形成可见往返环");
+});
+
+test("buildActiveFootprintLeg + applyActiveFootprintLeg：首站/不可连站为空，后续可连站高亮单段 MultiLineString", () => {
+  const stops = [
+    { order: 1, year: 724, connects: true, place: { name: "渝州", lng: 106.55, lat: 29.56 } },
+    { order: 2, year: null, connects: false, place: { name: "金陵", lng: 118.78, lat: 32.06 } },
+    { order: 3, year: 759, connects: true, place: { name: "白帝城", lng: 109.57, lat: 31.04 } },
+  ];
+  assert.equal(buildActiveFootprintLeg(stops, 1).features.length, 0, "首站无前序航段");
+  assert.equal(buildActiveFootprintLeg(stops, 2).features.length, 0, "不可连站不画聚光航段");
+
+  const leg3 = buildActiveFootprintLeg(stops, 3, 0.16);
+  assert.equal(leg3.features.length, 1);
+  assert.equal(leg3.features[0].geometry.type, "MultiLineString", "绝不输出 Polygon");
+  assert.ok(leg3.features[0].geometry.coordinates[0].length > 2, "采样微弧点列");
+
+  const map = fakeMap();
+  applyFootprintRoute(map, route);
+  assert.equal(applyActiveFootprintLeg(map, leg3), true);
+  assert.ok(map.getLayer(FOOTPRINT_ACTIVE_LEG_HALO_LAYER));
+  assert.ok(map.getLayer(FOOTPRINT_ACTIVE_LEG_LINE_LAYER));
+
+  map.addLayer({ id: "later-polity-layer" });
+  keepFootprintRouteOnTop(map);
+  assert.equal(map.layers.at(-1).id, FOOTPRINT_ACTIVE_LEG_LINE_LAYER, "聚光航段始终置于最顶层");
+
+  clearActiveFootprintLeg(map);
+  assert.equal(map.getSource(FOOTPRINT_ACTIVE_LEG_SOURCE), null);
+  assert.equal(map.getLayer(FOOTPRINT_ACTIVE_LEG_LINE_LAYER), null);
+});
+
+test("groupFootprintStopsByCity + createFootprintCityMarkerNode：同城重访合并路牌并支持逐程直达与轮转", () => {
+  const stops = [
+    { order: 1, year: 717, connects: true, place: { place_id: "p_ty", name: "太原", lng: 112.55, lat: 37.87 } },
+    { order: 2, year: 728, connects: true, place: { place_id: "p_ca", name: "长安", lng: 108.94, lat: 34.26 } },
+    { order: 3, year: 737, connects: true, place: { place_id: "p_lz", name: "凉州", lng: 102.64, lat: 37.93 } },
+    { order: 4, year: 740, connects: false, place: { place_id: "p_ca", name: "长安", lng: 108.94, lat: 34.26 } },
+  ];
+  const groups = groupFootprintStopsByCity(stops);
+  assert.equal(groups.length, 3, "4 站中长安到访 2 次 → 合并为 3 枚城市路牌");
+  const changanGroup = groups.find((g) => g.name === "长安");
+  assert.equal(changanGroup.visits.length, 2);
+  assert.equal(changanGroup.visits[1].isLast, true);
+
+  const picked = [];
+  const node = createFootprintCityMarkerNode(changanGroup, 2, (s) => picked.push(s.order));
+  assert.ok(node.classList.contains("is-selected"), "含当前程次时城市路牌处于选中态");
+  const steps = [...node.querySelectorAll(".footprint-city-marker__step")];
+  assert.deepEqual(steps.map((b) => b.textContent), ["2", "终4"]);
+  assert.ok(steps[0].classList.contains("is-active"));
+  assert.ok(steps[1].classList.contains("is-low"), "不可连程次标空心虚线态");
+
+  steps[1].click();
+  assert.deepEqual(picked, [4], "点击具体程次徽章直达第 4 程");
+
+  node.querySelector(".footprint-city-marker__name").click();
+  assert.deepEqual(picked, [4, 4], "当前为第 2 程时点城名轮转到同城下一程（第 4 程）");
 });

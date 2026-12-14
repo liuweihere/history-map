@@ -1,8 +1,13 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 import { StoryMindMap } from "./story-mind-map";
+import {
+  honestPoetAge,
+  honestPoemYearLabel,
+  honestPoemPlaceLabel,
+} from "./footprint-journey-player";
 import {
   formatYear,
 } from "../lib/jiangshan-time";
@@ -112,7 +117,7 @@ export function ExplorationDrawer({
             <span className="exploration-drawer__collapsed-label">{collapsedText}</span>
             <span className="exploration-drawer__pill-caret" aria-hidden="true">◂</span>
           </button>
-        ) : !reading && !footprintMode ? (
+        ) : footprintMode ? null : !reading ? (
           <>
             <div className="exploration-drawer__tabs" role="tablist">
               {tabs.map((t) => (
@@ -158,8 +163,8 @@ export function ExplorationDrawer({
                 type="button"
                 className="exploration-drawer__toggle"
                 onClick={onToggle}
-                title={footprintMode ? "收起「诗人足迹」" : "收起「故事与事件」"}
-                aria-label={footprintMode ? "收起诗人足迹" : "收起故事与事件"}
+                title="收起「故事与事件」"
+                aria-label="收起故事与事件"
                 aria-expanded={true}
               >
                 ▸
@@ -180,6 +185,7 @@ export function ExplorationDrawer({
               poemId={footprintPoemId}
               otherOpen={otherOpen}
               onToggleOther={toggleOtherOpen}
+              onCollapseDrawer={onToggle}
               onSelectStop={onSelectFootprintStop}
               onOpenPoem={onOpenFootprintPoem}
               onClosePoem={onCloseFootprintPoem}
@@ -541,7 +547,12 @@ function EmptyNote({ children }) {
   return <p className="exploration-empty">{children}</p>;
 }
 
-// ═════════════ 足迹态：诗单 / 山水诵读诗页（spec §4.5 + Variant C）═════════════
+// ═════════════ 足迹态：无嵌套框宣纸竖吟立轴（2026-12-14 Variant C 极简定稿）═════════════
+
+const POEM_THEME_SET = new Set([
+  "山水", "送别", "思乡", "边塞", "咏物", "田园",
+  "怀古", "讽喻", "羁旅", "节日", "哲理", "爱国",
+]);
 
 function lookupPoem(poemsById, id) {
   if (!id) return null;
@@ -549,66 +560,23 @@ function lookupPoem(poemsById, id) {
   return poemsById?.[id] ?? null;
 }
 
-function FootprintIdentity({ person, stopsCount, poemsCount, yearSpan, onExit }) {
-  const aliases = Array.isArray(person.aliases) ? person.aliases.slice(0, 2).join(" · ") : "";
-  return (
-    <div className="footprint-head">
-      <div className="footprint-head__main">
-        <div className="footprint-head__top">
-          <p className="footprint-head__line">
-            {person.dynasty_label ? (
-              <span className="footprint-head__dynasty">{person.dynasty_label}</span>
-            ) : null}
-            <strong>{person.name}</strong>
-            {person.lifespan ? <span className="footprint-head__life">{person.lifespan}</span> : null}
-          </p>
-          {onExit ? (
-            <button
-              type="button"
-              className="footprint-head__exit"
-              onClick={() => onExit()}
-              aria-label="退出足迹，继续探索"
-              title="退出足迹，继续探索"
-            >
-              ✕
-            </button>
-          ) : null}
-        </div>
-        {aliases ? <p className="footprint-head__aliases">{aliases}</p> : null}
-        <div className="footprint-head__stats">
-          {stopsCount > 0 ? <span>路线 {stopsCount} 站</span> : null}
-          {poemsCount > 0 ? <span>诗篇 {poemsCount} 首</span> : null}
-          {yearSpan > 0 ? <span>跨越 {yearSpan} 年</span> : null}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// 仅年份可考（非 low）且为整数时才显示「其他诗」年份前缀（ADR 0002 / spec §10.7）。
 function defensiblePoemYear(poem) {
   return poem?.year_certainty !== "low" && Number.isInteger(poem?.writing_year)
     ? poem.writing_year
     : null;
 }
 
-// 诗页年份票的口气必须与可信度同显（SPEC 0005 系年取值口径 / T19.7）：
-// high「公元 727 年」/ medium「约 727 年」/ low「约 727 年（据作者活动期推定）」。
-// 只写年份等于把代表年伪装成史实，比留空更糟；老产物没有可信度字段时退回只写年份。
-function poemYearLabel(year, certainty) {
-  if (!Number.isInteger(year)) return "年份待考";
-  if (certainty === "low") return `约 ${year} 年（据作者活动期推定）`;
-  if (certainty === "medium") return `约 ${year} 年`;
-  return `公元 ${year} 年`;
+function extractTextbookShort(baseText) {
+  if (typeof baseText !== "string") return null;
+  const m = baseText.match(/（([^）]+)）/);
+  return m ? m[1].replace(/^部编版/, "") : null;
 }
 
-// 地点可信度 low 时写作地须标「大致」（ADR 0002 / GLOSSARY），与人物页「写作地」同一写法。
-function poemPlaceLabel(placeName, certainty) {
-  if (!placeName) return "地点待考";
-  return certainty === "low" ? `大致${placeName}` : placeName;
+function extractPoemThemes(poem) {
+  if (!Array.isArray(poem?.tags)) return [];
+  return poem.tags.filter((t) => POEM_THEME_SET.has(t));
 }
 
-// 诗按写作年份升序、无年份排末尾（保持 §4.4 零站整单既有排序规则不变，并与「其他诗」共用）。
 function sortPoemsByYear(poems) {
   return [...poems].sort((a, b) => {
     const ya = Number.isInteger(a.writing_year) ? a.writing_year : Infinity;
@@ -618,7 +586,7 @@ function sortPoemsByYear(poems) {
   });
 }
 
-function FootprintOtherPoems({ poems, open, onToggle, onOpenPoem }) {
+function FootprintOtherPoems({ poems, open, onToggle, activePoemId, onOpenPoem }) {
   return (
     <section className="footprint-other">
       <button
@@ -634,18 +602,19 @@ function FootprintOtherPoems({ poems, open, onToggle, onOpenPoem }) {
         <ul className="footprint-other__list">
           {poems.map((p) => {
             const year = defensiblePoemYear(p);
+            const active = activePoemId === p.poem_id;
             return (
               <li key={p.poem_id} className="footprint-other__item">
                 <button
                   type="button"
-                  className="footprint-other__btn"
+                  className={`footprint-other__btn${active ? " is-active" : ""}`}
                   aria-label={`读诗：${p.title}`}
                   onClick={() => onOpenPoem?.(p.poem_id)}
                 >
                   {year !== null ? (
                     <span className="footprint-other__year">{year}</span>
                   ) : null}
-                  <span className="footprint-other__title">{p.title}</span>
+                  <span className="footprint-other__title">《{p.title}》</span>
                 </button>
               </li>
             );
@@ -657,288 +626,259 @@ function FootprintOtherPoems({ poems, open, onToggle, onOpenPoem }) {
 }
 
 function FootprintPanel({
-  person, poemsById, activeOrder, poemId,
-  otherOpen = false, onToggleOther,
-  onSelectStop, onOpenPoem, onClosePoem, onExit, onFocusSite,
+  person,
+  poemsById,
+  activeOrder,
+  poemId,
+  otherOpen = false,
+  onToggleOther,
+  onCollapseDrawer = null,
+  onSelectStop,
+  onOpenPoem,
+  onExit,
 }) {
+  const [verticalText, setVerticalText] = useState(true);
+  const stopsNavRef = useRef(null);
+
   const stops = Array.isArray(person.stops) ? person.stops : [];
-  const poem = lookupPoem(poemsById, poemId);
-  if (poem) {
-    return (
-      <FootprintPoemPage
-        person={person}
-        poem={poem}
-        stops={stops}
-        onBack={onClosePoem}
-        onSelectStop={onSelectStop}
-        onFocusSite={onFocusSite}
-      />
-    );
-  }
-
   const hasRoute = person.has_footprint !== false && stops.length > 0;
-  const hasDashed = Array.isArray(person.route?.features)
-    && person.route.features.some((f) => f?.properties?.segment === "dashed");
+  const hasDashed =
+    Array.isArray(person.route?.features) &&
+    person.route.features.some((f) => f?.properties?.segment === "dashed");
 
-  // 统一解析该人物名下全部诗（零站整单与有站「其他诗」共用同一派生源）。
   const allPoems = sortPoemsByYear(
     (Array.isArray(person.poem_ids) ? person.poem_ids : [])
       .map((id) => lookupPoem(poemsById, id))
       .filter(Boolean),
   );
-  const stopPoemIds = new Set(stops.map((stop) => stop.poem_id).filter(Boolean));
-  // 「其他诗」：被 poem_ids 引用却未被任何站点引用的诗（spec §10.7）。
-  // 只在 hasRoute 分支渲染；零站时已由整单列出，不再重复。
-  const otherPoems = hasRoute
-    ? allPoems.filter((p) => !stopPoemIds.has(p.poem_id))
-    : [];
+  const stopPoemIds = new Set(stops.map((s) => s.poem_id).filter(Boolean));
+  const otherPoems = hasRoute ? allPoems.filter((p) => !stopPoemIds.has(p.poem_id)) : [];
+
+  const activeIdx = stops.findIndex((s) => String(s.order) === String(activeOrder));
+  const activeStop = activeIdx >= 0 ? stops[activeIdx] : stops[0] ?? null;
+
+  const explicitPoem = lookupPoem(poemsById, poemId);
+  const stopPoem = activeStop?.kind === "poem" ? lookupPoem(poemsById, activeStop.poem_id) : null;
+  const displayPoem = explicitPoem ?? stopPoem ?? (!hasRoute ? allPoems[0] ?? null : null);
+  const isOtherPoemOpen = Boolean(
+    explicitPoem && (!activeStop || activeStop.poem_id !== explicitPoem.poem_id),
+  );
+
+  // 行旅水墨跳站带随播放/选站自动平滑居中
+  useEffect(() => {
+    const nav = stopsNavRef.current;
+    if (!nav || !activeStop) return;
+    const node = nav.querySelector?.(`[data-stop-order="${activeStop.order}"]`);
+    node?.scrollIntoView?.({ behavior: "smooth", inline: "center", block: "nearest" });
+  }, [activeStop?.order]);
 
   const validYears = stops
     .filter((s) => s.connects !== false && Number.isInteger(s.year))
     .map((s) => s.year);
-  const yearSpan =
-    validYears.length >= 2 ? Math.max(...validYears) - Math.min(...validYears) : 0;
+  const yearSpan = validYears.length >= 2 ? Math.max(...validYears) - Math.min(...validYears) : 0;
+
+  // 时空落款取值：集外/零站诗读诗产物，站点诗优先读诗产物（SPEC 0005 系年唯一权威），骨架站读站点
+  const usingPoemMeta = Boolean(displayPoem && (isOtherPoemOpen || activeStop?.kind === "poem" || !hasRoute));
+  const year = usingPoemMeta
+    ? Number.isInteger(displayPoem.writing_year)
+      ? displayPoem.writing_year
+      : !isOtherPoemOpen && activeStop && activeStop.connects !== false && Number.isInteger(activeStop.year)
+        ? activeStop.year
+        : null
+    : activeStop?.year ?? null;
+  const yearCertainty = usingPoemMeta
+    ? Number.isInteger(displayPoem.writing_year)
+      ? displayPoem.year_certainty ?? null
+      : !isOtherPoemOpen
+        ? activeStop?.year_certainty ?? null
+        : null
+    : activeStop?.year_certainty ?? null;
+  const placeObj = usingPoemMeta
+    ? displayPoem.writing_place ?? (!isOtherPoemOpen ? activeStop?.place : null) ?? null
+    : activeStop?.place ?? null;
+  const placeName = placeObj?.name ?? null;
+  const placeCertainty = usingPoemMeta
+    ? displayPoem.place_certainty ?? (!isOtherPoemOpen ? activeStop?.place_certainty : null) ?? null
+    : activeStop?.place_certainty ?? null;
+  const modernLocation = usingPoemMeta ? displayPoem.writing_place?.modern_location ?? null : null;
+
+  const ageChip = honestPoetAge(person.lifespan, year, yearCertainty);
+  const textbook = usingPoemMeta ? extractTextbookShort(displayPoem.base_text) : null;
+  const themes = usingPoemMeta ? extractPoemThemes(displayPoem) : [];
+  const lines = Array.isArray(displayPoem?.lines) ? displayPoem.lines : [];
+  const canVertical =
+    verticalText &&
+    lines.length > 0 &&
+    lines.length <= 8 &&
+    lines.every((l) => l.length <= 10);
 
   return (
-    <div className="footprint-panel">
-      <FootprintIdentity
-        person={person}
-        stopsCount={hasRoute ? stops.length : 0}
-        poemsCount={allPoems.length}
-        yearSpan={yearSpan}
-        onExit={onExit}
-      />
+    <div className="footprint-scroll footprint-panel">
+      <div className="footprint-scroll__rod" aria-hidden="true" />
+      <div className="footprint-scroll__paper">
+        {/* 卷首：纯宋体名号排版（无红印方框、无重复全图按钮） */}
+        <header className="footprint-scroll__head">
+          <div className="footprint-scroll__author">
+            <h2 className="footprint-scroll__name">
+              {person.dynasty_label ? <small>{person.dynasty_label}</small> : null}
+              <span>{person.name}</span>
+            </h2>
+            {person.lifespan || yearSpan > 0 ? (
+              <p className="footprint-scroll__life">
+                {person.lifespan ?? ""}
+                {person.lifespan && yearSpan > 0 ? " · " : ""}
+                {yearSpan > 0 ? `行迹跨 ${yearSpan} 载` : ""}
+              </p>
+            ) : null}
+          </div>
 
-      {!hasRoute ? (
-        <p className="footprint-panel__hint" role="note">
-          足迹待考订：这些诗暂不连成路线
-        </p>
-      ) : null}
-
-      {hasRoute ? (
-        <ol className="footprint-stops">
-          {stops.map((stop) => {
-            const active = String(stop.order) === String(activeOrder);
-            const poemTitle = stop.kind === "poem"
-              ? lookupPoem(poemsById, stop.poem_id)?.title ?? null
-              : null;
-            const uncertain = stop.connects === false || !Number.isInteger(stop.year);
-            return (
-              <li key={stop.order} className="footprint-stops__item">
-                <button
-                  type="button"
-                  className={`footprint-stop${active ? " is-active" : ""}`}
-                  aria-current={active ? "true" : undefined}
-                  onClick={() => onSelectStop?.(stop)}
-                >
-                  <span className="footprint-stop__num" aria-hidden="true">
-                    {String(stop.order).padStart(2, "0")}
-                  </span>
-                  <span className="footprint-stop__content">
-                    <span className="footprint-stop__head">
-                      <span className="footprint-stop__place">{stop.place?.name ?? ""}</span>
-                      {uncertain ? (
-                        <span className="footprint-stop__low">年份不可考</span>
-                      ) : (
-                        <span className="footprint-stop__year">公元 {stop.year}</span>
-                      )}
-                    </span>
-                    <span className="footprint-stop__body">
-                      {poemTitle ? (
-                        <>
-                          <span className="footprint-stop__poem">《{poemTitle}》</span>
-                          {stop.line ? (
-                            <span className="footprint-stop__quote">{stop.line}</span>
-                          ) : null}
-                        </>
-                      ) : (
-                        <span className="footprint-stop__poem footprint-stop__poem--none">
-                          {stop.line ? <span>{stop.line}</span> : null}
-                          <em>· 无诗</em>
-                        </span>
-                      )}
-                    </span>
-                  </span>
-                  <span className="footprint-stop__chev" aria-hidden="true">▸</span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      ) : (
-        <ol className="footprint-stops">
-          {allPoems.map((p) => (
-            <li key={p.poem_id} className="footprint-stops__item">
+          <div className="footprint-scroll__controls">
+            {usingPoemMeta && lines.length <= 8 ? (
               <button
                 type="button"
-                className="footprint-stop footprint-stop--zero"
-                onClick={() => onOpenPoem?.(p.poem_id)}
+                className="footprint-scroll__text-toggle"
+                onClick={() => setVerticalText((v) => !v)}
+                title="切换古典右起竖排 / 现代横排诵读"
               >
-                <span className="footprint-stop__content">
-                  <span className="footprint-stop__body">
-                    <span className="footprint-stop__poem">《{p.title}》</span>
-                  </span>
-                </span>
-                <span className="footprint-stop__chev" aria-hidden="true">▸</span>
+                {verticalText ? "切横排" : "切竖排"}
               </button>
-            </li>
-          ))}
-        </ol>
-      )}
+            ) : null}
+            {onCollapseDrawer ? (
+              <button
+                type="button"
+                className="exploration-drawer__toggle footprint-scroll__collapse"
+                onClick={onCollapseDrawer}
+                title="收起「诗人足迹」"
+                aria-label="收起诗人足迹"
+                aria-expanded={true}
+              >
+                ▸
+              </button>
+            ) : null}
+            {onExit ? (
+              <button
+                type="button"
+                className="footprint-head__exit footprint-scroll__close"
+                onClick={() => onExit()}
+                aria-label="退出足迹，继续探索"
+                title="退出足迹，继续探索（Esc）"
+              >
+                ✕
+              </button>
+            ) : null}
+          </div>
+        </header>
 
-      {hasDashed ? (
-        <p className="footprint-panel__dashed" role="note">
-          ⋯ 虚线：这一段之间还有一首诗，写作年份不可考。
-        </p>
-      ) : null}
+        {/* 无框水墨跳站带（零站诗人显示零站提示与诗目条） */}
+        {!hasRoute ? (
+          <p className="footprint-panel__hint" role="note">
+            足迹待考订：这些诗暂不连成路线
+          </p>
+        ) : null}
 
-      {otherPoems.length > 0 ? (
-        <FootprintOtherPoems
-          poems={otherPoems}
-          open={otherOpen}
-          onToggle={onToggleOther}
-          onOpenPoem={onOpenPoem}
-        />
-      ) : null}
-    </div>
-  );
-}
-
-function FootprintPoemPage({ person, poem, stops = [], onBack, onSelectStop, onFocusSite }) {
-  const lines = Array.isArray(poem.lines) ? poem.lines : [];
-  const matchedIdx = stops.findIndex((s) => s.poem_id === poem.poem_id);
-  const matchedStop = matchedIdx >= 0 ? stops[matchedIdx] : null;
-  const prevStop = matchedIdx > 0 ? stops[matchedIdx - 1] : null;
-  const nextStop = matchedIdx >= 0 && matchedIdx < stops.length - 1 ? stops[matchedIdx + 1] : null;
-
-  // 年份取诗产物（诗目表是系年的唯一权威，SPEC 0005）；老产物没有时退回站点。
-  const year = Number.isInteger(poem.writing_year)
-    ? poem.writing_year
-    : matchedStop && matchedStop.connects !== false && Number.isInteger(matchedStop.year)
-      ? matchedStop.year
-      : null;
-  const yearCertainty = Number.isInteger(poem.writing_year)
-    ? poem.year_certainty ?? null
-    : matchedStop?.year_certainty ?? null;
-  const placeObj = poem.writing_place ?? matchedStop?.place ?? null;
-  const placeName = placeObj?.name ?? null;
-  const placeCertainty = poem.place_certainty ?? matchedStop?.place_certainty ?? null;
-  const modernLocation = poem.writing_place?.modern_location ?? null;
-  const coord =
-    Number.isFinite(placeObj?.lng) && Number.isFinite(placeObj?.lat)
-      ? [placeObj.lng, placeObj.lat]
-      : null;
-
-  return (
-    <article className="footprint-poem" data-poem-id={poem.poem_id} aria-label={`诗：${poem.title}`}>
-      <div className="footprint-poem__topbar">
-        <button type="button" className="footprint-poem__back" onClick={() => onBack?.()}>
-          ← 诗单
-        </button>
-        {stops.length > 0 && matchedStop ? (
-          <div className="footprint-poem__dots" aria-label="行旅站点进度">
-            {stops.map((s) => {
-              const isHere = matchedStop.order === s.order;
+        {hasRoute ? (
+          <ol className="footprint-stops footprint-scroll__seals" ref={stopsNavRef} aria-label="行旅站点">
+            {stops.map((stop, idx) => {
+              const active = !isOtherPoemOpen && String(stop.order) === String(activeStop?.order);
+              const isLow = stop.connects === false || !Number.isInteger(stop.year);
+              const prefix = idx === 0 ? "起·" : idx === stops.length - 1 && stops.length > 1 ? "终·" : "";
               return (
-                <button
-                  key={s.order}
-                  type="button"
-                  className={`footprint-poem__dot${isHere ? " is-active" : ""}`}
-                  title={`第 ${s.order} 站：${s.place?.name ?? ""}`}
-                  aria-label={`跳至第 ${s.order} 站${s.place?.name ? `：${s.place.name}` : ""}`}
-                  aria-current={isHere ? "step" : undefined}
-                  onClick={() => onSelectStop?.(s)}
-                >
-                  {s.order}
-                </button>
+                <li key={stop.order} className="footprint-stops__item">
+                  <button
+                    type="button"
+                    data-stop-order={stop.order}
+                    className={`footprint-stop${active ? " is-active" : ""}${isLow ? " is-low" : ""}`}
+                    aria-current={active ? "step" : undefined}
+                    onClick={() => onSelectStop?.(stop)}
+                  >
+                    <span>{prefix}{stop.place?.name ?? ""}</span>
+                    {isLow ? <span className="sr-only">（年份不可考）</span> : null}
+                    {stop.kind !== "poem" ? <span className="sr-only">（无诗）</span> : null}
+                  </button>
+                </li>
               );
             })}
-          </div>
+          </ol>
+        ) : allPoems.length > 1 ? (
+          <ol className="footprint-stops footprint-scroll__seals" aria-label="收录诗目">
+            {allPoems.map((p) => {
+              const active = displayPoem?.poem_id === p.poem_id;
+              return (
+                <li key={p.poem_id} className="footprint-stops__item">
+                  <button
+                    type="button"
+                    className={`footprint-stop footprint-stop--zero${active ? " is-active" : ""}`}
+                    onClick={() => onOpenPoem?.(p.poem_id)}
+                  >
+                    <span>《{p.title}》</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
         ) : null}
+
+        {/* 宣纸核心诗境（无白色内框，直接落墨在整张宣纸上） */}
+        <div className="footprint-scroll__stage">
+          {usingPoemMeta && displayPoem ? (
+            <article
+              className={`footprint-poem footprint-scroll__artwork${canVertical ? " is-vertical" : ""}`}
+              data-poem-id={displayPoem.poem_id}
+              aria-label={`诗：${displayPoem.title}`}
+            >
+              <div className="footprint-scroll__title-col">
+                <h3 className="footprint-poem__title">{displayPoem.title}</h3>
+                <span className="footprint-scroll__sub">
+                  {person.name} · {honestPoemPlaceLabel(placeName, placeCertainty)}
+                </span>
+              </div>
+              <div className="footprint-poem__lines">
+                {lines.map((line, i) => (
+                  <p key={`${displayPoem.poem_id}-${i}`}>{line}</p>
+                ))}
+              </div>
+            </article>
+          ) : activeStop ? (
+            <article className="footprint-scroll__milestone" aria-label={`纪事：${activeStop.place?.name ?? ""}`}>
+              <span className="footprint-scroll__milestone-kicker">行旅纪事</span>
+              <h3>{honestPoemPlaceLabel(activeStop.place?.name, activeStop.place_certainty)}</h3>
+              <p className="footprint-scroll__milestone-quote">{activeStop.line}</p>
+            </article>
+          ) : null}
+        </div>
+
+        {/* 极简一行水墨落款 + 无框折叠其他诗 */}
+        <footer className="footprint-scroll__colophon">
+          <p className="footprint-poem__ticket footprint-scroll__colophon-line">
+            {[
+              `${honestPoemYearLabel(year, yearCertainty)}${ageChip ? `（${ageChip}）` : ""}`,
+              honestPoemPlaceLabel(placeName, placeCertainty),
+              modernLocation ? `今${modernLocation}` : null,
+              ...themes,
+              textbook,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+
+          {hasDashed ? (
+            <p className="sr-only footprint-panel__dashed" role="note">
+              虚线表示这一段之间还有一首诗写作年份不可考。
+            </p>
+          ) : null}
+
+          {otherPoems.length > 0 ? (
+            <FootprintOtherPoems
+              poems={otherPoems}
+              open={otherOpen}
+              onToggle={onToggleOther}
+              activePoemId={isOtherPoemOpen ? displayPoem?.poem_id : null}
+              onOpenPoem={onOpenPoem}
+            />
+          ) : null}
+        </footer>
       </div>
-
-      {/* 山水诵读明信片 */}
-      <div className="footprint-poem__card">
-        <p className="footprint-poem__identity">
-          {person.dynasty_label ? <span>{person.dynasty_label} · </span> : null}
-          <strong>{person.name}</strong>
-          {person.lifespan ? <span className="footprint-poem__lifespan"> · {person.lifespan}</span> : null}
-        </p>
-
-        <h3 className="footprint-poem__title">{poem.title}</h3>
-
-        <div className="footprint-poem__lines">
-          {lines.map((line, i) => <p key={`${poem.poem_id}-${i}`}>{line}</p>)}
-        </div>
-
-        {/* 远山轻舟水墨暗纹 */}
-        <svg
-          className="footprint-poem__landscape"
-          viewBox="0 0 360 84"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M0 64 Q55 24 115 48 T235 34 T360 52 L360 84 L0 84 Z"
-            fill="rgba(145, 112, 78, 0.09)"
-          />
-          <path
-            d="M0 72 Q90 42 170 60 T360 44 L360 84 L0 84 Z"
-            fill="rgba(124, 61, 45, 0.08)"
-          />
-          <path
-            d="M238 66 Q254 71 272 65 L266 70 L244 70 Z"
-            fill="rgba(96, 72, 54, 0.28)"
-          />
-        </svg>
-      </div>
-
-      {/* 时空车票底栏 */}
-      <div className="footprint-poem__ticket">
-        <div className="footprint-poem__ticket-col">
-          <small>写作时间</small>
-          <strong>{poemYearLabel(year, yearCertainty)}</strong>
-        </div>
-        <div className="footprint-poem__ticket-divider" aria-hidden="true" />
-        <div className="footprint-poem__ticket-col footprint-poem__ticket-col--wide">
-          <small>写作地点</small>
-          <strong>{poemPlaceLabel(placeName, placeCertainty)}</strong>
-          {modernLocation ? <span>今{modernLocation}</span> : null}
-        </div>
-        {coord && onFocusSite ? (
-          <button
-            type="button"
-            className="footprint-poem__locate"
-            onClick={() => onFocusSite(coord)}
-            aria-label={placeName ? `在地图上看地点：${placeName}` : "在地图上看地点"}
-            title={placeName ? `在地图上看地点：${placeName}` : "在地图上看地点"}
-          >
-            <PinIcon />
-            <span>看地图</span>
-          </button>
-        ) : null}
-      </div>
-
-      {stops.length > 1 && matchedStop ? (
-        <div className="footprint-poem__nav">
-          <button
-            type="button"
-            className="footprint-poem__nav-btn"
-            disabled={!prevStop}
-            onClick={() => prevStop && onSelectStop?.(prevStop)}
-          >
-            ◂ 上一站{prevStop?.place?.name ? ` · ${prevStop.place.name}` : ""}
-          </button>
-          <button
-            type="button"
-            className="footprint-poem__nav-btn"
-            disabled={!nextStop}
-            onClick={() => nextStop && onSelectStop?.(nextStop)}
-          >
-            下一站{nextStop?.place?.name ? ` · ${nextStop.place.name}` : ""} ▸
-          </button>
-        </div>
-      ) : null}
-    </article>
+      <div className="footprint-scroll__rod" aria-hidden="true" />
+    </div>
   );
 }

@@ -293,3 +293,35 @@ test("驱动：无 setData 的 fake map / 减弱动态效果 / 无可连段 → 
   assert.deepEqual(single.getSource(FOOTPRINT_ROUTE_SOURCE).data, route, "单站退回静态整条，不吞掉路线");
   assert.equal(singleClock.pending, 0, "不排帧");
 });
+
+test("curvature 微弧模式：按采样微弧平滑生长至 100% 弧线几何，且绝不输出 Polygon", () => {
+  const stops = stopsFixture();
+  const curvedLegs = buildFootprintLegs(stops, { curvature: 0.16 });
+  assert.equal(curvedLegs.length, 2);
+  assert.ok(curvedLegs[0].coordinates.length > 2, "微弧段含采样中间顶点");
+
+  const map = fakeMap();
+  const clock = fakeClock();
+  const baseRoute = buildFootprintRoute(flatStops(stops));
+  playFootprintRoute({
+    map,
+    route: baseRoute,
+    stops,
+    curvature: 0.16,
+    now: () => 0,
+    raf: clock.raf,
+    caf: clock.caf,
+  });
+
+  const revealEnd = FOOTPRINT_REVEAL_LEAD_MS + revealDuration(curvedLegs);
+  clock.step(0);
+  clock.step(revealEnd / 2);
+  clock.step(revealEnd + 80);
+
+  const finalGeo = map.calls.at(-1);
+  assert.deepEqual(finalGeo, routeAtProgress(curvedLegs, 1), "微弧收尾帧与 100% 弧线几何一致");
+  for (const f of finalGeo.features) {
+    assert.equal(f.geometry.type, "MultiLineString", "恒为 MultiLineString");
+  }
+  assert.equal(clock.pending, 0, "微弧生长完毕即静止");
+});

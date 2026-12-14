@@ -27,8 +27,11 @@ import {
 import {
   clearFootprintRoute,
   keepFootprintRouteOnTop,
-  createFootprintMarkerNode,
   footprintPlace,
+  applyActiveFootprintLeg,
+  clearActiveFootprintLeg,
+  groupFootprintStopsByCity,
+  createFootprintCityMarkerNode,
 } from "../lib/footprint-layers.js";
 import { playFootprintRoute, prefersReducedMotion, stopRevealDelays } from "../lib/footprint-anim.js";
 
@@ -113,7 +116,9 @@ export function ExplorationMapStage({
   apiRef, storyRoutes = null, storyPlaces = null, storyHandDrawn = null, storyYearLabel = null,
   highlightStory = null,
   footprintRoute = null, footprintStops = null, footprintActiveOrder = null,
+  footprintActiveLeg = null,
   onSelectFootprintStop = null,
+  onMapReady = null,
 }) {
   const mapNodeRef = useRef(null);
   const mapRef = useRef(null);
@@ -264,6 +269,7 @@ export function ExplorationMapStage({
         // 标记 map ready：触发 snapshot/corridors effect 重跑，应用待挂数据
         // （解决 fetch 比 init 快、mapRef null 时 effect 早退的竞态）
         setMapReady(true);
+        onMapReady?.();
       });
     }
 
@@ -297,14 +303,15 @@ export function ExplorationMapStage({
         map.jumpTo({ center: cam.center, zoom: cam.zoom, bearing: cam.bearing ?? 0, pitch: cam.pitch ?? 0 });
         return true;
       },
-      focusPlaces: (places) => {
+      focusPlaces: (places, paddingOverride = null) => {
         const map = mapRef.current;
         const target = storyFocusTarget(places);
         if (!map || !target) return false;
         if (target.type === "point") {
           map.flyTo({ center: target.center, zoom: Math.max(map.getZoom(), 5.5), duration: 900 });
         } else {
-          map.fitBounds(target.bounds, { padding: { top: 80, right: 80, bottom: 80, left: 80 }, maxZoom: 6.5, duration: 900 });
+          const padding = paddingOverride ?? { top: 80, right: 80, bottom: 80, left: 80 };
+          map.fitBounds(target.bounds, { padding, maxZoom: 6.2, duration: 900 });
         }
         return true;
       },
@@ -357,6 +364,7 @@ export function ExplorationMapStage({
       }
     }
     const drawable = stops.filter((stop) => footprintPlace(stop));
+    const CURVATURE = 0.16;
     let stopReveal = () => {};
     const apply = () => {
       if (mapRef.current !== map) return;
@@ -367,31 +375,33 @@ export function ExplorationMapStage({
         map,
         route: footprintRoute,
         stops,
+        curvature: CURVATURE,
         reducedMotion,
       });
-      footprintMarkersRef.current = ml
-        ? drawable.map((stop, i) => {
-            const place = footprintPlace(stop);
-            const element = createFootprintMarkerNode(stop, i);
-            const activeOrder = activeOrderRef.current;
-            const selected = String(element.dataset.footprintOrder) === String(activeOrder ?? "");
-            element.classList.toggle("is-selected", selected);
-            element.classList.toggle("is-dimmed", activeOrder != null && !selected);
-            // 与线同步：点等线到了才浮出来（减弱动态效果时直接整条 + 全部站点）
-            if (animate) element.classList.add("is-pending");
-            // 经 ref 转发：回调身份变化不触发图层重建
-            element.addEventListener("click", () => selectFootprintStopRef.current?.(stop));
-            return new ml.Marker({ element, anchor: "left" })
-              .setLngLat([place.lng, place.lat])
-              .addTo(map);
-          })
-        : [];
+      if (ml) {
+        const cityGroups = groupFootprintStopsByCity(drawable);
+        footprintMarkersRef.current = cityGroups.map((cityGroup) => {
+          const element = createFootprintCityMarkerNode(
+            cityGroup,
+            activeOrderRef.current,
+            (s) => selectFootprintStopRef.current?.(s),
+          );
+          if (animate) element.classList.add("is-pending");
+          return new ml.Marker({ element, anchor: "left" })
+            .setLngLat([cityGroup.lng, cityGroup.lat])
+            .addTo(map);
+        });
+      } else {
+        footprintMarkersRef.current = [];
+      }
       if (animate && ml) {
-        for (const { order, ms } of stopRevealDelays(stops)) {
+        for (const { order, ms } of stopRevealDelays(stops, { curvature: CURVATURE })) {
           const timer = setTimeout(() => {
             for (const marker of footprintMarkersRef.current) {
               const el = marker.getElement?.();
-              if (el && String(el.dataset?.footprintOrder) === String(order)) {
+              if (!el) continue;
+              const orders = (el.dataset?.footprintOrders ?? el.dataset?.footprintOrder ?? "").split(",");
+              if (orders.includes(String(order))) {
                 el.classList.remove("is-pending");
               }
             }
@@ -412,16 +422,46 @@ export function ExplorationMapStage({
     };
   }, [footprintRoute, footprintStops, mapReady]);
 
-  // 选中态：只切换 marker 的 class，不重建图层。
-  // 选中时其余站后退到 60%（而不是把选中站放大——3 站以上放大只会更挤）。
+  // 当前航段朱砂聚光层：切换选中站时高亮通往该站的一段弧线，退出自动清理
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map) return undefined;
+    const hasLeg = Array.isArray(footprintActiveLeg?.features) && footprintActiveLeg.features.length > 0;
+    if (!hasLeg) {
+      clearActiveFootprintLeg(map);
+      return undefined;
+    }
+    const cancel = scheduleOnIdle(map, () => {
+      if (mapRef.current !== map) return;
+      applyActiveFootprintLeg(map, footprintActiveLeg);
+      keepFootprintRouteOnTop(map);
+    });
+    return () => {
+      cancel();
+      if (mapRef.current === map) clearActiveFootprintLeg(map);
+    };
+  }, [footprintActiveLeg, mapReady]);
+
+  // 选中态：切换合并路牌与具体程次徽章的 class，不重建图层
   useEffect(() => {
     const hasSelection = footprintActiveOrder != null;
+    const targetOrder = String(footprintActiveOrder ?? "");
     for (const marker of footprintMarkersRef.current) {
       const el = marker.getElement?.();
       if (!el) continue;
-      const selected = String(el.dataset?.footprintOrder ?? "") === String(footprintActiveOrder ?? "");
+      el.dataset.activeOrder = targetOrder;
+      const orders = el.dataset?.footprintOrders
+        ? el.dataset.footprintOrders.split(",")
+        : [String(el.dataset?.footprintOrder ?? "")];
+      const selected = hasSelection && orders.includes(targetOrder);
       el.classList.toggle("is-selected", selected);
       el.classList.toggle("is-dimmed", hasSelection && !selected);
+      const stepBtns = el.querySelectorAll?.(".footprint-city-marker__step");
+      if (stepBtns?.length) {
+        stepBtns.forEach((btn) => {
+          btn.classList.toggle("is-active", hasSelection && btn.dataset?.stepOrder === targetOrder);
+        });
+      }
     }
   }, [footprintActiveOrder, footprintStops]);
 
@@ -678,16 +718,6 @@ export function ExplorationMapStage({
           {attributionText}
         </div>
       ) : null}
-      {/* 近似 / 现代底图提示 + 数据来源（§2/§3/§5 护栏：明确显示不确定性与来源，不伪称法律审核通过）*/}
-      <div className="exploration-map-notice" role="note">
-        <p className="exploration-map-notice__main">
-          示意 · 近似复原 · 底图为现代地理参考，河道等可能与古代不同
-        </p>
-        <p className="exploration-map-notice__source">
-          政权数据源自江山时序（jiangshan-map）/ historical-basemaps 社区导出；
-          示意复原，未经法律与发布合规审核。
-        </p>
-      </div>
       {error ? (
         <div className="exploration-map-error" role="alert">
           地图加载失败：{error}
