@@ -74,6 +74,11 @@ const PERSON_FILE_BY_ID: Record<string, string> = {
   person_zhou_yi: "wiki/entities/people/周顗.md",
   person_wang_xianzhi: "wiki/entities/people/王献之.md",
   person_zhi_dun: "wiki/entities/people/支遁.md",
+  person_huan_wen: "wiki/entities/people/桓温.md",
+  person_xie_an: "wiki/entities/people/谢安.md",
+  person_xie_xuan: "wiki/entities/people/谢玄.md",
+  person_fu_jian: "wiki/entities/people/苻坚.md",
+  person_tao_yuan_ming: "wiki/entities/people/陶渊明.md",
 };
 
 const FACTION_FILE_BY_ID: Record<string, string> = {
@@ -108,6 +113,10 @@ const PLACE_FILE_BY_ID: Record<string, string> = {
   place_yingchuan: "wiki/entities/places/颍川.md",
   place_wujun: "wiki/entities/places/吴郡.md",
   place_yuzhang: "wiki/entities/places/豫章.md",
+  place_jincheng_jiangcheng: "wiki/entities/places/金城.md",
+  place_feishui: "wiki/entities/places/淝水.md",
+  place_wuling: "wiki/entities/places/武陵.md",
+  place_chaisang: "wiki/entities/places/柴桑.md",
 };
 
 const STORY_CONFIGS: StoryCompileConfig[] = [
@@ -635,6 +644,54 @@ const STORY_CONFIGS: StoryCompileConfig[] = [
     ],
     outputEventFile: "event_zhi_dun_fang_he_358_ce.json",
     outputStoryFile: "story-031-zhi-dun-fang-he.json",
+  },
+  {
+    storyId: "story_032_mu_you_ru_ci",
+    eventFile: "wiki/entities/events/369-木犹如此.md",
+    childStoryFile: "wiki/synthesis/child-stories/369-木犹如此-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/369-木犹如此-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/369-木犹如此-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/369-木犹如此-史料提要.md",
+      "wiki/sources/369-木犹如此-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_mu_you_ru_ci_historical_digest",
+    ],
+    outputEventFile: "event_mu_you_ru_ci_369_ce.json",
+    outputStoryFile: "story-032-mu-you-ru-ci.json",
+  },
+  {
+    storyId: "story_033_fei_shui_zhi_zhan",
+    eventFile: "wiki/entities/events/383-淝水之战.md",
+    childStoryFile: "wiki/synthesis/child-stories/383-淝水之战-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/383-淝水之战-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/383-淝水之战-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/383-淝水之战-史料提要.md",
+      "wiki/sources/383-淝水之战-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_fei_shui_zhi_zhan_historical_digest",
+    ],
+    outputEventFile: "event_fei_shui_zhi_zhan_383_ce.json",
+    outputStoryFile: "story-033-fei-shui-zhi-zhan.json",
+  },
+  {
+    storyId: "story_034_tao_hua_yuan_ji",
+    eventFile: "wiki/entities/events/421-桃花源记.md",
+    childStoryFile: "wiki/synthesis/child-stories/421-桃花源记-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/421-桃花源记-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/421-桃花源记-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/421-桃花源记-史料提要.md",
+      "wiki/sources/421-桃花源记-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_tao_hua_yuan_ji_historical_digest",
+    ],
+    outputEventFile: "event_tao_hua_yuan_ji_421_ce.json",
+    outputStoryFile: "story-034-tao-hua-yuan-ji.json",
   },
 ];
 

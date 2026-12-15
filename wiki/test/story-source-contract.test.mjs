@@ -322,24 +322,14 @@ test("反向夹具：家长说明缺失或清空史料性质边界小节时，�
   });
 });
 
-function assertShishuoChapterAndQuotes(story, { storyId, chapter, quotes }) {
+function assertStoryQuotesAndFlow(story, { storyId, quotes, quoteSourceLabel = "主轴原典" }) {
   assert.ok(story, `缺少故事产物 ${storyId}`);
-  const expectedRef = `世说新语·${chapter}`;
-  assert.ok(
-    story.sources.bibliography.includes(expectedRef),
-    `${storyId} 的 sources.bibliography 应包含「${expectedRef}」，实际：${JSON.stringify(story.sources.bibliography)}`,
-  );
-  assert.ok(
-    !story.sources.bibliography.includes("世说新语"),
-    `${storyId} 的 sources.bibliography 不得残留裸「世说新语」`,
-  );
-
   const anchors = story?.panel?.memory_anchors ?? [];
   assert.ok(anchors.length >= 1, `${storyId} 的 panel.memory_anchors 不得为空`);
   for (const quote of quotes) {
     assert.ok(
       anchors.some((anchor) => anchor.includes(quote)),
-      `${storyId} 的 panel.memory_anchors 应含《世说新语·${chapter}》原典点睛句「${quote}」，实际：${JSON.stringify(anchors)}`,
+      `${storyId} 的 panel.memory_anchors 应含${quoteSourceLabel}原典点睛句「${quote}」，实际：${JSON.stringify(anchors)}`,
     );
   }
 
@@ -348,6 +338,27 @@ function assertShishuoChapterAndQuotes(story, { storyId, chapter, quotes }) {
     flowLen >= 6 && flowLen <= 8,
     `${storyId} 的 narration_flow 行数应在 6–8 行以满足 verify:story --strict，实际：${flowLen} 行`,
   );
+}
+
+function assertShishuoChapterAndQuotes(story, { storyId, chapter, chapters, quotes }) {
+  assert.ok(story, `缺少故事产物 ${storyId}`);
+  const expectedChapters = chapters ?? [chapter];
+  for (const ch of expectedChapters) {
+    const expectedRef = `世说新语·${ch}`;
+    assert.ok(
+      story.sources.bibliography.includes(expectedRef),
+      `${storyId} 的 sources.bibliography 应包含「${expectedRef}」，实际：${JSON.stringify(story.sources.bibliography)}`,
+    );
+  }
+  assert.ok(
+    !story.sources.bibliography.includes("世说新语"),
+    `${storyId} 的 sources.bibliography 不得残留裸「世说新语」`,
+  );
+  assertStoryQuotesAndFlow(story, {
+    storyId,
+    quotes,
+    quoteSourceLabel: `《世说新语·${expectedChapters.join("/")}》`,
+  });
 }
 
 test("SPEC 0006 / T20.2：全库凡引用《世说新语》的故事产物均精确到 36 门具体门类，既有 10 篇含点睛小古文原句且《七步成诗》厘清四句/六句版本边界", async () => {
@@ -398,7 +409,11 @@ async function assertStoryBatchContract(expectations) {
 
   for (const expected of expectations) {
     const story = storiesById.get(expected.storyId);
-    assertShishuoChapterAndQuotes(story, expected);
+    if (expected.chapter || expected.chapters) {
+      assertShishuoChapterAndQuotes(story, expected);
+    } else {
+      assertStoryQuotesAndFlow(story, expected);
+    }
     assert.equal(story.event.year, expected.year, `${expected.storyId} 主年份应为 ${expected.year}`);
     assert.deepEqual(
       [...story.sources.bibliography].sort(),
@@ -632,4 +647,96 @@ test("SPEC 0006 / T20.5：永嘉南迁、衣冠南渡（点亮 ms_084）与东�
   assert.equal(fangheStory.map_plan.certainty, "low");
   const fangheBoundary = fangheStory.panel.source_boundary.join("\n");
   assert.match(fangheBoundary, /冲天之物/);
+});
+
+const T20_6_BATCH_EXPECTATIONS = [
+  {
+    storyId: "story_032_mu_you_ru_ci",
+    outputFile: "story-032-mu-you-ru-ci.json",
+    year: 369,
+    placeIds: ["place_jiankang", "place_jincheng_jiangcheng"],
+    chapter: "言语",
+    bibliography: ["晋书·桓温传", "世说新语·言语"],
+    quotes: ["木犹如此，人何以堪"],
+    tags: ["人物", "山河/都城", "典故"],
+  },
+  {
+    storyId: "story_033_fei_shui_zhi_zhan",
+    outputFile: "story-033-fei-shui-zhi-zhan.json",
+    year: 383,
+    placeIds: ["place_shangyu", "place_jiankang", "place_feishui"],
+    chapters: ["排调", "雅量"],
+    bibliography: ["晋书·谢安传", "世说新语·排调", "世说新语·雅量"],
+    quotes: ["安石不肯出，将如苍生何", "小儿辈大破贼"],
+    tags: ["人物", "山河/都城", "制度/战事", "典故"],
+  },
+  {
+    storyId: "story_034_tao_hua_yuan_ji",
+    outputFile: "story-034-tao-hua-yuan-ji.json",
+    year: 421,
+    placeIds: ["place_wuling", "place_chaisang"],
+    bibliography: ["桃花源记"],
+    quotes: ["芳草鲜美，落英缤纷", "复行数十步，豁然开朗", "不知有汉，无论魏晋"],
+    tags: ["人物", "山河/都城", "典故"],
+  },
+];
+
+test("SPEC 0006 / T20.6：江乘金城考辨、淝水之战（点亮 ms_090）与《桃花源记》理想乡边界收官契约", async () => {
+  const { storiesById, siteRail } = await assertStoryBatchContract(T20_6_BATCH_EXPECTATIONS);
+
+  // 1) 《木犹如此》：金城坐标严格落在建康东北江乘（今南京东北/句容北，绝非甘肃兰州），北伐 LineString 向北延伸
+  const muyouStory = storiesById.get("story_032_mu_you_ru_ci");
+  const jincheng = (muyouStory.places ?? []).find((p) => p.id === "place_jincheng_jiangcheng");
+  assert.ok(
+    jincheng && jincheng.lat >= 31.8 && jincheng.lat <= 32.5 && jincheng.lng >= 118.6 && jincheng.lng <= 119.3,
+    `江乘金城坐标须落在南京东北/句容北一带，实际：${JSON.stringify(jincheng)}`,
+  );
+  const muyouCoords = assertSingleLineRoute(muyouStory);
+  assert.ok(muyouCoords[0][1] < muyouCoords[muyouCoords.length - 1][1], "北伐路线应自江南向北延伸");
+  const muyouBoundary = muyouStory.panel.source_boundary.join("\n");
+  assert.match(muyouBoundary, /世说新语·言语/);
+  assert.match(muyouBoundary, /晋书/);
+
+  // 2) 《淝水之战》：复用并点亮既有 ms_090，标题逐字为「淝水之战」，东山(上虞)→建康→淝水路线，辨析「小儿辈大破贼 / 遂已破贼」两本异文
+  const feishuiStory = storiesById.get("story_033_fei_shui_zhi_zhan");
+  const feishuiRail = (siteRail.milestones ?? []).find((m) => m.story_id === "story_033_fei_shui_zhi_zhan");
+  assert.equal(feishuiStory.event.title, "淝水之战");
+  assert.equal(feishuiRail?.milestone_id, "ms_090");
+  assert.equal(feishuiStory.timeline.label, "淝水之战");
+  const feishuiPlace = (feishuiStory.places ?? []).find((p) => p.id === "place_feishui");
+  assert.ok(
+    feishuiPlace && feishuiPlace.lat >= 32.0 && feishuiPlace.lat <= 33.2 && feishuiPlace.lng >= 116.2 && feishuiPlace.lng <= 117.3,
+    `淝水坐标须落在安徽淮南寿县一带，实际：${JSON.stringify(feishuiPlace)}`,
+  );
+  const feishuiCoords = assertSingleLineRoute(feishuiStory);
+  assert.ok(
+    feishuiCoords[0][0] > feishuiCoords[feishuiCoords.length - 1][0] &&
+      feishuiCoords[0][1] < feishuiCoords[feishuiCoords.length - 1][1],
+    "路线应自东南会稽上虞东山经建康向西北淝水推进",
+  );
+  const feishuiBoundary = feishuiStory.panel.source_boundary.join("\n");
+  assert.match(feishuiBoundary, /小儿辈大破贼/);
+  assert.match(feishuiBoundary, /小儿辈遂已破贼/);
+  assert.match(feishuiBoundary, /屐齿/);
+
+  // 3) 《桃花源记》：实标武陵（湖南常德）与柴桑，关联既有诗人陶渊明，只画短程溪行 LineString 绝无 Polygon，注记与史料边界明示不在真实朝代疆域上
+  const taoyuanStory = storiesById.get("story_034_tao_hua_yuan_ji");
+  assert.deepEqual(
+    taoyuanStory.people.map((p) => p.id),
+    ["person_tao_yuan_ming"],
+  );
+  const wuling = (taoyuanStory.places ?? []).find((p) => p.id === "place_wuling");
+  assert.ok(
+    wuling && wuling.lat >= 28.5 && wuling.lat <= 29.6 && wuling.lng >= 111.0 && wuling.lng <= 112.3,
+    `武陵坐标须落在湖南常德一带，实际：${JSON.stringify(wuling)}`,
+  );
+  assertSingleLineRoute(taoyuanStory);
+  const annotationTexts = (taoyuanStory.scene?.annotations ?? []).map((a) => a.label).join("\n");
+  assert.match(annotationTexts, /世外理想乡/);
+  assert.match(annotationTexts, /不在真实朝代疆域上/);
+  assert.doesNotMatch(annotationTexts, /版图|领土/);
+  const taoyuanBoundary = taoyuanStory.panel.source_boundary.join("\n");
+  assert.match(taoyuanBoundary, /世外理想乡/);
+  assert.match(taoyuanBoundary, /不在真实朝代疆域上/);
+  assert.doesNotMatch(taoyuanBoundary, /版图|领土/);
 });
