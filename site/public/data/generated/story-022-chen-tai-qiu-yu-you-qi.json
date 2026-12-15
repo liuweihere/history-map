@@ -1,0 +1,211 @@
+{
+  "story_id": "story_022_chen_tai_qiu_yu_you_qi",
+  "tags": [
+    "人物",
+    "典故"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 165,
+    "label": "陈太丘与友期",
+    "lesson": "答应别人的时间要守信，有话好好说才是懂礼貌"
+  },
+  "event": {
+    "id": "event_chen_tai_qiu_yu_you_qi_165_ce",
+    "title": "陈太丘与友期",
+    "type": "dialogue",
+    "year": 165,
+    "result": "迟到又出言无礼的朋友羞愧认错，七岁陈元方守信护礼的回答流传千古，成为中华蒙学讲「信」与「礼」的典范故事。",
+    "importance": "对 6—7 岁孩子来说，「约好几点到」和「生气能不能骂人」正是每天都会遇到的真实小事；陈元方用两句清清楚楚的道理代替哭闹，教会孩子什么叫有理有节，结尾「入门不顾」也能引发亲子讨论「别人道歉了要不要原谅他」。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_chen_tai_qiu_yu_you_qi_child_retelling",
+      "source_chen_tai_qiu_yu_you_qi_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/165-陈太丘与友期-史料提要.md",
+      "kids-narration/165-陈太丘与友期-小星星讲述.md"
+    ],
+    "bibliography": [
+      "后汉书",
+      "世说新语·方正"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_chen_ji",
+      "name": "陈纪",
+      "role": "名士"
+    },
+    {
+      "id": "person_chen_shi",
+      "name": "陈寔",
+      "role": "太丘长"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_yingchuan",
+      "name": "颍川",
+      "certainty": "high",
+      "lat": 34.16,
+      "lng": 113.47,
+      "map_label": "颍川"
+    }
+  ],
+  "child_story": {
+    "id": "story_chen_tai_qiu_yu_you_qi_age7",
+    "title": "陈太丘与友期：七岁小孩讲清信与礼"
+  },
+  "panel": {
+    "child_spotlight": "在洛阳东南方向找到颍川（今河南许昌一带），看看陈家门前那段迟到访客赶来的小路。",
+    "year_tags": [
+      "东汉颍川士风",
+      "守信与知礼"
+    ],
+    "map_focus": [
+      "在中原大区找到颍川，看看它在东汉都城洛阳的东南边。",
+      "顺着门前小路线，想象迟到的朋友坐车赶来、七岁元方站在门口应答。",
+      "大声读一遍「日中不至，则是无信；对子骂父，则是无礼」。"
+    ],
+    "reading_keys": [
+      {
+        "label": "期在日中",
+        "value": "约定正午出发，过了正午不到，陈太丘按时先走"
+      },
+      {
+        "label": "无信无礼",
+        "value": "迟到是不守信用，当着儿子骂父亲是没有礼貌"
+      },
+      {
+        "label": "入门不顾",
+        "value": "客人羞愧下车示好，七岁元方转身进门留给后人思考"
+      }
+    ],
+    "memory_anchors": [
+      "日中不至，则是无信；对子骂父，则是无礼",
+      "陈太丘与友期行，期日中",
+      "颍川 · 七岁元方守信讲礼"
+    ],
+    "parent_prompt": [
+      "「期日中」的「期」和「日中」分别是什么意思？",
+      "元方为什么说那位叔叔既「无信」又「无礼」？",
+      "叔叔最后红着脸下车想拉元方的手，元方却头也不回进屋了——你觉得元方这样做有道理吗？如果是你会怎么做？",
+      "要是你和好朋友约好下午三点在公园见，路上突然堵车要迟到了，怎样做才算守信又懂礼貌？"
+    ],
+    "source_boundary": [
+      "陈寔、陈纪父子的生平名望见于正史《后汉书》，但「与友期行」的具体对话仅见于刘义庆编纂的志人笔记小说《世说新语·方正》，属凝练东汉士族门风的名士轶事。",
+      "按正史陈纪生于 129 年推算，其七岁约在 135 年前后；本故事包取东汉桓帝年间颍川清流名士风气最盛的 165 年作为时间轴代表年，年份可信度标为 low。",
+      "《世说新语》将此则编入《方正》门，赞赏的是元方年幼而明辨是非、刚直守礼，并非鼓励日常待人冷漠，共读时可结合生活场景引导孩子兼顾原则与宽容。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "相约日中",
+      "value": "陈太丘和朋友约好正午一起出门，过了正午朋友没来"
+    },
+    {
+      "label": "按时先走",
+      "value": "陈太丘守时重约，不再空等便独自先行离开"
+    },
+    {
+      "label": "迟客发怒",
+      "value": "朋友来晚了，反而对着门口玩耍的七岁元方骂他父亲"
+    },
+    {
+      "label": "七岁论理",
+      "value": "元方指出正午不到是无信、对子骂父是无礼"
+    },
+    {
+      "label": "友人羞惭",
+      "value": "朋友听得满脸通红，连忙走下马车想拉元方的手道歉"
+    },
+    {
+      "label": "入门不顾",
+      "value": "元方转身走进家门头也不回，留下守信讲礼的千古一课"
+    }
+  ],
+  "scene": {
+    "deck": "正午的日头已经偏西，颍川陈家门前停下一辆迟到的马车。七岁的陈元方站在门外，把「信」和「礼」讲得明明白白。",
+    "map_headline": "颍川门前 守信知礼",
+    "map_headline_en": "Keeping Promises and Manners in Yingchuan",
+    "meta_label": "正午之约与七岁论礼",
+    "caption": "示意图：颍川锚定汉颍川郡核心地带（今河南省许昌、禹州一带），门前路线为示意。典出《世说新语·方正》。",
+    "overlay_boundary": null,
+    "bounds": [
+      111,
+      32,
+      116,
+      36.4
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "东汉颍川郡 · 名士之乡",
+        "left": "54%",
+        "top": "42%"
+      },
+      {
+        "kind": "region",
+        "label": "重信守礼的家风",
+        "right": "14%",
+        "top": "30%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "颍川 · 陈太丘与陈元方故里"
+      },
+      {
+        "key": "route",
+        "label": "迟到友人驱车至门前（示意）"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_yingchuan",
+        "subtitle": "陈太丘父子居住之地",
+        "kind": "capital"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "A Late Friend Arriving at Chen Taiqiu's Gate in Yingchuan"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                113.455,
+                34.163
+              ],
+              [
+                113.47,
+                34.16
+              ],
+              [
+                113.485,
+                34.154
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_165_ce_chen_tai_qiu_yu_you_qi",
+    "display_type": "place_story",
+    "certainty": "low"
+  }
+}

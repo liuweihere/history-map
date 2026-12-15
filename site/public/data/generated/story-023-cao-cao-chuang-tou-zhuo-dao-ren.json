@@ -1,0 +1,211 @@
+{
+  "story_id": "story_023_cao_cao_chuang_tou_zhuo_dao_ren",
+  "tags": [
+    "人物",
+    "典故"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 216,
+    "label": "曹操床头捉刀人",
+    "lesson": "真正的气场藏在眼神和担当里，不靠华丽的座位来装扮"
+  },
+  "event": {
+    "id": "event_cao_cao_chuang_tou_zhuo_dao_ren_216_ce",
+    "title": "曹操床头捉刀人",
+    "type": "court",
+    "year": 216,
+    "result": "匈奴使者没有被主位上的华服长须迷惑，一眼识破握刀站立的曹操才是真英雄；「床头捉刀人」成为形容真英雄气度难掩及代人行事的典故。",
+    "importance": "孩子很容易以为「谁坐在最中间的大椅子上、穿最漂亮的衣服，谁就最厉害」；这则故事用一场有趣的身份互换游戏让孩子发现：真正的本事和自信长在眼神与担当里，换了位置也藏不住，同时帮孩子在地图上记住曹操经营北方的核心都城——邺城。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_cao_cao_chuang_tou_zhuo_dao_ren_child_retelling",
+      "source_cao_cao_chuang_tou_zhuo_dao_ren_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/216-曹操床头捉刀人-史料提要.md",
+      "kids-narration/216-曹操床头捉刀人-小星星讲述.md"
+    ],
+    "bibliography": [
+      "三国志·崔琰传",
+      "世说新语·容止"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_cao_cao",
+      "name": "曹操",
+      "role": "政治家"
+    },
+    {
+      "id": "person_cui_yan",
+      "name": "崔琰",
+      "role": "尚书"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_yecheng",
+      "name": "邺城",
+      "certainty": "medium",
+      "lat": 36.34,
+      "lng": 114.62,
+      "map_label": "邺城"
+    }
+  ],
+  "child_story": {
+    "id": "story_cao_cao_chuang_tou_zhuo_dao_ren_age7",
+    "title": "曹操床头捉刀人：藏在座位旁边的真英雄"
+  },
+  "panel": {
+    "child_spotlight": "跨过黄河往北找到邺城（今河北邯郸临漳一带），看看魏王宫殿里这场巧妙的「互换座位」会见。",
+    "year_tags": [
+      "建安二十一年",
+      "床头捉刀人"
+    ],
+    "map_focus": [
+      "在黄河以北、太行山东麓找到邺城，认识曹操在北方的中心城市。",
+      "看城内短路线，想象匈奴使者走入邺城大殿拜见魏王。",
+      "读一读使者的评价，想一想「雅望」（外貌风度）和「英雄」（内在气魄）有什么不同。"
+    ],
+    "reading_keys": [
+      {
+        "label": "邺城称王",
+        "value": "曹操统一北方后以邺城为大本营，进爵魏王接见四方来使"
+      },
+      {
+        "label": "崔琰代坐",
+        "value": "崔琰长须四尺、仪表威严，替曹操端坐坐榻中央"
+      },
+      {
+        "label": "捉刀英雄",
+        "value": "曹操扮作侍卫握刀站立，仍被使者一眼识破过人气场"
+      }
+    ],
+    "memory_anchors": [
+      "魏王雅望非常，然床头捉刀人，此乃英雄也",
+      "床头捉刀人",
+      "邺城 · 座位之外的真英雄"
+    ],
+    "parent_prompt": [
+      "古文里「帝自捉刀立床头」的「床」，和我们今天睡觉的床一样吗？",
+      "崔琰长得那么威严好看，为什么匈奴使者还是看出了旁边的侍卫才是真英雄？",
+      "在我们已经听过的故事里（望梅止渴、煮酒论英雄、床头捉刀人），你最喜欢哪一个故事里的曹操？为什么？",
+      "后来人们常说「请人捉刀」，猜猜看如果写作业让别人「捉刀」对不对呀？"
+    ],
+    "source_boundary": [
+      "本事出自《世说新语·容止》，属魏晋志人笔记小说，正史《三国志·武帝纪》《崔琰传》均无崔琰代见匈奴使的记载。",
+      "正史《三国志·崔琰传》记载崔琰因书信案被构陷赐死，时间恰在建安二十一年（216 年）曹操进爵魏王同年稍早或前后（南朝刘孝标注及后世史家均指出崔琰死时曹操尚未或刚称魏王），可见此则并非严格编年实录，而是借崔琰之「雅望」衬托曹操之「英雄本色」的名士风神轶事。",
+      "《世说新语》原文末句有「魏武闻之，追杀此使」，属小说家夸张烘托曹操多疑机警之笔；面向 6—7 岁儿童讲述时聚焦识人之明与英雄气度，不渲染追杀血腥情节，家长可按孩子认知适度点明原典结局。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "进爵魏王",
+      "value": "曹操在北方重镇邺城建起魏王宫室，匈奴使者远道来访"
+    },
+    {
+      "label": "自嫌形陋",
+      "value": "曹操觉得自己个头不高相貌普通，怕震慑不住远方使臣"
+    },
+    {
+      "label": "崔琰代坐",
+      "value": "请胡须长四尺、威严儒雅的大臣崔琰代坐魏王坐榻"
+    },
+    {
+      "label": "捉刀侍立",
+      "value": "曹操换上侍卫装束，手握佩刀静静立在坐榻一旁"
+    },
+    {
+      "label": "暗访观感",
+      "value": "会见结束后曹操派人悄悄探问使者对魏王的印象"
+    },
+    {
+      "label": "慧眼识雄",
+      "value": "使者赞魏王高雅不凡，却点破床头握刀人才是真英雄"
+    }
+  ],
+  "scene": {
+    "deck": "邺城魏王殿上，长须飘飘的大臣端坐正中，真正的魏王曹操却握刀站在榻边。远方使者的一双慧眼，看穿了谁才是真英雄。",
+    "map_headline": "邺城殿上 床头捉刀",
+    "map_headline_en": "The Blade-Bearer Beside the Couch in Yecheng",
+    "meta_label": "座位之外的英雄气场",
+    "caption": "示意图：邺城位于今河北省邯郸市临漳县一带，殿堂礼见路线为城内示意。典出《世说新语·容止》，背景参《三国志·崔琰传》。",
+    "overlay_boundary": null,
+    "bounds": [
+      112.2,
+      34.2,
+      117.2,
+      38.6
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "魏王北都 · 邺城",
+        "left": "52%",
+        "top": "38%"
+      },
+      {
+        "kind": "region",
+        "label": "北方草原使者来朝",
+        "left": "40%",
+        "top": "20%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "邺城 · 魏王曹操政治中心"
+      },
+      {
+        "key": "route",
+        "label": "使者入邺城王宫朝见（示意）"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_yecheng",
+        "subtitle": "魏王接见使者之地",
+        "kind": "capital"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Envoy Audience at the King of Wei's Hall in Yecheng"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                114.605,
+                36.342
+              ],
+              [
+                114.62,
+                36.34
+              ],
+              [
+                114.635,
+                36.332
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_216_ce_cao_cao_chuang_tou_zhuo_dao_ren",
+    "display_type": "place_story",
+    "certainty": "low"
+  }
+}

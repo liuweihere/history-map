@@ -2155,6 +2155,18 @@ test("星槎联调：诗文与典故分栏，诗卡点「读」进诗人足迹�
     buttons().some((b) => b.textContent.includes("✽ 典故")),
     "典故故事卡带「✽ 典故」徽章",
   );
+  // T20.3 新增 4 篇汉末曹魏典故故事在星槎「形式=故事」下均可达且携带「✽ 典故」徽章
+  for (const [storyId, title] of [
+    ["story_021_kong_rong_xiao_shi_liao_liao", "孔融小时了了"],
+    ["story_022_chen_tai_qiu_yu_you_qi", "陈太丘与友期"],
+    ["story_023_cao_cao_chuang_tou_zhuo_dao_ren", "曹操床头捉刀人"],
+    ["story_024_ji_kang_guang_ling_san", "嵇康广陵散"],
+  ]) {
+    const card = dialog.querySelector(`[data-voyage-kind="story"][data-voyage-id="${storyId}"]`);
+    assert.ok(card, `星槎故事栏应包含 T20.3 新增故事 ${storyId}（${title}）`);
+    assert.ok(card.textContent.includes(title), `${storyId} 卡片显示故事标题「${title}」`);
+    assert.ok(card.textContent.includes("✽ 典故"), `${storyId} 卡片携带「✽ 典故」徽章`);
+  }
 
   // 回到形式「诗文」：诗卡出现，点卡体进诗页
   click(formChip("诗文"));
@@ -2391,6 +2403,22 @@ test("SPEC 0006 / T20.1 故事抽屉：底部渲染干净的「典出：《…�
     details.open = true;
     assert.match(details.textContent, /正史与文学边界/);
     assert.match(details.textContent, /四句与六句版本边界/);
+  });
+
+  // 2c) 真实故事：T20.3 新增汉末曹魏典故（曹操床头捉刀人与嵇康广陵散）抽屉落款、金句与史料边界透传
+  await inspectStory("story_023_cao_cao_chuang_tou_zhuo_dao_ren", ({ metaText, classicText, details }) => {
+    assert.match(metaText, /典出：《三国志·崔琰传》《世说新语·容止》/);
+    assert.match(classicText, /魏王雅望非常，然床头捉刀人，此乃英雄也/);
+    details.open = true;
+    assert.match(details.textContent, /正史与文学边界/);
+    assert.match(details.textContent, /崔琰传/);
+  });
+  await inspectStory("story_024_ji_kang_guang_ling_san", ({ metaText, classicText, details }) => {
+    assert.match(metaText, /典出：《晋书·嵇康传》《世说新语·雅量》/);
+    assert.match(classicText, /《广陵散》于今绝矣/);
+    details.open = true;
+    assert.match(details.textContent, /正史与文学边界/);
+    assert.match(details.textContent, /顾视日影/);
   });
 
   // 3) 边界用例：词条已带《》（含带括注）不重复包，且仅有 source_boundary（无追问/结果/意义）时仍渲染折叠区

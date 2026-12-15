@@ -1,0 +1,211 @@
+{
+  "story_id": "story_024_ji_kang_guang_ling_san",
+  "tags": [
+    "人物",
+    "典故"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 263,
+    "label": "嵇康广陵散",
+    "lesson": "遇到大难依然从容不慌，守住心里的志向就是有骨气"
+  },
+  "event": {
+    "id": "event_ji_kang_guang_ling_san_263_ce",
+    "title": "嵇康广陵散",
+    "type": "court",
+    "year": 263,
+    "result": "嵇康从容抚琴离世，司马昭事后亦深感悔恨；「广陵绝响」成为形容绝世技艺或高洁风骨不可再得的成语，十岁的嵇绍由好友山涛抚养成人。",
+    "importance": "用温和、克制的方式给孩子讲嵇康，不是讲悲伤，而是让孩子看见什么叫「真正的从容与热爱」——哪怕遇到天大的难关，依然不慌不乱，把最心爱的一首琴曲认认真真弹完；同时把《嵇康广陵散》与后面的《嵇绍鹤立鸡群》连成父子两代人的故事，让历史人物在孩子心里真正活起来。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_ji_kang_guang_ling_san_child_retelling",
+      "source_ji_kang_guang_ling_san_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/263-嵇康广陵散-史料提要.md",
+      "kids-narration/263-嵇康广陵散-小星星讲述.md"
+    ],
+    "bibliography": [
+      "晋书·嵇康传",
+      "世说新语·雅量"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_ji_kang",
+      "name": "嵇康",
+      "role": "竹林七贤"
+    },
+    {
+      "id": "person_ji_shao",
+      "name": "嵇绍",
+      "role": "名士"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_luoyang",
+      "name": "洛阳",
+      "certainty": "high",
+      "lat": 34.66,
+      "lng": 112.45,
+      "map_label": "洛阳"
+    }
+  ],
+  "child_story": {
+    "id": "story_ji_kang_guang_ling_san_age7",
+    "title": "嵇康广陵散：看着太阳影子弹完最后一曲"
+  },
+  "panel": {
+    "child_spotlight": "在地图上找到洛阳，再看东北方向一河之隔的山阳竹林注记，感受嵇康从竹林隐居到洛阳抚琴的空间脉络。",
+    "year_tags": [
+      "曹魏景元四年",
+      "广陵绝响"
+    ],
+    "map_focus": [
+      "在中原腹地找到曹魏都城洛阳，这是故事发生的主舞台。",
+      "看看右上方的「河内山阳 · 竹林隐居处」注记，知道嵇康和王戎等七贤平时就在洛阳东北不远的竹林弹琴。",
+      "沿着洛阳城东短路线，聆听嵇康留给世间的最后一曲《广陵散》。"
+    ],
+    "reading_keys": [
+      {
+        "label": "竹林名士",
+        "value": "常在山阳竹林大柳树下打铁弹琴，守志不肯依附权贵"
+      },
+      {
+        "label": "顾视日影",
+        "value": "最后时刻神色平静，看太阳影子算好还够弹完一首曲子"
+      },
+      {
+        "label": "广陵绝响",
+        "value": "叹息《广陵散》从此失传，挺拔家风传给了儿子嵇绍"
+      }
+    ],
+    "memory_anchors": [
+      "《广陵散》于今绝矣",
+      "顾视日影，索琴弹之",
+      "洛阳 · 竹林名士最后的琴声"
+    ],
+    "parent_prompt": [
+      "嵇康抬头看地上的太阳影子，心里在算什么？",
+      "为什么在那么危急的时候，嵇康最想做的事是再弹一遍《广陵散》？",
+      "嵇康的儿子长大后走进洛阳城，变成了哪一个成语故事的主角？",
+      "当你遇到紧张或者害怕的事情时，做什么事能让你像嵇康弹琴那样平静下来？"
+    ],
+    "source_boundary": [
+      "本事同时载于志人笔记小说《世说新语·雅量》与正史《晋书·嵇康传》（唐修《晋书》多采《世说》及魏晋别传），两书核心情节一致，其中「顾视日影」四字出自《晋书·嵇康传》。",
+      "嵇康遇害年份史学界有曹魏景元三年（262 年）与景元四年（263 年）两说，本故事包取通俗年表常用的 263 年锚定时间轴，年份可信度标为 medium。",
+      "历史上的古琴曲《广陵散》后来并未彻底失传，明代《神奇秘谱》保存了古谱并流传至今；嵇康感叹「于今绝矣」，既指自己独到的演奏神韵随身而绝，也寄托了魏晋清议风骨的悲慨。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "竹林抚琴",
+      "value": "嵇康与好友在山阳竹林读书弹琴，最拿手名曲《广陵散》"
+    },
+    {
+      "label": "守志被陷",
+      "value": "他不愿向掌权的司马昭低头，又替朋友作证而蒙冤入狱"
+    },
+    {
+      "label": "三千请师",
+      "value": "洛阳三千名太学生联名恳请留下嵇康当老师，未获准许"
+    },
+    {
+      "label": "顾视日影",
+      "value": "告别时刻嵇康神色如常，抬头看太阳影子确认时间尚足"
+    },
+    {
+      "label": "从容奏曲",
+      "value": "他要来心爱古琴稳稳弹奏，琴声清亮回荡在洛阳城东"
+    },
+    {
+      "label": "广陵绝响",
+      "value": "曲终轻叹「《广陵散》于今绝矣」，高洁风骨传给幼子嵇绍"
+    }
+  ],
+  "scene": {
+    "deck": "抬头看一眼日影，低头抚一遍琴弦。在曹魏都城洛阳，三千太学生送别声中响起了最后一曲《广陵散》。",
+    "map_headline": "顾影索琴 广陵绝响",
+    "map_headline_en": "Looking at the Sun's Shadow, the Last Notes of Guangling San",
+    "meta_label": "从容抚琴的名士风骨",
+    "caption": "示意图：主锚点为曹魏都城洛阳（今河南洛阳），河内山阳竹林位于洛阳东北焦作修武一带，以区域注记关联呈现。典出《世说新语·雅量》及《晋书·嵇康传》。",
+    "overlay_boundary": null,
+    "bounds": [
+      110,
+      32.5,
+      115.2,
+      37
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "曹魏都城 · 洛阳",
+        "left": "48%",
+        "top": "44%"
+      },
+      {
+        "kind": "region",
+        "label": "河内山阳 · 竹林七贤隐居处",
+        "right": "14%",
+        "top": "24%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "洛阳 · 嵇康弹奏最后一曲之地"
+      },
+      {
+        "key": "route",
+        "label": "太学生送别与洛阳东市抚琴（示意）"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_luoyang",
+        "subtitle": "嵇康弹奏《广陵散》之地",
+        "kind": "capital"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Last Performance of Guangling San in Eastern Luoyang"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                112.435,
+                34.663
+              ],
+              [
+                112.45,
+                34.66
+              ],
+              [
+                112.465,
+                34.652
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_263_ce_ji_kang_guang_ling_san",
+    "display_type": "place_story",
+    "certainty": "medium"
+  }
+}

@@ -56,6 +56,12 @@ const PERSON_FILE_BY_ID: Record<string, string> = {
   person_si_ma_zhao: "wiki/entities/people/司马昭.md",
   person_cao_shuang: "wiki/entities/people/曹爽.md",
   person_cao_mao: "wiki/entities/people/曹髦.md",
+  person_kong_rong: "wiki/entities/people/孔融.md",
+  person_li_ying: "wiki/entities/people/李膺.md",
+  person_chen_ji: "wiki/entities/people/陈纪.md",
+  person_chen_shi: "wiki/entities/people/陈寔.md",
+  person_cui_yan: "wiki/entities/people/崔琰.md",
+  person_ji_kang: "wiki/entities/people/嵇康.md",
 };
 
 const FACTION_FILE_BY_ID: Record<string, string> = {
@@ -87,6 +93,7 @@ const PLACE_FILE_BY_ID: Record<string, string> = {
   place_hanzhong: "wiki/entities/places/汉中.md",
   place_wu_zhang_yuan: "wiki/entities/places/五丈原.md",
   place_xie_gu: "wiki/entities/places/斜谷.md",
+  place_yingchuan: "wiki/entities/places/颍川.md",
 };
 
 const STORY_CONFIGS: StoryCompileConfig[] = [
@@ -438,6 +445,70 @@ const STORY_CONFIGS: StoryCompileConfig[] = [
     ],
     outputEventFile: "event_si_ma_zhao_de_ye_xin_260_ce.json",
     outputStoryFile: "story-020-si-ma-zhao-de-ye-xin.json",
+  },
+  {
+    storyId: "story_021_kong_rong_xiao_shi_liao_liao",
+    eventFile: "wiki/entities/events/163-孔融小时了了.md",
+    childStoryFile: "wiki/synthesis/child-stories/163-孔融小时了了-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/163-孔融小时了了-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/163-孔融小时了了-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/163-孔融小时了了-史料提要.md",
+      "wiki/sources/163-孔融小时了了-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_kong_rong_xiao_shi_liao_liao_historical_digest",
+    ],
+    outputEventFile: "event_kong_rong_xiao_shi_liao_liao_163_ce.json",
+    outputStoryFile: "story-021-kong-rong-xiao-shi-liao-liao.json",
+  },
+  {
+    storyId: "story_022_chen_tai_qiu_yu_you_qi",
+    eventFile: "wiki/entities/events/165-陈太丘与友期.md",
+    childStoryFile: "wiki/synthesis/child-stories/165-陈太丘与友期-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/165-陈太丘与友期-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/165-陈太丘与友期-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/165-陈太丘与友期-史料提要.md",
+      "wiki/sources/165-陈太丘与友期-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_chen_tai_qiu_yu_you_qi_historical_digest",
+    ],
+    outputEventFile: "event_chen_tai_qiu_yu_you_qi_165_ce.json",
+    outputStoryFile: "story-022-chen-tai-qiu-yu-you-qi.json",
+  },
+  {
+    storyId: "story_023_cao_cao_chuang_tou_zhuo_dao_ren",
+    eventFile: "wiki/entities/events/216-曹操床头捉刀人.md",
+    childStoryFile: "wiki/synthesis/child-stories/216-曹操床头捉刀人-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/216-曹操床头捉刀人-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/216-曹操床头捉刀人-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/216-曹操床头捉刀人-史料提要.md",
+      "wiki/sources/216-曹操床头捉刀人-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_cao_cao_chuang_tou_zhuo_dao_ren_historical_digest",
+    ],
+    outputEventFile: "event_cao_cao_chuang_tou_zhuo_dao_ren_216_ce.json",
+    outputStoryFile: "story-023-cao-cao-chuang-tou-zhuo-dao-ren.json",
+  },
+  {
+    storyId: "story_024_ji_kang_guang_ling_san",
+    eventFile: "wiki/entities/events/263-嵇康广陵散.md",
+    childStoryFile: "wiki/synthesis/child-stories/263-嵇康广陵散-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/263-嵇康广陵散-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/263-嵇康广陵散-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/263-嵇康广陵散-史料提要.md",
+      "wiki/sources/263-嵇康广陵散-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_ji_kang_guang_ling_san_historical_digest",
+    ],
+    outputEventFile: "event_ji_kang_guang_ling_san_263_ce.json",
+    outputStoryFile: "story-024-ji-kang-guang-ling-san.json",
   },
 ];
 

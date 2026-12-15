@@ -381,3 +381,88 @@ test("SPEC 0006 / T20.2：全库凡引用《世说新语》的故事产物均精
   assert.match(qibuBoundary, /煮豆燃豆萁/);
   assert.match(qibuBoundary, /漫叟诗话|三国演义/);
 });
+
+const T20_3_BATCH_EXPECTATIONS = [
+  {
+    storyId: "story_021_kong_rong_xiao_shi_liao_liao",
+    year: 163,
+    placeId: "place_luoyang_eastern_han",
+    bibliography: ["世说新语·言语", "后汉书·孔融传"],
+    quotes: ["小时了了，大未必佳", "想君小时，必当了了"],
+    tags: ["人物", "典故"],
+  },
+  {
+    storyId: "story_022_chen_tai_qiu_yu_you_qi",
+    year: 165,
+    placeId: "place_yingchuan",
+    bibliography: ["世说新语·方正"],
+    quotes: ["日中不至，则是无信；对子骂父，则是无礼"],
+    tags: ["人物", "典故"],
+  },
+  {
+    storyId: "story_023_cao_cao_chuang_tou_zhuo_dao_ren",
+    year: 216,
+    placeId: "place_yecheng",
+    bibliography: ["世说新语·容止", "三国志·崔琰传"],
+    quotes: ["魏王雅望非常，然床头捉刀人，此乃英雄也"],
+    tags: ["人物", "典故"],
+  },
+  {
+    storyId: "story_024_ji_kang_guang_ling_san",
+    year: 263,
+    placeId: "place_luoyang",
+    bibliography: ["世说新语·雅量", "晋书·嵇康传"],
+    quotes: ["《广陵散》于今绝矣"],
+    tags: ["人物", "典故"],
+  },
+];
+
+test("SPEC 0006 / T20.3：汉末曹魏名士与少年机锋 4 篇故事包产物契约（时空锚点、主轴原典、小古文金句、诚实占位与路线几何）", async () => {
+  const { stories } = await loadStoryExports();
+  const storiesById = new Map(stories.map((entry) => [entry.json.story_id, entry.json]));
+
+  for (const expected of T20_3_BATCH_EXPECTATIONS) {
+    const story = storiesById.get(expected.storyId);
+    assert.ok(story, `缺少 T20.3 故事产物 ${expected.storyId}`);
+    assert.equal(story.event.year, expected.year, `${expected.storyId} 主年份应为 ${expected.year}`);
+    assert.equal(story.narration_status, "placeholder", `${expected.storyId} 口述状态必须保持诚实 placeholder`);
+    assert.equal(story.map_plan.map_ref ?? null, null, `${expected.storyId} 新故事不得启用 map_ref`);
+
+    const placeIds = (story.places ?? []).map((p) => p.id);
+    assert.ok(placeIds.includes(expected.placeId), `${expected.storyId} 应锚定地点 ${expected.placeId}`);
+
+    for (const ref of expected.bibliography) {
+      assert.ok(
+        story.sources.bibliography.includes(ref),
+        `${expected.storyId} 的 bibliography 应含「${ref}」，实际：${JSON.stringify(story.sources.bibliography)}`,
+      );
+    }
+
+    const anchors = story.panel?.memory_anchors ?? [];
+    for (const quote of expected.quotes) {
+      assert.ok(
+        anchors.some((a) => a.includes(quote)),
+        `${expected.storyId} 的经典语句应含「${quote}」，实际：${JSON.stringify(anchors)}`,
+      );
+    }
+
+    assert.deepEqual(story.tags, expected.tags, `${expected.storyId} 星宿标签应为 ${JSON.stringify(expected.tags)}`);
+
+    const flowLen = story.narration_flow?.length ?? 0;
+    assert.ok(flowLen >= 6 && flowLen <= 8, `${expected.storyId} 讲述脉络应为 6–8 行，实际 ${flowLen}`);
+
+    const features = story.scene?.geojson?.features ?? [];
+    assert.ok(features.length >= 1, `${expected.storyId} 场景几何非空`);
+    for (const feature of features) {
+      assert.ok(
+        ["LineString", "MultiLineString"].includes(feature.geometry?.type),
+        `${expected.storyId} 场景几何严禁 Polygon，实际 ${feature.geometry?.type}`,
+      );
+    }
+  }
+
+  // 《曹操床头捉刀人》史料边界须讲清《三国志·崔琰传》与《世说新语·容止》轶事之别
+  const zhuodaoBoundary = storiesById.get("story_023_cao_cao_chuang_tou_zhuo_dao_ren").panel.source_boundary.join("\n");
+  assert.match(zhuodaoBoundary, /三国志·崔琰传|崔琰传/);
+  assert.match(zhuodaoBoundary, /世说新语·容止/);
+});

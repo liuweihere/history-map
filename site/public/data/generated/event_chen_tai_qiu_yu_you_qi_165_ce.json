@@ -1,0 +1,49 @@
+{
+  "id": "event_chen_tai_qiu_yu_you_qi_165_ce",
+  "title": "陈太丘与友期",
+  "year": 165,
+  "period": "东汉",
+  "era": "两汉篇",
+  "type": "dialogue",
+  "review_status": "draft",
+  "source_refs": [
+    "source_chen_tai_qiu_yu_you_qi_historical_digest",
+    "source_chen_tai_qiu_yu_you_qi_child_retelling",
+    "世说新语·方正",
+    "后汉书"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_chen_tai_qiu_yu_you_qi_child_retelling",
+      "source_chen_tai_qiu_yu_you_qi_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/165-陈太丘与友期-史料提要.md",
+      "kids-narration/165-陈太丘与友期-小星星讲述.md"
+    ],
+    "bibliography": [
+      "后汉书",
+      "世说新语·方正"
+    ]
+  },
+  "people": [
+    "person_chen_ji",
+    "person_chen_shi"
+  ],
+  "factions": [],
+  "places": [
+    "place_yingchuan"
+  ],
+  "result": "迟到又出言无礼的朋友羞愧认错，七岁陈元方守信护礼的回答流传千古，成为中华蒙学讲「信」与「礼」的典范故事。",
+  "importance": "对 6—7 岁孩子来说，「约好几点到」和「生气能不能骂人」正是每天都会遇到的真实小事；陈元方用两句清清楚楚的道理代替哭闹，教会孩子什么叫有理有节，结尾「入门不顾」也能引发亲子讨论「别人道歉了要不要原谅他」。",
+  "child_summary": "东汉时候，河南颍川有位说话特别算数的老先生叫陈太丘。有一天，他和朋友约好正午太阳在头顶正中央的时候一起出门。可太阳都偏西了，朋友还没来，陈太丘就自己出发了。过了一会儿，那位朋友坐着马车匆匆赶来，看见陈太丘七岁的儿子元方正在大门口玩，就问：「你爸爸在家吗？」元方礼貌地回答：「爸爸等了您很久您都没来，他已经走啦。」没想到那位叔叔一下子发起了脾气，大声骂道：「真不够意思！约好一起走，居然把我丢下！」七岁的元方一点也没被吓住，挺直小身板说：「您和我爸爸约的是正午。到了正午您不来，这就是不讲信用；当着儿子的面骂他的爸爸，这就是没有礼貌！」那位叔叔脸一下子红到了耳根，赶紧走下马车想拉拉元方的小手道歉，元方却转过身迈进大门，头也不回地走啦。",
+  "questions": [
+    "陈太丘和朋友约好什么时候出发？「日中」是一天里的什么时候？",
+    "七岁的元方指出那位叔叔犯了哪两个错误？",
+    "最后叔叔惭愧地下车想拉元方的手道歉，元方却「入门不顾」走回家了——如果是你，你会原谅这位叔叔吗？为什么？",
+    "你和好朋友约好时间出去玩，如果快迟到了应该怎么做才算「有信又有礼」？"
+  ],
+  "map_plan_id": "map_plan_165_ce_chen_tai_qiu_yu_you_qi",
+  "child_story_id": "story_chen_tai_qiu_yu_you_qi_age7",
+  "parent_note_id": "note_chen_tai_qiu_yu_you_qi_165"
+}

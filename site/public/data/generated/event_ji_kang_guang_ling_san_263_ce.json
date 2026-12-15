@@ -1,0 +1,49 @@
+{
+  "id": "event_ji_kang_guang_ling_san_263_ce",
+  "title": "嵇康广陵散",
+  "year": 263,
+  "period": "三国",
+  "era": "三国篇",
+  "type": "court",
+  "review_status": "draft",
+  "source_refs": [
+    "source_ji_kang_guang_ling_san_historical_digest",
+    "source_ji_kang_guang_ling_san_child_retelling",
+    "世说新语·雅量",
+    "晋书·嵇康传"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_ji_kang_guang_ling_san_child_retelling",
+      "source_ji_kang_guang_ling_san_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/263-嵇康广陵散-史料提要.md",
+      "kids-narration/263-嵇康广陵散-小星星讲述.md"
+    ],
+    "bibliography": [
+      "晋书·嵇康传",
+      "世说新语·雅量"
+    ]
+  },
+  "people": [
+    "person_ji_kang",
+    "person_ji_shao"
+  ],
+  "factions": [],
+  "places": [
+    "place_luoyang"
+  ],
+  "result": "嵇康从容抚琴离世，司马昭事后亦深感悔恨；「广陵绝响」成为形容绝世技艺或高洁风骨不可再得的成语，十岁的嵇绍由好友山涛抚养成人。",
+  "importance": "用温和、克制的方式给孩子讲嵇康，不是讲悲伤，而是让孩子看见什么叫「真正的从容与热爱」——哪怕遇到天大的难关，依然不慌不乱，把最心爱的一首琴曲认认真真弹完；同时把《嵇康广陵散》与后面的《嵇绍鹤立鸡群》连成父子两代人的故事，让历史人物在孩子心里真正活起来。",
+  "child_summary": "三国快结束的时候，有七位特别有学问的好朋友常在一片翠绿的竹林里读书弹琴，大家叫他们「竹林七贤」。其中最会弹琴、最有骨气的一位叫嵇康，他站在那儿就像山顶上一棵笔直的松树，弹得最好的一首古琴曲叫《广陵散》。那时候魏国掌权的大将军司马昭想让嵇康听自己的话出来做官，嵇康不愿意做违心的事；后来他为了帮好朋友说公道话，被坏人陷害关进了都城洛阳。消息传开，洛阳城里三千名读书的大学生一起请求朝廷留下嵇康当老师，可惜没有成功。到了告别的时刻，嵇康脸上一点也不慌张。他抬起头看了看地上太阳的影子，温和地说：「时间还够，请把我的琴拿来吧。」清亮的琴声在洛阳城边响起来，每一个音符都稳稳当当。一曲弹完，他轻轻叹了口气说：「以前袁孝尼想跟我学这首《广陵散》，我总舍不得教，如今《广陵散》在世上再也没人会弹啦！」当时嵇康的儿子嵇绍才十岁，后来长大走进洛阳人群，站得像仙鹤一样挺拔——那就是我们听过的「鹤立鸡群」呀！",
+  "questions": [
+    "嵇康抬头看太阳的影子（「顾视日影」），是在看什么呀？",
+    "在最危急的时刻，嵇康没有害怕哭喊，而是要来古琴把《广陵散》弹完，他心里最舍不得的是什么？",
+    "嵇康的儿子是谁？你还记得他在洛阳人群里像什么鸟一样挺拔吗？",
+    "你有没有一样像嵇康爱古琴那样、特别喜欢又愿意认真做好的本领？"
+  ],
+  "map_plan_id": "map_plan_263_ce_ji_kang_guang_ling_san",
+  "child_story_id": "story_ji_kang_guang_ling_san_age7",
+  "parent_note_id": "note_ji_kang_guang_ling_san_263"
+}
