@@ -2,6 +2,8 @@
 //
 // 缝合点：真实生产编译入口 runExport → 导出的 story-*.json 与 event_*.json 产物。
 // 只验证下游与前台可观测的外部产物契约与违规时的 fail-closed 行为，不测内部私有函数。
+// 为避免同义反复（tdd anti-pattern: tautological），全库原典断言采用独立的正向古籍白名单，
+// 不复制编译器的黑名单正则。
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -13,13 +15,22 @@ import os from "node:os";
 const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
 const WIKI_ROOT = path.join(REPO_ROOT, "wiki");
 
-const NON_CLASSIC_PATTERNS = [
-  /女儿口述|儿童口述|孩子口述|小星星讲述/,
-  /家长讲述|家长说明|亲子讲义|亲子讲述|亲子共读|儿童改写|项目来源规划/,
-  /[\\/]/,
-  /\.(md|markdown|pdf|txt|json|yaml|yml)$/i,
-  /漫画世说新语|世说新语来了|歪歪兔|戴建业|果麦|三全本|全注全译|中华书局|精装典藏版|轻松读懂小古文|小学生必背|75\+80/,
-];
+// 独立正向白名单：当前知识库故事允许作为主轴原典落款的古代典籍基名（不含篇名后缀）。
+const KNOWN_ANCIENT_CLASSICS = new Set([
+  "史记",
+  "汉书",
+  "后汉书",
+  "三国志",
+  "三国演义",
+  "汉晋春秋",
+  "资治通鉴",
+  "晋书",
+  "世说新语",
+  "高僧传",
+  "伤寒杂病论",
+  "兰亭集序",
+  "桃花源记",
+]);
 
 async function loadStoryExports(label) {
   const outputParent = await mkdtemp(path.join(os.tmpdir(), `hm-story-source-${label}-`));
@@ -40,44 +51,6 @@ async function loadStoryExports(label) {
   }
 }
 
-test("全库导出故事与事件产物的 bibliography 非空且只保留纯文本古代主轴原典（无口述/教学/路径/共读读本杂项）", async () => {
-  const { stories, eventsById } = await loadStoryExports("clean-bib");
-  assert.equal(stories.length, STORY_CONFIGS.length, "导出故事数量应等于 STORY_CONFIGS.length");
-
-  const offenders = [];
-  for (const { name, json: story } of stories) {
-    const storyBib = story?.sources?.bibliography ?? [];
-    if (storyBib.length === 0) {
-      offenders.push(`${name}: bibliography 为空`);
-    }
-    for (const item of storyBib) {
-      if (typeof item !== "string" || item.trim().length === 0) {
-        offenders.push(`${name}: 含空词条`);
-        continue;
-      }
-      if (/^《.*》$/.test(item.trim())) {
-        offenders.push(`${name}: 产物词条不应带外层书名号（${item}）`);
-      }
-      for (const pattern of NON_CLASSIC_PATTERNS) {
-        if (pattern.test(item)) {
-          offenders.push(`${name}: 含非主轴原典杂项「${item}」`);
-          break;
-        }
-      }
-    }
-
-    const eventEntry = eventsById.get(story.event.id);
-    assert.ok(eventEntry, `${name} 缺少对应 event 产物 ${story.event.id}`);
-    assert.deepEqual(
-      eventEntry.json?.sources?.bibliography,
-      storyBib,
-      `${name} 与 ${eventEntry.name} 的 sources.bibliography 必须一致`,
-    );
-  }
-
-  assert.deepEqual(offenders, [], `发现未净化的 bibliography 词条：\n${offenders.join("\n")}`);
-});
-
 async function withWikiFixture(label, fn) {
   const rootDir = await mkdtemp(path.join(os.tmpdir(), `hm-story-fixture-${label}-`));
   try {
@@ -96,7 +69,43 @@ async function replaceInFile(rootDir, relPath, from, to) {
   await writeFile(target, before.replace(from, to), "utf8");
 }
 
-test("全库产物与夹具：同一故事同时含「书名·篇名」与裸书名时自动归并为「书名·篇名」，并滤除现代共读读本与教学杂项", async () => {
+test("全库导出故事与事件产物的 bibliography 非空、无残留书名号，且每项基名均属已知古代主轴原典", async () => {
+  const { stories, eventsById } = await loadStoryExports("clean-bib");
+  assert.equal(stories.length, STORY_CONFIGS.length, "导出故事数量应等于 STORY_CONFIGS.length");
+
+  const offenders = [];
+  for (const { name, json: story } of stories) {
+    const storyBib = story?.sources?.bibliography ?? [];
+    if (storyBib.length === 0) {
+      offenders.push(`${name}: bibliography 为空`);
+    }
+    for (const item of storyBib) {
+      if (typeof item !== "string" || item.trim().length === 0) {
+        offenders.push(`${name}: 含空词条`);
+        continue;
+      }
+      if (/[《》]/.test(item)) {
+        offenders.push(`${name}: 产物词条不应含书名号（${item}）`);
+      }
+      const baseBook = item.split("·")[0].replace(/（[^）]*）$/, "").trim();
+      if (!KNOWN_ANCIENT_CLASSICS.has(baseBook)) {
+        offenders.push(`${name}: 非古代主轴原典词条「${item}」（基名「${baseBook}」不在原典白名单）`);
+      }
+    }
+
+    const eventEntry = eventsById.get(story.event.id);
+    assert.ok(eventEntry, `${name} 缺少对应 event 产物 ${story.event.id}`);
+    assert.deepEqual(
+      eventEntry.json?.sources?.bibliography,
+      storyBib,
+      `${name} 与 ${eventEntry.name} 的 sources.bibliography 必须一致`,
+    );
+  }
+
+  assert.deepEqual(offenders, [], `发现违规 bibliography 词条：\n${offenders.join("\n")}`);
+});
+
+test("全库产物与夹具：书名·篇名自动消去裸书名、复合书名号正确拆解、来源总表新登共读读本自动滤除", async () => {
   const { stories } = await loadStoryExports("dedupe-bare");
   const duplicates = [];
   for (const { name, json: story } of stories) {
@@ -115,23 +124,35 @@ test("全库产物与夹具：同一故事同时含「书名·篇名」与裸书
   }
   assert.deepEqual(duplicates, [], duplicates.join("\n"));
 
-  const yangXiu = stories.find((s) => s.json.story_id === "story_015_yang_xiu_jue_miao_hao_ci");
-  assert.ok(yangXiu, "应存在 story_015_yang_xiu_jue_miao_hao_ci");
+  const byId = new Map(stories.map((s) => [s.json.story_id, s.json.sources.bibliography]));
+  assert.deepEqual(byId.get("story_000_xiang_yu_wujiang"), ["汉书", "史记"]);
+  assert.deepEqual(byId.get("story_001_cai_lun_zao_zhi"), ["后汉书"]);
   assert.deepEqual(
-    yangXiu.json.sources.bibliography,
+    byId.get("story_015_yang_xiu_jue_miao_hao_ci"),
     ["后汉书·列女传", "世说新语·捷悟"],
     "杨修绝妙好辞应消去裸书名「后汉书」「世说新语」，只保留具体篇名",
   );
 
-  // 夹具验证：注入现代共读读本、亲子讲义、儿童口述、带书名号的《史记·项羽本纪》
-  await withWikiFixture("merge-and-filter", async (rootDir, outputDir) => {
+  // 夹具验证：
+  // 1) 在《历史来源总表》第二节新登记一本此前未知的现代共读读本，无需改代码即自动过滤；
+  // 2) 注入复合书名号（《史记·项羽本纪》《汉书》并列、《三国志》（含裴注））与教学/口述杂项，均正确规整且无残留《》。
+  await withWikiFixture("merge-and-registry-filter", async (rootDir, outputDir) => {
+    await replaceInFile(
+      rootDir,
+      "wiki/sources/历史来源总表.md",
+      "| 果麦 · 戴建业《漫画世说新语》 |",
+      "| 测试童书社《给孩子的楚汉故事绘本》 | 儿童自主阅读 | 测试新增共读读本自动过滤 | 仅测试 |\n| 果麦 · 戴建业《漫画世说新语》 |",
+    );
     await replaceInFile(
       rootDir,
       "wiki/sources/前202-项羽乌江自刎-史料提要.md",
       "  - 史记\n",
       [
         "  - 史记",
-        "  - 《史记·项羽本纪》",
+        "  - 《史记·项羽本纪》《汉书》",
+        "  - 《三国志》（含裴注）",
+        "  - 给孩子的楚汉故事绘本",
+        "  - 测试童书社《给孩子的楚汉故事绘本》",
         "  - 亲子讲义",
         "  - 儿童口述",
         "  - 果麦·戴建业《漫画世说新语》",
@@ -142,8 +163,8 @@ test("全库产物与夹具：同一故事同时含「书名·篇名」与裸书
     await runExport({ rootDir, outputDir });
     const story000 = JSON.parse(await readFile(path.join(outputDir, "story-000-xiang-yu-wujiang.json"), "utf8"));
     const event000 = JSON.parse(await readFile(path.join(outputDir, "event_xiang_yu_wujiang_202_bce.json"), "utf8"));
-    assert.deepEqual(story000.sources.bibliography, ["汉书", "史记·项羽本纪"]);
-    assert.deepEqual(event000.sources.bibliography, ["汉书", "史记·项羽本纪"]);
+    assert.deepEqual(story000.sources.bibliography, ["汉书", "三国志（含裴注）", "史记·项羽本纪"]);
+    assert.deepEqual(event000.sources.bibliography, ["汉书", "三国志（含裴注）", "史记·项羽本纪"]);
   });
 });
 
@@ -177,7 +198,7 @@ test("反向夹具：净化后若某故事无任何主轴原典（仅剩口述/�
   });
 });
 
-test("全库导出故事产物均非空携带 panel.source_boundary（兼容全部四种家长说明标题、列表与自然段、优先级与去标记）", async () => {
+test("全库导出故事产物均非空携带 panel.source_boundary（兼容四种标题、按优先级合并同页双小节且清除内部参见尾巴）", async () => {
   const { stories } = await loadStoryExports("source-boundary");
 
   for (const { name, json: story } of stories) {
@@ -190,6 +211,7 @@ test("全库导出故事产物均非空携带 panel.source_boundary（兼容全�
       assert.equal(typeof line, "string", `${name}: source_boundary 元素必须为字符串`);
       assert.ok(line.trim().length > 0, `${name}: source_boundary 不得含空字符串`);
       assert.doesNotMatch(line, /\[\[|\]\]/, `${name}: source_boundary 不得残留 wiki 链接语法（${line}）`);
+      assert.doesNotMatch(line, /参见\s*正史与文学边界/, `${name}: 不得残留断裂的内部参见尾巴（${line}）`);
       assert.doesNotMatch(line, /\*\*/, `${name}: source_boundary 不得残留粗体星号（${line}）`);
       assert.doesNotMatch(line, /^#{1,6}\s/, `${name}: source_boundary 不得混入 Markdown 标题行（${line}）`);
     }
@@ -202,21 +224,27 @@ test("全库导出故事产物均非空携带 panel.source_boundary（兼容全�
     byId.get("story_017_ma_su_shi_jieting").some((s) => s.includes("挥泪斩马谡")),
     "马谡失街亭应从「正史与文学区分」提取列表",
   );
-  // 2) 「正史 / 文学区分」标题（含粗体的列表 + 自然段且优先于同页「史料边界」）
+  // 2) 「正史 / 文学区分」标题（含粗体的列表）
   assert.ok(
     byId.get("story_004_zhu_jiu_lun_ying_xiong").some((s) => s.startsWith("正史：")),
     "煮酒论英雄应从「正史 / 文学区分」提取并剥离粗体标记",
   );
+  // 3) 同页兼有「正史 / 文学区分」与「史料边界」（杨修绝妙好辞）：按优先级保留导语在前、6 条具体考据在后，不丢细节
+  const yangXiuBoundary = byId.get("story_015_yang_xiu_jue_miao_hao_ci");
   assert.ok(
-    byId.get("story_015_yang_xiu_jue_miao_hao_ci").some((s) => s.includes("笔记小说 + 传说附会")),
-    "杨修绝妙好辞同时含「史料边界」与「正史 / 文学区分」时，按优先级取「正史 / 文学区分」自然段",
+    yangXiuBoundary[0].includes("笔记小说 + 传说附会"),
+    "杨修绝妙好辞首条应为更高优先级的「正史 / 文学区分」导语",
   );
-  // 3) 「史料边界」标题
+  assert.ok(
+    yangXiuBoundary.some((s) => s.includes("后汉书·列女传") && s.includes("曹娥碑")),
+    "杨修绝妙好辞不得丢失同页「史料边界」中的具体考据条目",
+  );
+  // 4) 「史料边界」标题
   assert.ok(
     byId.get("story_010_xie_daoyun_yong_xue").some((s) => s.includes("世说新语·言语")),
     "谢道韫咏雪应从「史料边界」提取",
   );
-  // 4) 「典故出处与史料分层（重要）」标题
+  // 5) 「典故出处与史料分层（重要）」标题
   assert.ok(
     byId.get("story_005_wang_mei_zhi_ke").some((s) => s.includes("世说新语·假谲")),
     "望梅止渴应从「典故出处与史料分层（重要）」提取",
@@ -224,7 +252,6 @@ test("全库导出故事产物均非空携带 panel.source_boundary（兼容全�
 });
 
 test("反向夹具：家长说明缺失或清空史料性质边界小节时，编译必须硬失败并指明违规文件", async () => {
-  // 1) 删除小节标题
   await withWikiFixture("missing-boundary-section", async (rootDir, outputDir) => {
     const relPath = "wiki/synthesis/parent-notes/375-谢道韫咏雪-家长说明.md";
     const full = path.join(rootDir, relPath);
@@ -245,7 +272,6 @@ test("反向夹具：家长说明缺失或清空史料性质边界小节时，�
     );
   });
 
-  // 2) 保留标题但正文为空
   await withWikiFixture("empty-boundary-section", async (rootDir, outputDir) => {
     const relPath = "wiki/synthesis/parent-notes/228-马谡失街亭-家长说明.md";
     const full = path.join(rootDir, relPath);

@@ -2323,14 +2323,14 @@ test("SPEC 0006 / T20.1 故事抽屉：底部渲染干净的「典出：《…�
   boundaryOnlyStory.panel.source_boundary = ["测试史料边界：仅保留此项时折叠区仍须可见"];
   boundaryOnlyStory.event.result = null;
   boundaryOnlyStory.event.importance = null;
-  boundaryOnlyStory.sources.bibliography = ["《世说新语·言语》", "晋书"];
+  boundaryOnlyStory.sources.bibliography = ["《世说新语·言语》", "《三国志》（含裴注）", "三国志（含裴注）", "晋书"];
   const boundaryOnlyEvent = {
     ...src.event,
     id: "event_test_boundary_only",
     result: null,
     importance: null,
     questions: [],
-    sources: { ...src.event.sources, bibliography: ["《世说新语·言语》", "晋书"] },
+    sources: { ...src.event.sources, bibliography: ["《世说新语·言语》", "《三国志》（含裴注）", "三国志（含裴注）", "晋书"] },
   };
 
   const { unmount } = await mountApp({
@@ -2339,7 +2339,7 @@ test("SPEC 0006 / T20.1 故事抽屉：底部渲染干净的「典出：《…�
   await openDrawer();
   $(".exploration-story-catalog").open = true;
 
-  // 1) 真实故事：杨修绝妙好辞（归并后双篇名 + 自然段史料边界）
+  // 1) 真实故事：杨修绝妙好辞（归并后双篇名 + 双小节合并史料边界，无断裂参见尾巴）
   await enterStory("story_015_yang_xiu_jue_miao_hao_ci");
   let reader = $(".story-reader");
   let meta = reader.querySelector(".story-reader__meta");
@@ -2359,6 +2359,8 @@ test("SPEC 0006 / T20.1 故事抽屉：底部渲染干净的「典出：《…�
   const boundaryIdx = bodyText.indexOf("正史与文学边界");
   assert.ok(resultIdx >= 0 && importanceIdx > resultIdx && boundaryIdx > importanceIdx, "正史与文学边界排在历史结果、为什么重要之后");
   assert.match(bodyText, /笔记小说 \+ 传说附会/);
+  assert.match(bodyText, /曹娥碑/, "同页「史料边界」具体考据条目同步透传");
+  assert.doesNotMatch(bodyText, /参见\s*正史与文学边界/, "不得泄露内部断裂 wiki 参见尾巴");
   await exitStory();
 
   // 2) 真实故事：谢道韫咏雪（列表型史料边界）
@@ -2372,12 +2374,12 @@ test("SPEC 0006 / T20.1 故事抽屉：底部渲染干净的「典出：《…�
   assert.match(details.textContent, /谢太傅寒雪日内集/);
   await exitStory();
 
-  // 3) 边界用例：词条已带《》不重复包，且仅有 source_boundary（无追问/结果/意义）时仍渲染折叠区
+  // 3) 边界用例：词条已带《》（含带括注）不重复包，且仅有 source_boundary（无追问/结果/意义）时仍渲染折叠区
   $(".exploration-story-catalog").open = true;
   await enterStory("story_test_boundary_only");
   reader = $(".story-reader");
   const boundaryMeta = reader.querySelector(".story-reader__meta").textContent;
-  assert.match(boundaryMeta, /典出：《世说新语·言语》《晋书》/);
+  assert.match(boundaryMeta, /典出：《世说新语·言语》《三国志》（含裴注）《三国志》（含裴注）《晋书》/);
   assert.doesNotMatch(boundaryMeta, /《《|》》/, "已带书名号的词条不得重复包裹");
   details = reader.querySelector("details.parent-details");
   assert.ok(details, "仅有 source_boundary 时仍须渲染 parent-details 折叠区");

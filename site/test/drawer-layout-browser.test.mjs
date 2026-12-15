@@ -298,6 +298,9 @@ for (const [vw, vh] of LAYOUT_VIEWPORTS) {
       await page.waitForSelector(".story-reader");
       await new Promise((r) => setTimeout(r, 1200));
       const story = await layoutSnap(page, "story-open");
+      await clickSel(page, ".parent-details summary");
+      const parentText = await page.$eval(".parent-details", (el) => ({ open: el.open, text: el.textContent }));
+      const parentExpanded = await layoutSnap(page, "parent-details-open");
       await clickSel(page, ".exploration-drawer__toggle");
       const storyClosed = await layoutSnap(page, "story-panel-closed");
       await clickSel(page, ".exploration-drawer__toggle");
@@ -309,7 +312,7 @@ for (const [vw, vh] of LAYOUT_VIEWPORTS) {
       await exitBtn.evaluate((b) => b.click());
       await new Promise((r) => setTimeout(r, 600));
       const exited = await layoutSnap(page, "exited");
-      const evidence = [explore, drawerOpen, story, storyClosed, storyReopened, exited].map((s) => ({
+      const evidence = [explore, drawerOpen, story, parentExpanded, storyClosed, storyReopened, exited].map((s) => ({
         label: s.label, mapH: Math.round(s.mapBox.h), canvasH: Math.round(s.canvas.h), docH: s.docH,
         drawerH: Math.round(s.drawer.h), timelineH: Math.round(s.timeline.h), timelineParts: s.timelineParts, visibleCenter: s.visibleCenter.map((v) => +v.toFixed(3)),
         center: s.center.map((v) => +v.toFixed(3)), zoom: +s.zoom.toFixed(3), body: s.body, cameraCalls: s.cameraCalls,
@@ -319,6 +322,9 @@ for (const [vw, vh] of LAYOUT_VIEWPORTS) {
 
       assertSameView(explore, drawerOpen, "开抽屉");
       assertSameView(explore, story, "打开长故事");
+      assert.equal(parentText.open, true, "给家长展开已展开");
+      assert.match(parentText.text, /正史与文学边界/, "展开可见正史与文学边界");
+      assertSameView(explore, parentExpanded, "展开给家长展开（含正史与文学边界）");
       assertSameView(explore, storyClosed, "故事中收起面板");
       assertSameView(explore, storyReopened, "故事中重开面板");
       assert.equal(calls, 0, `打开故事 0 次相机调用，实际 ${story.cameraCalls}`);

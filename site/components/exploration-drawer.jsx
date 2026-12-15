@@ -303,7 +303,10 @@ const CERTAINTY_LABELS = { high: "位置较确定", medium: "位置大致", low:
 function formatClassicCitation(raw) {
   const text = String(raw ?? "").trim();
   if (!text) return "";
-  return /^《.+》$/.test(text) ? text : `《${text}》`;
+  if (text.includes("《") && text.includes("》")) return text;
+  const withNote = text.match(/^([^（(]+)((?:（[^）]+）|\([^)]+\)))$/);
+  if (withNote) return `《${withNote[1].trim()}》${withNote[2]}`;
+  return `《${text}》`;
 }
 
 function StoryReader({ entry, onExit, mapStatus, onLocate }) {

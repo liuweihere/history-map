@@ -39,6 +39,8 @@ cd ../site && npm run build         # 5 构建成功（退出 0；内部会先�
 |---|---|---|
 | `注意：讲述脉络行数 — 5 行` | 能渲染但偏薄；`--strict` 会 warn→FAIL | 补到 6-8 行 |
 | `亲子追问 — N 条（至少 3）` | parent-note 的 `## 适合追问孩子的问题` 少于 3 条（skill 原文没写最小条数） | 补到至少 3 条列表 |
+| `史料性质边界 — 0 条（至少 1）` | `story-*.json` 缺 `panel.source_boundary` | parent-note 补 `## 正史与文学区分`（或兼容标题）并重导出 |
+| `主轴原典落款 — sources.bibliography 为空` | 净化口述/教学/路径/共读读本后无古代主轴原典 | 在史料提要或事件页 `source_refs` 补古代原典（如 `世说新语·言语`） |
 | `经纬度写反` 或 `超出中国范围` | lat/lng 或 [lng,lat] 反了 | 改 place 页 / 场景几何 |
 | `map_bounds 覆盖 ... 之外` | 相机打开会切掉落点 | 按落点外扩 2-3° 重设 bounds |
 | `place_id 不在 story.places` | 标记与 event 页 places 不一致 | event `places:` 补 id |
@@ -56,6 +58,8 @@ cd ../site && npm run build         # 5 构建成功（退出 0；内部会先�
 | `Map layer page missing <小节> content/list` | map-layer 页 17 小节或数据小节缺失 | 补对应小节 |
 | `Map layer page missing 讲述脉络 list` | 讲述脉络写了纯文本 | 改回列表行 `标签｜句子`（全角竖线） |
 | `Parent note page missing 适合追问孩子的问题 list` | parent-note 缺该小节 | 补 `## 适合追问孩子的问题` 列表 |
+| `missing 史料性质边界 section (...)` | parent-note 缺史料边界小节或正文为空 | 补 `## 正史与文学区分`（兼容 `正史 / 文学区分`、`史料边界`、`典故出处与史料分层（重要）`） |
+| `bibliography 为空：净化后至少需要 1 项古代主轴原典` | `source_refs` 只写了口述/家长讲述/路径/现代共读读本 | 在 `source_refs` 补至少 1 项古代主轴原典（推荐精确到 `书名·篇名`） |
 | `Scene marker place_id X is not listed in event places` | 标记与 event 页 places 不一致 | event `places:` 加该 id 或删标记 |
 | `Scene geojson ... failed / must be a FeatureCollection` | json 代码块不合法 | 修 JSON（注意 [lng, lat] 顺序） |
 | `Timeline is missing year <Y>` | event 主年份不在时间线 | 时间线补/改占位行年份（Step 2 本应预防） |

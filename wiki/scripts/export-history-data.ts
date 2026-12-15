@@ -1162,8 +1162,11 @@ const SOURCE_BOUNDARY_HEADINGS = [
 ] as const;
 
 function cleanBoundaryLine(value: string): string {
-  return stripWikiMarkup(value)
-    .replace(/^>\s*/, "")
+  const withoutTrailingWikiPointer = value.replace(
+    /(?:[（(]?\s*(?:参见|详见|参看)\s*\[\[[^\]]+\]\]\s*[）)]?[。；;]?)\s*$/g,
+    "",
+  );
+  return stripWikiMarkup(withoutTrailingWikiPointer)
     .replace(/\*\*([^*]+)\*\*/g, "$1")
     .replace(/`([^`]+)`/g, "$1")
     .trim();
@@ -1219,14 +1222,20 @@ function extractBoundaryLines(sectionText: string): string[] {
 }
 
 function extractSourceBoundary(sections: Map<string, string>): string[] {
+  const collected: string[] = [];
+  const seen = new Set<string>();
   for (const heading of SOURCE_BOUNDARY_HEADINGS) {
     const raw = sections.get(heading);
     if (!raw || !raw.trim()) continue;
     const narrowed = narrowBoundarySubsection(raw);
-    const items = extractBoundaryLines(narrowed);
-    if (items.length > 0) return items;
+    for (const item of extractBoundaryLines(narrowed)) {
+      if (!seen.has(item)) {
+        seen.add(item);
+        collected.push(item);
+      }
+    }
   }
-  return [];
+  return collected;
 }
 
 function parseMarkdownTable(markdownBody: string): Array<Record<string, string>> {
@@ -1294,25 +1303,91 @@ const NON_ANCHOR_CLASSIC_PATTERNS: RegExp[] = [
   /漫画世说新语|世说新语来了|歪歪兔|戴建业|果麦|三全本|全注全译|中华书局|精装典藏版|轻松读懂小古文|小学生必背|75\+80|^底本\s*p\./i,
 ];
 
-function normalizeClassicRef(rawRef: string): string {
-  return rawRef
+function compactEditionKey(value: string): string {
+  return value
+    .replace(/[\s·・《》「」『』]/g, "")
     .trim()
-    .replace(/^《(.+)》$/, "$1")
-    .replace(/・/g, "·")
-    .trim();
+    .toLowerCase();
 }
 
-function isAnchorClassicRef(ref: string): boolean {
+async function loadRegisteredReadingEditions(rootDir: string): Promise<Set<string>> {
+  const editions = new Set<string>();
+  let page: Awaited<ReturnType<typeof readMarkdownPage>>;
+  try {
+    page = await readMarkdownPage("wiki/sources/历史来源总表.md", rootDir);
+  } catch {
+    return editions;
+  }
+
+  const anchorClassics = new Set<string>();
+  for (const [heading, text] of page.sections) {
+    if (!heading.startsWith("一、")) continue;
+    for (const match of text.matchAll(/《([^《》]+)》/g)) {
+      const title = match[1].trim();
+      if (title) anchorClassics.add(title);
+    }
+  }
+
+  for (const [heading, text] of page.sections) {
+    if (!heading.startsWith("二、")) continue;
+    for (const rawLine of text.split("\n")) {
+      const line = rawLine.trim();
+      if (!line.startsWith("|")) continue;
+      const firstCell = line.split("|")[1]?.trim() ?? "";
+      if (!firstCell || firstCell === "共读读本" || firstCell === "底本名称" || /^:?-+/.test(firstCell)) {
+        continue;
+      }
+      editions.add(firstCell);
+      editions.add(compactEditionKey(firstCell));
+      for (const match of firstCell.matchAll(/《([^《》]+)》/g)) {
+        const inner = match[1].trim();
+        if (!inner || anchorClassics.has(inner)) continue;
+        editions.add(inner);
+        editions.add(compactEditionKey(inner));
+        const stem = inner.split(/[！!：:（(]/)[0]?.trim() ?? "";
+        if (stem && !anchorClassics.has(stem)) {
+          editions.add(stem);
+          editions.add(compactEditionKey(stem));
+        }
+      }
+    }
+  }
+
+  return editions;
+}
+
+function expandClassicRef(rawRef: string): string[] {
+  const trimmed = rawRef.trim().replace(/・/g, "·");
+  if (!trimmed) return [];
+
+  if (/^(?:《[^《》]+》[、，,\s]*){2,}$/.test(trimmed)) {
+    return [...trimmed.matchAll(/《([^《》]+)》/g)]
+      .map((match) => match[1].trim())
+      .filter(Boolean);
+  }
+
+  const singleWrapped = trimmed.match(/^《([^《》]+)》((?:（[^）]+）|\([^)]+\))?)$/);
+  if (singleWrapped) {
+    return [`${singleWrapped[1].trim()}${singleWrapped[2].trim()}`];
+  }
+
+  return [trimmed];
+}
+
+function isAnchorClassicRef(ref: string, readingEditions: Set<string>): boolean {
   if (!ref || ref.startsWith("source_")) return false;
+  if (readingEditions.has(ref) || readingEditions.has(compactEditionKey(ref))) {
+    return false;
+  }
   return !NON_ANCHOR_CLASSIC_PATTERNS.some((pattern) => pattern.test(ref));
 }
 
-function buildAnchorBibliography(rawRefs: string[]): string[] {
+function buildAnchorBibliography(rawRefs: string[], readingEditions: Set<string>): string[] {
   const candidates = uniqueStrings(
     rawRefs
       .filter((ref) => !ref.startsWith("source_"))
-      .map(normalizeClassicRef)
-      .filter(isAnchorClassicRef),
+      .flatMap(expandClassicRef)
+      .filter((ref) => isAnchorClassicRef(ref, readingEditions)),
   );
   return candidates.filter(
     (item) => !candidates.some((other) => other !== item && other.startsWith(`${item}·`)),
@@ -1353,6 +1428,7 @@ async function compileStory(
   timelineRows: Array<Record<string, string>>,
   outputDir: string,
   rootDir: string = ROOT,
+  readingEditions: Set<string> = new Set(),
 ) {
   const [eventPage, childStoryPage, parentNotePage, mapLayerPage, ...sourcePageDocs] =
     await Promise.all([
@@ -1387,10 +1463,13 @@ async function compileStory(
   const sourcePageIds = sourcePages.map((page) => page.id);
   const sourcePageIdSet = new Set(sourcePageIds);
   const rawSourceFiles = uniqueStrings(sourcePages.flatMap((page) => page.sources));
-  const bibliography = buildAnchorBibliography([
-    ...event.source_refs,
-    ...sourcePages.flatMap((page) => page.source_refs),
-  ]);
+  const bibliography = buildAnchorBibliography(
+    [
+      ...event.source_refs,
+      ...sourcePages.flatMap((page) => page.source_refs),
+    ],
+    readingEditions,
+  );
   if (bibliography.length === 0) {
     throw new Error(
       `Story ${config.storyId} (${config.eventFile}) bibliography 为空：净化后至少需要 1 项古代主轴原典。`,
@@ -2964,6 +3043,7 @@ async function runExport({
     rootDir,
   );
   const timelineRows = parseMarkdownTable(timelinePage.body);
+  const readingEditions = await loadRegisteredReadingEditions(rootDir);
 
   // 暂存目录与目标输出目录同父级，保证 rename 在同一文件系统（跨平台可靠）。
   const outputParent = path.dirname(resolvedOutputDir);
@@ -2990,6 +3070,7 @@ async function runExport({
         timelineRows,
         stagingDir,
         rootDir,
+        readingEditions,
       );
       narrationByStoryId.set(config.storyId, narrationStatus);
     }
