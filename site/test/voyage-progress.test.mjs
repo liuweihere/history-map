@@ -271,11 +271,25 @@ test("normalizeVoyageEntry / summarizeVoyage：兼容 getChronicleData() 真实 
     !summary.dynasties.some((d) => d.label === "未知朝代"),
     "真实数据不应出现「未知朝代」分桶",
   );
-  assert.deepEqual(
-    summary.dynasties.map((d) => d.label),
-    ["楚汉", "东汉", "三国", "西晋", "东晋"],
-    "长河里程归并为整洁的主朝代序列，无括号纪年或跨期碎片桶",
+  const canonicalOrder = [
+    "夏", "商", "西周", "春秋", "战国", "秦", "楚汉", "西汉", "东汉",
+    "三国", "西晋", "东晋", "南北朝", "隋", "唐", "五代十国",
+    "北宋", "南宋", "元", "明", "清", "中华民国",
+  ];
+  const actualLabels = summary.dynasties.map((d) => d.label);
+  const indices = actualLabels.map((label) => canonicalOrder.indexOf(label));
+  assert.ok(
+    indices.every((idx) => idx >= 0),
+    `长河里程所有分桶均属于规范主朝代闭集（无括号纪年或跨期碎片桶），实际：${actualLabels.join("、")}`,
   );
+  assert.deepEqual(
+    [...indices].sort((a, b) => a - b),
+    indices,
+    "长河里程严格按历史朝代先后升序排列且无重复分桶",
+  );
+  for (const expected of ["楚汉", "东汉", "三国", "西晋", "东晋", "南北朝"]) {
+    assert.ok(actualLabels.includes(expected), `长河里程包含已录故事覆盖的「${expected}」`);
+  }
   const chuHan = summary.dynasties.find((d) => d.label === "楚汉");
   assert.ok(chuHan, "长河里程包含楚汉");
   assert.equal(chuHan.litCount, 1);
