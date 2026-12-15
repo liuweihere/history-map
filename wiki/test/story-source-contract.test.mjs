@@ -471,3 +471,96 @@ test("SPEC 0006 / T20.3：汉末曹魏 4 篇新增故事包产物精确落款、
   const jikangPeopleIds = storiesById.get("story_024_ji_kang_guang_ling_san").people.map((p) => p.id);
   assert.deepEqual(jikangPeopleIds, ["person_ji_kang", "person_ji_shao"]);
 });
+
+const T20_4_BATCH_EXPECTATIONS = [
+  {
+    storyId: "story_025_san_guo_gui_jin",
+    outputFile: "story-025-san-guo-gui-jin.json",
+    year: 280,
+    placeIds: ["place_luoyang", "place_jiankang"],
+    chapter: "汰侈",
+    bibliography: ["晋书·武帝纪", "晋书·石崇传", "世说新语·汰侈"],
+    quotes: ["石崇与王恺争豪"],
+    tags: ["山河/都城", "制度/战事", "典故"],
+  },
+  {
+    storyId: "story_026_zhen_liu_shu_shi",
+    outputFile: "story-026-zhen-liu-shu-shi.json",
+    year: 285,
+    placeIds: ["place_luoyang"],
+    chapter: "排调",
+    bibliography: ["晋书·孙楚传", "世说新语·排调"],
+    quotes: ["所以枕流，欲洗其耳；所以漱石，欲砺其齿"],
+    tags: ["人物", "典故"],
+  },
+  {
+    storyId: "story_027_chun_lu_zhi_si",
+    outputFile: "story-027-chun-lu-zhi-si.json",
+    year: 302,
+    placeIds: ["place_luoyang", "place_wujun"],
+    chapter: "识鉴",
+    bibliography: ["晋书·张翰传", "世说新语·识鉴"],
+    quotes: ["人生贵得适意尔"],
+    tags: ["人物", "山河/都城", "典故"],
+  },
+];
+
+test("SPEC 0006 / T20.4：西晋 3 篇新增故事包产物落款、280 同年双故事不串行、张翰南归路线与版本边界契约", async () => {
+  const { stories } = await loadStoryExports();
+  const storiesById = new Map(stories.map((entry) => [entry.json.story_id, entry.json]));
+  const siteGeneratedDir = path.join(REPO_ROOT, "site", "public", "data", "generated");
+  const siteRail = JSON.parse(await readFile(path.join(siteGeneratedDir, "timeline-rail.json"), "utf8"));
+
+  for (const expected of T20_4_BATCH_EXPECTATIONS) {
+    const story = storiesById.get(expected.storyId);
+    assertShishuoChapterAndQuotes(story, expected);
+    assert.equal(story.event.year, expected.year, `${expected.storyId} 主年份应为 ${expected.year}`);
+    assert.deepEqual(
+      [...story.sources.bibliography].sort(),
+      [...expected.bibliography].sort(),
+      `${expected.storyId} 主轴原典落款须精确匹配`,
+    );
+    for (const placeId of expected.placeIds) {
+      assert.ok(
+        (story.places ?? []).some((p) => p.id === placeId),
+        `${expected.storyId} 应锚定地点 ${placeId}`,
+      );
+    }
+    assert.deepEqual(story.tags, expected.tags, `${expected.storyId} 知识标签须符合规格`);
+
+    const syncedStory = JSON.parse(await readFile(path.join(siteGeneratedDir, expected.outputFile), "utf8"));
+    assert.deepEqual(syncedStory, story, `${expected.outputFile} 已同步至 site/public/data/generated 且逐字段一致`);
+    const railItem = (siteRail.milestones ?? []).find((m) => m.story_id === expected.storyId);
+    assert.equal(railItem?.story_status, "recorded", `${expected.storyId} 在站点 timeline-rail 中已点亮`);
+  }
+
+  // 硬约束 4：280 年同时存在《鹤立鸡群》（ms_079）与《三国归晋》（ms_082），两侧 timeline.lesson 不得串行
+  const sanguiStory = storiesById.get("story_025_san_guo_gui_jin");
+  const heliStory = storiesById.get("story_008_ji_shao_he_li_ji_qun");
+  const sanguiRail = (siteRail.milestones ?? []).find((m) => m.story_id === "story_025_san_guo_gui_jin");
+  const heliRail = (siteRail.milestones ?? []).find((m) => m.story_id === "story_008_ji_shao_he_li_ji_qun");
+  assert.equal(sanguiStory.event.title, "三国归晋");
+  assert.equal(sanguiRail?.milestone_id, "ms_082");
+  assert.equal(sanguiStory.timeline.label, "三国归晋");
+  assert.equal(sanguiStory.timeline.lesson, "分久必合，但合起来的天下还要学会怎么守住");
+  assert.equal(heliRail?.milestone_id, "ms_079");
+  assert.equal(heliStory.timeline.lesson, "真正的气质是从心里长出来的自信");
+
+  // 《莼鲈之思》由北（洛阳）向南（吴郡）LineString 路线与 map_bounds 2–3° 外扩，且史料边界区分《世说》与《晋书》字句差异
+  const chunluStory = storiesById.get("story_027_chun_lu_zhi_si");
+  const routeFeatures = chunluStory?.scene?.geojson?.features ?? [];
+  assert.equal(routeFeatures.length, 1);
+  assert.equal(routeFeatures[0]?.geometry?.type, "LineString");
+  const coords = routeFeatures[0].geometry.coordinates;
+  assert.ok(coords.length >= 3, "南归路线至少 3 个顶点");
+  assert.ok(coords[0][1] > coords[coords.length - 1][1], "路线应由北（洛阳）向南（吴郡）延伸");
+  const [west, south, east, north] = chunluStory.scene.bounds;
+  assert.ok(west <= 110.5 && south <= 29.3 && east >= 122.6 && north >= 36.6, "map_bounds 须覆盖洛阳与吴郡并外扩 2–3°");
+
+  const chunluBoundary = chunluStory.panel.source_boundary.join("\n");
+  assert.match(chunluBoundary, /世说新语·识鉴/);
+  assert.match(chunluBoundary, /晋书·张翰传/);
+  assert.match(chunluBoundary, /适意尔/);
+  assert.match(chunluBoundary, /适志/);
+  assert.match(chunluBoundary, /莼羹/);
+});

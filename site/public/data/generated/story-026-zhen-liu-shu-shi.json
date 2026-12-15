@@ -1,0 +1,209 @@
+{
+  "story_id": "story_026_zhen_liu_shu_shi",
+  "tags": [
+    "人物",
+    "典故"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 285,
+    "label": "枕流漱石",
+    "lesson": "说错话别慌张，动脑筋幽默化解也是一种机智"
+  },
+  "event": {
+    "id": "event_zhen_liu_shu_shi_285_ce",
+    "title": "枕流漱石",
+    "type": "dialogue",
+    "year": 285,
+    "result": "一场朋友间的口误被孙楚圆成了对称工整、意味深长的千古金句，「枕流漱石」与「漱石枕流」从此固定为汉语经典成语。",
+    "importance": "6—7 岁的孩子平时说话、背诗也常会把字词顺序说反，容易害羞或着急。孙楚的故事用最轻松快乐的方式告诉孩子：说错话一点也不可怕，先听清错在哪儿，既可以大方承认，也可以像好朋友开玩笑那样动脑筋幽默化解；同时让孩子体会古文里「枕石 / 漱流」与「枕流 / 漱石」词序一换意思大变的语言趣味。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_zhen_liu_shu_shi_child_retelling",
+      "source_zhen_liu_shu_shi_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/285-枕流漱石-史料提要.md",
+      "kids-narration/285-枕流漱石-小星星讲述.md"
+    ],
+    "bibliography": [
+      "晋书·孙楚传",
+      "世说新语·排调"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_sun_chu",
+      "name": "孙楚",
+      "role": "西晋文学家"
+    },
+    {
+      "id": "person_wang_ji",
+      "name": "王济",
+      "role": "西晋名士"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_luoyang",
+      "name": "洛阳",
+      "certainty": "high",
+      "lat": 34.66,
+      "lng": 112.45,
+      "map_label": "洛阳"
+    }
+  ],
+  "child_story": {
+    "id": "story_zhen_liu_shu_shi_age7",
+    "title": "枕流漱石：说反了话也能圆成妙语"
+  },
+  "panel": {
+    "child_spotlight": "在地图上找到西晋都城洛阳，这里是太康年间孙楚、王济等名士交游清谈的中心舞台。",
+    "year_tags": [
+      "西晋太康年间（代表年）",
+      "枕流漱石"
+    ],
+    "map_focus": [
+      "在中原找到西晋都城洛阳，看看它和《鹤立鸡群》《三国归晋》是不是同一座城。",
+      "看看洛阳城内的短程示意线，想象孙楚到好朋友王济府上畅谈山林隐居的场景。",
+      "读一读记忆锚点里的小古文原句，试试看自己能不能不嘴瓢地念出来！"
+    ],
+    "reading_keys": [
+      {
+        "label": "心向山林",
+        "value": "孙楚向往隐居山水，想对好友王济说「枕石漱流」"
+      },
+      {
+        "label": "一时嘴瓢",
+        "value": "不小心把四个字说反成「漱石枕流」，被王济当场打趣"
+      },
+      {
+        "label": "妙语圆场",
+        "value": "用「枕流洗耳、漱石砺齿」机智化解，留下千古成语"
+      }
+    ],
+    "memory_anchors": [
+      "所以枕流，欲洗其耳；所以漱石，欲砺其齿",
+      "流可枕，石可漱乎",
+      "洛阳 · 说反了话却圆成千古妙语"
+    ],
+    "parent_prompt": [
+      "「枕石漱流」和「枕流漱石」只有两个字换了位置，画面发生了什么好笑的变化？",
+      "孙楚说用溪水「洗其耳」、用石头「砺其齿」，这两句话对得整不整齐？",
+      "好朋友开玩笑时像孙楚这样机智圆场很有趣；那如果是平时做错了正经事，我们该硬辩还是诚实承认呢？"
+    ],
+    "source_boundary": [
+      "本事同时载于笔记小说《世说新语·排调》与正史《晋书·孙楚传》，核心情节完全一致，仅对答文字略有差异：《世说新语·排调》作「流可枕，石可漱乎？」「所以枕流，欲洗其耳；所以漱石，欲砺其齿」；《晋书·孙楚传》作「流非可枕，石非可漱。」「所以枕流，欲洗其耳；所以漱石，欲厉其齿」（古字「厉」通「砺」）。",
+      "两书均记「年少时欲隐」，未载确切发生年份与具体城邑（孙楚、王济同籍并州太原郡，后同仕西晋都城洛阳）；课程时间轴取西晋太康六年（285 年）作为两人在洛阳交游的代表年，并不主张确发于该年，年份与地图可信度均标为 low。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "向往隐居",
+      "value": "孙楚羡慕山林里的清净日子，去找好朋友王济聊天"
+    },
+    {
+      "label": "一时口误",
+      "value": "他本想说「枕石漱流」，嘴快说反成了「漱石枕流」"
+    },
+    {
+      "label": "好友打趣",
+      "value": "王济笑着追问：流水怎么当枕头，石头怎么能漱口呢"
+    },
+    {
+      "label": "急中生智",
+      "value": "孙楚一点不慌，立刻借古人洗耳的典故想出巧妙回答"
+    },
+    {
+      "label": "洗耳砺齿",
+      "value": "他答道枕着溪水能洗净耳朵，拿石头漱口能磨亮牙齿"
+    },
+    {
+      "label": "成语流传",
+      "value": "朋友间的一场口误笑谈，从此变成成语「枕流漱石」"
+    }
+  ],
+  "scene": {
+    "deck": "一句说反了的「漱石枕流」，在洛阳名士孙楚和王济的一问一答里，变成了一句流传千年的幽默名言。",
+    "map_headline": "口误成妙语 枕流复漱石",
+    "map_headline_en": "Pillow on the Stream, Gargle with Stones: A Witty Slip of the Tongue",
+    "meta_label": "化口误为幽默的名士急智",
+    "caption": "示意图：孙楚与王济同为太原名士，西晋太康年间同在都城洛阳任职交游；原典记「年少时欲隐」未标具体地点与确年，课程以西晋洛阳名士交游圈作空间锚点（certainty low）。典出《世说新语·排调》及《晋书·孙楚传》。",
+    "overlay_boundary": null,
+    "bounds": [
+      110,
+      32.5,
+      115.2,
+      37
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "西晋都城 · 洛阳名士清谈圈",
+        "left": "48%",
+        "top": "44%"
+      },
+      {
+        "kind": "region",
+        "label": "邙山洛水 · 名士向往的山林清流",
+        "right": "16%",
+        "top": "28%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "洛阳 · 西晋名士孙楚与王济交游清谈之地"
+      },
+      {
+        "key": "route",
+        "label": "洛阳城内访友清谈示意"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_luoyang",
+        "subtitle": "孙楚与王济交游谈笑之地",
+        "kind": "capital"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Sun Chu and Wang Ji Witty Dialogue in Luoyang"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                112.435,
+                34.662
+              ],
+              [
+                112.45,
+                34.66
+              ],
+              [
+                112.465,
+                34.653
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_285_ce_zhen_liu_shu_shi",
+    "display_type": "dialogue_scene",
+    "certainty": "low"
+  }
+}

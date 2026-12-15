@@ -1,0 +1,231 @@
+{
+  "story_id": "story_027_chun_lu_zhi_si",
+  "tags": [
+    "人物",
+    "山河/都城",
+    "典故"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 302,
+    "label": "莼鲈之思",
+    "lesson": "懂得自己真正看重什么，在热闹里也能清醒选择离开"
+  },
+  "event": {
+    "id": "event_chun_lu_zhi_si_302_ce",
+    "title": "莼鲈之思",
+    "type": "daily",
+    "year": 302,
+    "result": "张翰平安回到江南吴郡故里，避开了洛阳宫廷血雨腥风的祸乱；「莼鲈之思」从此成为中国文化中表达思乡之情与知足适意、见机归隐的经典成语。",
+    "importance": "这个故事把「空间地理（北方中原洛阳 vs 江南水乡吴郡）」「南北饮食风物」和「人生选择」自然融在一起：孩子既能顺着地图认识太湖边的江南水乡吴郡（今天的苏州）有什么好吃的，也能懂得一个一生受用的道理——知道自己心里真正看重什么，就不会被外面的热闹迷住眼睛。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_chun_lu_zhi_si_child_retelling",
+      "source_chun_lu_zhi_si_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/302-莼鲈之思-史料提要.md",
+      "kids-narration/302-莼鲈之思-小星星讲述.md"
+    ],
+    "bibliography": [
+      "晋书·张翰传",
+      "世说新语·识鉴"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_zhang_han",
+      "name": "张翰",
+      "role": "西晋文学家"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_luoyang",
+      "name": "洛阳",
+      "certainty": "high",
+      "lat": 34.66,
+      "lng": 112.45,
+      "map_label": "洛阳"
+    },
+    {
+      "id": "place_wujun",
+      "name": "吴郡",
+      "certainty": "high",
+      "lat": 31.31,
+      "lng": 120.62,
+      "map_label": "吴郡"
+    }
+  ],
+  "child_story": {
+    "id": "story_chun_lu_zhi_si_age7",
+    "title": "莼鲈之思：秋风吹来的江南家乡味"
+  },
+  "panel": {
+    "child_spotlight": "先找到左上方的北方都城洛阳，再顺着长长的南归路线跨过江淮与长江，一直滑到东南太湖之畔的江南吴郡（今江苏苏州）。",
+    "year_tags": [
+      "西晋太安元年",
+      "莼鲈之思"
+    ],
+    "map_focus": [
+      "在北方中原找到西晋都城洛阳——张翰被留在齐王府做官、听见秋风起的地方。",
+      "沿着由北向南的路线一路往东南走，数数看要跨过多远的路、渡过宽宽的长江，才说得上「羁宦数千里」。",
+      "在长江下游、太湖旁边找到终点吴郡（今苏州），想想那里的河湖为什么盛产莼菜和鲈鱼。"
+    ],
+    "reading_keys": [
+      {
+        "label": "洛阳秋风",
+        "value": "张翰在齐王司马冏府中做官，看穿洛阳争权危机，秋风勾起乡愁"
+      },
+      {
+        "label": "水乡美味",
+        "value": "想念数千里外江南吴中的菰菜、莼菜羹和鲜美鲈鱼脍"
+      },
+      {
+        "label": "见机南归",
+        "value": "叹出「人生贵得适意尔」驾车回乡，不久司马冏败亡，成功避祸"
+      }
+    ],
+    "memory_anchors": [
+      "人生贵得适意尔，何能羁宦数千里以要名爵",
+      "秋风起，思吴中菰菜、莼羹、鲈鱼脍",
+      "从洛阳南归吴郡 · 见机而退的江南乡愁"
+    ],
+    "parent_prompt": [
+      "张翰在洛阳吹到秋风的时候，想起了江南老家吴郡的哪三样美食？",
+      "为什么张翰刚回老家没多久，洛阳的人们都夸他特别有眼力（「见机」）？",
+      "在地图上看一看，从洛阳到吴郡要跨过长江，难怪张翰说自己离家「数千里」——如果你在外面看见身边的环境变得很危险，你会贪图热闹留下，还是早点回家？"
+    ],
+    "source_boundary": [
+      "本事同时载于志人笔记小说《世说新语·识鉴》与正史《晋书·张翰传》，两书核心史实一致，但有两处细微字句差异须如实区分：",
+      "其一，所思江南风物：《世说新语·识鉴》正文作「因思吴中菰菜羹、鲈鱼脍」（仅提菰菜羹与鲈鱼脍二物，正文未出「莼」字），而《晋书·张翰传》明作「乃思吴中菰菜、莼羹、鲈鱼脍」（菰菜、莼羹、鲈鱼脍三物并举，后世成语「莼鲈之思」的「莼」字直接见于《晋书》本传）。",
+      "其二，感叹名句措辞：《世说新语·识鉴》作「人生贵得适意尔，何能羁宦数千里以要名爵！」，《晋书·张翰传》作「人生贵得适志，何能羁宦数千里以要名爵乎！」（「适意尔」与「适志……乎」微异，意思相通）。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "羁宦洛阳",
+      "value": "江南吴郡才子张翰被齐王司马冏征召到北方洛阳做官"
+    },
+    {
+      "label": "暗察危机",
+      "value": "洛阳诸王争权夺利祸难将起，张翰心里早有退隐打算"
+    },
+    {
+      "label": "秋风思乡",
+      "value": "太安元年秋风乍起，他想起家乡鲜美的菰菜、莼羹与鲈鱼脍"
+    },
+    {
+      "label": "适意名言",
+      "value": "感叹人生最贵顺遂心意，怎能为官爵被拴在数千里之外"
+    },
+    {
+      "label": "命驾南归",
+      "value": "张翰果断套车辞官，从洛阳一路向东南回到水乡吴郡"
+    },
+    {
+      "label": "时称见机",
+      "value": "不久齐王司马冏在洛阳败亡，世人皆赞张翰有先见之明"
+    }
+  ],
+  "scene": {
+    "deck": "洛阳城头秋风乍起，吹动了江南游子的乡愁。一辆马车辞别喧嚣危险的北方都城，向着莼羹鲈脍飘香的吴郡水乡南归而去。",
+    "map_headline": "秋风辞洛阳 千里归吴郡",
+    "map_headline_en": "Autumn Wind in Luoyang, Homecoming Journey to Wujun",
+    "meta_label": "思乡适意与见机南归",
+    "caption": "示意图：起点为西晋都城洛阳（今河南洛阳），终点为晋代吴郡（郡治吴县，今江苏苏州）；路线示意由中原经汴泗江淮、渡江至吴中的南归大方向。典出《世说新语·识鉴》及《晋书·张翰传》。",
+    "overlay_boundary": null,
+    "bounds": [
+      109.8,
+      28.8,
+      123.2,
+      37.2
+    ],
+    "annotations": [
+      {
+        "kind": "disturbance",
+        "label": "西晋洛阳 · 诸王争权危机四伏",
+        "left": "28%",
+        "top": "24%"
+      },
+      {
+        "kind": "region",
+        "label": "江南吴郡 · 太湖水乡莼鲈飘香",
+        "right": "48px",
+        "top": "220px"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "吴郡（今苏州） · 莼羹鲈脍的江南水乡故里"
+      },
+      {
+        "key": "uprising",
+        "label": "洛阳 · 西晋都城与秋风起时辞官出发地"
+      },
+      {
+        "key": "route",
+        "label": "张翰自洛阳南归吴郡示意路线"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_wujun",
+        "subtitle": "莼羹鲈脍飘香的江南水乡故里",
+        "kind": "capital"
+      },
+      {
+        "place_id": "place_luoyang",
+        "subtitle": "秋风起时辞官出发的西晋都城",
+        "kind": "uprising"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Zhang Han Homecoming Route from Luoyang to Wujun"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                112.45,
+                34.66
+              ],
+              [
+                114.6,
+                34.25
+              ],
+              [
+                117.3,
+                33.15
+              ],
+              [
+                119.42,
+                32.2
+              ],
+              [
+                120.62,
+                31.31
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_302_ce_chun_lu_zhi_si",
+    "display_type": "person_journey",
+    "certainty": "high"
+  }
+}

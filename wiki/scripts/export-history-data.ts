@@ -62,6 +62,12 @@ const PERSON_FILE_BY_ID: Record<string, string> = {
   person_chen_shi: "wiki/entities/people/陈寔.md",
   person_cui_yan: "wiki/entities/people/崔琰.md",
   person_ji_kang: "wiki/entities/people/嵇康.md",
+  person_si_ma_yan: "wiki/entities/people/司马炎.md",
+  person_shi_chong: "wiki/entities/people/石崇.md",
+  person_wang_kai: "wiki/entities/people/王恺.md",
+  person_sun_chu: "wiki/entities/people/孙楚.md",
+  person_wang_ji: "wiki/entities/people/王济.md",
+  person_zhang_han: "wiki/entities/people/张翰.md",
 };
 
 const FACTION_FILE_BY_ID: Record<string, string> = {
@@ -94,6 +100,7 @@ const PLACE_FILE_BY_ID: Record<string, string> = {
   place_wu_zhang_yuan: "wiki/entities/places/五丈原.md",
   place_xie_gu: "wiki/entities/places/斜谷.md",
   place_yingchuan: "wiki/entities/places/颍川.md",
+  place_wujun: "wiki/entities/places/吴郡.md",
 };
 
 const STORY_CONFIGS: StoryCompileConfig[] = [
@@ -509,6 +516,54 @@ const STORY_CONFIGS: StoryCompileConfig[] = [
     ],
     outputEventFile: "event_ji_kang_guang_ling_san_263_ce.json",
     outputStoryFile: "story-024-ji-kang-guang-ling-san.json",
+  },
+  {
+    storyId: "story_025_san_guo_gui_jin",
+    eventFile: "wiki/entities/events/280-三国归晋.md",
+    childStoryFile: "wiki/synthesis/child-stories/280-三国归晋-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/280-三国归晋-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/280-三国归晋-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/280-三国归晋-史料提要.md",
+      "wiki/sources/280-三国归晋-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_san_guo_gui_jin_historical_digest",
+    ],
+    outputEventFile: "event_san_guo_gui_jin_280_ce.json",
+    outputStoryFile: "story-025-san-guo-gui-jin.json",
+  },
+  {
+    storyId: "story_026_zhen_liu_shu_shi",
+    eventFile: "wiki/entities/events/285-枕流漱石.md",
+    childStoryFile: "wiki/synthesis/child-stories/285-枕流漱石-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/285-枕流漱石-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/285-枕流漱石-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/285-枕流漱石-史料提要.md",
+      "wiki/sources/285-枕流漱石-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_zhen_liu_shu_shi_historical_digest",
+    ],
+    outputEventFile: "event_zhen_liu_shu_shi_285_ce.json",
+    outputStoryFile: "story-026-zhen-liu-shu-shi.json",
+  },
+  {
+    storyId: "story_027_chun_lu_zhi_si",
+    eventFile: "wiki/entities/events/302-莼鲈之思.md",
+    childStoryFile: "wiki/synthesis/child-stories/302-莼鲈之思-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/302-莼鲈之思-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/302-莼鲈之思-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/302-莼鲈之思-史料提要.md",
+      "wiki/sources/302-莼鲈之思-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_chun_lu_zhi_si_historical_digest",
+    ],
+    outputEventFile: "event_chun_lu_zhi_si_302_ce.json",
+    outputStoryFile: "story-027-chun-lu-zhi-si.json",
   },
 ];
 
