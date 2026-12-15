@@ -390,12 +390,45 @@ test("SPEC 0006 / T20.2：全库凡引用《世说新语》的故事产物均精
   assert.match(qibuBoundary, /漫叟诗话|三国演义/);
 });
 
+async function assertStoryBatchContract(expectations) {
+  const { stories } = await loadStoryExports();
+  const storiesById = new Map(stories.map((entry) => [entry.json.story_id, entry.json]));
+  const siteGeneratedDir = path.join(REPO_ROOT, "site", "public", "data", "generated");
+  const siteRail = JSON.parse(await readFile(path.join(siteGeneratedDir, "timeline-rail.json"), "utf8"));
+
+  for (const expected of expectations) {
+    const story = storiesById.get(expected.storyId);
+    assertShishuoChapterAndQuotes(story, expected);
+    assert.equal(story.event.year, expected.year, `${expected.storyId} 主年份应为 ${expected.year}`);
+    assert.deepEqual(
+      [...story.sources.bibliography].sort(),
+      [...expected.bibliography].sort(),
+      `${expected.storyId} 主轴原典落款须精确匹配（不混入未载该轶事的正史）`,
+    );
+    const expectedPlaceIds = expected.placeIds ?? [expected.placeId];
+    for (const placeId of expectedPlaceIds) {
+      assert.ok(
+        (story.places ?? []).some((p) => p.id === placeId),
+        `${expected.storyId} 应锚定地点 ${placeId}`,
+      );
+    }
+    assert.deepEqual(story.tags, expected.tags, `${expected.storyId} 知识标签须符合规格`);
+
+    const syncedStory = JSON.parse(await readFile(path.join(siteGeneratedDir, expected.outputFile), "utf8"));
+    assert.deepEqual(syncedStory, story, `${expected.outputFile} 已同步至 site/public/data/generated 且内容逐字段一致`);
+    const railItem = (siteRail.milestones ?? []).find((m) => m.story_id === expected.storyId);
+    assert.equal(railItem?.story_status, "recorded", `${expected.storyId} 在站点 timeline-rail 中已点亮`);
+  }
+
+  return { storiesById, siteRail };
+}
+
 const T20_3_BATCH_EXPECTATIONS = [
   {
     storyId: "story_021_kong_rong_xiao_shi_liao_liao",
     outputFile: "story-021-kong-rong-xiao-shi-liao-liao.json",
     year: 163,
-    placeId: "place_luoyang_eastern_han",
+    placeIds: ["place_luoyang_eastern_han"],
     chapter: "言语",
     bibliography: ["后汉书·孔融传", "世说新语·言语"],
     quotes: ["小时了了，大未必佳", "想君小时，必当了了"],
@@ -405,7 +438,7 @@ const T20_3_BATCH_EXPECTATIONS = [
     storyId: "story_022_chen_tai_qiu_yu_you_qi",
     outputFile: "story-022-chen-tai-qiu-yu-you-qi.json",
     year: 165,
-    placeId: "place_yingchuan",
+    placeIds: ["place_yingchuan"],
     chapter: "方正",
     bibliography: ["世说新语·方正"],
     quotes: ["日中不至，则是无信；对子骂父，则是无礼"],
@@ -415,7 +448,7 @@ const T20_3_BATCH_EXPECTATIONS = [
     storyId: "story_023_cao_cao_chuang_tou_zhuo_dao_ren",
     outputFile: "story-023-cao-cao-chuang-tou-zhuo-dao-ren.json",
     year: 216,
-    placeId: "place_yecheng",
+    placeIds: ["place_yecheng"],
     chapter: "容止",
     bibliography: ["世说新语·容止"],
     quotes: ["魏王雅望非常，然床头捉刀人，此乃英雄也"],
@@ -425,7 +458,7 @@ const T20_3_BATCH_EXPECTATIONS = [
     storyId: "story_024_ji_kang_guang_ling_san",
     outputFile: "story-024-ji-kang-guang-ling-san.json",
     year: 263,
-    placeId: "place_luoyang",
+    placeIds: ["place_luoyang"],
     chapter: "雅量",
     bibliography: ["晋书·嵇康传", "世说新语·雅量"],
     quotes: ["《广陵散》于今绝矣"],
@@ -434,35 +467,7 @@ const T20_3_BATCH_EXPECTATIONS = [
 ];
 
 test("SPEC 0006 / T20.3：汉末曹魏 4 篇新增故事包产物精确落款、同步站点可达性与星槎「故事 + ✽ 典故」契约", async () => {
-  const { stories } = await loadStoryExports();
-  const storiesById = new Map(stories.map((entry) => [entry.json.story_id, entry.json]));
-  const siteGeneratedDir = path.join(REPO_ROOT, "site", "public", "data", "generated");
-  const siteRail = JSON.parse(await readFile(path.join(siteGeneratedDir, "timeline-rail.json"), "utf8"));
-
-  for (const expected of T20_3_BATCH_EXPECTATIONS) {
-    const story = storiesById.get(expected.storyId);
-    assertShishuoChapterAndQuotes(story, expected);
-    assert.equal(story.event.year, expected.year, `${expected.storyId} 主年份应为 ${expected.year}`);
-    assert.deepEqual(
-      [...story.sources.bibliography].sort(),
-      [...expected.bibliography].sort(),
-      `${expected.storyId} 主轴原典落款须精确匹配（不混入未载该轶事的正史）`,
-    );
-    assert.ok(
-      (story.places ?? []).some((p) => p.id === expected.placeId),
-      `${expected.storyId} 应锚定地点 ${expected.placeId}`,
-    );
-    assert.deepEqual(
-      story.tags,
-      expected.tags,
-      `${expected.storyId} 携带「人物 + 典故」标签以在星槎「故事 + ✽ 典故」与主题轴可达`,
-    );
-
-    const syncedStory = JSON.parse(await readFile(path.join(siteGeneratedDir, expected.outputFile), "utf8"));
-    assert.deepEqual(syncedStory, story, `${expected.outputFile} 已同步至 site/public/data/generated 且内容逐字段一致`);
-    const railItem = (siteRail.milestones ?? []).find((m) => m.story_id === expected.storyId);
-    assert.equal(railItem?.story_status, "recorded", `${expected.storyId} 在站点 timeline-rail 中已点亮`);
-  }
+  const { storiesById } = await assertStoryBatchContract(T20_3_BATCH_EXPECTATIONS);
 
   // 《曹操床头捉刀人》史料边界须讲清《三国志·崔琰传》与《世说新语·容止》轶事之别；《嵇康广陵散》建立嵇康/嵇绍父子关联
   const zhuodaoBoundary = storiesById.get("story_023_cao_cao_chuang_tou_zhuo_dao_ren").panel.source_boundary.join("\n");
@@ -506,33 +511,7 @@ const T20_4_BATCH_EXPECTATIONS = [
 ];
 
 test("SPEC 0006 / T20.4：西晋 3 篇新增故事包产物落款、280 同年双故事不串行、张翰南归路线与版本边界契约", async () => {
-  const { stories } = await loadStoryExports();
-  const storiesById = new Map(stories.map((entry) => [entry.json.story_id, entry.json]));
-  const siteGeneratedDir = path.join(REPO_ROOT, "site", "public", "data", "generated");
-  const siteRail = JSON.parse(await readFile(path.join(siteGeneratedDir, "timeline-rail.json"), "utf8"));
-
-  for (const expected of T20_4_BATCH_EXPECTATIONS) {
-    const story = storiesById.get(expected.storyId);
-    assertShishuoChapterAndQuotes(story, expected);
-    assert.equal(story.event.year, expected.year, `${expected.storyId} 主年份应为 ${expected.year}`);
-    assert.deepEqual(
-      [...story.sources.bibliography].sort(),
-      [...expected.bibliography].sort(),
-      `${expected.storyId} 主轴原典落款须精确匹配`,
-    );
-    for (const placeId of expected.placeIds) {
-      assert.ok(
-        (story.places ?? []).some((p) => p.id === placeId),
-        `${expected.storyId} 应锚定地点 ${placeId}`,
-      );
-    }
-    assert.deepEqual(story.tags, expected.tags, `${expected.storyId} 知识标签须符合规格`);
-
-    const syncedStory = JSON.parse(await readFile(path.join(siteGeneratedDir, expected.outputFile), "utf8"));
-    assert.deepEqual(syncedStory, story, `${expected.outputFile} 已同步至 site/public/data/generated 且逐字段一致`);
-    const railItem = (siteRail.milestones ?? []).find((m) => m.story_id === expected.storyId);
-    assert.equal(railItem?.story_status, "recorded", `${expected.storyId} 在站点 timeline-rail 中已点亮`);
-  }
+  const { storiesById, siteRail } = await assertStoryBatchContract(T20_4_BATCH_EXPECTATIONS);
 
   // 硬约束 4：280 年同时存在《鹤立鸡群》（ms_079）与《三国归晋》（ms_082），两侧 timeline.lesson 不得串行
   const sanguiStory = storiesById.get("story_025_san_guo_gui_jin");
@@ -545,6 +524,10 @@ test("SPEC 0006 / T20.4：西晋 3 篇新增故事包产物落款、280 同年�
   assert.equal(sanguiStory.timeline.lesson, "分久必合，但合起来的天下还要学会怎么守住");
   assert.equal(heliRail?.milestone_id, "ms_079");
   assert.equal(heliStory.timeline.lesson, "真正的气质是从心里长出来的自信");
+
+  const sanguiBoundary = sanguiStory.panel.source_boundary.join("\n");
+  assert.match(sanguiBoundary, /嫉己之宝/);
+  assert.match(sanguiBoundary, /恺怳然自失矣/);
 
   // 《莼鲈之思》由北（洛阳）向南（吴郡）LineString 路线与 map_bounds 2–3° 外扩，且史料边界区分《世说》与《晋书》字句差异
   const chunluStory = storiesById.get("story_027_chun_lu_zhi_si");
