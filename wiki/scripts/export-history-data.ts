@@ -68,6 +68,12 @@ const PERSON_FILE_BY_ID: Record<string, string> = {
   person_sun_chu: "wiki/entities/people/孙楚.md",
   person_wang_ji: "wiki/entities/people/王济.md",
   person_zhang_han: "wiki/entities/people/张翰.md",
+  person_wei_jie: "wiki/entities/people/卫玠.md",
+  person_wang_dao: "wiki/entities/people/王导.md",
+  person_si_ma_rui: "wiki/entities/people/司马睿.md",
+  person_zhou_yi: "wiki/entities/people/周顗.md",
+  person_wang_xianzhi: "wiki/entities/people/王献之.md",
+  person_zhi_dun: "wiki/entities/people/支遁.md",
 };
 
 const FACTION_FILE_BY_ID: Record<string, string> = {
@@ -101,6 +107,7 @@ const PLACE_FILE_BY_ID: Record<string, string> = {
   place_xie_gu: "wiki/entities/places/斜谷.md",
   place_yingchuan: "wiki/entities/places/颍川.md",
   place_wujun: "wiki/entities/places/吴郡.md",
+  place_yuzhang: "wiki/entities/places/豫章.md",
 };
 
 const STORY_CONFIGS: StoryCompileConfig[] = [
@@ -564,6 +571,70 @@ const STORY_CONFIGS: StoryCompileConfig[] = [
     ],
     outputEventFile: "event_chun_lu_zhi_si_302_ce.json",
     outputStoryFile: "story-027-chun-lu-zhi-si.json",
+  },
+  {
+    storyId: "story_028_kan_sha_wei_jie",
+    eventFile: "wiki/entities/events/312-看杀卫玠.md",
+    childStoryFile: "wiki/synthesis/child-stories/312-看杀卫玠-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/312-看杀卫玠-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/312-看杀卫玠-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/312-看杀卫玠-史料提要.md",
+      "wiki/sources/312-看杀卫玠-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_kan_sha_wei_jie_historical_digest",
+    ],
+    outputEventFile: "event_kan_sha_wei_jie_312_ce.json",
+    outputStoryFile: "story-028-kan-sha-wei-jie.json",
+  },
+  {
+    storyId: "story_029_yi_guan_nan_du",
+    eventFile: "wiki/entities/events/317-衣冠南渡.md",
+    childStoryFile: "wiki/synthesis/child-stories/317-衣冠南渡-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/317-衣冠南渡-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/317-衣冠南渡-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/317-衣冠南渡-史料提要.md",
+      "wiki/sources/317-衣冠南渡-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_yi_guan_nan_du_historical_digest",
+    ],
+    outputEventFile: "event_yi_guan_nan_du_317_ce.json",
+    outputStoryFile: "story-029-yi-guan-nan-du.json",
+  },
+  {
+    storyId: "story_030_guan_zhong_kui_bao",
+    eventFile: "wiki/entities/events/351-管中窥豹.md",
+    childStoryFile: "wiki/synthesis/child-stories/351-管中窥豹-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/351-管中窥豹-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/351-管中窥豹-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/351-管中窥豹-史料提要.md",
+      "wiki/sources/351-管中窥豹-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_guan_zhong_kui_bao_historical_digest",
+    ],
+    outputEventFile: "event_guan_zhong_kui_bao_351_ce.json",
+    outputStoryFile: "story-030-guan-zhong-kui-bao.json",
+  },
+  {
+    storyId: "story_031_zhi_dun_fang_he",
+    eventFile: "wiki/entities/events/358-支遁放鹤.md",
+    childStoryFile: "wiki/synthesis/child-stories/358-支遁放鹤-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/358-支遁放鹤-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/358-支遁放鹤-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/358-支遁放鹤-史料提要.md",
+      "wiki/sources/358-支遁放鹤-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_zhi_dun_fang_he_historical_digest",
+    ],
+    outputEventFile: "event_zhi_dun_fang_he_358_ce.json",
+    outputStoryFile: "story-031-zhi-dun-fang-he.json",
   },
 ];
 

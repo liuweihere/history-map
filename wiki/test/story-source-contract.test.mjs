@@ -547,3 +547,90 @@ test("SPEC 0006 / T20.4：西晋 3 篇新增故事包产物落款、280 同年�
   assert.match(chunluBoundary, /适志/);
   assert.match(chunluBoundary, /莼羹/);
 });
+
+const T20_5_BATCH_EXPECTATIONS = [
+  {
+    storyId: "story_028_kan_sha_wei_jie",
+    outputFile: "story-028-kan-sha-wei-jie.json",
+    year: 312,
+    placeIds: ["place_yuzhang", "place_jiankang"],
+    chapter: "容止",
+    bibliography: ["晋书·卫玠传", "世说新语·容止"],
+    quotes: ["观者如堵墙", "看杀卫玠"],
+    tags: ["人物", "山河/都城", "典故"],
+  },
+  {
+    storyId: "story_029_yi_guan_nan_du",
+    outputFile: "story-029-yi-guan-nan-du.json",
+    year: 317,
+    placeIds: ["place_luoyang", "place_jiankang"],
+    chapter: "言语",
+    bibliography: ["晋书·王导传", "世说新语·言语"],
+    quotes: ["风景不殊，正自有山河之异", "当共戮力王室，克复神州，何至作楚囚相对"],
+    tags: ["人物", "山河/都城", "制度/战事", "典故"],
+  },
+  {
+    storyId: "story_030_guan_zhong_kui_bao",
+    outputFile: "story-030-guan-zhong-kui-bao.json",
+    year: 351,
+    placeIds: ["place_shanyin"],
+    chapter: "方正",
+    bibliography: ["晋书·王献之传", "世说新语·方正"],
+    quotes: ["此郎亦管中窥豹，时见一斑"],
+    tags: ["人物", "典故"],
+  },
+  {
+    storyId: "story_031_zhi_dun_fang_he",
+    outputFile: "story-031-zhi-dun-fang-he.json",
+    year: 358,
+    placeIds: ["place_shanxian"],
+    chapter: "言语",
+    bibliography: ["世说新语·言语"],
+    quotes: ["既有凌霄之姿，何肯为人作耳目近玩"],
+    tags: ["人物", "典故"],
+  },
+];
+
+test("SPEC 0006 / T20.5：永嘉南迁、衣冠南渡（点亮 ms_084）与东晋风雅 4 篇故事包产物契约", async () => {
+  const { storiesById, siteRail } = await assertStoryBatchContract(T20_5_BATCH_EXPECTATIONS);
+
+  // 1) 《看杀卫玠》：新增豫章（今南昌）坐标合法（lat 在前、lng 在后），沿江由豫章东下建康 LineString 路线
+  const weijieStory = storiesById.get("story_028_kan_sha_wei_jie");
+  const yuzhang = (weijieStory.places ?? []).find((p) => p.id === "place_yuzhang");
+  assert.ok(yuzhang && yuzhang.lat >= 28 && yuzhang.lat <= 29.5 && yuzhang.lng >= 115 && yuzhang.lng <= 117);
+  const weijieRoute = weijieStory?.scene?.geojson?.features ?? [];
+  assert.equal(weijieRoute.length, 1);
+  assert.equal(weijieRoute[0]?.geometry?.type, "LineString");
+  const weijieCoords = weijieRoute[0].geometry.coordinates;
+  assert.ok(weijieCoords.length >= 3 && weijieCoords[0][0] < weijieCoords[weijieCoords.length - 1][0]);
+
+  // 2) 《衣冠南渡》：复用并点亮既有 ms_084，标题逐字一致，洛阳→建康南迁路线与 bounds 外扩 2–3°，史料边界辨析新亭异文
+  const nanduStory = storiesById.get("story_029_yi_guan_nan_du");
+  const nanduRail = (siteRail.milestones ?? []).find((m) => m.story_id === "story_029_yi_guan_nan_du");
+  assert.equal(nanduStory.event.title, "衣冠南渡");
+  assert.equal(nanduRail?.milestone_id, "ms_084");
+  assert.equal(nanduStory.timeline.label, "衣冠南渡");
+  const nanduRoute = nanduStory?.scene?.geojson?.features ?? [];
+  assert.equal(nanduRoute.length, 1);
+  assert.equal(nanduRoute[0]?.geometry?.type, "LineString");
+  const nanduCoords = nanduRoute[0].geometry.coordinates;
+  assert.ok(nanduCoords.length >= 3 && nanduCoords[0][1] > nanduCoords[nanduCoords.length - 1][1]);
+  const [west, south, east, north] = nanduStory.scene.bounds;
+  assert.ok(west <= 110.45 && south <= 30.06 && east >= 120.80 && north >= 36.66);
+  const nanduBoundary = nanduStory.panel.source_boundary.join("\n");
+  assert.match(nanduBoundary, /正自有山河之异/);
+  assert.match(nanduBoundary, /举目有江河之异/);
+
+  // 3) 《管中窥豹》与《支遁放鹤》：代表年 certainty=low；王献之关联父王羲之；支遁放鹤辨析「冲天之物」非《世说》原句
+  const kuibaoStory = storiesById.get("story_030_guan_zhong_kui_bao");
+  assert.equal(kuibaoStory.map_plan.certainty, "low");
+  assert.deepEqual(
+    kuibaoStory.people.map((p) => p.id),
+    ["person_wang_xianzhi", "person_wang_xizhi"],
+  );
+
+  const fangheStory = storiesById.get("story_031_zhi_dun_fang_he");
+  assert.equal(fangheStory.map_plan.certainty, "low");
+  const fangheBoundary = fangheStory.panel.source_boundary.join("\n");
+  assert.match(fangheBoundary, /冲天之物/);
+});
