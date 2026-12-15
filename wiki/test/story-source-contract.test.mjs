@@ -1,4 +1,4 @@
-// 故事产物来源与史料边界契约测试（SPEC 0006 / T20.1）
+// 故事产物来源与史料边界契约测试（SPEC 0006 / T20.1–T20.2）
 //
 // 缝合点：真实生产编译入口 runExport → 导出的 story-*.json 与 event_*.json 产物。
 // 只验证下游与前台可观测的外部产物契约与违规时的 fail-closed 行为，不测内部私有函数。
@@ -31,6 +31,28 @@ const KNOWN_ANCIENT_CLASSICS = new Set([
   "兰亭集序",
   "桃花源记",
 ]);
+
+// 《世说新语》36 门完整闭集（上卷 4 门 + 中卷 9 门 + 下卷 23 门）。
+const SHISHUO_36_CHAPTERS = new Set([
+  "德行", "言语", "政事", "文学",
+  "方正", "雅量", "识鉴", "赏誉", "品藻", "规箴", "捷悟", "夙惠", "豪爽",
+  "容止", "自新", "企羡", "伤逝", "栖逸", "贤媛", "术解", "巧艺", "宠礼",
+  "任诞", "简傲", "排调", "轻诋", "假谲", "黜免", "俭啬", "汰侈", "忿狷",
+  "谗险", "尤悔", "纰漏", "惑溺", "仇隙",
+]);
+
+const EXISTING_10_SHISHUO_EXPECTATIONS = [
+  { storyId: "story_005_wang_mei_zhi_ke", chapter: "假谲", quoteSubstr: "前有大梅林，饶子，甘酸可以解渴" },
+  { storyId: "story_006_cao_zhi_qi_bu_cheng_shi", chapter: "文学", quoteSubstr: "本自同根生，相煎何太急" },
+  { storyId: "story_007_wang_rong_dao_bian_ku_li", chapter: "雅量", quoteSubstr: "树在道边而多子，此必苦李" },
+  { storyId: "story_008_ji_shao_he_li_ji_qun", chapter: "容止", quoteSubstr: "卓卓如野鹤之在鸡群" },
+  { storyId: "story_009_guan_ning_ge_xi", chapter: "德行", quoteSubstr: "子非吾友也" },
+  { storyId: "story_010_xie_daoyun_yong_xue", chapter: "言语", quoteSubstr: "未若柳絮因风起" },
+  { storyId: "story_011_wang_xizhi_tan_fu_dong_chuang", chapter: "雅量", quoteSubstr: "在东床上坦腹食，如不闻" },
+  { storyId: "story_012_gu_kai_zhi_jian_zhi_jia_jing", chapter: "排调", quoteSubstr: "顾长康啖甘蔗，先食尾" },
+  { storyId: "story_014_wang_huizhi_xue_ye_fang_dai", chapter: "任诞", quoteSubstr: "乘兴而行，兴尽而返，何必见戴" },
+  { storyId: "story_015_yang_xiu_jue_miao_hao_ci", chapter: "捷悟", quoteSubstr: "黄绢幼妇，外孙齑臼" },
+];
 
 async function loadStoryExports(label) {
   const outputParent = await mkdtemp(path.join(os.tmpdir(), `hm-story-source-${label}-`));
@@ -173,13 +195,13 @@ test("反向夹具：净化后若某故事无任何主轴原典（仅剩口述/�
     await replaceInFile(
       rootDir,
       "wiki/entities/events/220-曹植七步成诗.md",
-      "  - 世说新语\n",
+      "  - 世说新语·文学\n",
       "  - 漫画世说新语\n  - historical-digests/220-曹植七步成诗-史料提要.md\n",
     );
     await replaceInFile(
       rootDir,
       "wiki/sources/220-曹植七步成诗-史料提要.md",
-      "  - 世说新语\n",
+      "  - 世说新语·文学\n",
       "  - 家长讲述\n  - 世说新语来了\n",
     );
 
@@ -291,4 +313,64 @@ test("反向夹具：家长说明缺失或清空史料性质边界小节时，�
       },
     );
   });
+});
+
+test("SPEC 0006 / T20.2：全库凡引用《世说新语》的故事产物均精确到 36 门具体门类，既有 10 篇含点睛小古文原句且《七步成诗》厘清四句/六句版本边界", async () => {
+  assert.equal(SHISHUO_36_CHAPTERS.size, 36, "《世说新语》门类白名单应完整覆盖 36 门");
+  const { stories } = await loadStoryExports("shishuo-chapters");
+  const storiesById = new Map(stories.map((entry) => [entry.json.story_id, entry]));
+
+  // 1) 全库不变量：任何引用《世说新语》的故事产物不得停留在裸「世说新语」，且门类必须属 36 门之一
+  const chapterOffenders = [];
+  for (const { name, json: story } of stories) {
+    const bib = story?.sources?.bibliography ?? [];
+    for (const item of bib) {
+      if (item === "世说新语" || item.startsWith("世说新语·")) {
+        const parts = item.split("·");
+        const chapter = parts.length === 2 ? parts[1].trim() : "";
+        if (!SHISHUO_36_CHAPTERS.has(chapter)) {
+          chapterOffenders.push(`${name}: 《世说新语》落款必须精确到 36 门之一（实际：「${item}」）`);
+        }
+      }
+    }
+  }
+  assert.deepEqual(chapterOffenders, [], chapterOffenders.join("\n"));
+
+  // 2) 既有 10 篇逐篇核对门类落款、点睛小古文原句与讲述脉络 6–8 行（strict 门槛）
+  for (const { storyId, chapter, quoteSubstr } of EXISTING_10_SHISHUO_EXPECTATIONS) {
+    const entry = storiesById.get(storyId);
+    assert.ok(entry, `缺少故事产物 ${storyId}`);
+    const story = entry.json;
+    const expectedRef = `世说新语·${chapter}`;
+    assert.ok(
+      story.sources.bibliography.includes(expectedRef),
+      `${storyId} 的 sources.bibliography 应包含「${expectedRef}」，实际：${JSON.stringify(story.sources.bibliography)}`,
+    );
+    assert.ok(
+      !story.sources.bibliography.includes("世说新语"),
+      `${storyId} 的 sources.bibliography 不得残留裸「世说新语」`,
+    );
+
+    const anchors = story?.panel?.memory_anchors ?? [];
+    assert.ok(anchors.length >= 1, `${storyId} 的 panel.memory_anchors 不得为空`);
+    assert.ok(
+      anchors.some((anchor) => anchor.includes(quoteSubstr)),
+      `${storyId} 的 panel.memory_anchors 应含《世说新语·${chapter}》原典点睛句「${quoteSubstr}」，实际：${JSON.stringify(anchors)}`,
+    );
+
+    const flowLen = story?.narration_flow?.length ?? 0;
+    assert.ok(
+      flowLen >= 6 && flowLen <= 8,
+      `${storyId} 的 narration_flow 行数应在 6–8 行以满足 verify:story --strict，实际：${flowLen} 行`,
+    );
+  }
+
+  // 3) 《曹植七步成诗》史料边界须如实厘清今本《世说新语·文学》六句本与后世「煮豆燃豆萁」四句通行本边界
+  const qibuBoundary = storiesById.get("story_006_cao_zhi_qi_bu_cheng_shi").json.panel.source_boundary.join("\n");
+  assert.match(qibuBoundary, /世说新语·文学/);
+  assert.match(qibuBoundary, /六句/);
+  assert.match(qibuBoundary, /四句/);
+  assert.match(qibuBoundary, /煮豆持作羹/);
+  assert.match(qibuBoundary, /煮豆燃豆萁/);
+  assert.match(qibuBoundary, /漫叟诗话|三国演义/);
 });

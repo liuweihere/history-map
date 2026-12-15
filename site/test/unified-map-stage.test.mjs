@@ -2363,15 +2363,31 @@ test("SPEC 0006 / T20.1 故事抽屉：底部渲染干净的「典出：《…�
   assert.doesNotMatch(bodyText, /参见\s*正史与文学边界/, "不得泄露内部断裂 wiki 参见尾巴");
   await exitStory();
 
-  // 2) 真实故事：谢道韫咏雪（列表型史料边界）
+  // 2) 真实故事：谢道韫咏雪（T20.2 对齐后门类落款《世说新语·言语》与点睛原句）
   $(".exploration-story-catalog").open = true;
   await enterStory("story_010_xie_daoyun_yong_xue");
   reader = $(".story-reader");
-  assert.match(reader.querySelector(".story-reader__meta").textContent, /典出：《晋书》《世说新语》/);
+  assert.match(reader.querySelector(".story-reader__meta").textContent, /典出：《晋书》《世说新语·言语》/);
+  assert.match(reader.querySelector(".classic-list").textContent, /未若柳絮因风起/);
   details = reader.querySelector("details.parent-details");
   details.open = true;
   assert.match(details.textContent, /正史与文学边界/);
   assert.match(details.textContent, /谢太傅寒雪日内集/);
+  await exitStory();
+
+  // 2b) 真实故事：曹植七步成诗（T20.2 对齐后单原典门类落款《世说新语·文学》、原典金句与四句/六句版本边界）
+  $(".exploration-story-catalog").open = true;
+  await enterStory("story_006_cao_zhi_qi_bu_cheng_shi");
+  reader = $(".story-reader");
+  assert.match(reader.querySelector(".story-reader__meta").textContent, /典出：《世说新语·文学》/);
+  assert.doesNotMatch(reader.querySelector(".story-reader__meta").textContent, /典出：《世说新语》$/);
+  assert.match(reader.querySelector(".classic-list").textContent, /本自同根生，相煎何太急/);
+  details = reader.querySelector("details.parent-details");
+  details.open = true;
+  assert.match(details.textContent, /正史与文学边界/);
+  assert.match(details.textContent, /煮豆持作羹/);
+  assert.match(details.textContent, /煮豆燃豆萁/);
+  assert.match(details.textContent, /漫叟诗话|三国演义/);
   await exitStory();
 
   // 3) 边界用例：词条已带《》（含带括注）不重复包，且仅有 source_boundary（无追问/结果/意义）时仍渲染折叠区
