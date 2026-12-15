@@ -54,23 +54,30 @@ const EXISTING_10_SHISHUO_EXPECTATIONS = [
   { storyId: "story_015_yang_xiu_jue_miao_hao_ci", chapter: "捷悟", quoteSubstr: "黄绢幼妇，外孙齑臼" },
 ];
 
-async function loadStoryExports(label) {
-  const outputParent = await mkdtemp(path.join(os.tmpdir(), `hm-story-source-${label}-`));
-  const outputDir = path.join(outputParent, "json");
-  try {
-    await runExport({ rootDir: WIKI_ROOT, outputDir });
-    const names = (await readdir(outputDir)).filter((name) => name.endsWith(".json")).sort();
-    const stories = [];
-    const eventsById = new Map();
-    for (const name of names) {
-      const json = JSON.parse(await readFile(path.join(outputDir, name), "utf8"));
-      if (name.startsWith("story-")) stories.push({ name, json });
-      if (name.startsWith("event_")) eventsById.set(json.id, { name, json });
-    }
-    return { stories, eventsById };
-  } finally {
-    await rm(outputParent, { recursive: true, force: true });
+let baseExportsPromise = null;
+
+function loadStoryExports() {
+  if (!baseExportsPromise) {
+    baseExportsPromise = (async () => {
+      const outputParent = await mkdtemp(path.join(os.tmpdir(), "hm-story-source-base-"));
+      const outputDir = path.join(outputParent, "json");
+      try {
+        await runExport({ rootDir: WIKI_ROOT, outputDir });
+        const names = (await readdir(outputDir)).filter((name) => name.endsWith(".json")).sort();
+        const stories = [];
+        const eventsById = new Map();
+        for (const name of names) {
+          const json = JSON.parse(await readFile(path.join(outputDir, name), "utf8"));
+          if (name.startsWith("story-")) stories.push({ name, json });
+          if (name.startsWith("event_")) eventsById.set(json.id, { name, json });
+        }
+        return { stories, eventsById };
+      } finally {
+        await rm(outputParent, { recursive: true, force: true });
+      }
+    })();
   }
+  return baseExportsPromise;
 }
 
 async function withWikiFixture(label, fn) {

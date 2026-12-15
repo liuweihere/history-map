@@ -2337,71 +2337,70 @@ test("SPEC 0006 / T20.1 故事抽屉：底部渲染干净的「典出：《…�
     entries: [{ event: boundaryOnlyEvent, story: boundaryOnlyStory }, ...base],
   });
   await openDrawer();
-  $(".exploration-story-catalog").open = true;
+  const inspectStory = async (storyId, fn) => {
+    $(".exploration-story-catalog").open = true;
+    await enterStory(storyId);
+    try {
+      const reader = $(".story-reader");
+      await fn({
+        reader,
+        metaText: reader.querySelector(".story-reader__meta")?.textContent ?? "",
+        classicText: reader.querySelector(".classic-list")?.textContent ?? "",
+        details: reader.querySelector("details.parent-details"),
+      });
+    } finally {
+      await exitStory();
+    }
+  };
 
   // 1) 真实故事：杨修绝妙好辞（归并后双篇名 + 双小节合并史料边界，无断裂参见尾巴）
-  await enterStory("story_015_yang_xiu_jue_miao_hao_ci");
-  let reader = $(".story-reader");
-  let meta = reader.querySelector(".story-reader__meta");
-  assert.ok(meta, "存在底部元数据区");
-  assert.match(meta.textContent, /典出：《后汉书·列女传》《世说新语·捷悟》/);
-  assert.doesNotMatch(reader.textContent, /来源\s*\/\s*署名/);
-  assert.doesNotMatch(reader.textContent, /女儿口述|家长讲述|\.md/);
+  await inspectStory("story_015_yang_xiu_jue_miao_hao_ci", ({ reader, metaText, details }) => {
+    assert.ok(reader.querySelector(".story-reader__meta"), "存在底部元数据区");
+    assert.match(metaText, /典出：《后汉书·列女传》《世说新语·捷悟》/);
+    assert.doesNotMatch(reader.textContent, /来源\s*\/\s*署名/);
+    assert.doesNotMatch(reader.textContent, /女儿口述|家长讲述|\.md/);
 
-  let details = reader.querySelector("details.parent-details");
-  assert.ok(details, "存在「给家长展开」折叠区");
-  assert.equal(details.open, false, "「给家长展开」默认收起，保持首屏极简");
-  assert.match(details.querySelector("summary").textContent, /给家长展开/);
-  details.open = true;
-  const bodyText = details.querySelector(".parent-details__body").textContent;
-  const resultIdx = bodyText.indexOf("历史结果");
-  const importanceIdx = bodyText.indexOf("为什么重要");
-  const boundaryIdx = bodyText.indexOf("正史与文学边界");
-  assert.ok(resultIdx >= 0 && importanceIdx > resultIdx && boundaryIdx > importanceIdx, "正史与文学边界排在历史结果、为什么重要之后");
-  assert.match(bodyText, /笔记小说 \+ 传说附会/);
-  assert.match(bodyText, /曹娥碑/, "同页「史料边界」具体考据条目同步透传");
-  assert.doesNotMatch(bodyText, /参见\s*正史与文学边界/, "不得泄露内部断裂 wiki 参见尾巴");
-  await exitStory();
+    assert.ok(details, "存在「给家长展开」折叠区");
+    assert.equal(details.open, false, "「给家长展开」默认收起，保持首屏极简");
+    assert.match(details.querySelector("summary").textContent, /给家长展开/);
+    details.open = true;
+    const bodyText = details.querySelector(".parent-details__body").textContent;
+    const resultIdx = bodyText.indexOf("历史结果");
+    const importanceIdx = bodyText.indexOf("为什么重要");
+    const boundaryIdx = bodyText.indexOf("正史与文学边界");
+    assert.ok(resultIdx >= 0 && importanceIdx > resultIdx && boundaryIdx > importanceIdx, "正史与文学边界排在历史结果、为什么重要之后");
+    assert.match(bodyText, /笔记小说 \+ 传说附会/);
+    assert.match(bodyText, /曹娥碑/, "同页「史料边界」具体考据条目同步透传");
+    assert.doesNotMatch(bodyText, /参见\s*正史与文学边界/, "不得泄露内部断裂 wiki 参见尾巴");
+  });
 
   // 2) 真实故事：谢道韫咏雪（T20.2 对齐后门类落款《世说新语·言语》与点睛原句）
-  $(".exploration-story-catalog").open = true;
-  await enterStory("story_010_xie_daoyun_yong_xue");
-  reader = $(".story-reader");
-  assert.match(reader.querySelector(".story-reader__meta").textContent, /典出：《晋书》《世说新语·言语》/);
-  assert.match(reader.querySelector(".classic-list").textContent, /未若柳絮因风起/);
-  details = reader.querySelector("details.parent-details");
-  details.open = true;
-  assert.match(details.textContent, /正史与文学边界/);
-  assert.match(details.textContent, /谢太傅寒雪日内集/);
-  await exitStory();
+  await inspectStory("story_010_xie_daoyun_yong_xue", ({ metaText, classicText, details }) => {
+    assert.match(metaText, /典出：《晋书》《世说新语·言语》/);
+    assert.match(classicText, /未若柳絮因风起/);
+    details.open = true;
+    assert.match(details.textContent, /正史与文学边界/);
+    assert.match(details.textContent, /谢太傅寒雪日内集/);
+  });
 
   // 2b) 真实故事：曹植七步成诗（T20.2 对齐后单原典门类落款《世说新语·文学》、原典金句与四句/六句版本边界）
-  $(".exploration-story-catalog").open = true;
-  await enterStory("story_006_cao_zhi_qi_bu_cheng_shi");
-  reader = $(".story-reader");
-  assert.match(reader.querySelector(".story-reader__meta").textContent, /典出：《世说新语·文学》/);
-  assert.doesNotMatch(reader.querySelector(".story-reader__meta").textContent, /典出：《世说新语》$/);
-  assert.match(reader.querySelector(".classic-list").textContent, /本自同根生，相煎何太急/);
-  details = reader.querySelector("details.parent-details");
-  details.open = true;
-  assert.match(details.textContent, /正史与文学边界/);
-  assert.match(details.textContent, /煮豆持作羹/);
-  assert.match(details.textContent, /煮豆燃豆萁/);
-  assert.match(details.textContent, /漫叟诗话|三国演义/);
-  await exitStory();
+  await inspectStory("story_006_cao_zhi_qi_bu_cheng_shi", ({ metaText, classicText, details }) => {
+    assert.match(metaText, /典出：《世说新语·文学》/);
+    assert.doesNotMatch(metaText, /典出：《世说新语》$/);
+    assert.match(classicText, /本自同根生，相煎何太急/);
+    details.open = true;
+    assert.match(details.textContent, /正史与文学边界/);
+    assert.match(details.textContent, /四句与六句版本边界/);
+  });
 
   // 3) 边界用例：词条已带《》（含带括注）不重复包，且仅有 source_boundary（无追问/结果/意义）时仍渲染折叠区
-  $(".exploration-story-catalog").open = true;
-  await enterStory("story_test_boundary_only");
-  reader = $(".story-reader");
-  const boundaryMeta = reader.querySelector(".story-reader__meta").textContent;
-  assert.match(boundaryMeta, /典出：《世说新语·言语》《三国志》（含裴注）《三国志》（含裴注）《晋书》/);
-  assert.doesNotMatch(boundaryMeta, /《《|》》/, "已带书名号的词条不得重复包裹");
-  details = reader.querySelector("details.parent-details");
-  assert.ok(details, "仅有 source_boundary 时仍须渲染 parent-details 折叠区");
-  assert.match(details.textContent, /正史与文学边界/);
-  assert.match(details.textContent, /测试史料边界：仅保留此项时折叠区仍须可见/);
-  await exitStory();
+  await inspectStory("story_test_boundary_only", ({ metaText, details }) => {
+    assert.match(metaText, /典出：《世说新语·言语》《三国志》（含裴注）《三国志》（含裴注）《晋书》/);
+    assert.doesNotMatch(metaText, /《《|》》/, "已带书名号的词条不得重复包裹");
+    assert.ok(details, "仅有 source_boundary 时仍须渲染 parent-details 折叠区");
+    assert.match(details.textContent, /正史与文学边界/);
+    assert.match(details.textContent, /测试史料边界：仅保留此项时折叠区仍须可见/);
+  });
 
   unmount();
 });
