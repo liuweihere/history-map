@@ -9,8 +9,7 @@
   "source_refs": [
     "source_cao_cao_chuang_tou_zhuo_dao_ren_historical_digest",
     "source_cao_cao_chuang_tou_zhuo_dao_ren_child_retelling",
-    "世说新语·容止",
-    "三国志·崔琰传"
+    "世说新语·容止"
   ],
   "sources": {
     "page_ids": [
@@ -22,7 +21,6 @@
       "kids-narration/216-曹操床头捉刀人-小星星讲述.md"
     ],
     "bibliography": [
-      "三国志·崔琰传",
       "世说新语·容止"
     ]
   },

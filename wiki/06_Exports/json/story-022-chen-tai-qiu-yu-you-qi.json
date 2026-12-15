@@ -29,7 +29,6 @@
       "kids-narration/165-陈太丘与友期-小星星讲述.md"
     ],
     "bibliography": [
-      "后汉书",
       "世说新语·方正"
     ]
   },
@@ -50,7 +49,7 @@
     {
       "id": "place_yingchuan",
       "name": "颍川",
-      "certainty": "high",
+      "certainty": "medium",
       "lat": 34.16,
       "lng": 113.47,
       "map_label": "颍川"
@@ -168,7 +167,7 @@
     "markers": [
       {
         "place_id": "place_yingchuan",
-        "subtitle": "陈太丘父子居住之地",
+        "subtitle": "东汉颍川陈氏故郡",
         "kind": "capital"
       }
     ],

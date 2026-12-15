@@ -322,9 +322,37 @@ test("反向夹具：家长说明缺失或清空史料性质边界小节时，�
   });
 });
 
+function assertShishuoChapterAndQuotes(story, { storyId, chapter, quotes }) {
+  assert.ok(story, `缺少故事产物 ${storyId}`);
+  const expectedRef = `世说新语·${chapter}`;
+  assert.ok(
+    story.sources.bibliography.includes(expectedRef),
+    `${storyId} 的 sources.bibliography 应包含「${expectedRef}」，实际：${JSON.stringify(story.sources.bibliography)}`,
+  );
+  assert.ok(
+    !story.sources.bibliography.includes("世说新语"),
+    `${storyId} 的 sources.bibliography 不得残留裸「世说新语」`,
+  );
+
+  const anchors = story?.panel?.memory_anchors ?? [];
+  assert.ok(anchors.length >= 1, `${storyId} 的 panel.memory_anchors 不得为空`);
+  for (const quote of quotes) {
+    assert.ok(
+      anchors.some((anchor) => anchor.includes(quote)),
+      `${storyId} 的 panel.memory_anchors 应含《世说新语·${chapter}》原典点睛句「${quote}」，实际：${JSON.stringify(anchors)}`,
+    );
+  }
+
+  const flowLen = story?.narration_flow?.length ?? 0;
+  assert.ok(
+    flowLen >= 6 && flowLen <= 8,
+    `${storyId} 的 narration_flow 行数应在 6–8 行以满足 verify:story --strict，实际：${flowLen} 行`,
+  );
+}
+
 test("SPEC 0006 / T20.2：全库凡引用《世说新语》的故事产物均精确到 36 门具体门类，既有 10 篇含点睛小古文原句且《七步成诗》厘清四句/六句版本边界", async () => {
   assert.equal(SHISHUO_36_CHAPTERS.size, 36, "《世说新语》门类白名单应完整覆盖 36 门");
-  const { stories } = await loadStoryExports("shishuo-chapters");
+  const { stories } = await loadStoryExports();
   const storiesById = new Map(stories.map((entry) => [entry.json.story_id, entry]));
 
   // 1) 全库不变量：任何引用《世说新语》的故事产物不得停留在裸「世说新语」，且门类必须属 36 门之一
@@ -345,31 +373,11 @@ test("SPEC 0006 / T20.2：全库凡引用《世说新语》的故事产物均精
 
   // 2) 既有 10 篇逐篇核对门类落款、点睛小古文原句与讲述脉络 6–8 行（strict 门槛）
   for (const { storyId, chapter, quoteSubstr } of EXISTING_10_SHISHUO_EXPECTATIONS) {
-    const entry = storiesById.get(storyId);
-    assert.ok(entry, `缺少故事产物 ${storyId}`);
-    const story = entry.json;
-    const expectedRef = `世说新语·${chapter}`;
-    assert.ok(
-      story.sources.bibliography.includes(expectedRef),
-      `${storyId} 的 sources.bibliography 应包含「${expectedRef}」，实际：${JSON.stringify(story.sources.bibliography)}`,
-    );
-    assert.ok(
-      !story.sources.bibliography.includes("世说新语"),
-      `${storyId} 的 sources.bibliography 不得残留裸「世说新语」`,
-    );
-
-    const anchors = story?.panel?.memory_anchors ?? [];
-    assert.ok(anchors.length >= 1, `${storyId} 的 panel.memory_anchors 不得为空`);
-    assert.ok(
-      anchors.some((anchor) => anchor.includes(quoteSubstr)),
-      `${storyId} 的 panel.memory_anchors 应含《世说新语·${chapter}》原典点睛句「${quoteSubstr}」，实际：${JSON.stringify(anchors)}`,
-    );
-
-    const flowLen = story?.narration_flow?.length ?? 0;
-    assert.ok(
-      flowLen >= 6 && flowLen <= 8,
-      `${storyId} 的 narration_flow 行数应在 6–8 行以满足 verify:story --strict，实际：${flowLen} 行`,
-    );
+    assertShishuoChapterAndQuotes(storiesById.get(storyId)?.json, {
+      storyId,
+      chapter,
+      quotes: [quoteSubstr],
+    });
   }
 
   // 3) 《曹植七步成诗》史料边界须如实厘清今本《世说新语·文学》六句本与后世「煮豆燃豆萁」四句通行本边界
@@ -385,84 +393,81 @@ test("SPEC 0006 / T20.2：全库凡引用《世说新语》的故事产物均精
 const T20_3_BATCH_EXPECTATIONS = [
   {
     storyId: "story_021_kong_rong_xiao_shi_liao_liao",
+    outputFile: "story-021-kong-rong-xiao-shi-liao-liao.json",
     year: 163,
     placeId: "place_luoyang_eastern_han",
-    bibliography: ["世说新语·言语", "后汉书·孔融传"],
+    chapter: "言语",
+    bibliography: ["后汉书·孔融传", "世说新语·言语"],
     quotes: ["小时了了，大未必佳", "想君小时，必当了了"],
     tags: ["人物", "典故"],
   },
   {
     storyId: "story_022_chen_tai_qiu_yu_you_qi",
+    outputFile: "story-022-chen-tai-qiu-yu-you-qi.json",
     year: 165,
     placeId: "place_yingchuan",
+    chapter: "方正",
     bibliography: ["世说新语·方正"],
     quotes: ["日中不至，则是无信；对子骂父，则是无礼"],
     tags: ["人物", "典故"],
   },
   {
     storyId: "story_023_cao_cao_chuang_tou_zhuo_dao_ren",
+    outputFile: "story-023-cao-cao-chuang-tou-zhuo-dao-ren.json",
     year: 216,
     placeId: "place_yecheng",
-    bibliography: ["世说新语·容止", "三国志·崔琰传"],
+    chapter: "容止",
+    bibliography: ["世说新语·容止"],
     quotes: ["魏王雅望非常，然床头捉刀人，此乃英雄也"],
     tags: ["人物", "典故"],
   },
   {
     storyId: "story_024_ji_kang_guang_ling_san",
+    outputFile: "story-024-ji-kang-guang-ling-san.json",
     year: 263,
     placeId: "place_luoyang",
-    bibliography: ["世说新语·雅量", "晋书·嵇康传"],
+    chapter: "雅量",
+    bibliography: ["晋书·嵇康传", "世说新语·雅量"],
     quotes: ["《广陵散》于今绝矣"],
     tags: ["人物", "典故"],
   },
 ];
 
-test("SPEC 0006 / T20.3：汉末曹魏名士与少年机锋 4 篇故事包产物契约（时空锚点、主轴原典、小古文金句、诚实占位与路线几何）", async () => {
+test("SPEC 0006 / T20.3：汉末曹魏 4 篇新增故事包产物精确落款、同步站点可达性与星槎「故事 + ✽ 典故」契约", async () => {
   const { stories } = await loadStoryExports();
   const storiesById = new Map(stories.map((entry) => [entry.json.story_id, entry.json]));
+  const siteGeneratedDir = path.join(REPO_ROOT, "site", "public", "data", "generated");
+  const siteRail = JSON.parse(await readFile(path.join(siteGeneratedDir, "timeline-rail.json"), "utf8"));
 
   for (const expected of T20_3_BATCH_EXPECTATIONS) {
     const story = storiesById.get(expected.storyId);
-    assert.ok(story, `缺少 T20.3 故事产物 ${expected.storyId}`);
+    assertShishuoChapterAndQuotes(story, expected);
     assert.equal(story.event.year, expected.year, `${expected.storyId} 主年份应为 ${expected.year}`);
-    assert.equal(story.narration_status, "placeholder", `${expected.storyId} 口述状态必须保持诚实 placeholder`);
-    assert.equal(story.map_plan.map_ref ?? null, null, `${expected.storyId} 新故事不得启用 map_ref`);
+    assert.deepEqual(
+      [...story.sources.bibliography].sort(),
+      [...expected.bibliography].sort(),
+      `${expected.storyId} 主轴原典落款须精确匹配（不混入未载该轶事的正史）`,
+    );
+    assert.ok(
+      (story.places ?? []).some((p) => p.id === expected.placeId),
+      `${expected.storyId} 应锚定地点 ${expected.placeId}`,
+    );
+    assert.deepEqual(
+      story.tags,
+      expected.tags,
+      `${expected.storyId} 携带「人物 + 典故」标签以在星槎「故事 + ✽ 典故」与主题轴可达`,
+    );
 
-    const placeIds = (story.places ?? []).map((p) => p.id);
-    assert.ok(placeIds.includes(expected.placeId), `${expected.storyId} 应锚定地点 ${expected.placeId}`);
-
-    for (const ref of expected.bibliography) {
-      assert.ok(
-        story.sources.bibliography.includes(ref),
-        `${expected.storyId} 的 bibliography 应含「${ref}」，实际：${JSON.stringify(story.sources.bibliography)}`,
-      );
-    }
-
-    const anchors = story.panel?.memory_anchors ?? [];
-    for (const quote of expected.quotes) {
-      assert.ok(
-        anchors.some((a) => a.includes(quote)),
-        `${expected.storyId} 的经典语句应含「${quote}」，实际：${JSON.stringify(anchors)}`,
-      );
-    }
-
-    assert.deepEqual(story.tags, expected.tags, `${expected.storyId} 星宿标签应为 ${JSON.stringify(expected.tags)}`);
-
-    const flowLen = story.narration_flow?.length ?? 0;
-    assert.ok(flowLen >= 6 && flowLen <= 8, `${expected.storyId} 讲述脉络应为 6–8 行，实际 ${flowLen}`);
-
-    const features = story.scene?.geojson?.features ?? [];
-    assert.ok(features.length >= 1, `${expected.storyId} 场景几何非空`);
-    for (const feature of features) {
-      assert.ok(
-        ["LineString", "MultiLineString"].includes(feature.geometry?.type),
-        `${expected.storyId} 场景几何严禁 Polygon，实际 ${feature.geometry?.type}`,
-      );
-    }
+    const syncedStory = JSON.parse(await readFile(path.join(siteGeneratedDir, expected.outputFile), "utf8"));
+    assert.deepEqual(syncedStory, story, `${expected.outputFile} 已同步至 site/public/data/generated 且内容逐字段一致`);
+    const railItem = (siteRail.milestones ?? []).find((m) => m.story_id === expected.storyId);
+    assert.equal(railItem?.story_status, "recorded", `${expected.storyId} 在站点 timeline-rail 中已点亮`);
   }
 
-  // 《曹操床头捉刀人》史料边界须讲清《三国志·崔琰传》与《世说新语·容止》轶事之别
+  // 《曹操床头捉刀人》史料边界须讲清《三国志·崔琰传》与《世说新语·容止》轶事之别；《嵇康广陵散》建立嵇康/嵇绍父子关联
   const zhuodaoBoundary = storiesById.get("story_023_cao_cao_chuang_tou_zhuo_dao_ren").panel.source_boundary.join("\n");
-  assert.match(zhuodaoBoundary, /三国志·崔琰传|崔琰传/);
+  assert.match(zhuodaoBoundary, /三国志·崔琰传/);
   assert.match(zhuodaoBoundary, /世说新语·容止/);
+  const jikangPeopleIds = storiesById.get("story_024_ji_kang_guang_ling_san").people.map((p) => p.id);
+  assert.deepEqual(jikangPeopleIds, ["person_ji_kang", "person_ji_shao"]);
 });

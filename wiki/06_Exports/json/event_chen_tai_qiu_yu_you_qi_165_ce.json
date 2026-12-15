@@ -9,8 +9,7 @@
   "source_refs": [
     "source_chen_tai_qiu_yu_you_qi_historical_digest",
     "source_chen_tai_qiu_yu_you_qi_child_retelling",
-    "世说新语·方正",
-    "后汉书"
+    "世说新语·方正"
   ],
   "sources": {
     "page_ids": [
@@ -22,7 +21,6 @@
       "kids-narration/165-陈太丘与友期-小星星讲述.md"
     ],
     "bibliography": [
-      "后汉书",
       "世说新语·方正"
     ]
   },
