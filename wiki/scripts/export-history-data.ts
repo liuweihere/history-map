@@ -682,6 +682,7 @@ const storyBundleSchema = z.object({
     ).min(1),
     memory_anchors: z.array(z.string().min(1)).min(1),
     parent_prompt: z.array(z.string().min(1)).min(1),
+    source_boundary: z.array(z.string().min(1)).min(1),
   }),
   narration_flow: z.array(
     z.object({
@@ -1153,6 +1154,81 @@ function stripWikiMarkup(value: string): string {
   }).trim();
 }
 
+const SOURCE_BOUNDARY_HEADINGS = [
+  "正史与文学区分",
+  "正史 / 文学区分",
+  "史料边界",
+  "典故出处与史料分层（重要）",
+] as const;
+
+function cleanBoundaryLine(value: string): string {
+  return stripWikiMarkup(value)
+    .replace(/^>\s*/, "")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .trim();
+}
+
+function narrowBoundarySubsection(sectionText: string): string {
+  const subsections = new Map<string, string>();
+  let currentHeading: string | null = null;
+  let buffer: string[] = [];
+
+  const flush = () => {
+    if (currentHeading) {
+      subsections.set(currentHeading, buffer.join("\n").trim());
+    }
+  };
+
+  for (const line of sectionText.split("\n")) {
+    const subMatch = line.match(/^###\s+(.+)$/);
+    if (subMatch) {
+      flush();
+      currentHeading = subMatch[1].trim();
+      buffer = [];
+      continue;
+    }
+    if (currentHeading) buffer.push(line);
+  }
+  flush();
+
+  for (const heading of SOURCE_BOUNDARY_HEADINGS) {
+    const sub = subsections.get(heading);
+    if (sub && sub.trim().length > 0) return sub;
+  }
+  return sectionText;
+}
+
+function extractBoundaryLines(sectionText: string): string[] {
+  const bullets = extractListItems(sectionText).map(cleanBoundaryLine).filter(Boolean);
+  if (bullets.length > 0) return bullets;
+
+  return sectionText
+    .split(/\n\s*\n/)
+    .map((block) =>
+      block
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => Boolean(line) && !/^#{1,6}\s/.test(line))
+        .map((line) => line.replace(/^>\s*/, "").trim())
+        .filter(Boolean)
+        .join(" "),
+    )
+    .map(cleanBoundaryLine)
+    .filter(Boolean);
+}
+
+function extractSourceBoundary(sections: Map<string, string>): string[] {
+  for (const heading of SOURCE_BOUNDARY_HEADINGS) {
+    const raw = sections.get(heading);
+    if (!raw || !raw.trim()) continue;
+    const narrowed = narrowBoundarySubsection(raw);
+    const items = extractBoundaryLines(narrowed);
+    if (items.length > 0) return items;
+  }
+  return [];
+}
+
 function parseMarkdownTable(markdownBody: string): Array<Record<string, string>> {
   const tableLines = markdownBody
     .split("\n")
@@ -1208,6 +1284,39 @@ function failWithContext(label: string, error: unknown): never {
 
 function stableOrder<T>(items: T[], getKey: (item: T) => string): T[] {
   return [...items].sort((a, b) => getKey(a).localeCompare(getKey(b), "zh-Hans-CN"));
+}
+
+const NON_ANCHOR_CLASSIC_PATTERNS: RegExp[] = [
+  /^(女儿口述|儿童口述|孩子口述|小星星讲述|家长讲述|家长说明|亲子讲义|亲子讲述|亲子讲述提纲|亲子共读|儿童改写|项目来源规划)$/,
+  /(女儿|儿童|孩子|小星星)口述|家长(讲述|说明)|亲子(讲义|讲述|共读)/,
+  /[\\/]/,
+  /\.(md|markdown|pdf|txt|json|csv|yaml|yml)$/i,
+  /漫画世说新语|世说新语来了|歪歪兔|戴建业|果麦|三全本|全注全译|中华书局|精装典藏版|轻松读懂小古文|小学生必背|75\+80|^底本\s*p\./i,
+];
+
+function normalizeClassicRef(rawRef: string): string {
+  return rawRef
+    .trim()
+    .replace(/^《(.+)》$/, "$1")
+    .replace(/・/g, "·")
+    .trim();
+}
+
+function isAnchorClassicRef(ref: string): boolean {
+  if (!ref || ref.startsWith("source_")) return false;
+  return !NON_ANCHOR_CLASSIC_PATTERNS.some((pattern) => pattern.test(ref));
+}
+
+function buildAnchorBibliography(rawRefs: string[]): string[] {
+  const candidates = uniqueStrings(
+    rawRefs
+      .filter((ref) => !ref.startsWith("source_"))
+      .map(normalizeClassicRef)
+      .filter(isAnchorClassicRef),
+  );
+  return candidates.filter(
+    (item) => !candidates.some((other) => other !== item && other.startsWith(`${item}·`)),
+  );
 }
 
 function uniqueStrings(items: string[]): string[] {
@@ -1278,12 +1387,15 @@ async function compileStory(
   const sourcePageIds = sourcePages.map((page) => page.id);
   const sourcePageIdSet = new Set(sourcePageIds);
   const rawSourceFiles = uniqueStrings(sourcePages.flatMap((page) => page.sources));
-  const bibliography = uniqueStrings(
-    [
-      ...event.source_refs.filter((ref) => !ref.startsWith("source_")),
-      ...sourcePages.flatMap((page) => page.source_refs.filter((ref) => !ref.startsWith("source_"))),
-    ],
-  );
+  const bibliography = buildAnchorBibliography([
+    ...event.source_refs,
+    ...sourcePages.flatMap((page) => page.source_refs),
+  ]);
+  if (bibliography.length === 0) {
+    throw new Error(
+      `Story ${config.storyId} (${config.eventFile}) bibliography 为空：净化后至少需要 1 项古代主轴原典。`,
+    );
+  }
 
   if (childStory.event !== event.id) {
     throw new Error(
@@ -1364,6 +1476,7 @@ async function compileStory(
   const readingKeys = extractKeyValueItems(mapLayerPage.sections.get("阅读抓手") ?? "");
   const memoryAnchors = extractListItems(mapLayerPage.sections.get("记忆锚点") ?? "");
   const parentPrompt = extractListItems(parentNotePage.sections.get("适合追问孩子的问题") ?? "");
+  const sourceBoundary = extractSourceBoundary(parentNotePage.sections);
   const sceneDeck = extractSingleValue(mapLayerPage.sections.get("页首导语") ?? "");
   const sceneHeadline = extractSingleValue(mapLayerPage.sections.get("地图标题") ?? "");
   const sceneHeadlineEn = extractSingleValue(mapLayerPage.sections.get("地图标题英文") ?? "");
@@ -1383,6 +1496,11 @@ async function compileStory(
   if (readingKeys.length === 0) throw new Error("Map layer page missing 阅读抓手 list.");
   if (memoryAnchors.length === 0) throw new Error("Map layer page missing 记忆锚点 list.");
   if (parentPrompt.length === 0) throw new Error("Parent note page missing 适合追问孩子的问题 list.");
+  if (sourceBoundary.length === 0) {
+    throw new Error(
+      `Story ${config.storyId} (${config.parentNoteFile}) missing 史料性质边界 section (${SOURCE_BOUNDARY_HEADINGS.join(" / ")}).`,
+    );
+  }
   if (!sceneDeck) throw new Error("Map layer page missing 页首导语 content.");
   if (!sceneHeadline) throw new Error("Map layer page missing 地图标题 content.");
   if (!sceneHeadlineEn) throw new Error("Map layer page missing 地图标题英文 content.");
@@ -1538,6 +1656,7 @@ async function compileStory(
       reading_keys: readingKeys,
       memory_anchors: memoryAnchors,
       parent_prompt: parentPrompt,
+      source_boundary: sourceBoundary,
     },
     narration_flow: narrationFlow,
     scene: {

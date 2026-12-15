@@ -693,7 +693,7 @@ test("§7A-3 抽屉：入口「故事与事件」，标签「历史故事 / 历�
   assert.match(r.textContent, /为什么大家会一直记得一个失败的英雄/, "亲子问题");
   assert.match(r.textContent, /不肯过江东/, "经典语句");
   assert.match(r.textContent, /讲述状态/, "讲述状态显示");
-  assert.match(r.textContent, /史记/, "来源署名");
+  assert.match(r.textContent, /典出：《汉书》《史记》/, "主轴原典落款");
   assert.ok(!/已学完|已完成学习/.test(r.textContent), "不把可打开当已学完");
   await exitStory();
   assert.ok($(".exploration-story-list"), "关闭还原探索列表");
@@ -2311,6 +2311,80 @@ test("星槎联调：题材是「形式=诗文」下的第三行，与主题轴 
   );
 
   window.localStorage.removeItem("history_map_voyage_v1");
+  unmount();
+});
+
+test("SPEC 0006 / T20.1 故事抽屉：底部渲染干净的「典出：《…》」（不重复包裹书名号），展开「给家长展开」呈现「正史与文学边界」，且仅有史料边界时亦渲染折叠区", async () => {
+  const base = await realEntries();
+  const src = base.find((e) => e.story.story_id === "story_010_xie_daoyun_yong_xue");
+  const boundaryOnlyStory = JSON.parse(JSON.stringify(src.story));
+  boundaryOnlyStory.story_id = "story_test_boundary_only";
+  boundaryOnlyStory.panel.parent_prompt = [];
+  boundaryOnlyStory.panel.source_boundary = ["测试史料边界：仅保留此项时折叠区仍须可见"];
+  boundaryOnlyStory.event.result = null;
+  boundaryOnlyStory.event.importance = null;
+  boundaryOnlyStory.sources.bibliography = ["《世说新语·言语》", "晋书"];
+  const boundaryOnlyEvent = {
+    ...src.event,
+    id: "event_test_boundary_only",
+    result: null,
+    importance: null,
+    questions: [],
+    sources: { ...src.event.sources, bibliography: ["《世说新语·言语》", "晋书"] },
+  };
+
+  const { unmount } = await mountApp({
+    entries: [{ event: boundaryOnlyEvent, story: boundaryOnlyStory }, ...base],
+  });
+  await openDrawer();
+  $(".exploration-story-catalog").open = true;
+
+  // 1) 真实故事：杨修绝妙好辞（归并后双篇名 + 自然段史料边界）
+  await enterStory("story_015_yang_xiu_jue_miao_hao_ci");
+  let reader = $(".story-reader");
+  let meta = reader.querySelector(".story-reader__meta");
+  assert.ok(meta, "存在底部元数据区");
+  assert.match(meta.textContent, /典出：《后汉书·列女传》《世说新语·捷悟》/);
+  assert.doesNotMatch(reader.textContent, /来源\s*\/\s*署名/);
+  assert.doesNotMatch(reader.textContent, /女儿口述|家长讲述|\.md/);
+
+  let details = reader.querySelector("details.parent-details");
+  assert.ok(details, "存在「给家长展开」折叠区");
+  assert.equal(details.open, false, "「给家长展开」默认收起，保持首屏极简");
+  assert.match(details.querySelector("summary").textContent, /给家长展开/);
+  details.open = true;
+  const bodyText = details.querySelector(".parent-details__body").textContent;
+  const resultIdx = bodyText.indexOf("历史结果");
+  const importanceIdx = bodyText.indexOf("为什么重要");
+  const boundaryIdx = bodyText.indexOf("正史与文学边界");
+  assert.ok(resultIdx >= 0 && importanceIdx > resultIdx && boundaryIdx > importanceIdx, "正史与文学边界排在历史结果、为什么重要之后");
+  assert.match(bodyText, /笔记小说 \+ 传说附会/);
+  await exitStory();
+
+  // 2) 真实故事：谢道韫咏雪（列表型史料边界）
+  $(".exploration-story-catalog").open = true;
+  await enterStory("story_010_xie_daoyun_yong_xue");
+  reader = $(".story-reader");
+  assert.match(reader.querySelector(".story-reader__meta").textContent, /典出：《晋书》《世说新语》/);
+  details = reader.querySelector("details.parent-details");
+  details.open = true;
+  assert.match(details.textContent, /正史与文学边界/);
+  assert.match(details.textContent, /谢太傅寒雪日内集/);
+  await exitStory();
+
+  // 3) 边界用例：词条已带《》不重复包，且仅有 source_boundary（无追问/结果/意义）时仍渲染折叠区
+  $(".exploration-story-catalog").open = true;
+  await enterStory("story_test_boundary_only");
+  reader = $(".story-reader");
+  const boundaryMeta = reader.querySelector(".story-reader__meta").textContent;
+  assert.match(boundaryMeta, /典出：《世说新语·言语》《晋书》/);
+  assert.doesNotMatch(boundaryMeta, /《《|》》/, "已带书名号的词条不得重复包裹");
+  details = reader.querySelector("details.parent-details");
+  assert.ok(details, "仅有 source_boundary 时仍须渲染 parent-details 折叠区");
+  assert.match(details.textContent, /正史与文学边界/);
+  assert.match(details.textContent, /测试史料边界：仅保留此项时折叠区仍须可见/);
+  await exitStory();
+
   unmount();
 });
 

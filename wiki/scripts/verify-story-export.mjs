@@ -203,6 +203,7 @@ else fail("儿童提示语", "panel.child_spotlight 为空（地图页 儿童提
 
 const countChecks = [
   ["亲子追问", panel.parent_prompt, 3],
+  ["史料性质边界", panel.source_boundary, 1],
   ["记忆锚点", panel.memory_anchors, 1],
   ["阅读抓手", panel.reading_keys, 1],
   ["地图阅读步骤", panel.map_focus, 1],
@@ -258,10 +259,13 @@ else fail("事件意义", "为空（event 页 ## 为什么重要）");
 // 4e 来源
 const pageIds = story?.sources?.page_ids ?? [];
 const rawFiles = story?.sources?.raw_files ?? [];
+const bibliography = story?.sources?.bibliography ?? [];
 if (pageIds.length === 0) fail("来源页", "sources.page_ids 为空");
 else ok("来源页", `${pageIds.length} 页`);
 if (rawFiles.length === 0) fail("来源原始文件", "sources.raw_files 为空");
 else ok("来源原始文件", `${rawFiles.length} 个`);
+if (bibliography.length === 0) fail("主轴原典落款", "sources.bibliography 为空");
+else ok("主轴原典落款", bibliography.join("、"));
 
 // ---- 5. 地理自洽 -------------------------------------------------------
 

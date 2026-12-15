@@ -300,15 +300,32 @@ const NARRATION_LABELS = {
 
 const CERTAINTY_LABELS = { high: "位置较确定", medium: "位置大致", low: "位置近似", unknown: "位置未知" };
 
+function formatClassicCitation(raw) {
+  const text = String(raw ?? "").trim();
+  if (!text) return "";
+  return /^《.+》$/.test(text) ? text : `《${text}》`;
+}
+
 function StoryReader({ entry, onExit, mapStatus, onLocate }) {
   const { story, event } = entry;
   const panel = story.panel ?? {};
   const prompts = panel.parent_prompt?.length ? panel.parent_prompt : (event.questions ?? []);
   const narration = NARRATION_LABELS[story.narration_status] ?? NARRATION_LABELS.unknown;
   const bibliography = story.sources?.bibliography ?? event.sources?.bibliography ?? [];
+  const citationText = bibliography.map(formatClassicCitation).filter(Boolean).join("");
   const title = story.child_story?.title ?? event.title;
   const parentResult = event.result ?? null;
   const parentImportance = story.event?.importance ?? event.importance ?? null;
+  const sourceBoundary = Array.isArray(panel.source_boundary)
+    ? panel.source_boundary.filter((item) => typeof item === "string" && item.trim().length > 0)
+    : [];
+  const hasParentDetails = Boolean(parentResult || parentImportance || sourceBoundary.length);
+  const parentDetailsSummary =
+    (parentResult || parentImportance) && sourceBoundary.length
+      ? "给家长展开 · 历史结果、意义与史料边界"
+      : parentResult || parentImportance
+        ? "给家长展开 · 历史结果与意义"
+        : "给家长展开 · 正史与文学边界";
   const scene = story.scene ?? {};
   const legend = Array.isArray(scene.legend) ? scene.legend.filter((l) => l?.label) : [];
   const annotations = Array.isArray(scene.annotations) ? scene.annotations.filter((a) => a?.label) : [];
@@ -395,7 +412,7 @@ function StoryReader({ entry, onExit, mapStatus, onLocate }) {
         </section>
       ) : null}
 
-      {prompts.length || parentResult || parentImportance ? (
+      {prompts.length || hasParentDetails ? (
         <section className="story-reader__section">
           {prompts.length ? (
             <>
@@ -405,9 +422,9 @@ function StoryReader({ entry, onExit, mapStatus, onLocate }) {
               </ol>
             </>
           ) : null}
-          {parentResult || parentImportance ? (
+          {hasParentDetails ? (
             <details className="parent-details">
-              <summary>给家长展开 · 历史结果与意义</summary>
+              <summary>{parentDetailsSummary}</summary>
               <div className="parent-details__body">
                 {parentResult ? (
                   <>
@@ -419,6 +436,14 @@ function StoryReader({ entry, onExit, mapStatus, onLocate }) {
                   <>
                     <p className="atlas-panel-kicker">为什么重要</p>
                     <p>{parentImportance}</p>
+                  </>
+                ) : null}
+                {sourceBoundary.length ? (
+                  <>
+                    <p className="atlas-panel-kicker">正史与文学边界</p>
+                    <ul className="story-reader__legend">
+                      {sourceBoundary.map((item) => <li key={item}>{item}</li>)}
+                    </ul>
                   </>
                 ) : null}
               </div>
@@ -436,7 +461,7 @@ function StoryReader({ entry, onExit, mapStatus, onLocate }) {
         ) : (
           <p>地点：暂无可靠地点</p>
         )}
-        {bibliography.length ? <p>来源 / 署名：{bibliography.join("、")}</p> : null}
+        {citationText ? <p>典出：{citationText}</p> : null}
       </section>
     </article>
   );
