@@ -340,16 +340,13 @@ function assertStoryQuotesAndFlow(story, { storyId, quotes, quoteSourceLabel = "
   );
 }
 
-function assertShishuoChapterAndQuotes(story, { storyId, chapter, chapters, quotes }) {
+function assertShishuoChapterAndQuotes(story, { storyId, chapter, quotes }) {
   assert.ok(story, `缺少故事产物 ${storyId}`);
-  const expectedChapters = chapters ?? [chapter];
-  for (const ch of expectedChapters) {
-    const expectedRef = `世说新语·${ch}`;
-    assert.ok(
-      story.sources.bibliography.includes(expectedRef),
-      `${storyId} 的 sources.bibliography 应包含「${expectedRef}」，实际：${JSON.stringify(story.sources.bibliography)}`,
-    );
-  }
+  const expectedRef = `世说新语·${chapter}`;
+  assert.ok(
+    story.sources.bibliography.includes(expectedRef),
+    `${storyId} 的 sources.bibliography 应包含「${expectedRef}」，实际：${JSON.stringify(story.sources.bibliography)}`,
+  );
   assert.ok(
     !story.sources.bibliography.includes("世说新语"),
     `${storyId} 的 sources.bibliography 不得残留裸「世说新语」`,
@@ -357,7 +354,7 @@ function assertShishuoChapterAndQuotes(story, { storyId, chapter, chapters, quot
   assertStoryQuotesAndFlow(story, {
     storyId,
     quotes,
-    quoteSourceLabel: `《世说新语·${expectedChapters.join("/")}》`,
+    quoteSourceLabel: `《世说新语·${chapter}》`,
   });
 }
 
@@ -409,11 +406,7 @@ async function assertStoryBatchContract(expectations) {
 
   for (const expected of expectations) {
     const story = storiesById.get(expected.storyId);
-    if (expected.chapter || expected.chapters) {
-      assertShishuoChapterAndQuotes(story, expected);
-    } else {
-      assertStoryQuotesAndFlow(story, expected);
-    }
+    assertStoryQuotesAndFlow(story, expected);
     assert.equal(story.event.year, expected.year, `${expected.storyId} 主年份应为 ${expected.year}`);
     assert.deepEqual(
       [...story.sources.bibliography].sort(),
@@ -654,8 +647,7 @@ const T20_6_BATCH_EXPECTATIONS = [
     storyId: "story_032_mu_you_ru_ci",
     outputFile: "story-032-mu-you-ru-ci.json",
     year: 369,
-    placeIds: ["place_jiankang", "place_jincheng_jiangcheng"],
-    chapter: "言语",
+    placeIds: ["place_jiankang", "place_jincheng"],
     bibliography: ["晋书·桓温传", "世说新语·言语"],
     quotes: ["木犹如此，人何以堪"],
     tags: ["人物", "山河/都城", "典故"],
@@ -665,7 +657,6 @@ const T20_6_BATCH_EXPECTATIONS = [
     outputFile: "story-033-fei-shui-zhi-zhan.json",
     year: 383,
     placeIds: ["place_shangyu", "place_jiankang", "place_feishui"],
-    chapters: ["排调", "雅量"],
     bibliography: ["晋书·谢安传", "世说新语·排调", "世说新语·雅量"],
     quotes: ["安石不肯出，将如苍生何", "小儿辈大破贼"],
     tags: ["人物", "山河/都城", "制度/战事", "典故"],
@@ -686,7 +677,7 @@ test("SPEC 0006 / T20.6：江乘金城考辨、淝水之战（点亮 ms_090）�
 
   // 1) 《木犹如此》：金城坐标严格落在建康东北江乘（今南京东北/句容北，绝非甘肃兰州），北伐 LineString 向北延伸
   const muyouStory = storiesById.get("story_032_mu_you_ru_ci");
-  const jincheng = (muyouStory.places ?? []).find((p) => p.id === "place_jincheng_jiangcheng");
+  const jincheng = (muyouStory.places ?? []).find((p) => p.id === "place_jincheng");
   assert.ok(
     jincheng && jincheng.lat >= 31.8 && jincheng.lat <= 32.5 && jincheng.lng >= 118.6 && jincheng.lng <= 119.3,
     `江乘金城坐标须落在南京东北/句容北一带，实际：${JSON.stringify(jincheng)}`,

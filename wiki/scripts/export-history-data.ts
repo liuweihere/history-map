@@ -113,7 +113,7 @@ const PLACE_FILE_BY_ID: Record<string, string> = {
   place_yingchuan: "wiki/entities/places/颍川.md",
   place_wujun: "wiki/entities/places/吴郡.md",
   place_yuzhang: "wiki/entities/places/豫章.md",
-  place_jincheng_jiangcheng: "wiki/entities/places/金城.md",
+  place_jincheng: "wiki/entities/places/金城.md",
   place_feishui: "wiki/entities/places/淝水.md",
   place_wuling: "wiki/entities/places/武陵.md",
   place_chaisang: "wiki/entities/places/柴桑.md",

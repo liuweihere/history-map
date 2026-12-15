@@ -52,7 +52,7 @@
       "map_label": "建康"
     },
     {
-      "id": "place_jincheng_jiangcheng",
+      "id": "place_jincheng",
       "name": "金城",
       "certainty": "high",
       "lat": 32.16,
@@ -178,7 +178,7 @@
     ],
     "markers": [
       {
-        "place_id": "place_jincheng_jiangcheng",
+        "place_id": "place_jincheng",
         "subtitle": "东晋江乘金城（昔年种柳长至十围处）",
         "kind": "capital"
       },
