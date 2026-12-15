@@ -423,6 +423,15 @@ async function assertStoryBatchContract(expectations) {
   return { storiesById, siteRail };
 }
 
+function assertSingleLineRoute(story) {
+  const features = story?.scene?.geojson?.features ?? [];
+  assert.equal(features.length, 1);
+  assert.equal(features[0]?.geometry?.type, "LineString");
+  const coords = features[0].geometry.coordinates;
+  assert.ok(coords.length >= 3, `${story?.story_id} 路线至少 3 个顶点`);
+  return coords;
+}
+
 const T20_3_BATCH_EXPECTATIONS = [
   {
     storyId: "story_021_kong_rong_xiao_shi_liao_liao",
@@ -531,11 +540,7 @@ test("SPEC 0006 / T20.4：西晋 3 篇新增故事包产物落款、280 同年�
 
   // 《莼鲈之思》由北（洛阳）向南（吴郡）LineString 路线与 map_bounds 2–3° 外扩，且史料边界区分《世说》与《晋书》字句差异
   const chunluStory = storiesById.get("story_027_chun_lu_zhi_si");
-  const routeFeatures = chunluStory?.scene?.geojson?.features ?? [];
-  assert.equal(routeFeatures.length, 1);
-  assert.equal(routeFeatures[0]?.geometry?.type, "LineString");
-  const coords = routeFeatures[0].geometry.coordinates;
-  assert.ok(coords.length >= 3, "南归路线至少 3 个顶点");
+  const coords = assertSingleLineRoute(chunluStory);
   assert.ok(coords[0][1] > coords[coords.length - 1][1], "路线应由北（洛阳）向南（吴郡）延伸");
   const [west, south, east, north] = chunluStory.scene.bounds;
   assert.ok(west <= 110.5 && south <= 29.3 && east >= 122.6 && north >= 36.6, "map_bounds 须覆盖洛阳与吴郡并外扩 2–3°");
@@ -598,11 +603,8 @@ test("SPEC 0006 / T20.5：永嘉南迁、衣冠南渡（点亮 ms_084）与东�
   const weijieStory = storiesById.get("story_028_kan_sha_wei_jie");
   const yuzhang = (weijieStory.places ?? []).find((p) => p.id === "place_yuzhang");
   assert.ok(yuzhang && yuzhang.lat >= 28 && yuzhang.lat <= 29.5 && yuzhang.lng >= 115 && yuzhang.lng <= 117);
-  const weijieRoute = weijieStory?.scene?.geojson?.features ?? [];
-  assert.equal(weijieRoute.length, 1);
-  assert.equal(weijieRoute[0]?.geometry?.type, "LineString");
-  const weijieCoords = weijieRoute[0].geometry.coordinates;
-  assert.ok(weijieCoords.length >= 3 && weijieCoords[0][0] < weijieCoords[weijieCoords.length - 1][0]);
+  const weijieCoords = assertSingleLineRoute(weijieStory);
+  assert.ok(weijieCoords[0][0] < weijieCoords[weijieCoords.length - 1][0]);
 
   // 2) 《衣冠南渡》：复用并点亮既有 ms_084，标题逐字一致，洛阳→建康南迁路线与 bounds 外扩 2–3°，史料边界辨析新亭异文
   const nanduStory = storiesById.get("story_029_yi_guan_nan_du");
@@ -610,11 +612,8 @@ test("SPEC 0006 / T20.5：永嘉南迁、衣冠南渡（点亮 ms_084）与东�
   assert.equal(nanduStory.event.title, "衣冠南渡");
   assert.equal(nanduRail?.milestone_id, "ms_084");
   assert.equal(nanduStory.timeline.label, "衣冠南渡");
-  const nanduRoute = nanduStory?.scene?.geojson?.features ?? [];
-  assert.equal(nanduRoute.length, 1);
-  assert.equal(nanduRoute[0]?.geometry?.type, "LineString");
-  const nanduCoords = nanduRoute[0].geometry.coordinates;
-  assert.ok(nanduCoords.length >= 3 && nanduCoords[0][1] > nanduCoords[nanduCoords.length - 1][1]);
+  const nanduCoords = assertSingleLineRoute(nanduStory);
+  assert.ok(nanduCoords[0][1] > nanduCoords[nanduCoords.length - 1][1]);
   const [west, south, east, north] = nanduStory.scene.bounds;
   assert.ok(west <= 110.45 && south <= 30.06 && east >= 120.80 && north >= 36.66);
   const nanduBoundary = nanduStory.panel.source_boundary.join("\n");
