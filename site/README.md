@@ -1,74 +1,45 @@
-# Little Star History Site
+# site · 静态地图舞台与 iPad 容器
 
-This repository is the frontend runtime for the Little Star History project.
+`site/` 是「小星星历史地图馆」的前端渲染引擎，基于 Next.js 15（`output: "export"`）、React 19、MapLibre GL 与 Capacitor 8 构建。它**不存储也不硬编码任何历史或诗文内容**，只读消费从 `wiki/06_Exports/json/` 同步过来的静态 JSON。
 
-It consumes exported knowledge data from the sibling content repository:
-
-- `little-star-history-wiki`
-
-## Repository Role
-
-This repo is responsible for:
-
-- the child-facing map-first history experience
-- the timeline UI
-- MapLibre rendering
-- runtime reading of generated JSON data
-- static map assets such as the China base layer
-
-It does not store raw historical research as the source of truth. That work belongs in `little-star-history-wiki`.
-
-## Data Flow
+## 目录结构
 
 ```text
-little-star-history-wiki
-  raw sources
-    -> canonical source pages
-    -> story bundle pages
-    -> exported JSON
-      -> little-star-history-site
-        -> runtime map + timeline UI
+site/
+├── app/                         # Next.js App Router 入口与全局宣纸/朱砂视觉样式
+├── components/                  # 常驻地图舞台（探索态/故事态/足迹态）、时间轴长河、抽屉与星槎手账组件
+├── lib/                         # 数据加载、朝代阶段匹配、足迹几何插值与本地漫游进度（localStorage）
+├── public/data/
+│   ├── generated/               # sync:data 从 wiki/06_Exports/json/ 同步的构建产物（禁手改）
+│   ├── jiangshan/               # 各参考阶段的朝代疆域、历史走廊与政权说明数据（带 LICENSE/NOTICE）
+│   └── static/                  # 八大文化大区底衬等常驻静态地理图层
+├── scripts/
+│   ├── sync-history-data.mjs    # 原子同步并清理 generated/ 下的 JSON 产物
+│   ├── run-next.mjs             # Next.js 开发与静态构建包装脚本
+│   └── ship-ipad.mjs            # 同步 → 静态构建 → Capacitor iOS 同步 → Xcode 真机签名安装一键脚本
+├── ios/                         # Capacitor iOS（iPad）原生壳工程
+└── test/                        # JSDOM 组件集成测试与 Puppeteer 布局契约测试
 ```
 
-## Key Directories
+## 常用命令
 
-- `app/` Next.js app routes and page shell
-- `components/` atlas UI and map stage
-- `lib/` runtime data shaping and story scene config
-- `public/data/generated/` generated story data synced from the wiki repo
-- `public/data/static/` static map assets such as `china-base.geojson`
-- `scripts/sync-history-data.mjs` syncs generated exports from the wiki repo
-- `scripts/run-next.mjs` wraps dev/build/start with a stable startup flow
-
-## Commands
-
-这条链路现在是：
-小星星历史时间线.md (line 1)
-→ npm run export:history
-→ 06_Exports/json/timeline-rail.json (line 1)
-→ npm run sync:data
-→ public/data/generated/timeline-rail.json (line 1)
-→ 网页读取这个生成文件
-
-```
-
-cd /Users/mialiu/repository/llm-wiki/little-star-history-wiki
-npm run export:history
-```
-
-```
-cd /Users/mialiu/repository/llm-wiki/little-star-history-site
-npm run sync:data
-```
-
+在仓库根目录执行（需 Node.js `>= 24`）：
 
 ```bash
-npm run dev
-npm run build
+# 从 wiki/06_Exports/json/ 同步最新数据到 site/public/data/generated/
+npm --prefix site run sync:data
+
+# 本地开发预览（http://localhost:3000）
+npm --prefix site run dev
+
+# 运行前端单元测试与浏览器布局测试
+npm --prefix site test
+
+# 生成纯静态站点产物（输出至 site/out/）
+npm --prefix site run build
+
+# 一键打包并安装到 USB 连接的 iPad 真机
+npm --prefix site run ship-ipad
 ```
 
-## Current Runtime Scope
-
-The current site is validating a single real story bundle:
-
-- `前202 项羽乌江自刎`
+真机签名与首次信任开发者证书步骤见 [`.cursor/skills/publish-history/SKILL.md`](file:///Users/mialiu/Documents/GitHub/history-map/.cursor/skills/publish-history/SKILL.md)。

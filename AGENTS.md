@@ -1,99 +1,75 @@
 # AGENTS.md · history-map 代理入口
 
-> 必读入口。操作细节全在 `.cursor/skills/`；本文件只放"必须常驻、否则会静默出错"的规则。
+> 必读入口。操作步骤在 `.cursor/skills/`；本文件只放**必须常驻、否则静默出错**的规则（违反即报错的规则归各 skill 故障表，见 ADR 0001 / 0012）。
 
-## 仓库是什么
+## 仓库边界与领域语言
 
-6-7 岁儿童中国历史知识系统（monorepo）：`wiki/` = 知识编译器（故事内容与地图数据的**唯一**来源）；`site/` = Next.js 渲染引擎，只读 `site/public/data/generated/`。
+6–7 岁儿童中国历史知识系统（monorepo）：`wiki/` = 知识编译器（故事、诗歌与地图数据的**唯一**来源）；`site/` = Next.js 静态渲染引擎，只读 `site/public/data/generated/`。
 
-**铁律：故事内容永不写进 `site/`。任何新故事 = 只改 `wiki/` + 跑导出同步，`site/` 代码一行不动。**
+**铁律：内容永不写进 `site/`。新增故事或诗歌 = 只改 `wiki/` + 跑导出同步，`site/` 代码（含 `site/test/`）一行不动。**
 
-**领域语言**：时间、空间、人物、事件、地点、势力、朝代疆域、政权并立等术语以 `GLOSSARY.md` 为准；本文件不复述定义。
+领域术语严格遵循 `GLOSSARY.md`（禁用「版图 / 领土 / 五件套 / 四件套」等 `_Avoid_` 词）。
 
-## 唯一入口：ingest 管线
+文档分派（ADR 0012）：`docs/adr/` 记「为什么」，`docs/specs/` 记「怎么做」，`docs/BACKLOG.md` 是唯一的开放工作清单，`.cursor/skills/` 记「按什么步骤做」。一份内容只存一处；临时执行记录写进 commit message，不建文件。
 
-任何内容进入系统都走同一条 L1→L4 管线，**没有捷径**：
+## 唯一入口：L1→L4 管线
 
+```text
+L1 Raw      wiki/raw/sources/{classical-texts,historical-digests,teaching-notes,kids-narration,source-registry}/
+L2 Source   wiki/wiki/sources/（每份 raw 一页，声明支撑什么断言）
+L3 Bundle   故事包（event + map-layer + child-story + parent-note + 实体 + 时间线行）或 诗与人物页
+L4 Product  wiki/06_Exports/json/（脚本生成，禁手改）→ npm --prefix site run sync:data
 ```
-L1 Raw        raw/sources/{classical-texts,historical-digests,teaching-notes,kids-narration,source-registry}/
-L2 Source     wiki/sources/（每份 raw 一页，声明支撑什么断言）
-L3 Bundle     event + map-layer + child-story + parent-note + 实体 + 时间线行
-L4 Product    wiki/06_Exports/json/（脚本生成，禁止手改）→ npm run sync:data → site
-```
 
-三条触发路径，走同一条管线：
+开工第一步**必须先查重**（时间线 + `export-history-data.ts` + 导出 JSON + 实体页）。
 
-- **材料导入**（默认正规）：外部资料（少儿书摘、视频转述、口述、史料）落 `raw/sources/` 再进管线。
-- **故事名触发**：无材料时 agent 以历史学家角色代笔 L1（史料提要 raw）。
-- **回填**：孩子看 web 后讲出来，替换占位口述页正文。
+## Skill 索引（`.cursor/skills/`）
 
-拿到故事名或材料，**第一步先查重**（时间线 + `STORY_CONFIGS` + 导出 JSON + 实体页）。
+| Skill | 触发分支 |
+|---|---|
+| `history-story-ingest` | 录入、修订或口述回填**故事包**（材料导入 / 故事名触发 / 口述回填） |
+| `history-poet-ingest` | **诗人**录入、**诗页**补录、75+80 底本读图核对、**足迹**构建 |
+| `history-map-geodata` | 考证地点坐标、配置 `display_type` / `map_bounds` / 标记 / `route` 几何 / 图例注记 |
+| `history-export-verify` | 执行导出、同步、严格校验与排障（含故事校验故障对照表） |
+| `publish-history` | 本地 Web 预览或通过 `ship-ipad` 打包签名安装至 iPad 真机 |
 
-## skill 索引（.cursor/skills/）
+报错先查故障对照表（故事查 `history-export-verify/SKILL.md`，诗与足迹查 `history-poet-ingest/TROUBLESHOOTING.md`），勿通读导出器源码。
 
-
-| Skill                   | 何时用                                        |
-| ----------------------- | ------------------------------------------ |
-| `history-story-ingest`  | 录入/新增/重录/回填故事（主编排）                         |
-| `history-poet-ingest`   | 诗人录入 / 诗作补录（生平考订、诗目与系年、诗页、足迹）              |
-| `history-map-geodata`   | 地图场景数据（坐标、标记、route 几何、bounds、display_type） |
-| `history-export-verify` | 导出/同步/验收/排障（命令序列 + 故障对照表）                  |
-
-
-**报错先查对应 skill 的故障对照表**（故事查 `history-export-verify`，诗与足迹查 `history-poet-ingest`），不要通读 exporter / verify 脚本源码。
-
-`wiki/README.md`、`历史来源分层规范.md`、`story-bundle-completion-contract.md` 是 skill 之前的历史设计记录（已挂"过期"横幅），只作缘起阅读，不作操作依据。
-
-**文档分派**（ADR 0012）：`docs/adr/` 记「为什么」、`docs/specs/` 记「怎么做」、`docs/BACKLOG.md` 是唯一的开放工作清单、`.cursor/skills/` 记「按什么步骤做」。一份内容只存一处；临时执行记录不建文件（写进 commit message）。
-
-## 编号与命名（不记数字，只记取法）
-
-写死的数字必然过期且不报错。开工前实测：
+## 编号与命名（只记取法，禁写死计数）
 
 ```bash
-grep -c 'storyId: "story_' wiki/scripts/export-history-data.ts   # 故事数量（= 下一个 story 编号）
-ls wiki/06_Exports/json/story-*.json | wc -l                      # 交叉核对，应相等
-grep -o "ms_[0-9]*" wiki/wiki/synthesis/curriculum/小星星历史时间线.md | sort -V | tail -1  # milestone 最大值
-ls wiki/06_Exports/json/poem_*.json wiki/06_Exports/json/person_*.json 2>/dev/null | wc -l  # 诗与足迹导出文件数
+grep -c 'storyId: "story_' wiki/scripts/export-history-data.ts                # 当前故事数 = 下一个 story 三位编号
+ls wiki/06_Exports/json/story-*.json | wc -l                                  # 交叉核对，须与上行相等
+grep -o "ms_[0-9]*" wiki/wiki/synthesis/curriculum/小星星历史时间线.md | sort -V | tail -1  # milestone 真实最大值（禁漏 sort -V）
 ```
 
-- **下一个 story 编号 = 当前故事数量**（000 连续编号），不是"最大编号 +1"。
-- ⚠️ 两个必错写法：`grep -c "storyId"`（数到类型定义，偏大 5）；`ms_* | tail -1`（时间线非全局排序 → 拿到旧号 → `milestone_id 重复` 硬失败）。
-- id：`event_<拼音>_<年>_<bce|ce>`、`map_plan_<年>_<ce|bce>_<拼音>`、`story_<拼音>_age7`、`note_<拼音>_<年>`、`source_<拼音>_{historical_digest,shiji_primary,reading_note,child_retelling,life_chronology,poem_catalog}`、`poem_<诗题拼音>_<作者拼音>`、`person_/faction_/place_<拼音>`。
-- 输出：`event_<拼音>_<年>_<bce|ce>.json` / `story-<NNN>-<拼音>.json`（NNN 三位零填充）；诗与足迹：`poem_<诗题拼音>_<作者拼音>.json` / `person_<拼音>.json`。
+- ID 口径：`story_<NNN>_<拼音>`（`000` 起连续编号）、`event_<拼音>_<年>_<bce|ce>`、`map_plan_<年>_<ce|bce>_<拼音>`、`story_<拼音>_age7`、`note_<拼音>_<年>`、`source_<拼音>_{historical_digest,shiji_primary,reading_note,child_retelling,life_chronology,poem_catalog}`、`poem_<诗题拼音>_<作者拼音>`、`person_/faction_/place_<拼音>`（音节下划线分隔）。
+- 产物文件：`event_<拼音>_<年>_<bce|ce>.json`、`story-<NNN>-<拼音>.json`、`poem_<诗题拼音>_<作者拼音>.json`、`person_<拼音>.json`。
 
-## 硬约束（违反时不报错，只产出坏数据）
+## 静默出错硬约束（11 条）
 
-会报错的规则（漏登映射表、缺小节、年份不在时间线…）不在此列——查故障对照表。
+1. `讲述脉络`：每行 `四字标签｜一句话`，**全角 `｜`**，新故事 **6–8 行**（5 行在 `--strict` 下 FAIL）。
+2. 地点页 `lat` 纬度在前（`18–54`）、`lng` 经度在后（`73–135`）；GeoJSON 坐标相反为 `[lng, lat]`。
+3. 场景几何只出 `route` `LineString`/`MultiLineString`，**禁出 `Polygon`**（大区底色归常驻 Regions 层）。
+4. **同年多故事**：时间线「事件」列必须与 `event` 页 `title` **逐字一致**，否则串联到同年另一故事的 `lesson`。
+5. **原典落款精确性**：`event` 与 `source` 页的 `source_refs` 只填**直接记载本事迹**的古代**主轴原典**（精确到篇名/门类，如 `世说新语·言语`）；未载该轶事的背景正史只写进家长说明，否则前台 `典出：` 会误报出处。
+6. **诚实状态**：口述未录保持 `placeholder`（含占位关键词）；诗页 `base_text` 未读原图核对不得写「已逐字核对」；未走完验收不得报「已上线」。
+7. 新故事不写 `map_ref`（走年份解析路径）。
+8. 时间线**点亮**（`planned` → `recorded` + 填 `story_id`）必须在四页注册且第 1 轮导出通过之后，点亮后必须跑**第 2 轮导出**把状态编进 `timeline-rail.json`。
+9. 导出锁 `.export-lock` fail-closed：残留锁按 `ownerTag` 人工核查本机进程与产物完整性后处理，禁自动盲删。
+10. 诗页文件名 `<诗题>.md` 非 ID 派生，跨作者同题须写 `<诗题>（<作者>）.md` 防覆盖；诗页 `source_refs` 为弱引用，须手核存在性。
+11. wiki 所有 YAML frontmatter **禁写 `#` 注释**（解析器会把 `# ...` 吞进字段值且不报错）。
 
-1. `讲述脉络`：每行「四字标签｜一句话」，**全角 `｜`**，新故事 **6-8 行**（`--strict` 下 5 行 FAIL）。
-2. 地点 `lat` 纬度**前**（18-54）、`lng` 经度**后**（73-135），写反地图飞出中国。
-3. 场景几何只生成 `route` LineString/MultiLineString，**不生成 Polygon**（套娃色块根因，大区底色归常驻 Regions 层）。
-4. **同年已有别的故事时，时间线「事件」列必须与 event 标题逐字一致**——否则站点显示成同一年另一个故事的「孩子要理解」（`绝妙好辞` 事故）。
-5. 诚实状态：口述占位页含「待回填」→ `placeholder`，不得假装 `recorded`；诗页 `base_text` 未逐字读图核对不得写「已逐字核对」；未完成不得说"已录入"，必须报停留层级。
-6. 新故事不起用 `map_ref`（走年份解析降级路径）。
-7. 时间线点亮（`planned`→`recorded`+填 story_id）只能在四件套 + 注册 + 首次导出成功之后。
-8. 导出锁 fail-closed：残留 `.export-lock` 不自动删，按 ownerTag 人工核查。
-9. 诗 id 必须带作者 `poem_<诗题拼音>_<作者拼音>`；诗页文件名 `<诗题>.md` 非 id 派生，跨作者同题须改 `<诗题>（<作者>）.md`，否则同名覆盖不报错；诗页 `source_refs` 为弱引用（拼错不报错，须手核）。
-10. wiki 所有 frontmatter 禁写 YAML 行内 `#` 注释（`parseScalar` 会把 `# ...` 原样吞进字段值而不报错）。
+## 自动驾驶与交付硬指标
 
-**导出轮次**：故事必须**两轮导出**（只跑一轮 = 假上线，`verify:story` 必挂）：`export` → 点亮时间线 → `export` → `sync:data` → `verify:story --strict`；诗与足迹不点亮时间线，单轮 `export` → `sync:data` → `verify:footprint -- person_<拼音> --strict`。
+收到录入请求默认一次跑完，仅四类情况停下问人：① 查重命中且意图（修订/回填/误触发）不明；② 同名不同故事；③ 时间线或编号冲突无法自决；④ 环境阻塞（锁残留、权限失败）。正史考订、坐标与地图数据由代理以历史学家/地理学家角色补齐。
 
-## 自动驾驶
-
-「录入 X」或丢一份材料 → **一次跑完，不中途确认**：检索考订 → raw → source → 四件套 → 实体 → 注册 → export → sync → verify → 点亮 → 报告。
-
-只有四种情况可停下问人：① 查重命中且判不出修订/回填/误触发；② 同名不同故事；③ 时间线或编号冲突到无法自决；④ 环境阻塞（锁残留、权限、tsx/浏览器起不来）。**其余按 skill 默认值表推进。**
-
-交付硬指标，缺一视为没做完：
+- **导出轮次**：故事**两轮**（`export` → 点亮 → `export` → `sync:data` → `verify:story --strict`）；诗与足迹**单轮**（`export` → `sync:data` → `verify:footprint --strict`）。
+- **门禁节奏**：单次独立交付跑完 `wiki test`、`site test`、`site build`；**多票/批量纯内容串行录入**时，中间批次只跑导出、同步、`verify --strict` 与单文件契约测试，全量测试与静态构建统一在**收尾批次跑唯一一次**。
+- **交付报告必含三行**（缺一视为未上线）：
 
 ```text
 导出：Exported N history story bundle(s) successfully.（诗与足迹另含 Exported M poem(s) and K footprint(s).）
 同步：Synced N history export file(s)
-完整性：故事 verify:story <story_id> --strict → RESULT: PASS ｜ 诗与足迹 verify:footprint person_<拼音> --strict → RESULT: PASS
+完整性：verify:story <story_id> --strict → RESULT: PASS ｜ verify:footprint person_<拼音> --strict → RESULT: PASS
 ```
-
-## 用户规则
-
-- 正史考订、坐标、地图数据由 agent 以专业角色（历史学家 / 地理学家）补齐，不留给用户。
-
