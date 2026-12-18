@@ -1,6 +1,6 @@
 # SPEC 0007 · 《史记》专题地基（前 403 年先秦长河与大区底衬退化）+ 《周亚夫治军》先行入库
 
-状态：ready（ready-for-agent）｜依据：ADR 0012、ADR 0015、ADR 0016、ADR 0017、ADR 0018 与 GLOSSARY 领域词汇表
+状态：done（2026-12-18）｜依据：ADR 0012、ADR 0015、ADR 0016、ADR 0017、ADR 0018 与 GLOSSARY 领域词汇表
 
 ## Problem Statement
 
