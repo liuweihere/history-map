@@ -15,9 +15,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  TIMELINE_MIN_YEAR,
   JIANGSHAN_MIN_YEAR,
   JIANGSHAN_MAX_YEAR,
   isValidYear,
+  hasSnapshotCoverage,
   yearToOrdinal,
   ordinalToYear,
   nextYear,
@@ -43,14 +45,21 @@ import {
   neighborPhases,
 } from "../lib/jiangshan-data.js";
 
-test("区间覆盖前403—1948，无 0 年", () => {
+test("双边界时间模型：长河覆盖前2697—1948，疆域快照覆盖前403—1948，无 0 年", () => {
+  assert.equal(TIMELINE_MIN_YEAR, -2697);
   assert.equal(JIANGSHAN_MIN_YEAR, -403);
   assert.equal(JIANGSHAN_MAX_YEAR, 1948);
+  assert.ok(isValidYear(-2697));
+  assert.ok(isValidYear(-404));
   assert.ok(isValidYear(-403));
   assert.ok(isValidYear(1948));
   assert.ok(!isValidYear(0), "0 年必须非法");
-  assert.ok(!isValidYear(-404), "早于前403 不可选");
+  assert.ok(!isValidYear(-2698), "早于前2697 不可选");
   assert.ok(!isValidYear(1949), "晚于1948 不可选");
+  assert.ok(!hasSnapshotCoverage(-2697), "前2697 无朝代疆域快照");
+  assert.ok(!hasSnapshotCoverage(-404), "前404 无朝代疆域快照");
+  assert.ok(hasSnapshotCoverage(-403), "前403 起有朝代疆域快照");
+  assert.ok(hasSnapshotCoverage(1948));
 });
 
 test("-1 ↔ 1 不出现 0 年：序号连续无零", () => {
@@ -101,13 +110,15 @@ test("1948/1949 边界：1948 可选、1949 非法（不假装有数据）", () 
   assert.equal(prevYear(1948), 1947);
 });
 
-test("clampYear 永不产生 0 年", () => {
-  assert.equal(clampYear(0), JIANGSHAN_MIN_YEAR, "0 钳制到 MIN");
+test("clampYear 永不产生 0 年，且允许先秦长河下探至前2697", () => {
+  assert.equal(clampYear(0), TIMELINE_MIN_YEAR, "0 钳制到长河下限");
   assert.equal(clampYear(5000), JIANGSHAN_MAX_YEAR);
-  assert.equal(clampYear(-5000), JIANGSHAN_MIN_YEAR);
-  assert.equal(clampYear(null), JIANGSHAN_MIN_YEAR);
+  assert.equal(clampYear(-5000), TIMELINE_MIN_YEAR);
+  assert.equal(clampYear(null), TIMELINE_MIN_YEAR);
   assert.equal(clampYear(220), 220);
   assert.equal(clampYear(-403), -403);
+  assert.equal(clampYear(-404), -404);
+  assert.equal(clampYear(-2697), -2697);
 });
 
 test("formatYear 标签：负数→前N，正数→N", () => {
@@ -130,9 +141,27 @@ test("parseYear 接受多种写法", () => {
   assert.equal(parseYear(""), null);
 });
 
-test("prevYear/nextYear 在区间端点返回 null（不越界）", () => {
-  assert.equal(prevYear(-403), null, "前403 之前无年份");
+test("prevYear/nextYear 在区间端点返回 null（不越界），跨 -403/-404 连续", () => {
+  assert.equal(prevYear(-403), -404, "前403 之前可步进至前404");
+  assert.equal(nextYear(-404), -403, "前404 之后可步进至前403");
+  assert.equal(prevYear(-2697), null, "前2697 之前无年份");
   assert.equal(nextYear(1948), null, "1948 之后无年份");
+});
+
+test("resolveDynasty / resolvePhase 对小于 -403 年份一律返回 null（绝不钳制到战国）", () => {
+  const indexWithPre403 = {
+    dynasties: [
+      { key: "chunqiu", title: "春秋", from: -770, to: -404, phases: [{ snapshot: "fake", from: -770, to: -404 }] },
+      { key: "zhanguo", title: "战国", from: -403, to: -222, phases: [{ snapshot: "s_zhanguo_a", from: -403, to: -341 }] },
+    ],
+  };
+  assert.equal(resolveDynasty(indexWithPre403, -2697), null);
+  assert.equal(resolveDynasty(indexWithPre403, -770), null);
+  assert.equal(resolveDynasty(indexWithPre403, -404), null);
+  assert.equal(resolvePhase(indexWithPre403.dynasties[0], -770), null);
+  assert.equal(resolvePhase(indexWithPre403.dynasties[1], -404), null);
+  assert.equal(resolveDynasty(indexWithPre403, -403)?.key, "zhanguo");
+  assert.equal(resolvePhase(indexWithPre403.dynasties[1], -403)?.snapshot, "s_zhanguo_a");
 });
 
 test("phaseCacheKey 同 phase 键相同、跨 phase 键不同（含 from/to 身份）", () => {

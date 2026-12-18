@@ -142,6 +142,7 @@ export function saveVoyageProgress(progress, storage) {
 }
 
 const MACRO_DYNASTY_SPANS = Object.freeze([
+  Object.freeze({ key: "shanggu", label: "上古", from: -2697, to: -2071 }),
   Object.freeze({ key: "xia", label: "夏", from: -2070, to: -1601 }),
   Object.freeze({ key: "shang", label: "商", from: -1600, to: -1047 }),
   Object.freeze({ key: "xizhou", label: "西周", from: -1046, to: -771 }),

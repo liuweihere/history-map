@@ -534,38 +534,31 @@ export function ExplorationMapStage({
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!mapReady || !map) return;
-    // snapshot=null：跨 phase 清空，旧 polity 不呈现（§5）
+    if (!mapReady || !map) return undefined;
+    // snapshot=null：跨 phase 或无快照年代（< -403）清空，旧 polity 不呈现（§5 / ADR 0018）
     if (!snapshot) {
       clearPolityLayers(map, polityLabelsRef);
       polityVersionRef.current = null;
-      return;
+      return undefined;
     }
-    // map 已就绪且 style 已加载：直接应用；否则等 idle 后应用。
-    // （mapReady 来自 "load"，style 通常已加载；但大区 addSource 可能仍在排队，
-    //  isStyleLoaded() 为 false 时延迟到 idle，避免 addSource 抛错。）
-    const apply = () => { applyPolityToMap(map, snapshot, phaseKey, {
-      versionRef: polityVersionRef,
-      labelsRef: polityLabelsRef,
-      createMarker: (props, anchor) => {
-        const ml = maplibreglRef.current;
-        if (!ml) return null;
-        const node = createPolityLabelNode(props);
-        return new ml.Marker({ element: node, anchor: "center" })
-          .setLngLat(anchor)
-          .addTo(map);
-      },
-    }); keepStoryRoutesOnTop(map); keepFootprintRouteOnTop(map); };
-    if (map.isStyleLoaded()) {
-      apply();
-    } else {
-      map.once("idle", () => {
-        // 守卫：若期间 phaseKey 已变（新 snapshot 到达），不回写旧值。
-        // applyPolityToMap 内部用 phaseKey+versionRef 幂等，过期 apply 会被跳过。
-        if (mapRef.current !== map) return;
-        apply();
+    const apply = () => {
+      if (mapRef.current !== map) return;
+      applyPolityToMap(map, snapshot, phaseKey, {
+        versionRef: polityVersionRef,
+        labelsRef: polityLabelsRef,
+        createMarker: (props, anchor) => {
+          const ml = maplibreglRef.current;
+          if (!ml) return null;
+          const node = createPolityLabelNode(props);
+          return new ml.Marker({ element: node, anchor: "center" })
+            .setLngLat(anchor)
+            .addTo(map);
+        },
       });
-    }
+      keepStoryRoutesOnTop(map);
+      keepFootprintRouteOnTop(map);
+    };
+    return scheduleOnIdle(map, apply);
   }, [snapshot, phaseKey, mapReady]);
 
   // 走廊层：corridors 常驻，按 selectedYear 过滤（from/to 两端包含；

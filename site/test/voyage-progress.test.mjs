@@ -272,7 +272,7 @@ test("normalizeVoyageEntry / summarizeVoyage：兼容 getChronicleData() 真实 
     "真实数据不应出现「未知朝代」分桶",
   );
   const canonicalOrder = [
-    "夏", "商", "西周", "春秋", "战国", "秦", "楚汉", "西汉", "东汉",
+    "上古", "夏", "商", "西周", "春秋", "战国", "秦", "楚汉", "西汉", "东汉",
     "三国", "西晋", "东晋", "南北朝", "隋", "唐", "五代十国",
     "北宋", "南宋", "元", "明", "清", "中华民国",
   ];
@@ -293,4 +293,37 @@ test("normalizeVoyageEntry / summarizeVoyage：兼容 getChronicleData() 真实 
   const chuHan = summary.dynasties.find((d) => d.label === "楚汉");
   assert.ok(chuHan, "长河里程包含楚汉");
   assert.equal(chuHan.litCount, 1);
+});
+
+test("summarizeVoyage：-2697..-2071 故事归入「上古」并排在「夏」之前（ADR 0018）", () => {
+  const preEntries = [
+    {
+      event: { id: "event_huangdi", period: "五帝传说时代" },
+      story: {
+        story_id: "story_huangdi",
+        tags: ["人物"],
+        timeline: { year: -2697 },
+        child_story: { title: "黄帝战蚩尤" },
+      },
+    },
+    {
+      event: { id: "event_dayu", period: "夏" },
+      story: {
+        story_id: "story_dayu",
+        tags: ["山河/都城"],
+        timeline: { year: -2070 },
+        child_story: { title: "大禹治水" },
+      },
+    },
+  ];
+  const n0 = normalizeVoyageEntry(preEntries[0], 0);
+  assert.equal(n0.dynastyKey, "shanggu");
+  assert.equal(n0.dynastyLabel, "上古");
+
+  const summary = summarizeVoyage(preEntries, { story_huangdi: "lit" });
+  assert.deepEqual(
+    summary.dynasties.map((d) => d.label),
+    ["上古", "夏"],
+  );
+  assert.equal(summary.dynasties[0].litCount, 1);
 });

@@ -12,10 +12,100 @@
 //
 // 本模块不依赖 DOM/React，供 dynasty-timeline.jsx 与测试共用。
 
-import { yearToOrdinal } from "./jiangshan-time.js";
+import {
+  JIANGSHAN_MIN_YEAR,
+  isValidYear,
+  yearToOrdinal,
+} from "./jiangshan-time.js";
 
 // 上游 minSpan = 60（_initTimelineBands）：短朝代带宽保底 60 年等效宽度。
 export const BAND_MIN_SPAN = 60;
+
+// 无朝代疆域快照的先秦朝代带紧凑上限（ADR 0018）：每条封顶 135 年等效宽度，
+// 让上古/夏/商/西周/春秋易点击，同时不挤扁秦汉唐宋。
+export const BAND_NO_SNAPSHOT_MAX_SPAN = 135;
+
+/**
+ * 战国（-403）之前的五条无快照静态朝代带（对齐《史记·五帝本纪》起点 -2697）。
+ * 莫兰迪低饱和配色与 index.json 既有朝代色板协调。
+ */
+export const PRE_403_DYNASTIES = Object.freeze([
+  Object.freeze({
+    key: "shanggu",
+    title: "上古（五帝）",
+    tint: "#8b7b6b",
+    from: -2697,
+    to: -2071,
+    hasSnapshot: false,
+    phases: Object.freeze([]),
+    overview: "前 2697 — 前 2071 · 黄帝、尧、舜、禹禅让与华夏早期文明（暂无朝代疆域快照，以大区底衬示意）",
+  }),
+  Object.freeze({
+    key: "xia",
+    title: "夏",
+    tint: "#7a8468",
+    from: -2070,
+    to: -1601,
+    hasSnapshot: false,
+    phases: Object.freeze([]),
+    overview: "前 2070 — 前 1601 · 大禹治水与夏王朝开启（暂无朝代疆域快照，以大区底衬示意）",
+  }),
+  Object.freeze({
+    key: "shang",
+    title: "商",
+    tint: "#5e7378",
+    from: -1600,
+    to: -1047,
+    hasSnapshot: false,
+    phases: Object.freeze([]),
+    overview: "前 1600 — 前 1047 · 成汤立商、盘庚迁殷与甲骨青铜文明（暂无朝代疆域快照，以大区底衬示意）",
+  }),
+  Object.freeze({
+    key: "xizhou",
+    title: "西周",
+    tint: "#766a85",
+    from: -1046,
+    to: -771,
+    hasSnapshot: false,
+    phases: Object.freeze([]),
+    overview: "前 1046 — 前 771 · 武王伐纣、周公制礼作乐与分封天下（暂无朝代疆域快照，以大区底衬示意）",
+  }),
+  Object.freeze({
+    key: "chunqiu",
+    title: "春秋",
+    tint: "#946b54",
+    from: -770,
+    to: -404,
+    hasSnapshot: false,
+    phases: Object.freeze([]),
+    overview: "前 770 — 前 404 · 平王东迁、诸侯争霸与百家思想萌兴（暂无朝代疆域快照，以大区底衬示意）",
+  }),
+]);
+
+/**
+ * 在战国（-403）起点索引左侧前置五条先秦无快照朝代带（幂等；非 -403 起点局部夹具保持原样）。
+ */
+export function withPre403Dynasties(dynasties) {
+  if (!Array.isArray(dynasties) || dynasties.length === 0) return [];
+  if (dynasties[0].from < JIANGSHAN_MIN_YEAR) return dynasties;
+  if (dynasties[0].from === JIANGSHAN_MIN_YEAR) {
+    return [...PRE_403_DYNASTIES, ...dynasties];
+  }
+  return dynasties;
+}
+
+/**
+ * 按长河时间轴解析导航朝代（包含前 403 之前五条无快照朝代，供时间轴与抽屉导航用；
+ * 疆域快照加载仍须走 resolveDynasty，对 < -403 返回 null）。
+ */
+export function resolveTimelineDynasty(index, year) {
+  if (!index || !Array.isArray(index.dynasties) || !isValidYear(year)) return null;
+  const full = withPre403Dynasties(index.dynasties);
+  for (const d of full) {
+    if (year >= d.from && year <= d.to) return d;
+  }
+  return null;
+}
 
 // 标签分级阈值（按带宽占比）：上游用实测像素宽度动态判定
 // （_refreshBandLabels），本站用占比近似——在常见轨道宽度（≥900px）下
@@ -34,15 +124,24 @@ export function buildBands(dynasties) {
   const bands = (Array.isArray(dynasties) ? dynasties : []).map((d) => {
     const fromOrd = yearToOrdinal(d.from);
     const toOrd = yearToOrdinal(d.to);
+    const rawSpan = toOrd - fromOrd;
+    const isSnapshotFree =
+      d.hasSnapshot === false || (Array.isArray(d.phases) && d.phases.length === 0);
+    const cappedSpan = isSnapshotFree
+      ? Math.min(rawSpan, BAND_NO_SNAPSHOT_MAX_SPAN)
+      : rawSpan;
     return {
       key: d.key,
       title: d.title,
       tint: d.tint,
       from: d.from,
       to: d.to,
+      hasSnapshot: !isSnapshotFree,
+      phases: Array.isArray(d.phases) ? d.phases : [],
+      overview: d.overview ?? null,
       fromOrd,
       toOrd,
-      weight: Math.max(toOrd - fromOrd, BAND_MIN_SPAN),
+      weight: Math.max(cappedSpan, BAND_MIN_SPAN),
     };
   });
   const totalWeight = bands.reduce((acc, b) => acc + b.weight, 0) || 1;

@@ -22,9 +22,10 @@
 // - 同 phase 不重复加载（snapshot 缓存按 phase 标识键）。
 
 import {
+  TIMELINE_MIN_YEAR,
   JIANGSHAN_MIN_YEAR,
   JIANGSHAN_MAX_YEAR,
-  isValidYear,
+  hasSnapshotCoverage,
 } from "./jiangshan-time.js";
 
 export const JIANGSHAN_DATA_BASE = "/data/jiangshan";
@@ -52,7 +53,7 @@ export function inRange(year, from, to) {
  * 这是 UI 分类不是排他性历史主权判断（§2）。
  */
 export function resolveDynasty(index, year) {
-  if (!index || !Array.isArray(index.dynasties) || !isValidYear(year)) return null;
+  if (!index || !Array.isArray(index.dynasties) || !hasSnapshotCoverage(year)) return null;
   for (const d of index.dynasties) {
     if (inRange(year, d.from, d.to)) return d;
   }
@@ -61,10 +62,10 @@ export function resolveDynasty(index, year) {
 
 /**
  * 在朝代内解析所选年份的参考阶段（phase）。
- * 返回第一个 [from,to] 包含 year 的 phase；都不含返回 null。
+ * 返回第一个 [from,to] 包含 year 的 phase；都不含或早于 -403 返回 null。
  */
 export function resolvePhase(dynasty, year) {
-  if (!dynasty || !Array.isArray(dynasty.phases) || !isValidYear(year)) return null;
+  if (!dynasty || !Array.isArray(dynasty.phases) || !hasSnapshotCoverage(year)) return null;
   for (const p of dynasty.phases) {
     if (inRange(year, p.from, p.to)) return p;
   }
@@ -597,4 +598,4 @@ export function mapRefStatusOnApprovedFailure(ref, reason = "snapshot_load_faile
   };
 }
 
-export { JIANGSHAN_MIN_YEAR, JIANGSHAN_MAX_YEAR };
+export { TIMELINE_MIN_YEAR, JIANGSHAN_MIN_YEAR, JIANGSHAN_MAX_YEAR };

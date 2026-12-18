@@ -2405,3 +2405,117 @@ test("SPEC 0006 / T20.1 故事抽屉：底部渲染干净的「典出：《…�
   unmount();
 });
 
+test("T21.1 探索态滑入前403年以前（春秋/-2697）：清空政权叠加、保留大区底衬、显示轻提示与清晰时代概览，回到战国恢复快照", async () => {
+  const { unmount } = await mountApp();
+  // 先进入战国（-403），确保政权层与标签存在
+  await setExploreYear(-403);
+  await waitFor(() => polityData()?.name === "s_zhanguo_a", "先停在战国 -403（s_zhanguo_a）");
+  assert.ok(map().getLayer("polity-fill") && map().getLayer("polity-outline"), "战国存在政权填充与描边图层");
+  const zhanguoLabels = globalThis.__ums.markers.filter((m) => !m.removed && m._el.classList?.contains("polity-label"));
+  assert.ok(zhanguoLabels.length > 0, "战国存在政权标签");
+
+  // 滑入上古（-2697）：点击最左侧朝代带
+  const firstBand = document.querySelector(".dynasty-timeline__band");
+  assert.ok(firstBand && firstBand.textContent.includes("上古"), "最左侧为上古（五帝）带");
+  click(firstBand);
+  await waitFor(() => /前2697/.test($(".dynasty-timeline__bubble")?.textContent ?? ""), "进入前2697");
+  await waitFor(() => polityData() === null, "清空政权数据源");
+
+  assert.equal($(".dynasty-timeline__bubble").textContent.trim(), "前2697 · 上古（五帝）");
+  assert.equal(map().getLayer("polity-fill"), undefined, "polity-fill 已移除");
+  assert.equal(map().getLayer("polity-outline"), undefined, "polity-outline 已移除");
+  const staleLabels = globalThis.__ums.markers.filter((m) => !m.removed && m._el.classList?.contains("polity-label"));
+  assert.equal(staleLabels.length, 0, "不得残留战国政权标签");
+  assert.ok(map().getLayer("regions-fill"), "常驻大区水彩底衬仍在");
+
+  const notice = $("[data-pre403-fallback]");
+  assert.ok(notice, "显示无快照轻提示");
+  assert.match(notice.textContent, /此时期暂无朝代疆域快照，以大区底衬示意/);
+
+  // 展开 ⓘ 示意舆图时代概览：无 undefined、信息清晰
+  click($(".exploration-phase-info-btn"));
+  await waitFor(() => $("#exploration-phase-details"), "展开时代概览浮层");
+  const detailsText = $("#exploration-phase-details").textContent;
+  assert.match(detailsText, /上古（五帝）/);
+  assert.match(detailsText, /前2697/);
+  assert.doesNotMatch(detailsText, /undefined/i);
+
+  // 输入「前770」进入春秋：同样无政权残影、显示轻提示
+  typeInto($(".dynasty-timeline__input"), "前770");
+  await sleep(5);
+  click($(".dynasty-timeline__go"));
+  await waitFor(() => /前770/.test($(".dynasty-timeline__bubble")?.textContent ?? ""), "输入前770 进入春秋");
+  assert.equal($(".dynasty-timeline__bubble").textContent.trim(), "前770 · 春秋");
+  assert.equal(polityData(), null, "春秋时期无政权快照");
+  assert.ok($("[data-pre403-fallback]"), "春秋时期显示无快照轻提示");
+
+  // 切回战国 -403：恢复政权快照并隐藏轻提示
+  await setExploreYear(-403);
+  await waitFor(() => polityData()?.name === "s_zhanguo_a", "回到 -403 恢复战国快照");
+  assert.equal($("[data-pre403-fallback]"), null, "有快照时期不显示无快照轻提示");
+
+  // 滑杆拖动进入前403年以前（模拟 pointerdown 拖到轨道左端 10%）
+  const track = $(".dynasty-timeline__track");
+  track.getBoundingClientRect = () => ({ left: 0, width: 1000, top: 0, height: 34, right: 1000, bottom: 34 });
+  track.dispatchEvent(new window.MouseEvent("pointerdown", { clientX: 100, bubbles: true, cancelable: true }));
+  await waitFor(() => polityData() === null, "拖动滑杆进先秦区间清空政权快照");
+  assert.match($(".dynasty-timeline__bubble").textContent, /前\d+/, "拖动滑杆停在先秦年份（不钳回战国）");
+  assert.ok($("[data-pre403-fallback]"), "拖动滑杆进先秦显示轻提示");
+  unmount();
+});
+
+test("T21.1 故事态进入前403年以前故事：清空政权叠加与手绘政权，保留大区底衬、地点标记与故事路线，显示轻提示", async () => {
+  const base = await realEntries();
+  const src = base.find((e) => e.story.story_id === "story_009_guan_ning_ge_xi");
+  const pre403Story = {
+    event: { ...src.event, id: "event_test_shanggu", title: "大禹治水（测试）", period: "夏" },
+    story: {
+      ...src.story,
+      story_id: "story_test_dayu",
+      timeline: { ...src.story.timeline, year: -2070, label: "大禹治水" },
+      map_plan: { id: "map_plan_test_dayu", display_type: "route" },
+      places: [
+        { id: "place_jizhou", name: "冀州", map_label: "冀州", lng: 112.5, lat: 36.1, certainty: "medium" },
+        { id: "place_longmen", name: "龙门", map_label: "龙门", lng: 110.6, lat: 35.6, certainty: "medium" },
+      ],
+      scene: {
+        ...src.story.scene,
+        overlay_boundary: null,
+        geojson: {
+          type: "FeatureCollection",
+          features: [
+            {
+              type: "Feature",
+              properties: { kind: "route", color: "#8B5A2B" },
+              geometry: { type: "LineString", coordinates: [[110.6, 35.6], [112.5, 36.1]] },
+            },
+          ],
+        },
+      },
+    },
+  };
+
+  const { unmount } = await mountApp({ entries: [pre403Story, ...base] });
+  await setExploreYear(-202);
+  await waitFor(() => polityData()?.name === "s_xihan_a", "探索态停在 -202 西汉");
+  await openDrawer();
+  $(".exploration-story-catalog").open = true;
+  await enterStory("story_test_dayu");
+
+  await waitFor(() => /前2070/.test($(".dynasty-timeline__bubble")?.textContent ?? ""), "锁定显示故事年份前2070");
+  await waitFor(() => map().getLayer("story-route-line"), "渲染故事路线");
+
+  assert.equal(polityData(), null, "故事态前403年以前无政权快照（不残留西汉）");
+  assert.equal(map().getLayer("polity-fill"), undefined, "无政权填充层");
+  assert.equal(map().getLayer("polity-outline"), undefined, "无政权描边层");
+  assert.equal(map().getLayer("story-historical-fill"), undefined, "无手绘政权多边形");
+  assert.ok(map().getLayer("regions-fill"), "保留常驻八大区底衬");
+  const placeMarkers = globalThis.__ums.markers.filter((m) => !m.removed && m._el.classList?.contains("map-marker"));
+  assert.equal(placeMarkers.length, 2, "保留故事地点标记");
+  assert.match($("[data-pre403-fallback]")?.textContent ?? "", /此时期暂无朝代疆域快照，以大区底衬示意/);
+
+  await exitStory();
+  await waitFor(() => polityData()?.name === "s_xihan_a", "退出故事恢复探索态 -202 西汉快照");
+  unmount();
+});
+

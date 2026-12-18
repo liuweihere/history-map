@@ -3,7 +3,7 @@
 import React, { useId, useMemo, useRef, useState } from "react";
 
 import {
-  JIANGSHAN_MIN_YEAR,
+  TIMELINE_MIN_YEAR,
   JIANGSHAN_MAX_YEAR,
   isValidYear,
   yearToOrdinal,
@@ -15,6 +15,7 @@ import {
   parseYear,
 } from "../lib/jiangshan-time.js";
 import {
+  withPre403Dynasties,
   buildBands,
   findBandIndex,
   yearToProgress,
@@ -52,7 +53,8 @@ export function DynastyTimeline({ index, milestones, selectedYear, onYearChange,
   const [inputError, setInputError] = useState("");
   const lockNoteId = useId();
 
-  const model = useMemo(() => buildBands(index?.dynasties), [index]);
+  const timelineDynasties = useMemo(() => withPre403Dynasties(index?.dynasties), [index]);
+  const model = useMemo(() => buildBands(timelineDynasties), [timelineDynasties]);
   const { bands, totalWeight } = model;
 
   // 锁定（故事态）显示真实年份；探索态保持既有 clamp 行为
@@ -97,7 +99,7 @@ export function DynastyTimeline({ index, milestones, selectedYear, onYearChange,
     }
     if (!isValidYear(parsed)) {
       setInputError(
-        `年份超出范围：可探索 ${formatYear(JIANGSHAN_MIN_YEAR)} — ${formatYear(JIANGSHAN_MAX_YEAR)}`,
+        `年份超出范围：可探索 ${formatYear(TIMELINE_MIN_YEAR)} — ${formatYear(JIANGSHAN_MAX_YEAR)}`,
       );
       return;
     }
@@ -213,7 +215,7 @@ export function DynastyTimeline({ index, milestones, selectedYear, onYearChange,
           className="dynasty-timeline__track"
           role="slider"
           aria-label="年份滑杆"
-          aria-valuemin={JIANGSHAN_MIN_YEAR}
+          aria-valuemin={TIMELINE_MIN_YEAR}
           aria-valuemax={JIANGSHAN_MAX_YEAR}
           aria-valuenow={year}
           aria-valuetext={locked ? `${formatYear(year)}（故事发生的时间，已锁定）` : formatYear(year)}
@@ -240,12 +242,13 @@ export function DynastyTimeline({ index, milestones, selectedYear, onYearChange,
               const cls = [
                 "dynasty-timeline__band",
                 bandLabelClass(b.weight / totalWeight),
+                b.hasSnapshot === false ? "is-no-snapshot" : "",
                 i === activeIdx ? "is-active" : "",
               ].filter(Boolean).join(" ");
 
               // 阶段刻度：相邻 phase 的 from 边界（首 phase 除外），落在带内才渲染
               const span = Math.max(1, b.toOrd - b.fromOrd);
-              const phases = index?.dynasties?.[i]?.phases ?? [];
+              const phases = b.phases ?? [];
               const phaseBoundaries = [];
               for (let k = 1; k < phases.length; k++) {
                 const u = phases[k].from;
