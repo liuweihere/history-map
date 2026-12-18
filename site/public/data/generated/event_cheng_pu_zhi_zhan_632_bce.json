@@ -1,0 +1,50 @@
+{
+  "id": "event_cheng_pu_zhi_zhan_632_bce",
+  "title": "城濮之战",
+  "year": -632,
+  "period": "春秋",
+  "era": "春秋篇",
+  "type": "war",
+  "review_status": "draft",
+  "source_refs": [
+    "source_cheng_pu_zhi_zhan_historical_digest",
+    "source_cheng_pu_zhi_zhan_child_retelling",
+    "史记·晋世家",
+    "左传·僖公二十八年"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_cheng_pu_zhi_zhan_child_retelling",
+      "source_cheng_pu_zhi_zhan_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前632-城濮之战-史料提要.md",
+      "kids-narration/前632-城濮之战-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·晋世家",
+      "左传·僖公二十八年"
+    ]
+  },
+  "people": [
+    "person_jin_wen_gong",
+    "person_xian_zhen",
+    "person_zi_yu"
+  ],
+  "factions": [],
+  "places": [
+    "place_chengpu",
+    "place_jiang"
+  ],
+  "result": "晋文公以退避三舍守信避锋，在城濮与先轸合破子玉率领的楚军，随后受周王室封为侯伯，成为中原新霸主。",
+  "importance": "很多小孩以为只有一直往前冲才算勇敢，城濮之战却正好讲了「先退九十里」的力量：这一退，既兑现了当年流亡时对恩人的诺言、做到了说话算数，又让骄傲冲动的对手自己露出破绽。让步和耐心，有时候比莽撞往前冲更有智慧。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "晋文公为什么要退避三舍（九十里），而不是见面立刻和楚军硬碰硬？",
+    "楚军将军子玉看见晋军一直往后退，为什么会中计？",
+    "晋军用「给马披上老虎皮」和「战车拖着树枝扬尘」各是为了解决什么问题？"
+  ],
+  "map_plan_id": "map_plan_632_bce_cheng_pu_zhi_zhan",
+  "child_story_id": "story_cheng_pu_zhi_zhan_age7",
+  "parent_note_id": "note_cheng_pu_zhi_zhan_632"
+}

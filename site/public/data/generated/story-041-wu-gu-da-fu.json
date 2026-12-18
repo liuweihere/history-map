@@ -1,0 +1,228 @@
+{
+  "story_id": "story_041_wu_gu_da_fu",
+  "tags": [
+    "人物",
+    "典故"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": -655,
+    "label": "五羖大夫",
+    "lesson": "真正厉害的人才，看重的是才干和品格，不是出身和衣裳"
+  },
+  "event": {
+    "id": "event_wu_gu_da_fu_655_bce",
+    "title": "五羖大夫",
+    "type": "dialogue",
+    "year": -655,
+    "result": "秦穆公以五张黑色公羊皮赎回百里奚并委以相国重任，又接纳其荐举迎回蹇叔，君臣同心使秦国逐渐成为西部强国。",
+    "importance": "这个故事和同年发生的假途灭虢正好连成上下集：孩子能看到同一个历史时刻里，有人丢掉国土，有人却因为不看重衣裳出身而捡回珍宝。它会让六七岁的孩子明白，一个人的本事和品格不能用外面的价格来衡量，真正厉害的人懂得看清别人心里的光。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_wu_gu_da_fu_child_retelling",
+      "source_wu_gu_da_fu_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前655-五羖大夫-史料提要.md",
+      "kids-narration/前655-五羖大夫-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·秦本纪"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_bai_li_xi",
+      "name": "百里奚",
+      "role": "秦国相国"
+    },
+    {
+      "id": "person_qin_mu_gong",
+      "name": "秦穆公",
+      "role": "秦国国君"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_wan",
+      "name": "宛",
+      "certainty": "high",
+      "lat": 33,
+      "lng": 112.53,
+      "map_label": "宛"
+    },
+    {
+      "id": "place_yong",
+      "name": "雍",
+      "certainty": "high",
+      "lat": 34.52,
+      "lng": 107.39,
+      "map_label": "雍"
+    }
+  ],
+  "child_story": {
+    "id": "story_wu_gu_da_fu_age7",
+    "title": "五羖大夫：五张黑羊皮换回的大才子"
+  },
+  "panel": {
+    "child_spotlight": "先点东南侧楚国北边的「宛」（今河南南阳），再向西北顺着长路看到关中西部的秦都「雍」（今陕西凤翔）：一位七十多岁的落难老人，就是沿着这条路被五张黑羊皮请进了秦国大殿！",
+    "year_tags": [
+      "秦穆公五年",
+      "五羖大夫"
+    ],
+    "map_focus": [
+      "先点东南侧的宛：看清百里奚当初流落的地方就在中原与荆楚交界的南阳盆地。",
+      "再顺着西北路线看雍城：百里奚在这里遇到真正懂得赏识人才的秦穆公，成为「五羖大夫」。"
+    ],
+    "reading_keys": [
+      {
+        "label": "逃走被执",
+        "value": "虞国灭亡后百里奚不愿当陪嫁仆人，逃到楚国宛地被抓住"
+      },
+      {
+        "label": "智出低价",
+        "value": "秦穆公怕重金惹起楚国怀疑，故意只出五张黑公羊皮来赎人"
+      },
+      {
+        "label": "释囚拜相",
+        "value": "百里奚到了秦都雍城，被秦穆公请为相国，还举荐了好友蹇叔"
+      }
+    ],
+    "memory_anchors": [
+      "百里傒亡秦走宛，楚鄙人执之",
+      "请以五羖羊皮赎之",
+      "缪公大说，授之国政，号曰五羖大夫"
+    ],
+    "parent_prompt": [
+      "秦穆公为什么故意假装「只是赎回一个逃跑的家奴」，不敢直接夸百里奚是个大才子？",
+      "「五羖」的意思是五张黑色公羊皮，百里奚听别人这样叫他，为什么不但不生气，反而觉得很光荣？",
+      "如果是你在故事里，在自己得到重用后，愿意把同样厉害的好朋友推荐给老师或队长吗？"
+    ],
+    "source_boundary": [
+      "「百里傒」与「百里奚」：《史记·秦本纪》原字作「百里傒」，《左传》《孟子》与后世通用「百里奚」，为同一历史人物的古今通假写法。",
+      "「井伯」异同与七十岁之说：《史记·晋世家》写晋俘虞大夫为「井伯」，《秦本纪》写为「百里傒」；且《秦本纪》写他此时「年已七十余」，也有学者结合后来百里奚儿子孟明视带兵的年代，认为「七十余」或属口传叙事中的年岁夸饰，意在烘托大器晚成、历尽沧桑后遇明主之感。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "亡国流落",
+      "value": "公元前六五五年虞国灭亡，大臣百里奚被送去当陪嫁仆役。"
+    },
+    {
+      "label": "走宛被抓",
+      "value": "百里奚不肯屈服，半路逃到楚国宛地，却被当地守卫抓住。"
+    },
+    {
+      "label": "穆公闻贤",
+      "value": "秦国国君秦穆公听说他很有才学，想出个妙计把人请回来。"
+    },
+    {
+      "label": "五皮赎回",
+      "value": "秦穆公怕花大价钱让楚人起疑，故意只拿五张黑羊皮换回他。"
+    },
+    {
+      "label": "雍城长谈",
+      "value": "百里奚回到秦都雍城，秦穆公替他松绑，彻夜请教治国办法。"
+    },
+    {
+      "label": "拜相荐友",
+      "value": "秦穆公请百里奚当相国，百里奚还谦虚地推荐好朋友蹇叔来帮忙。"
+    }
+  ],
+  "scene": {
+    "deck": "公元前 655 年，百里奚逃到楚国宛地被抓，秦穆公巧用五张黑色公羊皮把他赎回秦都雍城，尊称「五羖大夫」。",
+    "map_headline": "五羖羊皮赎贤士 自宛归雍辅秦君",
+    "map_headline_en": "Five Ramskins Redeem Baili Xi from Wan to Yong",
+    "meta_label": "五羖羊皮智赎百里奚",
+    "caption": "示意图：东南起点为春秋楚宛邑（今河南南阳宛城一带），西北主落点为春秋秦都雍城遗址（今陕西宝鸡凤翔南），两地考古位置明确；典出《史记·秦本纪》。",
+    "overlay_boundary": null,
+    "bounds": [
+      104.5,
+      30.5,
+      115.5,
+      37.5
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "秦岭南麓宛洛之交 · 走宛被执",
+        "left": "62%",
+        "top": "58%"
+      },
+      {
+        "kind": "region",
+        "label": "关中西部雍城 · 释囚拜相",
+        "left": "28%",
+        "top": "34%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "雍（今陕西凤翔）· 秦国都城，秦穆公释囚拜相之地"
+      },
+      {
+        "key": "uprising",
+        "label": "宛（今河南南阳）· 百里奚被执并被五张黑羊皮赎出之地"
+      },
+      {
+        "key": "route",
+        "label": "百里奚自宛西北赴雍入秦示意路线"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_yong",
+        "subtitle": "秦国都城雍（秦穆公释囚拜相之地）",
+        "kind": "capital"
+      },
+      {
+        "place_id": "place_wan",
+        "subtitle": "楚国边邑宛（百里奚被执、五张黑羊皮赎回之地）",
+        "kind": "uprising"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Baili Xi Travels Northwest from Wan to Qin Capital Yong"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                112.53,
+                33
+              ],
+              [
+                110.9,
+                33.8
+              ],
+              [
+                109.2,
+                34.3
+              ],
+              [
+                107.39,
+                34.52
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_655_bce_wu_gu_da_fu",
+    "display_type": "person_journey",
+    "certainty": "high"
+  }
+}

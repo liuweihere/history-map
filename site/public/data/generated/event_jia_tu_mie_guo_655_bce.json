@@ -1,0 +1,51 @@
+{
+  "id": "event_jia_tu_mie_guo_655_bce",
+  "title": "假途灭虢",
+  "year": -655,
+  "period": "春秋",
+  "era": "春秋篇",
+  "type": "war",
+  "review_status": "draft",
+  "source_refs": [
+    "source_jia_tu_mie_guo_historical_digest",
+    "source_jia_tu_mie_guo_child_retelling",
+    "史记·晋世家",
+    "左传·僖公五年"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_jia_tu_mie_guo_child_retelling",
+      "source_jia_tu_mie_guo_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前655-假途灭虢-史料提要.md",
+      "kids-narration/前655-假途灭虢-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·晋世家",
+      "左传·僖公五年"
+    ]
+  },
+  "people": [
+    "person_gong_zhi_qi",
+    "person_jin_xian_gong",
+    "person_xun_xi"
+  ],
+  "factions": [],
+  "places": [
+    "place_guo",
+    "place_jiang",
+    "place_yu"
+  ],
+  "result": "晋军借道灭掉北虢后回师袭灭虞国，俘获虞公及大夫井伯，把疆界直接推进到黄河渡口与中原西门，而荀息献出的美玉与良马又安然回到了晋献公手中。",
+  "importance": "六七岁的孩子对故事里的嘴唇和牙齿特别有画面感：原来邻居之间、朋友之间常常是互相护着的，如果只顾着眼前的一点小礼物，放开手让危险靠近身边的伙伴，等伙伴倒下了，下一个遇到麻烦的就是自己。这个故事能帮孩子建立最初的战略直觉和长远眼光。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "晋献公明明很舍不得名马和美玉，为什么荀息说这只是「暂时寄存在外头」？",
+    "宫之奇说的「唇亡齿寒」是什么意思？如果虞公当年听进去了，结果可能会有什么不同？",
+    "在生活中，如果有人给你一点小甜头，让你帮着做一件会伤害好朋友的事，你该怎么判断？"
+  ],
+  "map_plan_id": "map_plan_655_bce_jia_tu_mie_guo",
+  "child_story_id": "story_jia_tu_mie_guo_age7",
+  "parent_note_id": "note_jia_tu_mie_guo_655"
+}

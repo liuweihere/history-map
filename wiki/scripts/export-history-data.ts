@@ -88,6 +88,15 @@ const PERSON_FILE_BY_ID: Record<string, string> = {
   person_cao_gui: "wiki/entities/people/曹刿.md",
   person_lu_zhuang_gong: "wiki/entities/people/鲁庄公.md",
   person_cao_mo: "wiki/entities/people/曹沫.md",
+  person_jin_xian_gong: "wiki/entities/people/晋献公.md",
+  person_xun_xi: "wiki/entities/people/荀息.md",
+  person_gong_zhi_qi: "wiki/entities/people/宫之奇.md",
+  person_bai_li_xi: "wiki/entities/people/百里奚.md",
+  person_qin_mu_gong: "wiki/entities/people/秦穆公.md",
+  person_jin_wen_gong: "wiki/entities/people/晋文公.md",
+  person_jie_zi_tui: "wiki/entities/people/介子推.md",
+  person_xian_zhen: "wiki/entities/people/先轸.md",
+  person_zi_yu: "wiki/entities/people/子玉.md",
 };
 
 const FACTION_FILE_BY_ID: Record<string, string> = {
@@ -135,6 +144,13 @@ const PLACE_FILE_BY_ID: Record<string, string> = {
   place_qufu: "wiki/entities/places/曲阜.md",
   place_changshao: "wiki/entities/places/长勺.md",
   place_kedi: "wiki/entities/places/柯地.md",
+  place_jiang: "wiki/entities/places/绛.md",
+  place_yu: "wiki/entities/places/虞.md",
+  place_guo: "wiki/entities/places/虢.md",
+  place_wan: "wiki/entities/places/宛.md",
+  place_yong: "wiki/entities/places/雍.md",
+  place_kuiqiu: "wiki/entities/places/葵丘.md",
+  place_chengpu: "wiki/entities/places/城濮.md",
 };
 
 const STORY_CONFIGS: StoryCompileConfig[] = [
@@ -790,6 +806,86 @@ const STORY_CONFIGS: StoryCompileConfig[] = [
     ],
     outputEventFile: "event_cao_mo_jie_qi_huan_gong_681_bce.json",
     outputStoryFile: "story-039-cao-mo-jie-qi-huan-gong.json",
+  },
+  {
+    storyId: "story_040_jia_tu_mie_guo",
+    eventFile: "wiki/entities/events/前655-假途灭虢.md",
+    childStoryFile: "wiki/synthesis/child-stories/前655-假途灭虢-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/前655-假途灭虢-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/前655-假途灭虢-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/前655-假途灭虢-史料提要.md",
+      "wiki/sources/前655-假途灭虢-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_jia_tu_mie_guo_historical_digest",
+    ],
+    outputEventFile: "event_jia_tu_mie_guo_655_bce.json",
+    outputStoryFile: "story-040-jia-tu-mie-guo.json",
+  },
+  {
+    storyId: "story_041_wu_gu_da_fu",
+    eventFile: "wiki/entities/events/前655-五羖大夫.md",
+    childStoryFile: "wiki/synthesis/child-stories/前655-五羖大夫-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/前655-五羖大夫-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/前655-五羖大夫-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/前655-五羖大夫-史料提要.md",
+      "wiki/sources/前655-五羖大夫-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_wu_gu_da_fu_historical_digest",
+    ],
+    outputEventFile: "event_wu_gu_da_fu_655_bce.json",
+    outputStoryFile: "story-041-wu-gu-da-fu.json",
+  },
+  {
+    storyId: "story_042_qi_huan_gong_cheng_ba",
+    eventFile: "wiki/entities/events/前651-齐桓公称霸.md",
+    childStoryFile: "wiki/synthesis/child-stories/前651-齐桓公称霸-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/前651-齐桓公称霸-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/前651-齐桓公称霸-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/前651-齐桓公称霸-史料提要.md",
+      "wiki/sources/前651-齐桓公称霸-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_qi_huan_gong_cheng_ba_historical_digest",
+    ],
+    outputEventFile: "event_qi_huan_gong_cheng_ba_651_bce.json",
+    outputStoryFile: "story-042-qi-huan-gong-cheng-ba.json",
+  },
+  {
+    storyId: "story_043_chong_er_liu_wang",
+    eventFile: "wiki/entities/events/前636-重耳流亡与介子推.md",
+    childStoryFile: "wiki/synthesis/child-stories/前636-重耳流亡与介子推-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/前636-重耳流亡与介子推-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/前636-重耳流亡与介子推-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/前636-重耳流亡与介子推-史料提要.md",
+      "wiki/sources/前636-重耳流亡与介子推-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_chong_er_liu_wang_historical_digest",
+    ],
+    outputEventFile: "event_chong_er_liu_wang_636_bce.json",
+    outputStoryFile: "story-043-chong-er-liu-wang.json",
+  },
+  {
+    storyId: "story_044_cheng_pu_zhi_zhan",
+    eventFile: "wiki/entities/events/前632-城濮之战.md",
+    childStoryFile: "wiki/synthesis/child-stories/前632-城濮之战-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/前632-城濮之战-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/前632-城濮之战-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/前632-城濮之战-史料提要.md",
+      "wiki/sources/前632-城濮之战-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_cheng_pu_zhi_zhan_historical_digest",
+    ],
+    outputEventFile: "event_cheng_pu_zhi_zhan_632_bce.json",
+    outputStoryFile: "story-044-cheng-pu-zhi-zhan.json",
   },
 ];
 

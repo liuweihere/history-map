@@ -1,0 +1,47 @@
+{
+  "id": "event_qi_huan_gong_cheng_ba_651_bce",
+  "title": "齐桓公称霸",
+  "year": -651,
+  "period": "春秋",
+  "era": "春秋篇",
+  "type": "gathering",
+  "review_status": "draft",
+  "source_refs": [
+    "source_qi_huan_gong_cheng_ba_historical_digest",
+    "source_qi_huan_gong_cheng_ba_child_retelling",
+    "史记·齐太公世家"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_qi_huan_gong_cheng_ba_child_retelling",
+      "source_qi_huan_gong_cheng_ba_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前651-齐桓公称霸-史料提要.md",
+      "kids-narration/前651-齐桓公称霸-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·齐太公世家"
+    ]
+  },
+  "people": [
+    "person_guan_zhong",
+    "person_qi_huan_gong"
+  ],
+  "factions": [],
+  "places": [
+    "place_kuiqiu",
+    "place_linzi"
+  ],
+  "result": "齐桓公在葵丘之会敬拜接受周襄王赐胙并立下盟约，确立「九合诸侯，一匡天下」的春秋首霸地位。",
+  "importance": "在时间轴前 651 年点亮齐桓公称霸，刚好把前 685 年的管鲍之交、前 681 年的曹沫劫齐桓公接成一个长达三十多年的成长故事：孩子会看见，一个真正让大家服气的领头人，不是刚上台第一天就当上霸主，而是三十多年里一直有好搭档管仲在旁边提醒自己守住规矩和礼貌。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "周天子明明派人告诉齐桓公「年纪大了不用下拜」，管仲为什么偏偏劝他一定要走下台阶去拜？",
+    "齐桓公「九合诸侯」里大多数时候开的是和平坐车开会的「乘车之会」，为什么不光靠打仗也能当霸主？",
+    "从前 685 年当上国君，到前 651 年在葵丘成为大霸主，齐桓公和管仲一起合作了多少年？"
+  ],
+  "map_plan_id": "map_plan_651_bce_qi_huan_gong_cheng_ba",
+  "child_story_id": "story_qi_huan_gong_cheng_ba_age7",
+  "parent_note_id": "note_qi_huan_gong_cheng_ba_651"
+}

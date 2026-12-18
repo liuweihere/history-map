@@ -1,0 +1,239 @@
+{
+  "story_id": "story_044_cheng_pu_zhi_zhan",
+  "tags": [
+    "人物",
+    "制度/战事",
+    "典故"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": -632,
+    "label": "城濮之战",
+    "lesson": "一场战役会改变谁说了算"
+  },
+  "event": {
+    "id": "event_cheng_pu_zhi_zhan_632_bce",
+    "title": "城濮之战",
+    "type": "war",
+    "year": -632,
+    "result": "晋文公以退避三舍守信避锋，在城濮与先轸合破子玉率领的楚军，随后受周王室封为侯伯，成为中原新霸主。",
+    "importance": "很多小孩以为只有一直往前冲才算勇敢，城濮之战却正好讲了「先退九十里」的力量：这一退，既兑现了当年流亡时对恩人的诺言、做到了说话算数，又让骄傲冲动的对手自己露出破绽。让步和耐心，有时候比莽撞往前冲更有智慧。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_cheng_pu_zhi_zhan_child_retelling",
+      "source_cheng_pu_zhi_zhan_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前632-城濮之战-史料提要.md",
+      "kids-narration/前632-城濮之战-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·晋世家",
+      "左传·僖公二十八年"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_jin_wen_gong",
+      "name": "晋文公",
+      "role": "晋国国君"
+    },
+    {
+      "id": "person_xian_zhen",
+      "name": "先轸",
+      "role": "晋国中军元帅"
+    },
+    {
+      "id": "person_zi_yu",
+      "name": "子玉",
+      "role": "楚国令尹"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_chengpu",
+      "name": "城濮",
+      "certainty": "high",
+      "lat": 35.45,
+      "lng": 115.39,
+      "map_label": "城濮"
+    },
+    {
+      "id": "place_jiang",
+      "name": "绛",
+      "certainty": "high",
+      "lat": 35.68,
+      "lng": 111.68,
+      "map_label": "绛"
+    }
+  ],
+  "child_story": {
+    "id": "story_cheng_pu_zhi_zhan_age7",
+    "title": "城濮之战：先往后退九十里，反而打赢了！"
+  },
+  "panel": {
+    "child_spotlight": "先点西边晋国都城「绛」（今山西翼城东南），再向东越过平原找到黄河南岸的「城濮」（今山东鄄城西南临濮镇一带）：晋文公和先轸带着大军从西往东走到中原大舞台，先往后让九十里，就在城濮打赢了关键一仗！",
+    "year_tags": [
+      "晋文公五年",
+      "退避三舍"
+    ],
+    "map_focus": [
+      "先点西侧的绛城：晋文公即位第五年，从这里带着元帅先轸率军东进。",
+      "再沿东行路线看城濮：晋军在这里先退后打、蒙虎皮、拖树枝扬尘，一举奠定中原霸主地位。"
+    ],
+    "reading_keys": [
+      {
+        "label": "守诺三舍",
+        "value": "晋文公记得流亡楚国时的诺言，先退九十里（三舍）表示不愿抢先动手"
+      },
+      {
+        "label": "骄兵中计",
+        "value": "楚将子玉不肯罢休一直追赶，正巧落入先轸和晋文公布下的妙阵"
+      },
+      {
+        "label": "晋国称霸",
+        "value": "大胜之后周天子封晋文公为侯伯，晋国接过齐桓公之后的霸主位置"
+      }
+    ],
+    "memory_anchors": [
+      "晋楚治兵，遇于中原，其避君三舍",
+      "五年四月，戊辰，晋侯、宋公、齐国归父、崔夭、秦小子憖次城濮",
+      "天子使王子虎命晋侯为伯"
+    ],
+    "parent_prompt": [
+      "晋文公如果一上来就和楚军硬碰硬，而不退避三舍，可能会发生什么事？",
+      "楚王明明提醒过子玉不要追，子玉为什么还是追了上去？骄傲会让人看不见什么？",
+      "晋文公当年流亡时受过楚成王的帮助，打胜仗时却还记得当年的约定，这一点最难得在哪里？"
+    ],
+    "source_boundary": [
+      "《史记》与《左传》的详略互补：《史记·晋世家》扼要记述诸侯次于城濮、楚军败绩、子玉引咎收卒及周王封伯；而「蒙马以虎皮」（以虎皮覆战马攻打陈蔡右翼）与「曳柴伪遁」（战车拖柴扬尘诱敌）等鲜活战场细节，则主要见于同出先秦正统叙事的《左传·僖公二十八年》。本故事包双标两书，事实清晰可核。",
+      "与时间线「退避三舍」节点的关系：时间线前 633 年另有「退避三舍」规划行，本篇于前 632 年将前因后果一气讲透，后续如需也可再做衔接。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "晋楚相遇",
+      "value": "公元前六三二年，晋文公自绛城东出救宋，在中原迎面遇上楚军。"
+    },
+    {
+      "label": "兑现旧诺",
+      "value": "晋文公记起流亡楚国时的约定，下令全军先往后退九十里（三舍）。"
+    },
+    {
+      "label": "驻营城濮",
+      "value": "晋军一直退到卫国城濮，挑好平坦开阔的阵地安静等待对手。"
+    },
+    {
+      "label": "楚将冒进",
+      "value": "楚将子玉以为晋军胆怯，不听楚王劝阻，带着军队紧追不放。"
+    },
+    {
+      "label": "虎皮奇兵",
+      "value": "交战时晋军先用披上虎皮的战马冲锋，把楚军侧翼阵型吓乱。"
+    },
+    {
+      "label": "曳柴夹击",
+      "value": "晋军再拖着树枝跑扬起假尘土诱敌追击，随后两面合围大破楚军。"
+    },
+    {
+      "label": "献俘称霸",
+      "value": "胜利后晋文公向周王献俘，周襄王封他为侯伯，晋国称霸中原。"
+    }
+  ],
+  "scene": {
+    "deck": "公元前 632 年，晋文公自绛城东出迎战楚军，先守诺「退避三舍」至城濮，随后与先轸合击破楚成霸。",
+    "map_headline": "东出绛城赴城濮 退避三舍破楚师",
+    "map_headline_en": "The Battle of Chengpu and Retreating Three She",
+    "meta_label": "退避三舍与城濮破楚",
+    "caption": "示意图：西侧起点为春秋晋都故绛（今山西翼城东南），东侧主落点为卫地城濮战场（今山东鄄城西南临濮镇一带），两地位置确凿；典出《史记·晋世家》与《左传·僖公二十八年》。",
+    "overlay_boundary": null,
+    "bounds": [
+      109,
+      32.5,
+      118,
+      38.5
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "中原东翼 · 城濮退避三舍破楚",
+        "left": "62%",
+        "top": "46%"
+      },
+      {
+        "kind": "disturbance",
+        "label": "晋楚中原争锋 · 晋文公受封为伯",
+        "left": "34%",
+        "top": "42%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "城濮（今山东鄄城西南）· 晋军退避三舍设阵破楚主战场"
+      },
+      {
+        "key": "uprising",
+        "label": "绛（今山西翼城东南）· 晋文公发兵与凯旋称伯都城"
+      },
+      {
+        "key": "route",
+        "label": "晋军自绛东进中原至城濮决战示意路线"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_chengpu",
+        "subtitle": "城濮战场（晋军退避三舍后大破楚军之地）",
+        "kind": "capital"
+      },
+      {
+        "place_id": "place_jiang",
+        "subtitle": "晋国都城绛（晋文公发兵与凯旋称伯之地）",
+        "kind": "uprising"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Duke Wen of Jin Advances East from Jiang to Chengpu"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                111.68,
+                35.68
+              ],
+              [
+                113,
+                35.55
+              ],
+              [
+                114.2,
+                35.5
+              ],
+              [
+                115.39,
+                35.45
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_632_bce_cheng_pu_zhi_zhan",
+    "display_type": "march_corridor",
+    "certainty": "high"
+  }
+}

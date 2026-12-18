@@ -1,0 +1,47 @@
+{
+  "id": "event_wu_gu_da_fu_655_bce",
+  "title": "五羖大夫",
+  "year": -655,
+  "period": "春秋",
+  "era": "春秋篇",
+  "type": "dialogue",
+  "review_status": "draft",
+  "source_refs": [
+    "source_wu_gu_da_fu_historical_digest",
+    "source_wu_gu_da_fu_child_retelling",
+    "史记·秦本纪"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_wu_gu_da_fu_child_retelling",
+      "source_wu_gu_da_fu_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前655-五羖大夫-史料提要.md",
+      "kids-narration/前655-五羖大夫-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·秦本纪"
+    ]
+  },
+  "people": [
+    "person_bai_li_xi",
+    "person_qin_mu_gong"
+  ],
+  "factions": [],
+  "places": [
+    "place_wan",
+    "place_yong"
+  ],
+  "result": "秦穆公以五张黑色公羊皮赎回百里奚并委以相国重任，又接纳其荐举迎回蹇叔，君臣同心使秦国逐渐成为西部强国。",
+  "importance": "这个故事和同年发生的假途灭虢正好连成上下集：孩子能看到同一个历史时刻里，有人丢掉国土，有人却因为不看重衣裳出身而捡回珍宝。它会让六七岁的孩子明白，一个人的本事和品格不能用外面的价格来衡量，真正厉害的人懂得看清别人心里的光。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "秦穆公明明知道百里奚很厉害，为什么不直接送很多黄金去楚国赎人，反而只用五张黑羊皮？",
+    "百里奚回到秦国已经七十多岁了，他为什么还愿意努力帮秦穆公把国家治理好？",
+    "百里奚当上大官以后，为什么还要专门向秦穆公推荐自己的好朋友蹇叔？"
+  ],
+  "map_plan_id": "map_plan_655_bce_wu_gu_da_fu",
+  "child_story_id": "story_wu_gu_da_fu_age7",
+  "parent_note_id": "note_wu_gu_da_fu_655"
+}

@@ -1,0 +1,247 @@
+{
+  "story_id": "story_040_jia_tu_mie_guo",
+  "tags": [
+    "制度/战事",
+    "典故"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": -655,
+    "label": "假途灭虢",
+    "lesson": "有些故事看起来像计谋，其实在改变格局"
+  },
+  "event": {
+    "id": "event_jia_tu_mie_guo_655_bce",
+    "title": "假途灭虢",
+    "type": "war",
+    "year": -655,
+    "result": "晋军借道灭掉北虢后回师袭灭虞国，俘获虞公及大夫井伯，把疆界直接推进到黄河渡口与中原西门，而荀息献出的美玉与良马又安然回到了晋献公手中。",
+    "importance": "六七岁的孩子对故事里的嘴唇和牙齿特别有画面感：原来邻居之间、朋友之间常常是互相护着的，如果只顾着眼前的一点小礼物，放开手让危险靠近身边的伙伴，等伙伴倒下了，下一个遇到麻烦的就是自己。这个故事能帮孩子建立最初的战略直觉和长远眼光。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_jia_tu_mie_guo_child_retelling",
+      "source_jia_tu_mie_guo_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前655-假途灭虢-史料提要.md",
+      "kids-narration/前655-假途灭虢-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·晋世家",
+      "左传·僖公五年"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_gong_zhi_qi",
+      "name": "宫之奇",
+      "role": "虞国大夫"
+    },
+    {
+      "id": "person_jin_xian_gong",
+      "name": "晋献公",
+      "role": "晋国国君"
+    },
+    {
+      "id": "person_xun_xi",
+      "name": "荀息",
+      "role": "晋国大夫"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_guo",
+      "name": "虢",
+      "certainty": "high",
+      "lat": 34.77,
+      "lng": 111.2,
+      "map_label": "虢"
+    },
+    {
+      "id": "place_jiang",
+      "name": "绛",
+      "certainty": "high",
+      "lat": 35.68,
+      "lng": 111.68,
+      "map_label": "绛"
+    },
+    {
+      "id": "place_yu",
+      "name": "虞",
+      "certainty": "high",
+      "lat": 34.84,
+      "lng": 111.21,
+      "map_label": "虞"
+    }
+  ],
+  "child_story": {
+    "id": "story_jia_tu_mie_guo_age7",
+    "title": "假途灭虢：借条路，怎么把国家也借没了？"
+  },
+  "panel": {
+    "child_spotlight": "先看北边晋国都城「绛」（今山西翼城东南），再沿着中条山西南方向找到黄河北岸的「虞」（今山西平陆北），最后看一河之隔的南岸「虢」（今河南三门峡）：虞和虢就像紧挨在一起的嘴唇和牙齿，守着黄河渡口！",
+    "year_tags": [
+      "晋献公二十二年",
+      "唇亡齿寒"
+    ],
+    "map_focus": [
+      "先点东北侧的绛城：晋献公与荀息正是在这里商量好借路伐虢的计策并整军出发。",
+      "再沿西南路线看紧挨黄河两岸的虞和虢：两座城只隔着一条黄河，一眼就能看懂什么叫唇齿相依。"
+    ],
+    "reading_keys": [
+      {
+        "label": "借路计谋",
+        "value": "晋国大夫荀息拿出名马和美玉送给虞公，只求借一条行军的路"
+      },
+      {
+        "label": "忠臣苦谏",
+        "value": "宫之奇用「唇亡齿寒」提醒虞公：虢国一亡，虞国马上也会有危险"
+      },
+      {
+        "label": "一箭双雕",
+        "value": "晋军过河灭了虢国，回师途中顺势灭掉虞国，璧马又回到晋国"
+      }
+    ],
+    "memory_anchors": [
+      "晋复假道于虞以伐虢",
+      "虞之与虢，唇之与齿，唇亡则齿寒",
+      "辅车相依，唇亡齿寒"
+    ],
+    "parent_prompt": [
+      "如果你是虞国的大臣，当国君已经被美玉和骏马打动时，你还能用什么比喻劝住他？",
+      "为什么说「嘴唇没了，牙齿就会觉得冷」？生活里还有哪些事情也是像嘴唇和牙齿一样互相保护的？",
+      "晋军灭掉虢国和虞国以后，你猜他们从虞国抓走的俘虏里，后来会不会出现厉害的人物？"
+    ],
+    "source_boundary": [
+      "两次借道的合并呈现：历史上晋国共两次借道虞国——前 658 年先攻取虢国要塞下阳，前 655 年才彻底灭虢并回师灭虞。儿童故事将核心冲突凝练在前 655 年，便于孩子一口气理解因果；家长可以在读后补充「其实晋国之前已经试探过一次」。",
+      "《史记》与《左传》双源互见：「假途灭虢」与「唇亡齿寒」同时见于正史纪传体《史记·晋世家》与编年体《左传·僖公五年》，其中「辅车相依」四字见于《左传》，「唇之与齿，唇亡则齿寒」两书皆有明载。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "晋图南下",
+      "value": "晋献公想南征黄河南岸的虢国，中间却隔着小国虞国。"
+    },
+    {
+      "label": "璧马献计",
+      "value": "荀息建议借出垂棘之璧和屈产之乘，向虞国国君换一条通道。"
+    },
+    {
+      "label": "宫奇急谏",
+      "value": "虞国大臣宫之奇劝谏说，虞与虢唇亡齿寒，决不能放晋军过境。"
+    },
+    {
+      "label": "贪礼放行",
+      "value": "虞公迷上宝玉和良马，以为同姓不会被害，答应借路给晋军。"
+    },
+    {
+      "label": "南渡灭虢",
+      "value": "这年冬天晋军借道渡过黄河，一举攻灭虢国，虢公仓皇出逃。"
+    },
+    {
+      "label": "回师袭虞",
+      "value": "晋军返程时突袭毫无防备的虞国，取回璧马，上演一箭双雕。"
+    }
+  ],
+  "scene": {
+    "deck": "公元前 655 年，晋军从绛城出发，借道黄河北岸的虞国，渡河灭掉南岸的虢国，回师又顺手把虞国也灭了。",
+    "map_headline": "璧马借道虞虢路 唇亡齿寒一冬倾",
+    "map_headline_en": "Borrowing a Road Through Yu to Conquer Guo",
+    "meta_label": "假途灭虢与唇亡齿寒",
+    "caption": "示意图：起点为春秋晋都故绛（今山西翼城东南），中转落点为虞都遗址（今山西平陆北），终点主落点为北虢上阳遗址（今河南三门峡），三地位置与考古遗址均明确；典出《史记·晋世家》与《左传·僖公五年》。",
+    "overlay_boundary": null,
+    "bounds": [
+      108.5,
+      32,
+      114.5,
+      38
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "晋南盆地与中条山谷 · 晋军南出通道",
+        "left": "58%",
+        "top": "32%"
+      },
+      {
+        "kind": "disturbance",
+        "label": "黄河两岸唇齿相依 · 借道灭虢袭虞",
+        "left": "36%",
+        "top": "58%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "虢（今河南三门峡）· 北虢都城上阳，晋军渡河先灭之国"
+      },
+      {
+        "key": "uprising",
+        "label": "绛（今山西翼城东南）与虞（今山西平陆北）· 晋军起点与被借道之国"
+      },
+      {
+        "key": "route",
+        "label": "晋军自绛西南经虞渡河赴虢示意路线"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_guo",
+        "subtitle": "北虢都城上阳（晋军南下灭虢之地）",
+        "kind": "capital"
+      },
+      {
+        "place_id": "place_jiang",
+        "subtitle": "晋国都城绛（晋献公与荀息发兵起点）",
+        "kind": "uprising"
+      },
+      {
+        "place_id": "place_yu",
+        "subtitle": "虞国都城（虞公贪宝借道、宫之奇谏阻之地）",
+        "kind": "uprising"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Jin Army Advances from Jiang via Yu to Conquer Guo"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                111.68,
+                35.68
+              ],
+              [
+                111.46,
+                35.28
+              ],
+              [
+                111.21,
+                34.84
+              ],
+              [
+                111.2,
+                34.77
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_655_bce_jia_tu_mie_guo",
+    "display_type": "march_corridor",
+    "certainty": "high"
+  }
+}

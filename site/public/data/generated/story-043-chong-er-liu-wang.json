@@ -1,0 +1,269 @@
+{
+  "story_id": "story_043_chong_er_liu_wang",
+  "tags": [
+    "人物",
+    "山河/都城",
+    "典故"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": -636,
+    "label": "重耳流亡与介子推",
+    "lesson": "经历磨难后仍守住初心与感恩，不贪图功劳"
+  },
+  "event": {
+    "id": "event_chong_er_liu_wang_636_bce",
+    "title": "重耳流亡与介子推",
+    "type": "march",
+    "year": -636,
+    "result": "重耳于公元前 636 年结束十九年流亡返回晋国绛城即位为晋文公，并环封绵上山为「介山」纪念隐居不贪功的介子推，晋国迅速走向兴盛。",
+    "importance": "很多历史故事讲的是怎么打赢或者怎么变强，而这一篇让孩子看到：在成为大霸主之前，重耳足足走了十九年弯路，学会了忍耐、听劝和记住别人对自己的好；同时介子推帮了大忙却不争功，晋文公忘了封赏又敢公开承认错误，一进一退都很动人。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_chong_er_liu_wang_child_retelling",
+      "source_chong_er_liu_wang_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前636-重耳流亡与介子推-史料提要.md",
+      "kids-narration/前636-重耳流亡与介子推-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·晋世家"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_jie_zi_tui",
+      "name": "介子推",
+      "role": "晋国从亡贤臣"
+    },
+    {
+      "id": "person_jin_wen_gong",
+      "name": "晋文公",
+      "role": "晋国国君"
+    },
+    {
+      "id": "person_qi_huan_gong",
+      "name": "齐桓公",
+      "role": "齐国国君"
+    },
+    {
+      "id": "person_qin_mu_gong",
+      "name": "秦穆公",
+      "role": "秦国国君"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_jiang",
+      "name": "绛",
+      "certainty": "high",
+      "lat": 35.68,
+      "lng": 111.68,
+      "map_label": "绛"
+    },
+    {
+      "id": "place_linzi",
+      "name": "临淄",
+      "certainty": "high",
+      "lat": 36.82,
+      "lng": 118.31,
+      "map_label": "临淄"
+    },
+    {
+      "id": "place_yong",
+      "name": "雍",
+      "certainty": "high",
+      "lat": 34.52,
+      "lng": 107.39,
+      "map_label": "雍"
+    }
+  ],
+  "child_story": {
+    "id": "story_chong_er_liu_wang_age7",
+    "title": "重耳流亡与介子推：走了十九年的大圆圈"
+  },
+  "panel": {
+    "child_spotlight": "从晋南的「绛」（今山西翼城东南）出发，沿着大折线先往北去狄地，再向东走到齐都「临淄」（今山东临淄），折向南方楚国，再向西北到秦都「雍」（今陕西凤翔），最后东返晋都「绛」：十九年画了一个大大的圆！",
+    "year_tags": [
+      "晋文公元年",
+      "前655至前636年"
+    ],
+    "map_focus": [
+      "先点最东侧的临淄与最西侧的雍城：看看齐国和秦国这两位强国国君各自帮了重耳一把。",
+      "再顺着大环线回到中部的绛城：六十二岁的重耳终于走回家乡，成了一国之君晋文公。"
+    ],
+    "reading_keys": [
+      {
+        "label": "十九年路",
+        "value": "重耳公元前 655 年出走、前 636 年归国，走了半个中国才回到家"
+      },
+      {
+        "label": "沿途相助",
+        "value": "齐桓公在临淄厚礼款待，秦穆公在雍城派兵护送，楚成王也在南方礼遇他"
+      },
+      {
+        "label": "封山记过",
+        "value": "介子推不争功劳隐居绵上，晋文公封绵上为「介山」纪念他并反思自己的疏忽"
+      }
+    ],
+    "memory_anchors": [
+      "重耳出亡凡十九岁而得入",
+      "晋楚治兵，遇于中原，其避君三舍",
+      "以记吾过，且旌善人"
+    ],
+    "parent_prompt": [
+      "重耳本来年纪不小了，在齐国生活那么舒服，为什么朋友和妻子还要坚持劝他继续往前走？",
+      "在楚国吃饭时，重耳为什么要说出「以后两军打仗，我先退九十里」这样的话？",
+      "介子推帮了那么多忙却不要奖赏，晋文公把整座山改名成「介山」是在提醒自己什么？"
+    ],
+    "source_boundary": [
+      "「割股啖君」与「火烧绵山」属后世传说：很多童书和民俗故事里常讲「介子推从大腿割肉煮汤救重耳」「晋文公放火烧山逼介子推出来导致母子身亡，由此有了寒食节」。实际上，较早的《史记·晋世家》与《左传·僖公二十四年》均未记载「割股」和「烧山」，而是记介子推主动退隐不争功、晋文公主动封山自省（「割股」见于《庄子·盗跖》等战国诸子寓言，「焚山/寒食」则流行于汉代以后）。亲子共读时先以《史记》干净有力的「不争功、敢认错」为主线，同时也可以告诉孩子寒食节民俗的传说来源。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "宫乱出走",
+      "value": "公元前六五五年晋国生变，重耳带着介子推等伙伴离开曲沃与绛城。"
+    },
+    {
+      "label": "北居狄地",
+      "value": "一行人先往北避到狄地生活十二年，吃尽风霜仍咬牙坚持。"
+    },
+    {
+      "label": "齐都安居",
+      "value": "重耳东至齐国临淄，受到齐桓公礼遇，差点舍不得再上路。"
+    },
+    {
+      "label": "南过楚国",
+      "value": "重耳南下受到楚成王礼待，郑重许下日后退避三舍的承诺。"
+    },
+    {
+      "label": "秦君相助",
+      "value": "重耳西抵秦国雍城，公元前六三六年秦穆公派兵护送他返回晋国。"
+    },
+    {
+      "label": "介推隐山",
+      "value": "返绛即位封赏时漏了介子推，介子推留诗后带母亲隐居绵上山中。"
+    },
+    {
+      "label": "封山记过",
+      "value": "晋文公读懂《龙蛇歌》深感愧疚，环封绵上为介山铭记己过。"
+    }
+  ],
+  "scene": {
+    "deck": "公元前 655 至前 636 年，晋公子重耳历时十九年绕经狄、齐、楚、秦回到绛城即位为晋文公，并封介山铭记介子推。",
+    "map_headline": "十九年漂泊绕中原 终归故绛封介山",
+    "map_headline_en": "Chong'er's Nineteen-Year Exile and Jie Zitui",
+    "meta_label": "重耳十九年环线归晋",
+    "caption": "示意图：以晋都故绛（今山西翼城东南）为主落点，并标出齐都临淄（今山东临淄）与秦都雍城（今陕西凤翔），六顶点折线依次示意绛、北狄、临淄、楚境、雍与归绛的十九年历程；典出《史记·晋世家》。",
+    "overlay_boundary": null,
+    "bounds": [
+      104.5,
+      27.5,
+      121,
+      40.5
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "齐鲁临淄 · 齐桓公厚礼留客",
+        "left": "72%",
+        "top": "32%"
+      },
+      {
+        "kind": "region",
+        "label": "关中雍城 · 秦穆公护送归晋",
+        "left": "20%",
+        "top": "44%"
+      },
+      {
+        "kind": "region",
+        "label": "荆楚大地 · 许诺退避三舍",
+        "left": "52%",
+        "top": "76%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "绛（今山西翼城东南）· 晋国都城，重耳出奔起点与即位终点"
+      },
+      {
+        "key": "uprising",
+        "label": "临淄（今山东临淄）与雍（今陕西凤翔）· 流亡途中重镇与护送归国之地"
+      },
+      {
+        "key": "route",
+        "label": "重耳自绛经狄、齐、楚、秦返绛的十九年大环线"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_jiang",
+        "subtitle": "晋国都城绛（重耳流亡出发与十九年后归国即位之地）",
+        "kind": "capital"
+      },
+      {
+        "place_id": "place_linzi",
+        "subtitle": "齐国都城临淄（齐桓公礼遇重耳之地）",
+        "kind": "uprising"
+      },
+      {
+        "place_id": "place_yong",
+        "subtitle": "秦国都城雍（秦穆公护送重耳返晋之地）",
+        "kind": "uprising"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Chong'er's Nineteen-Year Exile Circuit Returning to Jiang"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                111.68,
+                35.68
+              ],
+              [
+                110.5,
+                37.4
+              ],
+              [
+                118.31,
+                36.82
+              ],
+              [
+                112.19,
+                30.35
+              ],
+              [
+                107.39,
+                34.52
+              ],
+              [
+                111.68,
+                35.68
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_636_bce_chong_er_liu_wang",
+    "display_type": "person_journey",
+    "certainty": "high"
+  }
+}

@@ -1,0 +1,232 @@
+{
+  "story_id": "story_042_qi_huan_gong_cheng_ba",
+  "tags": [
+    "人物",
+    "制度/战事"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": -651,
+    "label": "齐桓公称霸",
+    "lesson": "有时一个强国出现，会让大家暂时跟着它转"
+  },
+  "event": {
+    "id": "event_qi_huan_gong_cheng_ba_651_bce",
+    "title": "齐桓公称霸",
+    "type": "gathering",
+    "year": -651,
+    "result": "齐桓公在葵丘之会敬拜接受周襄王赐胙并立下盟约，确立「九合诸侯，一匡天下」的春秋首霸地位。",
+    "importance": "在时间轴前 651 年点亮齐桓公称霸，刚好把前 685 年的管鲍之交、前 681 年的曹沫劫齐桓公接成一个长达三十多年的成长故事：孩子会看见，一个真正让大家服气的领头人，不是刚上台第一天就当上霸主，而是三十多年里一直有好搭档管仲在旁边提醒自己守住规矩和礼貌。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_qi_huan_gong_cheng_ba_child_retelling",
+      "source_qi_huan_gong_cheng_ba_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前651-齐桓公称霸-史料提要.md",
+      "kids-narration/前651-齐桓公称霸-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·齐太公世家"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_guan_zhong",
+      "name": "管仲",
+      "role": "齐国相国"
+    },
+    {
+      "id": "person_qi_huan_gong",
+      "name": "齐桓公",
+      "role": "齐国国君"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_kuiqiu",
+      "name": "葵丘",
+      "certainty": "high",
+      "lat": 34.83,
+      "lng": 114.95,
+      "map_label": "葵丘"
+    },
+    {
+      "id": "place_linzi",
+      "name": "临淄",
+      "certainty": "high",
+      "lat": 36.82,
+      "lng": 118.31,
+      "map_label": "临淄"
+    }
+  ],
+  "child_story": {
+    "id": "story_qi_huan_gong_cheng_ba_age7",
+    "title": "齐桓公称霸：最强大的霸主也要守礼貌？"
+  },
+  "panel": {
+    "child_spotlight": "先点东北侧的齐国大都城「临淄」（今山东临淄），再顺着西南方向的路线一路来到中原黄河岸边的「葵丘」（今河南兰考东）：齐桓公和管仲就是从海边走入中原腹地，把各路诸侯请到一块儿开大会！",
+    "year_tags": [
+      "齐桓公三十五年",
+      "葵丘会盟"
+    ],
+    "map_focus": [
+      "先点东北侧的临淄：齐桓公和管仲在这里把齐国治理得又富又强，才有底气走向中原。",
+      "再沿西南路线看葵丘：周天子使者和各国诸侯都在这里相会，齐桓公正式成为春秋第一位大霸主。"
+    ],
+    "reading_keys": [
+      {
+        "label": "九合诸侯",
+        "value": "齐桓公与管仲经过三十多年努力，多次把各国诸侯请来和平会盟"
+      },
+      {
+        "label": "周王赐胙",
+        "value": "周襄王派大臣宰孔送来祭肉和礼车，还特许齐桓公不用下台阶跪拜"
+      },
+      {
+        "label": "下拜守礼",
+        "value": "齐桓公听从管仲劝告坚持下阶敬拜，用谦逊与守礼赢得了全天下的佩服"
+      }
+    ],
+    "memory_anchors": [
+      "三十五年，夏，会诸侯于葵丘",
+      "周襄王使宰孔赐桓公文武胙、彤弓矢、大路，命无拜。桓公欲许之，管仲曰：『不可。』乃下拜受赐",
+      "九合诸侯，一匡天下"
+    ],
+    "parent_prompt": [
+      "为什么周天子本来已经说「不用下拜」，管仲却觉得「一定要拜」？",
+      "齐桓公一共主持了三次带战车的会和六次和平坐车的会，你觉得大家更喜欢哪一种开会方式？",
+      "从前 685 年到前 651 年，管仲一直陪在齐桓公身边出主意，一个好朋友和好老师对人有多重要？"
+    ],
+    "source_boundary": [
+      "为何从前 685 年订正为前 651 年：部分少儿读物会把齐桓公即位年（前 685 年）直接当作称霸年，或把《管鲍之交》与称霸混在同一天；实际上前 685 年只是齐桓公启用管仲的起点，前 651 年葵丘之会才是周天子赐胙、公认成霸的高峰。",
+      "「尊王攘夷」与「九合诸侯」：后世常用「尊王攘夷」概括齐桓公方略，而《史记·齐太公世家》直接记述的则是「下拜受赐」与「兵车之会三，乘车之会六，九合诸侯，一匡天下」的实事细节。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "三十耕耘",
+      "value": "齐桓公重用管仲三十余年，齐国变得国富兵强、说话有分量。"
+    },
+    {
+      "label": "齐鲁西行",
+      "value": "公元前六五一年夏天，齐桓公与管仲从临淄出发西赴葵丘。"
+    },
+    {
+      "label": "诸侯云集",
+      "value": "各国诸侯纷纷赶到葵丘高台，参加这次盛大的会盟仪式。"
+    },
+    {
+      "label": "天子赐礼",
+      "value": "周襄王派大臣送来祭肉与礼车，体恤齐桓公年老，准许不用下拜。"
+    },
+    {
+      "label": "管仲急劝",
+      "value": "齐桓公刚想点头免礼，管仲连忙提醒他：千万不能省掉对天子的礼数。"
+    },
+    {
+      "label": "下阶敬拜",
+      "value": "齐桓公立刻走下高台拜谢周王赐礼，诸侯见他强而守礼，更加敬服。"
+    },
+    {
+      "label": "春秋首霸",
+      "value": "葵丘之会成为「九合诸侯，一匡天下」的高峰，确立春秋首霸。"
+    }
+  ],
+  "scene": {
+    "deck": "公元前 651 年夏，齐桓公与管仲从临淄西赴中原葵丘大会诸侯，下拜周王赐胙，正式登顶春秋首霸。",
+    "map_headline": "临淄西出赴葵丘 九合诸侯尊周礼",
+    "map_headline_en": "Duke Huan of Qi Presides Over the Covenant of Kuiqiu",
+    "meta_label": "葵丘之会与春秋首霸",
+    "caption": "示意图：东北起点为春秋齐国都城临淄（今山东淄博临淄），西南主落点为葵丘会盟遗址（今河南兰考东），两地位置确凿；典出《史记·齐太公世家》。",
+    "overlay_boundary": null,
+    "bounds": [
+      112,
+      32,
+      121,
+      39.5
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "齐鲁故地 · 临淄积厚而发",
+        "left": "68%",
+        "top": "30%"
+      },
+      {
+        "kind": "region",
+        "label": "中原葵丘 · 九合诸侯定霸业",
+        "left": "34%",
+        "top": "64%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "葵丘（今河南兰考东）· 齐桓公大会诸侯、受周王赐礼成霸之地"
+      },
+      {
+        "key": "uprising",
+        "label": "临淄（今山东临淄）· 齐桓公与管仲出发赴盟都城"
+      },
+      {
+        "key": "route",
+        "label": "齐桓公与管仲自临淄西南赴葵丘会盟示意路线"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_kuiqiu",
+        "subtitle": "葵丘古盟台（齐桓公九合诸侯称霸之地）",
+        "kind": "capital"
+      },
+      {
+        "place_id": "place_linzi",
+        "subtitle": "齐国都城临淄（齐桓公与管仲赴盟出发地）",
+        "kind": "uprising"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Duke Huan of Qi and Guan Zhong Travel from Linzi to Kuiqiu"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                118.31,
+                36.82
+              ],
+              [
+                117.1,
+                36.15
+              ],
+              [
+                115.95,
+                35.4
+              ],
+              [
+                114.95,
+                34.83
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_651_bce_qi_huan_gong_cheng_ba",
+    "display_type": "march_corridor",
+    "certainty": "high"
+  }
+}

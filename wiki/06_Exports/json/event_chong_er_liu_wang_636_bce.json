@@ -1,0 +1,50 @@
+{
+  "id": "event_chong_er_liu_wang_636_bce",
+  "title": "重耳流亡与介子推",
+  "year": -636,
+  "period": "春秋",
+  "era": "春秋篇",
+  "type": "march",
+  "review_status": "draft",
+  "source_refs": [
+    "source_chong_er_liu_wang_historical_digest",
+    "source_chong_er_liu_wang_child_retelling",
+    "史记·晋世家"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_chong_er_liu_wang_child_retelling",
+      "source_chong_er_liu_wang_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前636-重耳流亡与介子推-史料提要.md",
+      "kids-narration/前636-重耳流亡与介子推-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·晋世家"
+    ]
+  },
+  "people": [
+    "person_jie_zi_tui",
+    "person_jin_wen_gong",
+    "person_qi_huan_gong",
+    "person_qin_mu_gong"
+  ],
+  "factions": [],
+  "places": [
+    "place_jiang",
+    "place_linzi",
+    "place_yong"
+  ],
+  "result": "重耳于公元前 636 年结束十九年流亡返回晋国绛城即位为晋文公，并环封绵上山为「介山」纪念隐居不贪功的介子推，晋国迅速走向兴盛。",
+  "importance": "很多历史故事讲的是怎么打赢或者怎么变强，而这一篇让孩子看到：在成为大霸主之前，重耳足足走了十九年弯路，学会了忍耐、听劝和记住别人对自己的好；同时介子推帮了大忙却不争功，晋文公忘了封赏又敢公开承认错误，一进一退都很动人。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "农夫递给饿着肚子的重耳一块泥土，重耳为什么后来反而叩头把土收进车里？",
+    "在齐国那么舒服，重耳差点不想赶路了，他的妻子和朋友为什么要帮他继续上路？",
+    "介子推为什么不愿意去抢赏赐？晋文公找不到他以后，为什么还要把整座绵上山改名为「介山」？"
+  ],
+  "map_plan_id": "map_plan_636_bce_chong_er_liu_wang",
+  "child_story_id": "story_chong_er_liu_wang_age7",
+  "parent_note_id": "note_chong_er_liu_wang_636"
+}
