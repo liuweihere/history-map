@@ -1,0 +1,47 @@
+{
+  "id": "event_zhou_ya_fu_zhi_jun_158_bce",
+  "title": "周亚夫治军",
+  "year": -158,
+  "period": "西汉",
+  "era": "两汉篇",
+  "type": "court",
+  "review_status": "draft",
+  "source_refs": [
+    "source_zhou_ya_fu_zhi_jun_historical_digest",
+    "source_zhou_ya_fu_zhi_jun_child_retelling",
+    "史记·绛侯周勃世家"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_zhou_ya_fu_zhi_jun_child_retelling",
+      "source_zhou_ya_fu_zhi_jun_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前158-周亚夫治军-史料提要.md",
+      "kids-narration/周亚夫治军.md"
+    ],
+    "bibliography": [
+      "史记·绛侯周勃世家"
+    ]
+  },
+  "people": [
+    "person_han_wen_di",
+    "person_zhou_ya_fu"
+  ],
+  "factions": [],
+  "places": [
+    "place_chang_an",
+    "place_xi_liu"
+  ],
+  "result": "汉文帝劳军细柳营后盛赞周亚夫为真将军，任命其担任中尉护卫京师，并在临终前嘱咐太子汉景帝遇有紧急军情可重用周亚夫领兵。",
+  "importance": "在时间轴前 158 年点亮这一课，能帮助六七岁的孩子一眼看懂两个宝贵的道理：什么是真正的守规矩——在军营里，规矩不是为了刁难谁，而是为了关键时刻保护大家，所以连皇帝来了都要按规矩进门；什么是真正有胸怀的好领导——汉文帝没有因为被拦在门外觉得没面子而生气，反而认真看见了周亚夫守规矩的真本事，也顺理成章连起后面文景之治与守住西汉平安的大故事。",
+  "child_summary": "汉文帝那会儿，北方匈奴总来边境抢东西，皇帝就派了三支军队驻守在都城长安外边保护大家，其中一路就是周亚夫带的细柳营！汉文帝亲自去看望将士，到了前两座军营，大家一下子打开大门迎皇帝进去，汉文帝却直摇头。轮到细柳营时，「吱呀」都没有，大门紧闭！兵士们披着铠甲拿着兵器，连皇帝的开路官都被拦了下来：「军营里只听将军的命令！」等周亚夫派人开了门，皇帝的车马也只能慢慢走，不许狂奔。周亚夫穿着沉甸甸的铠甲，行了一个端端正正的军礼，不跪也不拜。汉文帝非但没生气，还高兴地竖起大拇指，夸他才是「真将军」，临终前还专门交代儿子汉景帝：将来遇到大事，一定要请周亚夫来带兵！",
+  "questions": [
+    "为什么前两座军营让皇帝的车马随便冲进去，汉文帝反而觉得像过家家一样不放心？",
+    "周亚夫连皇帝都敢按军规拦在营门外，他是不是不尊敬皇帝，还是有更重要的原因？",
+    "换作脾气大的皇帝，被拦在门外可能会怎么样？汉文帝为什么不仅没生气，还夸周亚夫是真将军？"
+  ],
+  "map_plan_id": "map_plan_158_bce_zhou_ya_fu_zhi_jun",
+  "child_story_id": "story_zhou_ya_fu_zhi_jun_age7",
+  "parent_note_id": "note_zhou_ya_fu_zhi_jun_158"
+}

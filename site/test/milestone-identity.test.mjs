@@ -10,7 +10,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
 const dataRoot = path.join(process.cwd(), "public/data/generated");
@@ -88,16 +88,35 @@ test("planned 里程碑也拥有持久 milestone_id", () => {
   }
 });
 
-test("narration_status 存在且无 interactive 故事被误标 recorded（缺乏证据不标 recorded）", () => {
+test("narration_status 存在且所有标为 recorded 的故事均有同步故事包与真实口述记录文件佐证", async () => {
   for (const m of milestones) {
     assert.ok(
       ["recorded", "placeholder", "unknown"].includes(m.narration_status),
       `(year=${m.year}) narration_status 非法: ${m.narration_status}`,
     );
   }
+  const storyFiles = (await readdir(dataRoot)).filter((name) => /^story-\d+-.+\.json$/.test(name));
+  const storiesById = new Map();
+  for (const name of storyFiles) {
+    const story = JSON.parse(await readFile(path.join(dataRoot, name), "utf8"));
+    storiesById.set(story.story_id, story);
+  }
   const interactive = milestones.filter((m) => m.story_id);
   const recordedNarr = interactive.filter((m) => m.narration_status === "recorded");
-  assert.equal(recordedNarr.length, 0, `缺乏证据不得标 recorded：${recordedNarr.map((m) => m.story_id).join(",")}`);
+  for (const m of recordedNarr) {
+    const story = storiesById.get(m.story_id);
+    assert.ok(story, `${m.story_id} 标为 recorded，但站点未同步到对应故事 JSON`);
+    assert.equal(
+      story.narration_status,
+      "recorded",
+      `${m.story_id} 时间线与故事 JSON 的 narration_status 不一致`,
+    );
+    const rawFiles = story?.sources?.raw_files ?? [];
+    assert.ok(
+      rawFiles.some((file) => typeof file === "string" && file.startsWith("kids-narration/")),
+      `${m.story_id} 标为 recorded，但缺少 kids-narration/ 真实口述佐证文件`,
+    );
+  }
 });
 
 test("曹植七步成诗（story_006）口述为 placeholder 而非 recorded", () => {

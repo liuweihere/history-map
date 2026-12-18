@@ -862,3 +862,106 @@ test("SPEC 0007 / T21.2：story_000（项羽乌江自刎）落款精确至史记
   assert.match(boundary, /夏日绝句/);
   assert.match(boundary, /不肯过江东/);
 });
+
+test("反向夹具：儿童口述页正文含占位标记却声明 narration_status: recorded 时硬失败；省略时不自动推断 recorded", async () => {
+  // (b) 占位正文 + narration_status: recorded → 必须硬失败
+  await withWikiFixture("fake-recorded-narration", async (rootDir, outputDir) => {
+    const relPath = "wiki/sources/383-淝水之战-小星星讲述.md";
+    const full = path.join(rootDir, relPath);
+    const before = await readFile(full, "utf8");
+    const injected = before.replace(
+      "content_mode: 儿童口述",
+      "content_mode: 儿童口述\nnarration_status: recorded",
+    );
+    assert.notEqual(injected, before, "应成功注入 narration_status: recorded");
+    await writeFile(full, injected, "utf8");
+
+    await assert.rejects(
+      () => runExport({ rootDir, outputDir }),
+      (error) => {
+        assert.ok(error instanceof Error);
+        assert.ok(
+          error.message.includes("story_033_fei_shui_zhi_zhan"),
+          `应指明故事 ID：${error.message}`,
+        );
+        assert.match(error.message, /narration_status|recorded|占位/);
+        return true;
+      },
+    );
+  });
+
+  // (c) 省略 narration_status 且删净占位标记 → 仍返回 unknown（绝不自动推断 recorded）
+  await withWikiFixture("omit-narration-status-no-placeholder", async (rootDir, outputDir) => {
+    const relPath = "wiki/sources/383-淝水之战-小星星讲述.md";
+    const full = path.join(rootDir, relPath);
+    const before = await readFile(full, "utf8");
+    const cleaned = before.replace(
+      /儿童口述记录位[\s\S]*$/,
+      "这是一段没有显式声明 narration_status 的测试口述记录文本。",
+    );
+    assert.notEqual(cleaned, before, "应成功替换占位正文");
+    await writeFile(full, cleaned, "utf8");
+
+    await runExport({ rootDir, outputDir });
+    const exportedStory = JSON.parse(
+      await readFile(path.join(outputDir, "story-033-fei-shui-zhi-zhan.json"), "utf8"),
+    );
+    assert.equal(exportedStory.narration_status, "unknown");
+  });
+});
+
+test("SPEC 0007 / T21.3：周亚夫治军（story_035）校正至 -158、真实口述 recorded、史记·绛侯周勃世家落款与长安→细柳营路线契约", async () => {
+  const { stories, eventsById } = await loadStoryExports();
+  const story035 = stories.find((s) => s.json.story_id === "story_035_zhou_ya_fu_zhi_jun")?.json;
+  assert.ok(story035, "缺少 story_035_zhou_ya_fu_zhi_jun 产物");
+
+  assert.equal(story035.event.year, -158);
+  assert.equal(story035.event.title, "周亚夫治军");
+  assert.equal(story035.timeline.year, -158);
+  assert.equal(story035.timeline.label, "周亚夫治军");
+  assert.equal(story035.narration_status, "recorded");
+  assert.deepEqual(story035.tags, ["人物", "制度/战事", "典故"]);
+  assert.deepEqual(story035.sources.bibliography, ["史记·绛侯周勃世家"]);
+  assert.deepEqual(
+    eventsById.get(story035.event.id)?.json?.sources?.bibliography,
+    ["史记·绛侯周勃世家"],
+  );
+  assert.ok(
+    story035.sources.raw_files.includes("kids-narration/周亚夫治军.md"),
+    `sources.raw_files 应保留真实口述文件：${JSON.stringify(story035.sources.raw_files)}`,
+  );
+
+  const xiLiu = (story035.places ?? []).find((p) => p.id === "place_xi_liu");
+  const changAn = (story035.places ?? []).find((p) => p.id === "place_chang_an");
+  assert.ok(xiLiu && xiLiu.lat >= 34.0 && xiLiu.lat <= 34.6 && xiLiu.lng >= 108.4 && xiLiu.lng <= 109.0);
+  assert.ok(changAn && changAn.lat >= 34.0 && changAn.lat <= 34.6 && changAn.lng >= 108.8 && changAn.lng <= 109.2);
+  assertSingleLineRoute(story035);
+
+  assertStoryQuotesAndFlow(story035, {
+    storyId: "story_035_zhou_ya_fu_zhi_jun",
+    quotes: ["军中闻将军令，不闻天子之诏", "介胄之士不拜，请以军礼见"],
+    quoteSourceLabel: "《史记·绛侯周勃世家》",
+  });
+  for (const step of story035.narration_flow) {
+    assert.equal(
+      [...step.label].length,
+      4,
+      `story_035 讲述脉络标签「${step.label}」须严格为四字`,
+    );
+  }
+
+  const boundary = story035.panel.source_boundary.join("\n");
+  assert.match(boundary, /前 158/);
+  assert.match(boundary, /前 154/);
+  assert.match(boundary, /七国之乱/);
+  assert.match(boundary, /史记·绛侯周勃世家/);
+
+  const siteRail = JSON.parse(
+    await readFile(path.join(REPO_ROOT, "site/public/data/generated/timeline-rail.json"), "utf8"),
+  );
+  const ms055 = (siteRail.milestones ?? []).find((m) => m.milestone_id === "ms_055");
+  assert.equal(ms055?.year, -158);
+  assert.equal(ms055?.story_id, "story_035_zhou_ya_fu_zhi_jun");
+  assert.equal(ms055?.story_status, "recorded");
+  assert.equal(ms055?.narration_status, "recorded");
+});

@@ -79,6 +79,8 @@ const PERSON_FILE_BY_ID: Record<string, string> = {
   person_xie_xuan: "wiki/entities/people/谢玄.md",
   person_fu_jian: "wiki/entities/people/苻坚.md",
   person_tao_yuan_ming: "wiki/entities/people/陶渊明.md",
+  person_zhou_ya_fu: "wiki/entities/people/周亚夫.md",
+  person_han_wen_di: "wiki/entities/people/汉文帝.md",
 };
 
 const FACTION_FILE_BY_ID: Record<string, string> = {
@@ -117,6 +119,8 @@ const PLACE_FILE_BY_ID: Record<string, string> = {
   place_feishui: "wiki/entities/places/淝水.md",
   place_wuling: "wiki/entities/places/武陵.md",
   place_chaisang: "wiki/entities/places/柴桑.md",
+  place_chang_an: "wiki/entities/places/长安.md",
+  place_xi_liu: "wiki/entities/places/细柳.md",
 };
 
 const STORY_CONFIGS: StoryCompileConfig[] = [
@@ -693,6 +697,22 @@ const STORY_CONFIGS: StoryCompileConfig[] = [
     outputEventFile: "event_tao_hua_yuan_ji_421_ce.json",
     outputStoryFile: "story-034-tao-hua-yuan-ji.json",
   },
+  {
+    storyId: "story_035_zhou_ya_fu_zhi_jun",
+    eventFile: "wiki/entities/events/前158-周亚夫治军.md",
+    childStoryFile: "wiki/synthesis/child-stories/前158-周亚夫治军-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/前158-周亚夫治军-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/前158-周亚夫治军-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/前158-周亚夫治军-史料提要.md",
+      "wiki/sources/前158-周亚夫治军-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_zhou_ya_fu_zhi_jun_historical_digest",
+    ],
+    outputEventFile: "event_zhou_ya_fu_zhi_jun_158_bce.json",
+    outputStoryFile: "story-035-zhou-ya-fu-zhi-jun.json",
+  },
 ];
 
 const require = createRequire(import.meta.url);
@@ -857,6 +877,8 @@ const personFrontmatterSchema = z.object({
   source_refs: stringArraySchema.min(1),
 });
 
+type NarrationStatus = "recorded" | "placeholder" | "unknown";
+
 const sourceFrontmatterSchema = z.object({
   type: z.literal("source"),
   id: z.string().min(1),
@@ -867,6 +889,7 @@ const sourceFrontmatterSchema = z.object({
   source_refs: stringArraySchema.min(1),
   content_mode: z.string().min(1),
   child_ready: z.boolean(),
+  narration_status: z.enum(["recorded", "placeholder", "unknown"]).optional(),
   sources: stringArraySchema.min(1),
 });
 
@@ -1703,16 +1726,19 @@ async function compileStory(
     (item) => item.id,
   );
 
-  // 真实口述状态：从「小星星讲述」source 页正文编译。
-  // 找到 content_mode=儿童口述 的 source 页，检测占位标记。
-  // 缺乏证据不得标记 recorded——只返回 placeholder 或 unknown，
-  // recorded 需人工或 source 显式正面标记，本轮不自动推断。
+  // 真实口述状态：从「小星星讲述」source 页正文与显式 frontmatter 声明编译。
+  // 只有在 content_mode=儿童口述 的 source 页显式声明 narration_status=recorded
+  // 且正文不含占位标记时才允许输出 recorded；否则仅按正文判定 placeholder/unknown。
   const narrationSourcePage = sourcePageDocs.find((page) => {
     const fm = sourceFrontmatterSchema.parse(page.frontmatter);
     return fm.content_mode === "儿童口述";
   });
-  const narrationStatus: "placeholder" | "unknown" = narrationSourcePage
-    ? detectNarrationStatus(narrationSourcePage.body)
+  const narrationStatus: NarrationStatus = narrationSourcePage
+    ? resolveNarrationStatus(
+        config.storyId,
+        sourceFrontmatterSchema.parse(narrationSourcePage.frontmatter),
+        narrationSourcePage.body,
+      )
     : "unknown";
 
   const sourcePageIds = sourcePages.map((page) => page.id);
@@ -2333,7 +2359,7 @@ async function publishOutputs(
   }
 }
 
-// detectNarrationStatus：从「小星星讲述」source 正文编译真实口述状态。
+// detectNarrationStatus：从「小星星讲述」source 正文识别占位标记。
 function detectNarrationStatus(sourceBody: string): "placeholder" | "unknown" {
   if (
     sourceBody.includes("占位状态") ||
@@ -2345,9 +2371,26 @@ function detectNarrationStatus(sourceBody: string): "placeholder" | "unknown" {
   return "unknown";
 }
 
+function resolveNarrationStatus(
+  storyId: string,
+  sourceFrontmatter: z.infer<typeof sourceFrontmatterSchema>,
+  sourceBody: string,
+): NarrationStatus {
+  const bodyStatus = detectNarrationStatus(sourceBody);
+  if (sourceFrontmatter.narration_status === "recorded") {
+    if (bodyStatus === "placeholder") {
+      throw new Error(
+        `Story ${storyId} (${sourceFrontmatter.id}) 声明 narration_status=recorded，但正文仍含占位标记（占位状态/待回填/儿童口述记录位），禁止冒充真实口述。`,
+      );
+    }
+    return "recorded";
+  }
+  return bodyStatus;
+}
+
 async function exportTimelineRail(
   timelineRows: Array<Record<string, string>>,
-  narrationByStoryId: Map<string, "placeholder" | "unknown">,
+  narrationByStoryId: Map<string, NarrationStatus>,
   outputDir: string,
 ) {
   // 使用生产解析函数（timeline-milestone-parser.mjs）：
@@ -3318,7 +3361,7 @@ async function runExport({
     // 而非凭 story_id 存在就标 recorded。
     // 任何 compileStory 抛错或 exportTimelineRail 内 buildTimelineMilestones
     // 校验失败都会在此抛出，此时尚未进入发布阶段，旧产物不受影响。
-    const narrationByStoryId = new Map<string, "placeholder" | "unknown">();
+    const narrationByStoryId = new Map<string, NarrationStatus>();
     for (const config of STORY_CONFIGS) {
       const narrationStatus = await compileStory(
         config,

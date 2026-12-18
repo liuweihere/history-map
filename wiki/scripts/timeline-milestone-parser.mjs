@@ -13,7 +13,7 @@
  * 从 timelineRows 构建里程碑列表。
  *
  * @param {Array<Record<string,string>>} timelineRows - 解析后的表格行
- * @param {Map<string,"placeholder"|"unknown">} narrationByStoryId - story_id → 口述状态
+ * @param {Map<string,"recorded"|"placeholder"|"unknown">} narrationByStoryId - story_id → 口述状态
  * @returns {Array<object>} 里程碑列表（含 milestone_id, render_key, year, label 等）
  * @throws {Error} 缺失或重复 milestone_id 时报错（清楚列出冲突行）
  */
