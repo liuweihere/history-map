@@ -1,0 +1,47 @@
+{
+  "id": "event_chu_zhuang_wang_wen_ding_606_bce",
+  "title": "楚庄王问鼎",
+  "year": -606,
+  "period": "春秋",
+  "era": "春秋篇",
+  "type": "dialogue",
+  "review_status": "draft",
+  "source_refs": [
+    "source_chu_zhuang_wang_wen_ding_historical_digest",
+    "source_chu_zhuang_wang_wen_ding_child_retelling",
+    "史记·楚世家"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_chu_zhuang_wang_wen_ding_child_retelling",
+      "source_chu_zhuang_wang_wen_ding_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前606-楚庄王问鼎-史料提要.md",
+      "kids-narration/前606-楚庄王问鼎-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·楚世家"
+    ]
+  },
+  "people": [
+    "person_chu_zhuang_wang",
+    "person_wang_sun_man"
+  ],
+  "factions": [],
+  "places": [
+    "place_luoyi",
+    "place_ying"
+  ],
+  "result": "王孙满以「在德不在鼎」与「鼎之轻重，未可问也」折服楚庄王，楚军撤回南方，「问鼎」由此成为典故。",
+  "importance": "这则故事用一只看得到的大铜鼎，让孩子一下子听懂什么叫作规矩和德行。楚国兵马很多、兵器很多，甚至连兵器尖端都能再造九只大鼎，可王孙满却告诉大王：真正让天下人服气的不是大铜鼎有多重，也不是拳头有多硬，而是做事有没有道德和分寸。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "楚庄王明明有很多士兵和兵器，为什么还要特意去问周天子的九鼎有多大、多重？",
+    "王孙满为什么敢在大军面前说「在德不在鼎」？",
+    "楚庄王说「把楚国兵器的钩尖折下来就够铸九鼎」，后来为什么还是决定带兵回家了？"
+  ],
+  "map_plan_id": "map_plan_606_bce_chu_zhuang_wang_wen_ding",
+  "child_story_id": "story_chu_zhuang_wang_wen_ding_age7",
+  "parent_note_id": "note_chu_zhuang_wang_wen_ding_606"
+}

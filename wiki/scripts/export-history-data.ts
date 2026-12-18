@@ -97,6 +97,16 @@ const PERSON_FILE_BY_ID: Record<string, string> = {
   person_jie_zi_tui: "wiki/entities/people/介子推.md",
   person_xian_zhen: "wiki/entities/people/先轸.md",
   person_zi_yu: "wiki/entities/people/子玉.md",
+  person_chu_zhuang_wang: "wiki/entities/people/楚庄王.md",
+  person_wu_ju: "wiki/entities/people/伍举.md",
+  person_wang_sun_man: "wiki/entities/people/王孙满.md",
+  person_cheng_ying: "wiki/entities/people/程婴.md",
+  person_gongsun_chu_jiu: "wiki/entities/people/公孙杵臼.md",
+  person_zhao_wu: "wiki/entities/people/赵武.md",
+  person_tu_an_gu: "wiki/entities/people/屠岸贾.md",
+  person_lao_zi: "wiki/entities/people/老子.md",
+  person_kong_zi: "wiki/entities/people/孔子.md",
+  person_yin_xi: "wiki/entities/people/尹喜.md",
 };
 
 const FACTION_FILE_BY_ID: Record<string, string> = {
@@ -151,6 +161,8 @@ const PLACE_FILE_BY_ID: Record<string, string> = {
   place_yong: "wiki/entities/places/雍.md",
   place_kuiqiu: "wiki/entities/places/葵丘.md",
   place_chengpu: "wiki/entities/places/城濮.md",
+  place_ying: "wiki/entities/places/郢.md",
+  place_hangu_guan: "wiki/entities/places/函谷关.md",
 };
 
 const STORY_CONFIGS: StoryCompileConfig[] = [
@@ -886,6 +898,70 @@ const STORY_CONFIGS: StoryCompileConfig[] = [
     ],
     outputEventFile: "event_cheng_pu_zhi_zhan_632_bce.json",
     outputStoryFile: "story-044-cheng-pu-zhi-zhan.json",
+  },
+  {
+    storyId: "story_045_yi_ming_jing_ren",
+    eventFile: "wiki/entities/events/前611-一鸣惊人.md",
+    childStoryFile: "wiki/synthesis/child-stories/前611-一鸣惊人-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/前611-一鸣惊人-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/前611-一鸣惊人-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/前611-一鸣惊人-史料提要.md",
+      "wiki/sources/前611-一鸣惊人-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_yi_ming_jing_ren_historical_digest",
+    ],
+    outputEventFile: "event_yi_ming_jing_ren_611_bce.json",
+    outputStoryFile: "story-045-yi-ming-jing-ren.json",
+  },
+  {
+    storyId: "story_046_chu_zhuang_wang_wen_ding",
+    eventFile: "wiki/entities/events/前606-楚庄王问鼎.md",
+    childStoryFile: "wiki/synthesis/child-stories/前606-楚庄王问鼎-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/前606-楚庄王问鼎-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/前606-楚庄王问鼎-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/前606-楚庄王问鼎-史料提要.md",
+      "wiki/sources/前606-楚庄王问鼎-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_chu_zhuang_wang_wen_ding_historical_digest",
+    ],
+    outputEventFile: "event_chu_zhuang_wang_wen_ding_606_bce.json",
+    outputStoryFile: "story-046-chu-zhuang-wang-wen-ding.json",
+  },
+  {
+    storyId: "story_047_zhao_shi_gu_er",
+    eventFile: "wiki/entities/events/前597-赵氏孤儿.md",
+    childStoryFile: "wiki/synthesis/child-stories/前597-赵氏孤儿-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/前597-赵氏孤儿-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/前597-赵氏孤儿-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/前597-赵氏孤儿-史料提要.md",
+      "wiki/sources/前597-赵氏孤儿-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_zhao_shi_gu_er_historical_digest",
+    ],
+    outputEventFile: "event_zhao_shi_gu_er_597_bce.json",
+    outputStoryFile: "story-047-zhao-shi-gu-er.json",
+  },
+  {
+    storyId: "story_048_lao_zi_chu_guan_wen_li",
+    eventFile: "wiki/entities/events/前518-老子出关与孔子问礼.md",
+    childStoryFile: "wiki/synthesis/child-stories/前518-老子出关与孔子问礼-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/前518-老子出关与孔子问礼-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/前518-老子出关与孔子问礼-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/前518-老子出关与孔子问礼-史料提要.md",
+      "wiki/sources/前518-老子出关与孔子问礼-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_lao_zi_chu_guan_wen_li_historical_digest",
+    ],
+    outputEventFile: "event_lao_zi_chu_guan_wen_li_518_bce.json",
+    outputStoryFile: "story-048-lao-zi-chu-guan-wen-li.json",
   },
 ];
 

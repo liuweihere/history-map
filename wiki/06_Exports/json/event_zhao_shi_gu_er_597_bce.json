@@ -1,0 +1,48 @@
+{
+  "id": "event_zhao_shi_gu_er_597_bce",
+  "title": "赵氏孤儿",
+  "year": -597,
+  "period": "春秋",
+  "era": "春秋篇",
+  "type": "court",
+  "review_status": "draft",
+  "source_refs": [
+    "source_zhao_shi_gu_er_historical_digest",
+    "source_zhao_shi_gu_er_child_retelling",
+    "史记·赵世家"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_zhao_shi_gu_er_child_retelling",
+      "source_zhao_shi_gu_er_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前597-赵氏孤儿-史料提要.md",
+      "kids-narration/前597-赵氏孤儿-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·赵世家"
+    ]
+  },
+  "people": [
+    "person_cheng_ying",
+    "person_gongsun_chu_jiu",
+    "person_tu_an_gu",
+    "person_zhao_wu"
+  ],
+  "factions": [],
+  "places": [
+    "place_jiang"
+  ],
+  "result": "程婴与公孙杵臼合力护下赵氏孤儿赵武，十五年后晋景公采纳韩厥进言替赵氏平反，赵武得以恢复宗位。",
+  "importance": "这个故事让孩子明白什么叫作真正的守信用和有耐心。公孙杵臼和程婴不是只靠嘴上说说做朋友，而是在别人最困难、连名字都不敢提的时候，一个勇敢站出来挡风遮雨，一个安静坚持十五年把小宝宝照顾长大。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "程婴和公孙杵臼商量保护小宝宝时，为什么说把孩子养大比一下子冲出去更难？",
+    "程婴带着赵武躲在山里整整十五年，他每天都要耐心做什么事？",
+    "十五年过去以后，为什么将军韩厥和晋景公愿意帮长大的赵武洗清冤屈？"
+  ],
+  "map_plan_id": "map_plan_597_bce_zhao_shi_gu_er",
+  "child_story_id": "story_zhao_shi_gu_er_age7",
+  "parent_note_id": "note_zhao_shi_gu_er_597"
+}

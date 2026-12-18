@@ -1,0 +1,51 @@
+{
+  "id": "event_lao_zi_chu_guan_wen_li_518_bce",
+  "title": "老子出关与孔子问礼",
+  "year": -518,
+  "period": "春秋",
+  "era": "春秋篇",
+  "type": "cultural_exchange",
+  "review_status": "draft",
+  "source_refs": [
+    "source_lao_zi_chu_guan_wen_li_historical_digest",
+    "source_lao_zi_chu_guan_wen_li_child_retelling",
+    "史记·老子韩非列传",
+    "史记·孔子世家"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_lao_zi_chu_guan_wen_li_child_retelling",
+      "source_lao_zi_chu_guan_wen_li_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前518-老子出关与孔子问礼-史料提要.md",
+      "kids-narration/前518-老子出关与孔子问礼-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·孔子世家",
+      "史记·老子韩非列传"
+    ]
+  },
+  "people": [
+    "person_kong_zi",
+    "person_lao_zi",
+    "person_yin_xi"
+  ],
+  "factions": [],
+  "places": [
+    "place_hangu_guan",
+    "place_luoyi",
+    "place_qufu"
+  ],
+  "result": "孔子自洛邑问礼归鲁后潜心讲学传道，老子则应尹喜之请写成五千余言的《道德经》后西出关隘而去。",
+  "importance": "这个故事把中国历史上最聪明的两位老爷爷画在同一张地图上：孔子为了学本领不怕路远，专门从曲阜跑去洛邑找图书馆里的老子爷爷请教，谦虚听完提醒还夸老师像天上的神龙；而老子离开时原本只想安安静静去隐居，因为守关长官尹喜诚恳请求，才把一辈子的智慧写成五千字的《道德经》留给大家。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "孔子已经很有学问了，为什么还要驾着马车大老远从曲阜跑到洛邑去向老子请教？",
+    "老子提醒孔子要「去掉骄气和过多欲望」，这句话和我们平常交朋友、学习有什么关系？",
+    "如果不是守关的尹喜诚恳请老子写书，我们今天可能就读不到《道德经》了，你觉得把好想法写下来留给别人重要吗？"
+  ],
+  "map_plan_id": "map_plan_518_bce_lao_zi_chu_guan_wen_li",
+  "child_story_id": "story_lao_zi_chu_guan_wen_li_age7",
+  "parent_note_id": "note_lao_zi_chu_guan_wen_li_518"
+}

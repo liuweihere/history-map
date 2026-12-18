@@ -1,0 +1,254 @@
+{
+  "story_id": "story_048_lao_zi_chu_guan_wen_li",
+  "tags": [
+    "人物",
+    "山河/都城",
+    "典故"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": -518,
+    "label": "老子出关与孔子问礼",
+    "lesson": "不论多有学问都要虚心请教，写下好道理也能帮助世世代代"
+  },
+  "event": {
+    "id": "event_lao_zi_chu_guan_wen_li_518_bce",
+    "title": "老子出关与孔子问礼",
+    "type": "cultural_exchange",
+    "year": -518,
+    "result": "孔子自洛邑问礼归鲁后潜心讲学传道，老子则应尹喜之请写成五千余言的《道德经》后西出关隘而去。",
+    "importance": "这个故事把中国历史上最聪明的两位老爷爷画在同一张地图上：孔子为了学本领不怕路远，专门从曲阜跑去洛邑找图书馆里的老子爷爷请教，谦虚听完提醒还夸老师像天上的神龙；而老子离开时原本只想安安静静去隐居，因为守关长官尹喜诚恳请求，才把一辈子的智慧写成五千字的《道德经》留给大家。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_lao_zi_chu_guan_wen_li_child_retelling",
+      "source_lao_zi_chu_guan_wen_li_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前518-老子出关与孔子问礼-史料提要.md",
+      "kids-narration/前518-老子出关与孔子问礼-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·孔子世家",
+      "史记·老子韩非列传"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_kong_zi",
+      "name": "孔子",
+      "role": "春秋思想家"
+    },
+    {
+      "id": "person_lao_zi",
+      "name": "老子",
+      "role": "周守藏室之史"
+    },
+    {
+      "id": "person_yin_xi",
+      "name": "尹喜",
+      "role": "关令"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_hangu_guan",
+      "name": "函谷关",
+      "certainty": "medium",
+      "lat": 34.64,
+      "lng": 110.94,
+      "map_label": "函谷关"
+    },
+    {
+      "id": "place_luoyi",
+      "name": "洛邑",
+      "certainty": "high",
+      "lat": 34.67,
+      "lng": 112.42,
+      "map_label": "洛邑"
+    },
+    {
+      "id": "place_qufu",
+      "name": "曲阜",
+      "certainty": "high",
+      "lat": 35.59,
+      "lng": 116.99,
+      "map_label": "曲阜"
+    }
+  ],
+  "child_story": {
+    "id": "story_lao_zi_chu_guan_wen_li_age7",
+    "title": "老子出关与孔子问礼：图书室里的「神龙」老师"
+  },
+  "panel": {
+    "child_spotlight": "从最东边的鲁国「曲阜」（今山东曲阜）出发，一路往西穿过黄淮平原来到东周王都「洛邑」（今河南洛阳），那是两位圣贤相见问礼的地方；再继续向西沿着黄河谷地走到险要的「函谷关」（今河南灵宝一带），就是老子写下五千字《道德经》后离开的地方啦！",
+    "year_tags": [
+      "约前518年",
+      "典故·老子出关"
+    ],
+    "map_focus": [
+      "先看最东头的「曲阜」到中间的「洛邑」：这是好学的孔子一路向西去拜访老师走过的路。",
+      "再看从「洛邑」往西到「函谷关」：这是老子辞官归隐、留下宝贵《道德经》后走出的西方关口。"
+    ],
+    "reading_keys": [
+      {
+        "label": "东学西行",
+        "value": "孔子从鲁都曲阜驾车西入周都洛邑，专程向守藏室之史老子请教古礼"
+      },
+      {
+        "label": "王城相会",
+        "value": "洛邑是周室典籍中心，老子劝孔子去骄气，孔子赞老子「其犹龙邪」"
+      },
+      {
+        "label": "至关著书",
+        "value": "老子西行来到关隘，应守关长官尹喜恳请写下五千余言的《道德经》"
+      }
+    ],
+    "memory_anchors": [
+      "吾今日见老子，其犹龙邪",
+      "著书上下篇，言道德之意五千余言而去"
+    ],
+    "parent_prompt": [
+      "孔子为什么要向鲁国国君借马车，大老远去洛邑向老子问礼？如果换成你，会因为路太远就不去问了吗？",
+      "孔子已经有很多学生跟着学了，为什么见到老子之后还说「老子就像天上的神龙」？",
+      "如果你是守在函谷关的尹喜，看到聪明的老子爷爷打算悄悄隐居了，你会怎么请他把好道理留下来？"
+    ],
+    "source_boundary": [
+      "「紫气东来」与「青牛出关」来自后世文献，非《史记》所载：过年贴春联常用的「紫气东来」以及画里常见的「老子骑青牛过函谷关」，均出自西汉刘向《列仙传》以及汉魏道教笔记（如《关令内传》）——传说尹喜登楼望见东方紫气知有圣人将至，才候于函谷关迎老子。《史记·老子韩非列传》原文并无「紫气」与「青牛」，只简洁写出关令尹喜请老子著书五千言。本故事正文按《史记》讲述，家长可以顺手告诉孩子「紫气东来」春联典故是后人美好的追怀。",
+      "代表年份与关隘定位说明：《史记》未给孔子问礼和老子出关标注具体年份，后世常以《左传·昭公二十四年》（公元前 518 年）南宫敬叔从孔子学礼之年作为代表年份，老子出关则是「居周久之」之后的事，因此本站暂合并于 -518（certainty: low）。《史记》只写「至关」，汉唐以后通指今河南灵宝函谷关（亦有陕西宝鸡散关等异说）。",
+      "人物实体复用提示：本课新建的 孔子 与 老子 人物页将在后续春秋第 4 批孔子专题故事中直接复用。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "曲阜启程",
+      "value": "爱读书的孔子从鲁国曲阜借来马车，启程向西前往周王室都城洛邑。"
+    },
+    {
+      "label": "洛邑问礼",
+      "value": "孔子拜见管理王室图书的老子，虚心请教古代流传下来的礼乐规矩。"
+    },
+    {
+      "label": "去骄明心",
+      "value": "老子提醒孔子去掉骄气与多欲，做学问要沉得住气、别爱炫耀。"
+    },
+    {
+      "label": "赞其犹龙",
+      "value": "孔子回去后对学生赞叹，自己见过飞鸟游鱼，唯有老子高深得像神龙。"
+    },
+    {
+      "label": "西至函谷",
+      "value": "老子见周王室渐渐衰弱，辞官向西走出洛邑，来到险要的西方关口。"
+    },
+    {
+      "label": "留书而去",
+      "value": "守关长官尹喜诚心求教，老子欣然写下五千多字《道德经》后才出关。"
+    }
+  ],
+  "scene": {
+    "deck": "约公元前 518 年前后，孔子自曲阜西赴洛邑问礼于老子，老子后又辞官西行至函谷关应尹喜之请著五千言而去。",
+    "map_headline": "孔子曲阜西行洛邑问礼 老子出函谷关留五千言",
+    "map_headline_en": "Confucius Consults Laozi at Luoyi and Laozi Departs Through Hangu Pass",
+    "meta_label": "曲阜洛邑函谷关一线",
+    "caption": "示意图：以周王都洛邑（今河南洛阳）为相会主落点，东起鲁都曲阜（今山东曲阜），西至函谷关（今河南灵宝王垛村秦函谷关一带），四顶点折线自东向西串联问礼与出关两段行程；典出《史记·老子韩非列传》《史记·孔子世家》。",
+    "overlay_boundary": null,
+    "bounds": [
+      108,
+      32,
+      119.8,
+      38.2
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "齐鲁曲阜 · 孔子问礼启程地",
+        "left": "76%",
+        "top": "34%"
+      },
+      {
+        "kind": "region",
+        "label": "中原洛邑 · 孔子问礼见老子",
+        "left": "48%",
+        "top": "44%"
+      },
+      {
+        "kind": "region",
+        "label": "关中东门 · 尹喜请老子著书",
+        "left": "18%",
+        "top": "48%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "洛邑（今河南洛阳）· 东周王都，老子担任守藏室之史与孔子问礼之地"
+      },
+      {
+        "key": "uprising",
+        "label": "曲阜（今山东曲阜）与函谷关（今河南灵宝）· 孔子问礼出发地与老子西出著书之地"
+      },
+      {
+        "key": "route",
+        "label": "自曲阜西至洛邑、再西出函谷关的行程路线"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_luoyi",
+        "subtitle": "东周王都洛邑（老子任职周守藏室之史、孔子西来问礼之地）",
+        "kind": "capital"
+      },
+      {
+        "place_id": "place_qufu",
+        "subtitle": "鲁国都城曲阜（孔子驾车西赴洛邑问礼出发地）",
+        "kind": "uprising"
+      },
+      {
+        "place_id": "place_hangu_guan",
+        "subtitle": "西方雄关函谷关（关令尹喜挽留老子著五千言之处）",
+        "kind": "uprising"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Confucius to Luoyi and Laozi Westward Through Hangu Pass"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                116.99,
+                35.59
+              ],
+              [
+                114.8,
+                34.8
+              ],
+              [
+                112.42,
+                34.67
+              ],
+              [
+                110.94,
+                34.64
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_518_bce_lao_zi_chu_guan_wen_li",
+    "display_type": "person_journey",
+    "certainty": "low"
+  }
+}

@@ -1,0 +1,209 @@
+{
+  "story_id": "story_047_zhao_shi_gu_er",
+  "tags": [
+    "人物",
+    "典故"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": -597,
+    "label": "赵氏孤儿",
+    "lesson": "真正的守信用，是不怕辛苦、长期坚持把答应别人的事做到底"
+  },
+  "event": {
+    "id": "event_zhao_shi_gu_er_597_bce",
+    "title": "赵氏孤儿",
+    "type": "court",
+    "year": -597,
+    "result": "程婴与公孙杵臼合力护下赵氏孤儿赵武，十五年后晋景公采纳韩厥进言替赵氏平反，赵武得以恢复宗位。",
+    "importance": "这个故事让孩子明白什么叫作真正的守信用和有耐心。公孙杵臼和程婴不是只靠嘴上说说做朋友，而是在别人最困难、连名字都不敢提的时候，一个勇敢站出来挡风遮雨，一个安静坚持十五年把小宝宝照顾长大。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_zhao_shi_gu_er_child_retelling",
+      "source_zhao_shi_gu_er_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前597-赵氏孤儿-史料提要.md",
+      "kids-narration/前597-赵氏孤儿-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·赵世家"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_cheng_ying",
+      "name": "程婴",
+      "role": "春秋义士"
+    },
+    {
+      "id": "person_gongsun_chu_jiu",
+      "name": "公孙杵臼",
+      "role": "春秋义士"
+    },
+    {
+      "id": "person_tu_an_gu",
+      "name": "屠岸贾",
+      "role": "晋国大夫"
+    },
+    {
+      "id": "person_zhao_wu",
+      "name": "赵武",
+      "role": "晋国正卿"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_jiang",
+      "name": "绛",
+      "certainty": "high",
+      "lat": 35.68,
+      "lng": 111.68,
+      "map_label": "绛"
+    }
+  ],
+  "child_story": {
+    "id": "story_zhao_shi_gu_er_age7",
+    "title": "赵氏孤儿：十五年的守护约定"
+  },
+  "panel": {
+    "child_spotlight": "在黄河北岸、群山环绕的晋南盆地里，就是晋国的大都城「绛」（今山西翼城东南）。《史记》里赵氏家族居住的「下宫」就在这座都城之中，而程婴悄悄带着小赵武躲藏的山林也离故乡不远。",
+    "year_tags": [
+      "晋景公三年",
+      "典故·死易立孤难"
+    ],
+    "map_focus": [
+      "先点晋国都城「绛」：重耳当年就是回到这里即位晋文公，几十年后赵氏孤儿的故事又在这里上演。",
+      "再看城旁走向山林的短折线：小赵武被悄悄带出城外、隐居山中十五年，最终堂堂正正走回朝堂。"
+    ],
+    "reading_keys": [
+      {
+        "label": "晋都绛城",
+        "value": "下宫之变发生于晋都绛城，十五年后赵武也回到这里洗清冤屈"
+      },
+      {
+        "label": "难易之约",
+        "value": "公孙杵臼选「易」引开追兵，程婴选「难」守着承诺隐居育孤十五年"
+      },
+      {
+        "label": "史源对照",
+        "value": "故事取《史记·赵世家》前 597 年主线，并说明与《左传》前 583 年之异"
+      }
+    ],
+    "memory_anchors": [
+      "死易，立孤难耳",
+      "居十五年，乃召赵武而复其位"
+    ],
+    "parent_prompt": [
+      "程婴和公孙杵臼本来可以各自逃跑不管这件事，为什么他们还要一起想办法保护小赵武？",
+      "「死易，立孤难」这句话里，为什么长时间每天悄悄照顾一个孩子长大反而比一瞬间冲出去更难？",
+      "等到赵武十五岁回到绛城时，如果你是小赵武，你最想对陪伴了自己十五年的程婴叔叔说什么？"
+    ],
+    "source_boundary": [
+      "《史记·赵世家》与《左传·成公八年》两条史源的重大差异：最早记述晋国赵氏之难的《左传》（成公八年，即公元前 583 年，比《史记》晚了十四年）与《史记》在情节上有明显分歧——在《左传·成公八年》中，矛盾起于赵庄姬与晋景公及栾氏、郤氏等卿族的内斗，时间在晋景公十七年（前 583 年），只记赵同、赵括被杀而韩厥劝景公复立赵武，全篇并无「屠岸贾」「下宫灭族」「公孙杵臼」「程婴托孤」等人物与情节。司马迁写《史记·赵世家》时，采录了战国以来晋赵民间与文献中流传的「程婴、公孙杵臼保孤」义士叙事（年代定在晋景公三年，即前 597 年）。至于元代纪君祥杂剧《赵氏孤儿》及后世京剧「搜孤救孤」「程婴摔死自己亲生儿子」等细节，则是元明舞台戏剧在《史记》基础上的再度强化。本故事按主轴原典《史记·赵世家》落于 -597 并标 certainty: medium，建议家长根据孩子好奇程度适时补充两书不同。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "下宫生变",
+      "value": "公元前五九七年，屠岸贾在晋都绛城攻打赵氏下宫，小婴儿赵武被悄然救出。"
+    },
+    {
+      "label": "托孤商议",
+      "value": "忠心朋友程婴和公孙杵臼聚在一起，商量怎样才能把小孤儿平平安安藏住。"
+    },
+    {
+      "label": "分工护幼",
+      "value": "公孙杵臼主动引开四处搜寻的追兵，程婴带着真正的赵武悄悄避进深山。"
+    },
+    {
+      "label": "忍辱育孤",
+      "value": "整整十五年里，程婴忍住所有委屈和思念，日复一日教导小赵武读书做人。"
+    },
+    {
+      "label": "韩厥进言",
+      "value": "等到晋景公生病寻思旧事时，正直的将军韩厥趁机说出了当年的全部真相。"
+    },
+    {
+      "label": "少年归来",
+      "value": "十五岁的赵武重返晋都绛城洗清冤屈，重振赵氏门风，成为后世敬重的好大人。"
+    }
+  ],
+  "scene": {
+    "deck": "公元前 597 年，晋都绛城下宫生变，程婴与公孙杵臼携手守信护孤，十五年后终使赵武重归故里。",
+    "map_headline": "晋都绛城十五年守信 程婴公孙护幼归来",
+    "map_headline_en": "The Orphan of Zhao Guarded in Jin Capital Jiang",
+    "meta_label": "晋都绛城守信托孤",
+    "caption": "示意图：以晋国都城故绛（今山西省翼城县东南）为主落点，下宫即位于晋都绛城之内，城郊短折线示意程婴护孤入山隐居又重返绛城的过程；典出《史记·赵世家》。",
+    "overlay_boundary": null,
+    "bounds": [
+      109,
+      33.2,
+      114.4,
+      38.2
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "晋南盆地 · 晋都绛与下宫所在",
+        "left": "48%",
+        "top": "44%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "绛（今山西翼城东南）· 晋国都城，赵氏下宫与赵武复位之地"
+      },
+      {
+        "key": "route",
+        "label": "护孤避入晋南山林并重返绛城的示意路线"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_jiang",
+        "subtitle": "晋国都城绛（赵氏下宫所在，十五年后赵武复位之地）",
+        "kind": "capital"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Jiang Capital and Mountain Refuge Route"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                111.665,
+                35.682
+              ],
+              [
+                111.68,
+                35.675
+              ],
+              [
+                111.695,
+                35.668
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_597_bce_zhao_shi_gu_er",
+    "display_type": "place_story",
+    "certainty": "medium"
+  }
+}

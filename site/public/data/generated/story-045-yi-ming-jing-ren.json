@@ -1,0 +1,199 @@
+{
+  "story_id": "story_045_yi_ming_jing_ren",
+  "tags": [
+    "人物",
+    "典故"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": -611,
+    "label": "一鸣惊人",
+    "lesson": "真正的厉害，有时先学会安静观察、等准备好再全力出发"
+  },
+  "event": {
+    "id": "event_yi_ming_jing_ren_611_bce",
+    "title": "一鸣惊人",
+    "type": "court",
+    "year": -611,
+    "result": "楚庄王在伍举与苏从劝谏后停止享乐、整顿朝纲，重用忠直之臣并在公元前 611 年发兵灭庸，楚国迅速强盛起来。",
+    "importance": "很多小朋友以为厉害的人一出场就要大喊大叫、立刻显露本事，其实楚庄王先花了三年安静观察谁真关心国家、谁只顾讨好自己，看准时机再一举行动；同时伍举敢用聪明的谜语劝告国君，也让人看到说话讲技巧又有勇气有多重要。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_yi_ming_jing_ren_child_retelling",
+      "source_yi_ming_jing_ren_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前611-一鸣惊人-史料提要.md",
+      "kids-narration/前611-一鸣惊人-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·楚世家"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_chu_zhuang_wang",
+      "name": "楚庄王",
+      "role": "楚国国君"
+    },
+    {
+      "id": "person_wu_ju",
+      "name": "伍举",
+      "role": "楚国大夫"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_ying",
+      "name": "郢",
+      "certainty": "high",
+      "lat": 30.35,
+      "lng": 112.19,
+      "map_label": "郢"
+    }
+  ],
+  "child_story": {
+    "id": "story_yi_ming_jing_ren_age7",
+    "title": "一鸣惊人：三年不叫的大鸟"
+  },
+  "panel": {
+    "child_spotlight": "在南方水网密布的荆楚大地上，楚国的大都城「郢」（今湖北荆州一带）就坐落在长江北岸。当年楚庄王就是在这座宫城里安静观察了三年，才一下子震动整个春秋天下！",
+    "year_tags": [
+      "楚庄王三年",
+      "成语典故·一鸣惊人"
+    ],
+    "map_focus": [
+      "先点楚都「郢」的紫色星标：看看楚国都城在南方荆楚大地的哪一片江汉水乡。",
+      "再沿着城郭周边短路线看一看：从安静观察到亲政灭庸，楚庄王把力量先聚在都城之内。"
+    ],
+    "reading_keys": [
+      {
+        "label": "南方强楚",
+        "value": "楚都「郢」位于今湖北荆州，是楚庄王蓄势与亲政的中心"
+      },
+      {
+        "label": "隐语试探",
+        "value": "伍举问「有鸟三年不蜚不鸣」，楚庄王答「三年不鸣，鸣将惊人」"
+      },
+      {
+        "label": "整顿振国",
+        "value": "罢乐听政、重用贤臣后灭庸强国，为五年后北上问鼎打下底气"
+      }
+    ],
+    "memory_anchors": [
+      "三年不蜚，蜚将冲天；三年不鸣，鸣将惊人",
+      "有鸟在于阜，三年不蜚不鸣"
+    ],
+    "parent_prompt": [
+      "如果你是楚国的大臣，看到大王贴出「谁劝我就惩罚谁」的告示，你敢像伍举那样走上去说话吗？为什么？",
+      "为什么伍举用「大鸟猜谜」的方式劝大王，而没有一上来就批评大王？",
+      "为什么楚庄王还要等到苏从也来劝谏以后，才真正开始处理国家大事？"
+    ],
+    "source_boundary": [
+      "《史记·楚世家》与《史记·滑稽列传》的文字差异：孩子平时常听到的顺口溜是「此鸟不飞则已，一飞冲天；不鸣则已，一鸣惊人」，但这两句字面完全一样的名言其实出自战国时代淳于髡对齐威王的劝谏（《史记·滑稽列传》）。而在《史记·楚世家》中，楚庄王对伍举说的原话是「三年不蜚，蜚将冲天；三年不鸣，鸣将惊人」（「蜚」通「飞」）。另外《韩非子·喻老》把同一故事记作右司马劝楚庄王。亲子共读时既可以把《楚世家》原句念给孩子听，也可以顺便告诉孩子：两个朝代的两个好故事，让「一飞冲天、一鸣惊人」变成今天大家都会用的成语。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "少年继位",
+      "value": "楚庄王年轻继位后三年不发号令，终日坐在钟鼓之间饮宴听乐。"
+    },
+    {
+      "label": "下令禁谏",
+      "value": "楚庄王颁下敢谏者死之令，其实在暗中分辨谁敢冒着危险说真话。"
+    },
+    {
+      "label": "伍举设喻",
+      "value": "大夫伍举鼓起勇气进宫，用一只三年不飞不叫的大鸟谜语试探大王。"
+    },
+    {
+      "label": "妙语明志",
+      "value": "楚庄王听懂谜底，回答说三年不飞，一飞冲天；三年不鸣，鸣将惊人。"
+    },
+    {
+      "label": "苏从直谏",
+      "value": "几个月后苏从不怕死地再次进谏，楚庄王终于看到真心为国的忠臣。"
+    },
+    {
+      "label": "亲政灭庸",
+      "value": "楚庄王立刻停止享乐、重用伍举和苏从，同年发兵灭庸让楚国大振。"
+    }
+  ],
+  "scene": {
+    "deck": "公元前 611 年，楚庄王在楚都郢城罢乐亲政、任用伍举与苏从，用三年蓄势换来「鸣将惊人」的崛起。",
+    "map_headline": "楚都郢城三年蓄势 大鸟一鸣惊动天下",
+    "map_headline_en": "King Zhuang of Chu Astounds the Realm from Ying",
+    "meta_label": "楚都郢城一鸣惊人",
+    "caption": "示意图：以楚国都城郢（今湖北省荆州市纪南城遗址）为单点核心，城郭周边短折线仅作都城内廷至朝政巡视的地理示意；典出《史记·楚世家》。",
+    "overlay_boundary": null,
+    "bounds": [
+      109.5,
+      28,
+      114.8,
+      32.6
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "荆楚江汉 · 楚国腹心之地",
+        "left": "48%",
+        "top": "58%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "郢（今湖北荆州纪南城）· 楚国都城，楚庄王亲政与伍举进谏之地"
+      },
+      {
+        "key": "route",
+        "label": "楚都郢城宫廷听政与出师灭庸的示意线"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_ying",
+        "subtitle": "楚国都城郢（楚庄王三年听政、答伍举「鸣将惊人」之地）",
+        "kind": "capital"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Ying Capital Scene Route"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                112.175,
+                30.352
+              ],
+              [
+                112.19,
+                30.345
+              ],
+              [
+                112.205,
+                30.338
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_611_bce_yi_ming_jing_ren",
+    "display_type": "place_story",
+    "certainty": "high"
+  }
+}
