@@ -1,0 +1,49 @@
+{
+  "id": "event_kong_zi_zhou_you_lie_guo_497_bce",
+  "title": "孔子周游列国",
+  "year": -497,
+  "period": "春秋",
+  "era": "春秋篇",
+  "type": "cultural_exchange",
+  "review_status": "draft",
+  "source_refs": [
+    "source_kong_zi_zhou_you_lie_guo_historical_digest",
+    "source_kong_zi_zhou_you_lie_guo_child_retelling",
+    "史记·孔子世家"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_kong_zi_zhou_you_lie_guo_child_retelling",
+      "source_kong_zi_zhou_you_lie_guo_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前497-孔子周游列国-史料提要.md",
+      "kids-narration/前497-孔子周游列国-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·孔子世家"
+    ]
+  },
+  "people": [
+    "person_kong_zi"
+  ],
+  "factions": [],
+  "places": [
+    "place_cai",
+    "place_chen",
+    "place_diqiu",
+    "place_qufu",
+    "place_ye"
+  ],
+  "result": "历经十四年周游卫、陈、蔡、叶等诸侯邦国后，孔子于公元前 484 年回到鲁国曲阜专心教育与整理典籍，留下了「君子固穷」「发愤忘食，乐以忘忧」等传世名言。",
+  "importance": "这个故事带孩子沿着地图走一趟十四年的长长旅途：孔子爷爷不是出门去游玩，而是为了把仁爱和讲道理的好办法告诉更多国君；哪怕在陈国和蔡地之间饿着肚子被围在野外，他依然弹琴读书、笑着学习，让我们看见心怀理想、不怕困难和热爱读书的样子。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "孔子已经五十多岁了，为什么还要离开舒适的家乡曲阜，坐马车跑那么多国家？",
+    "在陈蔡之间断粮七天那么辛苦的时候，为什么孔子爷爷还在弹琴唱歌、安心讲课？",
+    "「发愤忘食，乐以忘忧」是什么意思？你做哪一件喜欢的事时，也会认真到忘记时间？"
+  ],
+  "map_plan_id": "map_plan_497_bce_kong_zi_zhou_you_lie_guo",
+  "child_story_id": "story_kong_zi_zhou_you_lie_guo_age7",
+  "parent_note_id": "note_kong_zi_zhou_you_lie_guo_497"
+}

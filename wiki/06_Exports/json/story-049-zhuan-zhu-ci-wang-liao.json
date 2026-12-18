@@ -1,0 +1,200 @@
+{
+  "story_id": "story_049_zhuan_zhu_ci_wang_liao",
+  "tags": [
+    "人物",
+    "典故"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": -515,
+    "label": "专诸刺王僚",
+    "lesson": "答应别人的托付要说话算数，懂得赏识并善待真正有担当的朋友"
+  },
+  "event": {
+    "id": "event_zhuan_zhu_ci_wang_liao_515_bce",
+    "title": "专诸刺王僚",
+    "type": "court",
+    "year": -515,
+    "result": "公元前 515 年专诸助公子光在姑苏夺回吴国王位，公子光即位为吴王阖闾并厚待专诸老母与子嗣，吴国由此步入图强之路。",
+    "importance": "这个故事让孩子认识著名的鱼肠剑典故，更看见说话算数和孝顺牵挂的力量：伍子胥懂得发现身边有担当的朋友，专诸在答应别人前最惦记妈妈和孩子，而公子光后来当上吴王也没有忘记自己的承诺，真正照顾好了专诸一家。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_zhuan_zhu_ci_wang_liao_child_retelling",
+      "source_zhuan_zhu_ci_wang_liao_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前515-专诸刺王僚-史料提要.md",
+      "kids-narration/前515-专诸刺王僚-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·刺客列传"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_wu_zi_xu",
+      "name": "伍子胥",
+      "role": "春秋吴国重臣"
+    },
+    {
+      "id": "person_zhuan_zhu",
+      "name": "专诸",
+      "role": "春秋吴国勇士"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_gusu",
+      "name": "姑苏",
+      "certainty": "high",
+      "lat": 31.3,
+      "lng": 120.62,
+      "map_label": "姑苏"
+    }
+  ],
+  "child_story": {
+    "id": "story_zhuan_zhu_ci_wang_liao_age7",
+    "title": "专诸刺王僚：鱼肚子里的约定与鱼肠剑"
+  },
+  "panel": {
+    "child_spotlight": "在江南水乡太湖东边找到「姑苏」（今江苏省苏州市古城一带），那正是春秋时吴国的都城！这里河湖密布、鱼虾鲜美，难怪吴王僚最爱吃烤鱼，也难怪专诸能想出把短剑藏进烤鱼肚子里的办法。",
+    "year_tags": [
+      "吴王僚十二年（前515年）",
+      "典故·鱼肠剑"
+    ],
+    "map_focus": [
+      "点开「姑苏」落点：看看太湖旁边的江南古城姑苏在哪里，记下它今天叫作苏州。",
+      "想一想鱼米之乡的风物：正是因为姑苏水网密布爱吃鱼，才有了「鱼肠剑」这个特别的典故。"
+    ],
+    "reading_keys": [
+      {
+        "label": "江南吴都",
+        "value": "姑苏位于太湖东岸水网中心，是吴国政治中枢与鱼米之乡"
+      },
+      {
+        "label": "识才举荐",
+        "value": "楚人伍子胥流亡来到姑苏，把孝顺又勇敢的专诸介绍给公子光"
+      },
+      {
+        "label": "托孤守诺",
+        "value": "公子光承诺照料专诸老母幼子，即位为阖闾后果然兑现诺言封其子为上卿"
+      }
+    ],
+    "memory_anchors": [
+      "于是伍子胥乃进专诸于公子光",
+      "公子光顿首曰：光之身，子之身也"
+    ],
+    "parent_prompt": [
+      "伍子胥在吴国人生地不熟，为什么能一眼看出专诸是个靠得住的人？",
+      "专诸答应公子光之前，为什么先反复确认老妈妈和孩子的安顿？",
+      "公子光当上吴王阖闾之后已经很威风了，为什么还要信守诺言好好对待专诸的家人？"
+    ],
+    "source_boundary": [
+      "「鱼肠剑」之名与太湖学炙鱼出自汉代杂史，非《史记》原文：《史记·刺客列传》只写专诸「置匕首鱼炙之腹中而进之」，并未给这把匕首命名，也未写专诸专门赶赴太湖学做烤鱼。后世流传极广的「欧冶子所铸鱼肠剑」以及专诸拜师学炙鱼等生动桥段，最早多见于汉代的《越绝书》与《吴越春秋》。讲给孩子听时可以用「鱼肠剑」帮助记忆，同时心里清楚正史原文其实更加简练。",
+      "低龄视角的温和裁剪：《史记》后半段写到专诸当场被王僚卫士格杀，儿童故事中略去了血腥画面，仅点明「专诸完成约定、阖闾照料其家人」，既忠于「阖闾封专诸之子以为上卿」的史实，也保护孩子的情绪安全。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "贤才入吴",
+      "value": "伍子胥逃到吴国姑苏后四处留心，结识了孝母重诺的勇士专诸。"
+    },
+    {
+      "label": "举荐托孤",
+      "value": "伍子胥向公子光举荐专诸，公子光以礼相待并在出征之际相商大计。"
+    },
+    {
+      "label": "誓护老母",
+      "value": "专诸牵挂家中老母和孩子，公子光叩首保证视其家人如同己亲。"
+    },
+    {
+      "label": "鱼腹藏剑",
+      "value": "前五一五年宴席献烤鱼时，专诸将短剑藏在鱼腹中助公子光成事。"
+    },
+    {
+      "label": "阖闾践诺",
+      "value": "公子光即位为吴王阖闾后，封专诸之子为上卿并安顿好专诸家人。"
+    },
+    {
+      "label": "鱼肠传名",
+      "value": "后世把那把小短剑称为鱼肠剑，铭记这段托付重诺的江南往事。"
+    }
+  ],
+  "scene": {
+    "deck": "公元前 515 年，吴国都城姑苏上演了「鱼腹藏剑」与托母守诺的故事，公子光继位为吴王阖闾，吴国自此开启图强之路。",
+    "map_headline": "姑苏鱼腹藏剑 托母守诺兴吴",
+    "map_headline_en": "Zhuan Zhu's Fish-Belly Dagger at Gusu",
+    "meta_label": "吴都姑苏单点寻踪",
+    "caption": "示意图：以太湖东岸的吴国都城姑苏（今江苏省苏州市古城一带）为主落点，绕落点取三顶点微折线标示城内事件；典出《史记·刺客列传》。",
+    "overlay_boundary": null,
+    "bounds": [
+      117.6,
+      28.5,
+      123.6,
+      34.1
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "太湖东岸 · 江南吴都姑苏",
+        "left": "56%",
+        "top": "34%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "姑苏（今江苏苏州）· 春秋吴国都城，伍子胥举荐专诸与鱼腹藏剑发生地"
+      },
+      {
+        "key": "route",
+        "label": "姑苏城内宫宴示意线"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_gusu",
+        "subtitle": "春秋吴国都城姑苏（伍子胥举荐专诸与鱼腹藏剑发生地）",
+        "kind": "capital"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Zhuan Zhu at Gusu"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                120.605,
+                31.302
+              ],
+              [
+                120.62,
+                31.295
+              ],
+              [
+                120.635,
+                31.288
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_515_bce_zhuan_zhu_ci_wang_liao",
+    "display_type": "place_story",
+    "certainty": "high"
+  }
+}

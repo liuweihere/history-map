@@ -1,0 +1,45 @@
+{
+  "id": "event_sun_wu_lian_bing_512_bce",
+  "title": "孙武练兵",
+  "year": -512,
+  "period": "春秋",
+  "era": "春秋篇",
+  "type": "court",
+  "review_status": "draft",
+  "source_refs": [
+    "source_sun_wu_lian_bing_historical_digest",
+    "source_sun_wu_lian_bing_child_retelling",
+    "史记·孙子吴起列传"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_sun_wu_lian_bing_child_retelling",
+      "source_sun_wu_lian_bing_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前512-孙武练兵-史料提要.md",
+      "kids-narration/前512-孙武练兵-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·孙子吴起列传"
+    ]
+  },
+  "people": [
+    "person_sun_wu"
+  ],
+  "factions": [],
+  "places": [
+    "place_gusu"
+  ],
+  "result": "孙武在吴宫通过「三令五申」和严明军纪使受训队伍步调一致，吴王阖闾拜孙武为将，吴国军力与治军水平大幅提升。",
+  "importance": "这个故事让孩子听懂了成语三令五申的真正意思：孙武爷爷立规矩时，没有一上来就责怪别人，而是先检查自己有没有把规则讲明白；等到大家明明听懂了却还故意淘气，才用严肃的规矩把队伍带得整齐又专心。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "第一次敲鼓大家笑成一团时，孙武为什么先说「这是我这个将军没讲清楚的错」？",
+    "什么是「三令五申」？我们在家里或学校定好规矩之前，是不是也要先讲明白？",
+    "为什么吴王阖闾一开始舍不得处罚宠爱的小队长，最后还是佩服地请孙武当大将军？"
+  ],
+  "map_plan_id": "map_plan_512_bce_sun_wu_lian_bing",
+  "child_story_id": "story_sun_wu_lian_bing_age7",
+  "parent_note_id": "note_sun_wu_lian_bing_512"
+}

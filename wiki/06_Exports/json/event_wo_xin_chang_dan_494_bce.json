@@ -1,0 +1,47 @@
+{
+  "id": "event_wo_xin_chang_dan_494_bce",
+  "title": "卧薪尝胆",
+  "year": -494,
+  "period": "春秋",
+  "era": "春秋篇",
+  "type": "court",
+  "review_status": "draft",
+  "source_refs": [
+    "source_wo_xin_chang_dan_historical_digest",
+    "source_wo_xin_chang_dan_child_retelling",
+    "史记·越王勾践世家"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_wo_xin_chang_dan_child_retelling",
+      "source_wo_xin_chang_dan_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前494-卧薪尝胆-史料提要.md",
+      "kids-narration/前494-卧薪尝胆-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·越王勾践世家"
+    ]
+  },
+  "people": [
+    "person_fu_chai",
+    "person_gou_jian"
+  ],
+  "factions": [],
+  "places": [
+    "place_gusu",
+    "place_kuaiji"
+  ],
+  "result": "公元前 494 年夫椒之败后勾践保会稽、赴姑苏请降，归国后置胆于坐、饮食尝胆并与百姓同劳耕织，越国国力由此从谷底稳步恢复。",
+  "importance": "这个故事把一次大失败变成重新变强的起点：越王勾践输掉战役以后，既没有灰心躺平，也没有立刻冲动报复，而是用一颗苦胆提醒自己记住教训，和大家一起种地织布、慢慢把力量重新攒起来。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "越王勾践打了败仗退守会稽山时，为什么听范蠡的话先低下头向吴王夫差求和？",
+    "回到自己的国家以后，勾践明明可以舒舒服服住进王宫，为什么还要在座位旁边挂一颗苦胆？",
+    "如果我们在比赛或者练习里输了一次，怎样像勾践一样安静找原因、慢慢练出真本事？"
+  ],
+  "map_plan_id": "map_plan_494_bce_wo_xin_chang_dan",
+  "child_story_id": "story_wo_xin_chang_dan_age7",
+  "parent_note_id": "note_wo_xin_chang_dan_494"
+}

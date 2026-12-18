@@ -107,6 +107,11 @@ const PERSON_FILE_BY_ID: Record<string, string> = {
   person_lao_zi: "wiki/entities/people/老子.md",
   person_kong_zi: "wiki/entities/people/孔子.md",
   person_yin_xi: "wiki/entities/people/尹喜.md",
+  person_zhuan_zhu: "wiki/entities/people/专诸.md",
+  person_wu_zi_xu: "wiki/entities/people/伍子胥.md",
+  person_sun_wu: "wiki/entities/people/孙武.md",
+  person_gou_jian: "wiki/entities/people/勾践.md",
+  person_fu_chai: "wiki/entities/people/夫差.md",
 };
 
 const FACTION_FILE_BY_ID: Record<string, string> = {
@@ -163,6 +168,12 @@ const PLACE_FILE_BY_ID: Record<string, string> = {
   place_chengpu: "wiki/entities/places/城濮.md",
   place_ying: "wiki/entities/places/郢.md",
   place_hangu_guan: "wiki/entities/places/函谷关.md",
+  place_gusu: "wiki/entities/places/姑苏.md",
+  place_kuaiji: "wiki/entities/places/会稽.md",
+  place_diqiu: "wiki/entities/places/帝丘.md",
+  place_chen: "wiki/entities/places/陈.md",
+  place_cai: "wiki/entities/places/蔡.md",
+  place_ye: "wiki/entities/places/叶.md",
 };
 
 const STORY_CONFIGS: StoryCompileConfig[] = [
@@ -962,6 +973,70 @@ const STORY_CONFIGS: StoryCompileConfig[] = [
     ],
     outputEventFile: "event_lao_zi_chu_guan_wen_li_518_bce.json",
     outputStoryFile: "story-048-lao-zi-chu-guan-wen-li.json",
+  },
+  {
+    storyId: "story_049_zhuan_zhu_ci_wang_liao",
+    eventFile: "wiki/entities/events/前515-专诸刺王僚.md",
+    childStoryFile: "wiki/synthesis/child-stories/前515-专诸刺王僚-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/前515-专诸刺王僚-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/前515-专诸刺王僚-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/前515-专诸刺王僚-史料提要.md",
+      "wiki/sources/前515-专诸刺王僚-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_zhuan_zhu_ci_wang_liao_historical_digest",
+    ],
+    outputEventFile: "event_zhuan_zhu_ci_wang_liao_515_bce.json",
+    outputStoryFile: "story-049-zhuan-zhu-ci-wang-liao.json",
+  },
+  {
+    storyId: "story_050_sun_wu_lian_bing",
+    eventFile: "wiki/entities/events/前512-孙武练兵.md",
+    childStoryFile: "wiki/synthesis/child-stories/前512-孙武练兵-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/前512-孙武练兵-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/前512-孙武练兵-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/前512-孙武练兵-史料提要.md",
+      "wiki/sources/前512-孙武练兵-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_sun_wu_lian_bing_historical_digest",
+    ],
+    outputEventFile: "event_sun_wu_lian_bing_512_bce.json",
+    outputStoryFile: "story-050-sun-wu-lian-bing.json",
+  },
+  {
+    storyId: "story_051_kong_zi_zhou_you_lie_guo",
+    eventFile: "wiki/entities/events/前497-孔子周游列国.md",
+    childStoryFile: "wiki/synthesis/child-stories/前497-孔子周游列国-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/前497-孔子周游列国-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/前497-孔子周游列国-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/前497-孔子周游列国-史料提要.md",
+      "wiki/sources/前497-孔子周游列国-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_kong_zi_zhou_you_lie_guo_historical_digest",
+    ],
+    outputEventFile: "event_kong_zi_zhou_you_lie_guo_497_bce.json",
+    outputStoryFile: "story-051-kong-zi-zhou-you-lie-guo.json",
+  },
+  {
+    storyId: "story_052_wo_xin_chang_dan",
+    eventFile: "wiki/entities/events/前494-卧薪尝胆.md",
+    childStoryFile: "wiki/synthesis/child-stories/前494-卧薪尝胆-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/前494-卧薪尝胆-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/前494-卧薪尝胆-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/前494-卧薪尝胆-史料提要.md",
+      "wiki/sources/前494-卧薪尝胆-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_wo_xin_chang_dan_historical_digest",
+    ],
+    outputEventFile: "event_wo_xin_chang_dan_494_bce.json",
+    outputStoryFile: "story-052-wo-xin-chang-dan.json",
   },
 ];
 

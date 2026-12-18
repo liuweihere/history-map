@@ -1,0 +1,266 @@
+{
+  "story_id": "story_051_kong_zi_zhou_you_lie_guo",
+  "tags": [
+    "人物",
+    "山河/都城",
+    "典故"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": -497,
+    "label": "孔子周游列国",
+    "lesson": "心怀理想就不怕路远和艰难，遇到困境也能安心学习不灰心"
+  },
+  "event": {
+    "id": "event_kong_zi_zhou_you_lie_guo_497_bce",
+    "title": "孔子周游列国",
+    "type": "cultural_exchange",
+    "year": -497,
+    "result": "历经十四年周游卫、陈、蔡、叶等诸侯邦国后，孔子于公元前 484 年回到鲁国曲阜专心教育与整理典籍，留下了「君子固穷」「发愤忘食，乐以忘忧」等传世名言。",
+    "importance": "这个故事带孩子沿着地图走一趟十四年的长长旅途：孔子爷爷不是出门去游玩，而是为了把仁爱和讲道理的好办法告诉更多国君；哪怕在陈国和蔡地之间饿着肚子被围在野外，他依然弹琴读书、笑着学习，让我们看见心怀理想、不怕困难和热爱读书的样子。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_kong_zi_zhou_you_lie_guo_child_retelling",
+      "source_kong_zi_zhou_you_lie_guo_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前497-孔子周游列国-史料提要.md",
+      "kids-narration/前497-孔子周游列国-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·孔子世家"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_kong_zi",
+      "name": "孔子",
+      "role": "春秋思想家"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_cai",
+      "name": "蔡",
+      "certainty": "medium",
+      "lat": 33.26,
+      "lng": 114.23,
+      "map_label": "蔡"
+    },
+    {
+      "id": "place_chen",
+      "name": "陈",
+      "certainty": "high",
+      "lat": 33.73,
+      "lng": 114.88,
+      "map_label": "陈"
+    },
+    {
+      "id": "place_diqiu",
+      "name": "帝丘",
+      "certainty": "high",
+      "lat": 35.71,
+      "lng": 115.03,
+      "map_label": "帝丘"
+    },
+    {
+      "id": "place_qufu",
+      "name": "曲阜",
+      "certainty": "high",
+      "lat": 35.59,
+      "lng": 116.99,
+      "map_label": "曲阜"
+    },
+    {
+      "id": "place_ye",
+      "name": "叶",
+      "certainty": "high",
+      "lat": 33.62,
+      "lng": 113.35,
+      "map_label": "叶"
+    }
+  ],
+  "child_story": {
+    "id": "story_kong_zi_zhou_you_lie_guo_age7",
+    "title": "孔子周游列国：坐着马车走了十四年"
+  },
+  "panel": {
+    "child_spotlight": "从山东的鲁国都城「曲阜」（今山东曲阜）出发，沿着黄淮平原一路往西、再往南画一个大圈：先到卫国「帝丘」（今河南濮阳），再南下到「陈」（今河南淮阳）和「蔡」（今河南上蔡、新蔡一带），还往西到了楚国的「叶」（今河南叶县），十四年后才又坐着马车回到「曲阜」！",
+    "year_tags": [
+      "前497至前484年（凡十四年）",
+      "典故·君子固穷"
+    ],
+    "map_focus": [
+      "先找东北角的「曲阜」和黄河边的「帝丘」：这是孔子离开家乡后最先走到的卫国都城。",
+      "再顺着路线往南到「陈」和西南的蔡、叶再回「曲阜」：一路风霜里他都在坚持讲学和传播仁爱。"
+    ],
+    "reading_keys": [
+      {
+        "label": "十四年行旅",
+        "value": "公元前 497 至前 484 年，五十多岁的孔子带弟子走了十四年、六十八岁才返鲁"
+      },
+      {
+        "label": "绝粮弦歌",
+        "value": "在陈蔡之间的野外被围困断粮七天，孔子依然抱着琴唱歌讲学、勉励「君子固穷」"
+      },
+      {
+        "label": "乐以忘忧",
+        "value": "在楚之叶邑回答叶公问话，说出「发愤忘食，乐以忘忧，不知老之将至」"
+      }
+    ],
+    "memory_anchors": [
+      "君子固穷，小人穷斯滥矣",
+      "发愤忘食，乐以忘忧，不知老之将至"
+    ],
+    "parent_prompt": [
+      "孔子师徒走了整整十四年，一路上很多国君都不听他的劝告，他为什么没有刚出门一年就转身回家？",
+      "在陈蔡之间断粮饿肚子的时候，孔子为什么还能安安静静弹琴唱歌？",
+      "「发愤忘食，乐以忘忧」是什么感受？你在画画、搭积木或读喜欢的书时有过这种感觉吗？"
+    ],
+    "source_boundary": [
+      "启程年份跨年小异：《史记·孔子世家》把孔子去鲁适卫系于鲁定公十四年（前 496 年），而《史记·鲁周公世家》《十二诸侯年表》多系于鲁定公十三年秋（前 497 年）；传统常合称「公元前 497 至前 484 年周游列国十四年」。本站以 -497 为代表启程年份并标 certainty: medium。",
+      "《史记》编年串联与《论语》语录的差异：《论语》零散记录了「在陈绝粮」「叶公问孔子于子路」等珍贵言论，并未自带连续行程表；司马迁在《史记·孔子世家》中首次把十四年间的列国游历串成完整故事线，其中个别戏剧化桥段（如楚昭王欲封书社地七百里而子西劝阻等）带有战国至汉初儒家传说的文学润色。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "告别曲阜",
+      "value": "约前四九七年，孔子想把仁爱礼治推广出去，带弟子驾车离开曲阜。"
+    },
+    {
+      "label": "驻留卫国",
+      "value": "师徒西行来到卫国都城帝丘，虽然受到礼待，主张却未能真正施行。"
+    },
+    {
+      "label": "南入陈蔡",
+      "value": "一行人继续南下经过曹宋郑进入陈国与蔡地，在多国间风尘仆仆奔走。"
+    },
+    {
+      "label": "绝粮弦歌",
+      "value": "在陈蔡之间遭围断粮七天，孔子仍弹琴讲学并勉励大家「君子固穷」。"
+    },
+    {
+      "label": "叶邑明志",
+      "value": "走到楚国叶邑时，孔子微笑说出自己学道发愤忘食、乐以忘忧的快乐。"
+    },
+    {
+      "label": "归鲁修典",
+      "value": "整整十四年后六十八岁的孔子返回曲阜，整理典籍并培养了三千弟子。"
+    }
+  ],
+  "scene": {
+    "deck": "公元前 497 至前 484 年，孔子率弟子自鲁国曲阜出发，历游卫（帝丘）、陈、蔡、叶等诸侯邦国凡十四年，传播仁礼并留下「君子固穷」「发愤忘食」等名言。",
+    "map_headline": "曲阜启程十四载 卫陈蔡叶弦歌行",
+    "map_headline_en": "Confucius's Fourteen-Year Journey Across the States",
+    "meta_label": "曲阜卫陈蔡叶十四年环线",
+    "caption": "示意图：以鲁国都城曲阜（今山东曲阜）为主落点，并标出卫都帝丘（今河南濮阳）与陈都宛丘（今河南淮阳），六顶点环线依次串联曲阜、帝丘、陈、蔡（今河南上蔡新蔡一带）、叶（今河南叶县）与归返曲阜的十四年周游历程；典出《史记·孔子世家》。",
+    "overlay_boundary": null,
+    "bounds": [
+      110.8,
+      30.7,
+      119.5,
+      38.2
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "齐鲁曲阜 · 启程与归鲁修典",
+        "left": "72%",
+        "top": "34%"
+      },
+      {
+        "kind": "region",
+        "label": "卫都帝丘 · 离鲁首站驻留",
+        "left": "48%",
+        "top": "32%"
+      },
+      {
+        "kind": "region",
+        "label": "陈蔡叶邑 · 绝粮弦歌明志",
+        "left": "38%",
+        "top": "68%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "曲阜（今山东曲阜）· 鲁国都城，孔子十四年周游的出发地与晚年归鲁修典之地"
+      },
+      {
+        "key": "uprising",
+        "label": "帝丘（今河南濮阳）与陈（今河南淮阳）· 卫陈重镇及陈蔡绝粮弦歌所在区域"
+      },
+      {
+        "key": "route",
+        "label": "曲阜经卫（帝丘）、陈、蔡、叶返归曲阜的十四年周游路线"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_qufu",
+        "subtitle": "鲁国都城曲阜（孔子率弟子出发与十四年后归鲁讲学之地）",
+        "kind": "capital"
+      },
+      {
+        "place_id": "place_diqiu",
+        "subtitle": "卫国都城帝丘（孔子离鲁首适卫国驻留之地）",
+        "kind": "uprising"
+      },
+      {
+        "place_id": "place_chen",
+        "subtitle": "陈国都城宛丘（孔子师徒居陈与陈蔡之间绝粮弦歌之地）",
+        "kind": "uprising"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Confucius's Journey Across Wei, Chen, Cai, Ye, and Back to Qufu"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                116.99,
+                35.59
+              ],
+              [
+                115.03,
+                35.71
+              ],
+              [
+                114.88,
+                33.73
+              ],
+              [
+                114.23,
+                33.26
+              ],
+              [
+                113.35,
+                33.62
+              ],
+              [
+                116.99,
+                35.59
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_497_bce_kong_zi_zhou_you_lie_guo",
+    "display_type": "person_journey",
+    "certainty": "medium"
+  }
+}

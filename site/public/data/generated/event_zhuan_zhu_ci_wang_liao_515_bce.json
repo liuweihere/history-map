@@ -1,0 +1,46 @@
+{
+  "id": "event_zhuan_zhu_ci_wang_liao_515_bce",
+  "title": "专诸刺王僚",
+  "year": -515,
+  "period": "春秋",
+  "era": "春秋篇",
+  "type": "court",
+  "review_status": "draft",
+  "source_refs": [
+    "source_zhuan_zhu_ci_wang_liao_historical_digest",
+    "source_zhuan_zhu_ci_wang_liao_child_retelling",
+    "史记·刺客列传"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_zhuan_zhu_ci_wang_liao_child_retelling",
+      "source_zhuan_zhu_ci_wang_liao_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前515-专诸刺王僚-史料提要.md",
+      "kids-narration/前515-专诸刺王僚-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·刺客列传"
+    ]
+  },
+  "people": [
+    "person_wu_zi_xu",
+    "person_zhuan_zhu"
+  ],
+  "factions": [],
+  "places": [
+    "place_gusu"
+  ],
+  "result": "公元前 515 年专诸助公子光在姑苏夺回吴国王位，公子光即位为吴王阖闾并厚待专诸老母与子嗣，吴国由此步入图强之路。",
+  "importance": "这个故事让孩子认识著名的鱼肠剑典故，更看见说话算数和孝顺牵挂的力量：伍子胥懂得发现身边有担当的朋友，专诸在答应别人前最惦记妈妈和孩子，而公子光后来当上吴王也没有忘记自己的承诺，真正照顾好了专诸一家。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "伍子胥为什么要把专诸推荐给公子光？朋友之间互相看见长处重要吗？",
+    "专诸答应去完成危险任务前，心里最牵挂的是谁？他得到了怎样的保证？",
+    "为什么吴王阖闾坐上王位以后，还要特意好好照顾专诸的家人？"
+  ],
+  "map_plan_id": "map_plan_515_bce_zhuan_zhu_ci_wang_liao",
+  "child_story_id": "story_zhuan_zhu_ci_wang_liao_age7",
+  "parent_note_id": "note_zhuan_zhu_ci_wang_liao_515"
+}
