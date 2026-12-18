@@ -190,12 +190,37 @@ test("全库产物与夹具：书名·篇名自动消去裸书名、复合书名
       ].join("\n"),
     );
     await runExport({ rootDir, outputDir });
-    const story000 = JSON.parse(await readFile(path.join(outputDir, "story-000-xiang-yu-wujiang.json"), "utf8"));
-    const event000 = JSON.parse(await readFile(path.join(outputDir, "event_xiang_yu_wujiang_202_bce.json"), "utf8"));
+    const [story000, event000] = await readStoryAndEventExports(
+      outputDir,
+      "story-000-xiang-yu-wujiang.json",
+      "event_xiang_yu_wujiang_202_bce.json",
+    );
     assert.deepEqual(story000.sources.bibliography, ["汉书", "三国志（含裴注）", "史记·项羽本纪"]);
     assert.deepEqual(event000.sources.bibliography, ["汉书", "三国志（含裴注）", "史记·项羽本纪"]);
   });
 });
+
+async function readStoryAndEventExports(outputDir, storyFile, eventFile) {
+  return Promise.all([
+    readFile(path.join(outputDir, storyFile), "utf8").then((raw) => JSON.parse(raw)),
+    readFile(path.join(outputDir, eventFile), "utf8").then((raw) => JSON.parse(raw)),
+  ]);
+}
+
+async function assertBibliographyRejectsStory(rootDir, outputDir, storyId) {
+  await assert.rejects(
+    () => runExport({ rootDir, outputDir }),
+    (error) => {
+      assert.ok(error instanceof Error);
+      assert.ok(
+        error.message.includes(storyId),
+        `报错应指明违规故事，实际：${error.message}`,
+      );
+      assert.match(error.message, /主轴原典|bibliography/);
+      return true;
+    },
+  );
+}
 
 test("反向夹具：净化后若某故事无任何主轴原典（仅剩口述/共读读本/路径杂项），编译必须硬失败并指明故事", async () => {
   await withWikiFixture("empty-anchor-bib", async (rootDir, outputDir) => {
@@ -212,18 +237,7 @@ test("反向夹具：净化后若某故事无任何主轴原典（仅剩口述/�
       "  - 家长讲述\n  - 世说新语来了\n",
     );
 
-    await assert.rejects(
-      () => runExport({ rootDir, outputDir }),
-      (error) => {
-        assert.ok(error instanceof Error);
-        assert.ok(
-          error.message.includes("story_006_cao_zhi_qi_bu_cheng_shi"),
-          `报错应指明违规故事，实际：${error.message}`,
-        );
-        assert.match(error.message, /主轴原典|bibliography/);
-        return true;
-      },
-    );
+    await assertBibliographyRejectsStory(rootDir, outputDir, "story_006_cao_zhi_qi_bu_cheng_shi");
   });
 });
 
@@ -234,6 +248,7 @@ test("反向夹具：T21.2 五份《史记》共读读本、分册名、编注�
     "麦芽文化",
     "《写给孩子的〈史记〉》",
     "《写给孩子的《史记》》",
+    "《写给孩子的<史记>》",
     "写给孩子的史记",
     "《天子与诸侯》",
     "《谋臣与名相》",
@@ -245,6 +260,9 @@ test("反向夹具：T21.2 五份《史记》共读读本、分册名、编注�
     "卢丽艳",
     "吉林出版集团",
     "中华书局「三全本」《史记》",
+    "陈曦",
+    "周旻",
+    "韩兆琦",
     "商务印书馆《史记通解》",
     "《史记通解》",
     "张大可",
@@ -262,21 +280,12 @@ test("反向夹具：T21.2 五份《史记》共读读本、分册名、编注�
       "  - 史记·项羽本纪\n",
       ["  - 史记·项羽本纪", ...shijiReadingEditions.map((item) => `  - ${item}`), ""].join("\n"),
     );
-    await replaceInFile(
-      rootDir,
-      "wiki/entities/events/前202-项羽乌江自刎.md",
-      "  - 史记·项羽本纪\n",
-      "  - 史记·项羽本纪\n",
-    );
-    await replaceInFile(
-      rootDir,
-      "wiki/sources/前202-项羽乌江自刎-史记摘录.md",
-      "  - 史记·项羽本纪\n",
-      "  - 史记·项羽本纪\n",
-    );
     await runExport({ rootDir, outputDir });
-    const story000 = JSON.parse(await readFile(path.join(outputDir, "story-000-xiang-yu-wujiang.json"), "utf8"));
-    const event000 = JSON.parse(await readFile(path.join(outputDir, "event_xiang_yu_wujiang_202_bce.json"), "utf8"));
+    const [story000, event000] = await readStoryAndEventExports(
+      outputDir,
+      "story-000-xiang-yu-wujiang.json",
+      "event_xiang_yu_wujiang_202_bce.json",
+    );
     assert.deepEqual(story000.sources.bibliography, ["史记·项羽本纪"]);
     assert.deepEqual(event000.sources.bibliography, ["史记·项羽本纪"]);
   });
@@ -286,7 +295,7 @@ test("反向夹具：T21.2 五份《史记》共读读本、分册名、编注�
       rootDir,
       "wiki/entities/events/前202-项羽乌江自刎.md",
       "  - 史记·项羽本纪\n",
-      "  - 《写给孩子的《史记》》\n  - 《藏在地图里的史记》\n  - 《天子与诸侯》\n  - 《谋臣与名相》\n  - 《国难思良将》\n  - 《诸子与百家》\n  - 《士人的绝唱》\n",
+      "  - 《写给孩子的《史记》》\n  - 《写给孩子的<史记>》\n  - 《藏在地图里的史记》\n  - 《天子与诸侯》\n  - 《谋臣与名相》\n  - 《国难思良将》\n  - 《诸子与百家》\n  - 《士人的绝唱》\n",
     );
     await replaceInFile(
       rootDir,
@@ -298,21 +307,10 @@ test("反向夹具：T21.2 五份《史记》共读读本、分册名、编注�
       rootDir,
       "wiki/sources/前202-项羽乌江自刎-史记摘录.md",
       "  - 史记·项羽本纪\n",
-      "  - 商务印书馆《史记通解》\n  - 张大可\n  - 丁德科\n  - 杨照《史记百讲》\n",
+      "  - 商务印书馆《史记通解》\n  - 张大可\n  - 丁德科\n  - 陈曦\n  - 周旻\n  - 韩兆琦\n  - 杨照《史记百讲》\n",
     );
 
-    await assert.rejects(
-      () => runExport({ rootDir, outputDir }),
-      (error) => {
-        assert.ok(error instanceof Error);
-        assert.ok(
-          error.message.includes("story_000_xiang_yu_wujiang"),
-          `报错应指明违规故事，实际：${error.message}`,
-        );
-        assert.match(error.message, /主轴原典|bibliography/);
-        return true;
-      },
-    );
+    await assertBibliographyRejectsStory(rootDir, outputDir, "story_000_xiang_yu_wujiang");
   });
 });
 
@@ -852,9 +850,10 @@ test("SPEC 0007 / T21.2：story_000（项羽乌江自刎）落款精确至史记
     quoteSourceLabel: "《史记·项羽本纪》",
   });
   for (const step of story000.narration_flow) {
-    assert.ok(
-      [...step.label].length <= 6,
-      `story_000 讲述脉络标签「${step.label}」应控制在四字口径（<=6 字）`,
+    assert.equal(
+      [...step.label].length,
+      4,
+      `story_000 讲述脉络标签「${step.label}」须严格为四字`,
     );
   }
 
