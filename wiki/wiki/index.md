@@ -68,7 +68,8 @@ source_refs: []
 - `concepts/劳军.md`
 
 ### Sources
-- `sources/周亚夫治军.md`
+- `sources/前158-周亚夫治军-史料提要.md`
+- `sources/前158-周亚夫治军-小星星讲述.md`
 
 ## Working Principle
 

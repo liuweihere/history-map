@@ -328,11 +328,22 @@ export function ExplorationMapStage({
       if (mapRef.current !== map) return;
       applyStoryRoutes(map, storyRoutes);
       const ml = maplibreglRef.current;
+      const containerWidth =
+        typeof map.getContainer === "function" ? map.getContainer()?.clientWidth ?? 0 : 0;
       storyMarkersRef.current = ml && Array.isArray(storyPlaces)
-        ? storyPlaces.map((place) => new ml.Marker({
-            element: createStoryMarkerNode(place, storyYearLabel),
-            anchor: "left",
-          }).setLngLat([place.lng, place.lat]).addTo(map))
+        ? storyPlaces.map((place) => {
+            const pt =
+              containerWidth >= 960 && typeof map.project === "function"
+                ? map.project([place.lng, place.lat])
+                : null;
+            const flipLeft = Boolean(pt && containerWidth - pt.x < 680);
+            const element = createStoryMarkerNode(place, storyYearLabel);
+            if (flipLeft) element.classList.add("map-marker--flip");
+            return new ml.Marker({
+              element,
+              anchor: flipLeft ? "right" : "left",
+            }).setLngLat([place.lng, place.lat]).addTo(map);
+          })
         : [];
     };
     const cancel = storyRoutes || storyPlaces ? scheduleOnIdle(map, apply) : () => {};

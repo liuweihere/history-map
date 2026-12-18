@@ -80,4 +80,5 @@ ls wiki/wiki/entities/{people,places,factions}/ | grep "<人名或地名>"
 ## 口述回填分支（孩子真实复述后）
 
 1. 将 `wiki/wiki/sources/<前缀>-小星星讲述.md` 与 `wiki/raw/sources/kids-narration/<前缀>-小星星讲述.md` 中的占位声明整段替换为孩子真实口述转写（保留孩子原话语气，删净「占位状态 / 待回填 / 儿童口述记录位」触发词），更新 `updated` 日期。
-2. 运行单轮 `export:history` → `sync:data` → `verify:story <story_id> --strict`，确认产物 `narration_status` 升为 `recorded` 且与 `timeline-rail.json` 一致。
+2. 在 `wiki/wiki/sources/<前缀>-小星星讲述.md` 的 YAML frontmatter 中显式添加 `narration_status: recorded`（注意禁止写 `#` 注释；若正文仍残留占位关键词，导出器会触发诚实守卫报错拦截）。
+3. 运行单轮 `export:history` → `sync:data` → `verify:story <story_id> --strict`，确认产物 `narration_status` 升为 `recorded` 且与 `timeline-rail.json` 一致。

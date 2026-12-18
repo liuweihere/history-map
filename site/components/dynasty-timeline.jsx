@@ -284,7 +284,7 @@ export function DynastyTimeline({ index, milestones, selectedYear, onYearChange,
                     }
                   }}
                 >
-                  <span className="dynasty-timeline__band-label">{b.title}</span>
+                  <span className="dynasty-timeline__band-label">{b.shortTitle ?? b.title}</span>
                   {phaseBoundaries.map((u) => (
                     <i
                       key={u}
@@ -346,13 +346,23 @@ export function DynastyTimeline({ index, milestones, selectedYear, onYearChange,
           </div>
         </div>
 
-        {/* 刻度行：各朝代起点年 + 末年（上游 #scrubber-ticks）*/}
+        {/* 刻度行：各朝代起点年 + 末年（过滤过密相邻刻度，避免窄带数字重叠）*/}
         <div className="dynasty-timeline__ticks" aria-hidden="true">
-          {bands.map((b) => (
-            <span key={b.key} style={{ left: `${(b.offset * 100).toFixed(3)}%` }}>
-              {formatYear(b.from)}
-            </span>
-          ))}
+          {(() => {
+            const visible = [];
+            let lastOffset = -1;
+            for (const b of bands) {
+              if (b.offset === 0 || (b.offset - lastOffset >= 0.03 && 1 - b.offset >= 0.035)) {
+                visible.push(b);
+                lastOffset = b.offset;
+              }
+            }
+            return visible.map((b) => (
+              <span key={b.key} style={{ left: `${(b.offset * 100).toFixed(3)}%` }}>
+                {formatYear(b.from)}
+              </span>
+            ));
+          })()}
           {bands.length ? (
             <span className="dynasty-timeline__tick-end" style={{ left: "100%" }}>
               {formatYear(bands[bands.length - 1].to)}

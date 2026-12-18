@@ -600,7 +600,7 @@ test("§7A-2 approved 快照字节被篡改 → 明示不可用并用手绘回�
   unmount();
 });
 
-test("§7A-2 超出地图覆盖的故事年份：显示真实年份与「这个年代暂无参考地图」，不钳制", async () => {
+test("§7A-2 超出地图覆盖的故事年份：显示真实年份与大区底衬轻提示，不钳制", async () => {
   const base = await realEntries();
   const src = base.find((e) => e.story.story_id === "story_009_guan_ning_ge_xi");
   const fake = {
@@ -613,7 +613,7 @@ test("§7A-2 超出地图覆盖的故事年份：显示真实年份与「这个�
   await enterStory("story_test_out_of_range");
   await sleep(40);
   assert.match($(".dynasty-timeline__bubble").textContent, /前500/, "显示真实故事年份，不钳为前403");
-  assert.match(document.body.textContent, /这个年代暂无参考地图/);
+  assert.match(document.body.textContent, /此时期暂无朝代疆域快照，以大区底衬示意/);
   assert.equal(polityData(), null, "无政权快照");
   assert.ok($(".story-reader__title"), "故事仍可阅读");
   await exitStory();
@@ -682,7 +682,10 @@ test("§7A-2 竞态：index 校验与手绘回退 fetch 暂停期间退出 → �
 // ═════════════ 任务 3：右侧故事、事件与显式定位 ═════════════
 
 test("§7A-3 抽屉：入口「故事与事件」，标签「历史故事 / 历史事件」，故事正文含亲子问题、经典语句、讲述状态", async () => {
-  const { unmount } = await mountApp();
+  const entries = await realEntries();
+  const xiangYu = entries.find((e) => e.story.story_id === "story_000_xiang_yu_wujiang");
+  const expectedBib = (xiangYu?.story?.sources?.bibliography ?? []).map((b) => `《${b}》`).join("");
+  const { unmount } = await mountApp({ entries });
   assert.match($(".exploration-drawer").textContent, /故事与事件/, "收起入口");
   await setExploreYear(-202);
   await openDrawer();
@@ -693,7 +696,7 @@ test("§7A-3 抽屉：入口「故事与事件」，标签「历史故事 / 历�
   assert.match(r.textContent, /为什么大家会一直记得一个失败的英雄/, "亲子问题");
   assert.match(r.textContent, /不肯过江东/, "经典语句");
   assert.match(r.textContent, /讲述状态/, "讲述状态显示");
-  assert.match(r.textContent, /典出：《史记·项羽本纪》/, "主轴原典落款");
+  assert.ok(expectedBib.length > 0 && r.textContent.includes(`典出：${expectedBib}`), "主轴原典落款与导出产物一致");
   assert.ok(!/已学完|已完成学习/.test(r.textContent), "不把可打开当已学完");
   await exitStory();
   assert.ok($(".exploration-story-list"), "关闭还原探索列表");
@@ -2414,12 +2417,26 @@ test("T21.1 探索态滑入前403年以前（春秋/-2697）：清空政权叠�
   const zhanguoLabels = globalThis.__ums.markers.filter((m) => !m.removed && m._el.classList?.contains("polity-label"));
   assert.ok(zhanguoLabels.length > 0, "战国存在政权标签");
 
-  // 滑入上古（-2697）：点击最左侧朝代带
+  // 滑入上古（-2697）：点击最左侧朝代带（短标签「上古」，完整 title 为「上古（五帝）」）
   const firstBand = document.querySelector(".dynasty-timeline__band");
-  assert.ok(firstBand && firstBand.textContent.includes("上古"), "最左侧为上古（五帝）带");
+  assert.ok(firstBand && firstBand.textContent.trim() === "上古", "最左侧朝代带短标签为上古");
+  assert.match(firstBand.getAttribute("title") ?? "", /上古（五帝）/, "title 保留完整上古（五帝）");
   click(firstBand);
   await waitFor(() => /前2697/.test($(".dynasty-timeline__bubble")?.textContent ?? ""), "进入前2697");
   await waitFor(() => polityData() === null, "清空政权数据源");
+
+  // 阶段步进按钮可向前步进到 -2070（夏），再从 -403 向后步进回 -770（春秋）
+  const nextStageBtn = document.querySelector('[aria-label="下一阶段"]');
+  const prevStageBtn = document.querySelector('[aria-label="上一阶段"]');
+  assert.ok(nextStageBtn && prevStageBtn, "存在阶段步进按钮");
+  click(nextStageBtn);
+  await waitFor(() => /前2070/.test($(".dynasty-timeline__bubble")?.textContent ?? ""), "阶段步进从前2697跳至夏前2070");
+  await setExploreYear(-403);
+  await waitFor(() => polityData()?.name === "s_zhanguo_a", "切至 -403 战国");
+  click(prevStageBtn);
+  await waitFor(() => /前770/.test($(".dynasty-timeline__bubble")?.textContent ?? ""), "阶段步进从前403退回春秋前770");
+  click(firstBand);
+  await waitFor(() => /前2697/.test($(".dynasty-timeline__bubble")?.textContent ?? ""), "切回前2697");
 
   assert.equal($(".dynasty-timeline__bubble").textContent.trim(), "前2697 · 上古（五帝）");
   assert.equal(map().getLayer("polity-fill"), undefined, "polity-fill 已移除");
@@ -2546,6 +2563,17 @@ test("T21.3 故事抽屉打开《周亚夫治军》（-158）：渲染 7 行讲�
   assert.match(details.textContent, /七国之乱/);
 
   await exitStory();
+
+  // 星槎内 StoryVoyageCard 显式展示已录口述状态
+  const raftBtn = [...document.querySelectorAll("button")].find((b) => b.textContent.includes("星槎"));
+  click(raftBtn);
+  const zhouCard = await waitFor(
+    () => document.querySelector('[data-voyage-id="story_035_zhou_ya_fu_zhi_jun"]'),
+    "星槎内出现周亚夫治军故事卡",
+  );
+  assert.equal(zhouCard.getAttribute("data-narration-status"), "recorded");
+  assert.match(zhouCard.textContent, /已录口述/);
+
   unmount();
 });
 

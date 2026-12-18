@@ -286,6 +286,7 @@ export function normalizeVoyageEntry(entry, index = 0) {
     personId: null,
     poemId: null,
     year,
+    narrationStatus: entry?.story?.narration_status ?? entry?.narration_status ?? "unknown",
     ...dynasty,
     tags: readTags(entry),
     themes: [],

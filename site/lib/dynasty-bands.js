@@ -33,6 +33,7 @@ export const PRE_403_DYNASTIES = Object.freeze([
   Object.freeze({
     key: "shanggu",
     title: "上古（五帝）",
+    shortTitle: "上古",
     tint: "#8b7b6b",
     from: -2697,
     to: -2071,
@@ -133,6 +134,7 @@ export function buildBands(dynasties) {
     return {
       key: d.key,
       title: d.title,
+      shortTitle: d.shortTitle ?? null,
       tint: d.tint,
       from: d.from,
       to: d.to,

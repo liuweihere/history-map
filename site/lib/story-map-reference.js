@@ -200,7 +200,12 @@ export function storyMapStatusText(ref, year) {
   if (ref.kind === "year") {
     return { tone: "year", text: `参考地图：按故事年份 · ${ref.dynasty?.title ?? ""}（${span}）· 示意近似` };
   }
-  if (ref.kind === "no_coverage") return { tone: "empty", text: "这个年代暂无参考地图" };
+  if (ref.kind === "no_coverage") {
+    if (Number.isInteger(year) && year < JIANGSHAN_MIN_YEAR) {
+      return { tone: "empty", text: "此时期暂无朝代疆域快照，以大区底衬示意" };
+    }
+    return { tone: "empty", text: "这个年代暂无参考地图" };
+  }
   if (ref.kind === "year_failed") {
     return { tone: "fallback", text: "参考地图加载失败，暂不显示疆域（故事仍可阅读）" };
   }

@@ -12,7 +12,7 @@ import {
   clampYear,
   formatYear,
 } from "../lib/jiangshan-time";
-import { resolveTimelineDynasty } from "../lib/dynasty-bands";
+import { PRE_403_DYNASTIES, resolveTimelineDynasty } from "../lib/dynasty-bands";
 import {
   fetchJiangshanIndex,
   fetchCorridors,
@@ -460,25 +460,26 @@ export function ExplorationStage({
     onExitFootprint?.();
   };
 
-  // 阶段切换：上一/下一阶段（跨 phase 才换快照）
+  // 阶段切换：上一/下一阶段（含先秦五条无快照朝代起点，跨 phase 才换快照）
   const stepPhase = (direction) => {
     if (inStory || footprintLocked || !index) return;
     const allPhases = [];
     for (const d of index.dynasties) {
       for (const p of d.phases ?? []) allPhases.push({ d, p });
     }
-    if (!allPhases.length) return;
-    if (!snapshotDynasty || !phase) {
-      if (selectedYear < JIANGSHAN_MIN_YEAR && direction > 0) {
-        setSelectedYear(clampYear(allPhases[0].p.from));
-      }
-      return;
+    const stops = [
+      ...PRE_403_DYNASTIES.map((d) => d.from),
+      ...allPhases.map(({ p }) => p.from),
+    ]
+      .filter((y, idx, arr) => Number.isInteger(y) && arr.indexOf(y) === idx)
+      .sort((a, b) => a - b);
+    if (!stops.length) return;
+    let curIdx = 0;
+    for (let i = 0; i < stops.length; i++) {
+      if (stops[i] <= selectedYear) curIdx = i;
     }
-    const curIdx = allPhases.findIndex(
-      ({ d, p }) => d.key === snapshotDynasty.key && p.snapshot === phase?.snapshot,
-    );
-    const target = allPhases[curIdx + direction];
-    if (target) setSelectedYear(clampYear(target.p.from));
+    const targetYear = stops[curIdx + direction];
+    if (targetYear !== undefined) setSelectedYear(clampYear(targetYear));
   };
   const changeYear = (y) => { if (!inStory && !footprintLocked) setSelectedYear(clampYear(y)); };
 
@@ -526,7 +527,13 @@ export function ExplorationStage({
       storyMapStatus={storyStatus}
       onLocateStory={
         inStory && storyPlaces && storyPlaces.length > 0
-          ? () => mapApiRef.current?.focusPlaces(storyPlaces)
+          ? () =>
+              mapApiRef.current?.focusPlaces(storyPlaces, {
+                top: 76,
+                right: 528,
+                bottom: 68,
+                left: 64,
+              })
           : null
       }
       footprintPerson={inFootprint ? activePerson : null}

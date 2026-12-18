@@ -656,6 +656,15 @@ button {
   cursor: pointer;
 }
 
+.map-marker--flip {
+  flex-direction: row-reverse;
+}
+
+.map-marker--flip .map-marker__label {
+  align-items: flex-end;
+  text-align: right;
+}
+
 .map-marker:hover,
 .map-marker:focus-visible {
   transform: translateY(-50%) scale(1.08);

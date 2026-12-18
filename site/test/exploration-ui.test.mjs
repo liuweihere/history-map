@@ -1200,7 +1200,12 @@ test("T21.1 先秦长河：战国前渲染五条无快照朝代带，aria-valuem
   const slider = document.querySelector('[role="slider"]');
   assert.equal(slider.getAttribute("aria-valuemin"), "-2697", "滑杆下限放宽至 -2697");
   const bandTitles = [...document.querySelectorAll(".dynasty-timeline__band-label")].map((el) => el.textContent);
-  assert.deepEqual(bandTitles, ["上古（五帝）", "夏", "商", "西周", "春秋", "战国", "秦"]);
+  assert.deepEqual(bandTitles, ["上古", "夏", "商", "西周", "春秋", "战国", "秦"]);
+  assert.match(
+    document.querySelectorAll(".dynasty-timeline__band")[0].getAttribute("title") ?? "",
+    /上古（五帝）/,
+    "title 保留完整上古（五帝）",
+  );
 
   // 点「上古（五帝）」带跳到 -2697
   const win = document.defaultView;

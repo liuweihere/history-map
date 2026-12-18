@@ -237,6 +237,7 @@ function StoryVoyageCard({ entry, status, onToggle }) {
       onClick={() => onToggle(entry.id)}
       data-voyage-id={entry.id}
       data-voyage-kind="story"
+      data-narration-status={entry.narrationStatus ?? "unknown"}
       style={{ ...CARD_STYLE, cursor: "pointer" }}
     >
       <div style={{ minWidth: 0 }}>
@@ -244,6 +245,7 @@ function StoryVoyageCard({ entry, status, onToggle }) {
         <div style={{ fontSize: "11px", color: "#94a3b8" }}>
           {entry.subtitle}
           {entry.tags.includes("allusion") ? " · ✽ 典故" : ""}
+          {entry.narrationStatus === "recorded" ? " · 已录口述" : ""}
         </div>
       </div>
       <StatusBadge status={status} />

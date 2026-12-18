@@ -65,6 +65,7 @@ test("normalizeVoyageEntry：标签只读数据里的 tags，不在前端按标�
     event: { id: "event_x", period: "唐" },
     story: {
       story_id: "story_x",
+      narration_status: "recorded",
       tags: ["典故", "人物"],
       timeline: { year: 744 },
       child_story: { title: "某典故" },
@@ -73,6 +74,7 @@ test("normalizeVoyageEntry：标签只读数据里的 tags，不在前端按标�
   const normalized = normalizeVoyageEntry(story, 0);
   assert.equal(normalized.kind, "story");
   assert.equal(normalized.id, "story_x");
+  assert.equal(normalized.narrationStatus, "recorded");
   assert.deepEqual(normalized.tags, ["allusion", "person"]);
   assert.equal(normalized.dynastyLabel, "唐");
 

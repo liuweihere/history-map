@@ -24,7 +24,7 @@ export const STORY_REGION_OVERRIDES = {
 // wiki 时间线表格暂无 region_id 列，字段缺省 null 时由此表兜底。
 export const MILESTONE_REGION_SEEDS = {
   "-202|汉朝建立": "guanzhong", // 定都长安
-  "-154|周亚夫治军": "guanzhong", // 细柳营
+  "-158|周亚夫治军": "guanzhong", // 细柳营
   "-154|七国之乱": "zhongyuan", // 吴楚七国起于东方，主战场在中原—江淮
   "-139|张骞通西域": "hexi", // 出使路线经河西走廊
   "-100|苏武牧羊": "hexi", // 北海牧羊，取丝路北道意象
