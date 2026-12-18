@@ -636,3 +636,30 @@ test("mapRefBadgeText: none version_mismatch shows fallback text", () => {
   assert.ok(badge.className.includes("fallback"));
 });
 
+test("loadStoryMapReference：早于 -403 的故事直接返回 no_coverage（不加载快照或手绘政权色块）", async () => {
+  const { loadStoryMapReference } = await import("../lib/story-map-reference.js");
+  let fetchCalled = 0;
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async () => {
+    fetchCalled++;
+    return { ok: true, json: async () => ({}) };
+  };
+  try {
+    const pre403Story = {
+      story_id: "story_test_pre403_guard",
+      timeline: { year: -770 },
+      map_plan: {
+        map_ref: { snapshot_id: "s_zhanguo_a", status: "approved", rationale: "test" },
+      },
+      scene: { overlay_boundary: "warring_states" },
+    };
+    const res = await loadStoryMapReference(pre403Story, { index: INDEX, signal: null });
+    assert.equal(res.kind, "no_coverage");
+    assert.equal(res.snapshot, null);
+    assert.equal(res.handDrawn, null);
+    assert.equal(fetchCalled, 0, "早于 -403 不应发起快照或手绘政权请求");
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+});
+

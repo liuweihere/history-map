@@ -12,6 +12,8 @@
  * 「全部」才是分母。
  */
 
+import { PRE_403_DYNASTIES } from "./dynasty-bands.js";
+
 export const VOYAGE_STORAGE_KEY = "history_map_voyage_v1";
 
 export const VOYAGE_STATUSES = Object.freeze(["none", "docked", "lit"]);
@@ -142,11 +144,14 @@ export function saveVoyageProgress(progress, storage) {
 }
 
 const MACRO_DYNASTY_SPANS = Object.freeze([
-  Object.freeze({ key: "shanggu", label: "上古", from: -2697, to: -2071 }),
-  Object.freeze({ key: "xia", label: "夏", from: -2070, to: -1601 }),
-  Object.freeze({ key: "shang", label: "商", from: -1600, to: -1047 }),
-  Object.freeze({ key: "xizhou", label: "西周", from: -1046, to: -771 }),
-  Object.freeze({ key: "chunqiu", label: "春秋", from: -770, to: -404 }),
+  ...PRE_403_DYNASTIES.map((d) =>
+    Object.freeze({
+      key: d.key,
+      label: d.key === "shanggu" ? "上古" : d.title,
+      from: d.from,
+      to: d.to,
+    }),
+  ),
   Object.freeze({ key: "zhanguo", label: "战国", from: -403, to: -222 }),
   Object.freeze({ key: "qin", label: "秦", from: -221, to: -207 }),
   Object.freeze({ key: "chuhan", label: "楚汉", from: -206, to: -203 }),

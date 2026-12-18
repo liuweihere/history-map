@@ -15,6 +15,7 @@
 import {
   JIANGSHAN_DATA_BASE,
   JIANGSHAN_INDEX_URL,
+  JIANGSHAN_MIN_YEAR,
   resolveDynasty,
   resolvePhase,
   resolveStorySnapshotRef,
@@ -80,6 +81,10 @@ export async function loadStoryMapReference(story, { index, signal, isCurrent = 
     status: null, handDrawn: null,
   };
   const year = story?.timeline?.year;
+  // 早于 -403 无朝代疆域快照覆盖，直接退回大区底衬，不加载快照或手绘政权色块（ADR 0018）。
+  if (Number.isInteger(year) && year < JIANGSHAN_MIN_YEAR) {
+    return result;
+  }
   const mapRef = story?.map_plan?.map_ref;
 
   // ── 2/4：无 map_ref → 按故事年份解析；超覆盖不钳制 ─────────────────

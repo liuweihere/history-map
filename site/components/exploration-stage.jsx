@@ -182,12 +182,11 @@ export function ExplorationStage({
     return () => { done = true; controller.abort(); };
   }, []);
 
-  // 探索：当前朝代 / 阶段（快照解析，早于 -403 返回 null）；导航朝代（含前403五条无快照朝代）
-  const dynasty = useMemo(() => resolveDynasty(index, selectedYear), [index, selectedYear]);
-  const phase = useMemo(() => resolvePhase(dynasty, selectedYear), [dynasty, selectedYear]);
+  // 探索：当前快照朝代 / 阶段（早于 -403 返回 null）；时间轴导航朝代（含前403五条无快照朝代）
+  const snapshotDynasty = useMemo(() => resolveDynasty(index, selectedYear), [index, selectedYear]);
+  const phase = useMemo(() => resolvePhase(snapshotDynasty, selectedYear), [snapshotDynasty, selectedYear]);
   const timelineDynasty = useMemo(() => resolveTimelineDynasty(index, selectedYear), [index, selectedYear]);
-  const navDynasty = timelineDynasty ?? dynasty;
-  const cacheKey = phaseCacheKey(dynasty, phase);
+  const cacheKey = phaseCacheKey(snapshotDynasty, phase);
 
   // ── 探索快照：仅 cacheKey 变化时请求（同 phase 换年不重取）─────────
   useEffect(() => {
@@ -229,9 +228,9 @@ export function ExplorationStage({
   // 不可被 abort），一次 React 提交内 applyPolityToMap 即时上屏。
   // 仅预取、不写 snapState；失败静默（下次真正切到会重试）。
   useEffect(() => {
-    if (!index || !dynasty || !phase || !cacheKey) return;
+    if (!index || !snapshotDynasty || !phase || !cacheKey) return;
     const cache = cacheRef.current;
-    for (const nb of neighborPhases(index, dynasty, phase)) {
+    for (const nb of neighborPhases(index, snapshotDynasty, phase)) {
       const key = phaseCacheKey(nb.dynasty, nb.phase);
       const url = snapshotUrlForPhase(nb.phase);
       if (!key || !url) continue;
@@ -243,25 +242,22 @@ export function ExplorationStage({
         })
         .catch(() => { /* 预取失败不提示，正式切换时由主 effect 处理 */ });
     }
-  }, [index, cacheKey, dynasty, phase]);
+  }, [index, cacheKey, snapshotDynasty, phase]);
 
   // stale-while-revalidate（拖拽连续性）：跨 phase 在途时保留上一帧疆域，
   // 数据与其自身 key 成对下传（地图端按 key 幂等重建），新快照到达即替换。
   // 无目标阶段（例如 < -403 先秦时期）立即返回 null，清空政权叠加退回大区底衬。
-  const exploreSnapshot = (() => {
-    if (!cacheKey || !phase) return null;
-    if (snapState.key === cacheKey) return snapState.data;
+  const exploreSnap = (() => {
+    if (!cacheKey || !phase) return { data: null, key: null };
+    if (snapState.key === cacheKey) return { data: snapState.data, key: cacheKey };
     const prefetched = cacheRef.current?.peek?.(cacheKey);
-    if (prefetched) return prefetched;
-    return snapState.data; // 上帧兜底
+    if (prefetched) return { data: prefetched, key: cacheKey };
+    return { data: snapState.data, key: snapState.key }; // 上帧兜底
   })();
+  const exploreSnapshot = exploreSnap.data;
   // mapPhaseKey 必须与 exploreSnapshot 同源：数据是哪个 key 就传哪个 key，
   // 保证 applyPolityToMap 幂等（旧 key+旧数据→跳过；新 key+新数据→重建）。
-  const exploreSnapshotKey = (!cacheKey || !phase)
-    ? null
-    : (snapState.key === cacheKey || cacheRef.current?.peek?.(cacheKey))
-      ? cacheKey
-      : snapState.key;
+  const exploreSnapshotKey = exploreSnap.key;
 
   // ── 故事地图参考（§7A 契约 8）：随故事替换；旧请求 Abort + 身份守卫 ───
   const [storyRef, setStoryRef] = useState(null); // {storyId, ...loadStoryMapReference 结果}
@@ -472,14 +468,14 @@ export function ExplorationStage({
       for (const p of d.phases ?? []) allPhases.push({ d, p });
     }
     if (!allPhases.length) return;
-    if (!dynasty || !phase) {
+    if (!snapshotDynasty || !phase) {
       if (selectedYear < JIANGSHAN_MIN_YEAR && direction > 0) {
         setSelectedYear(clampYear(allPhases[0].p.from));
       }
       return;
     }
     const curIdx = allPhases.findIndex(
-      ({ d, p }) => d.key === dynasty.key && p.snapshot === phase?.snapshot,
+      ({ d, p }) => d.key === snapshotDynasty.key && p.snapshot === phase?.snapshot,
     );
     const target = allPhases[curIdx + direction];
     if (target) setSelectedYear(clampYear(target.p.from));
@@ -487,16 +483,16 @@ export function ExplorationStage({
   const changeYear = (y) => { if (!inStory && !footprintLocked) setSelectedYear(clampYear(y)); };
 
   const dynastyStories = useMemo(() => {
-    if (!navDynasty || !entries) return [];
+    if (!timelineDynasty || !entries) return [];
     return entries.filter((e) => {
       const y = e.story.timeline.year;
-      return y >= navDynasty.from && y <= navDynasty.to;
+      return y >= timelineDynasty.from && y <= timelineDynasty.to;
     });
-  }, [navDynasty, entries]);
+  }, [timelineDynasty, entries]);
 
   const dynastyMilestones = useMemo(
-    () => milestonesForDynasty(milestones, navDynasty?.key),
-    [milestones, navDynasty],
+    () => milestonesForDynasty(milestones, timelineDynasty?.key),
+    [milestones, timelineDynasty],
   );
 
   const footprintActiveLeg = useMemo(
@@ -515,7 +511,7 @@ export function ExplorationStage({
       onToggle={() => (inStory ? setStoryPanelOpen((o) => !o) : setDrawerOpen((o) => !o))}
       tab={drawerTab}
       onTabChange={setDrawerTab}
-      dynasty={navDynasty}
+      dynasty={timelineDynasty}
       dynastyStories={dynastyStories}
       allStories={entries}
       dynastyMilestones={dynastyMilestones}
@@ -666,7 +662,7 @@ export function ExplorationStage({
         {/* 阶段信息一行 + ⓘ（§7A 契约 2）：不显示内部 key，不常驻长括号说明 */}
         <PhaseCard
           inStory={inStory}
-          dynasty={dynasty}
+          snapshotDynasty={snapshotDynasty}
           timelineDynasty={inStory ? storyTimelineDynasty : timelineDynasty}
           phase={phase}
           selectedYear={selectedYear}
@@ -703,7 +699,7 @@ export function ExplorationStage({
 }
 
 function PhaseCard({
-  inStory, dynasty, timelineDynasty, phase, selectedYear, storyYear, storyRef, storyStatus, snapshotError,
+  inStory, snapshotDynasty, timelineDynasty, phase, selectedYear, storyYear, storyRef, storyStatus, snapshotError,
   indexLoaded, open, onOpenChange,
 }) {
   const detailsRef = useRef(null);
@@ -714,8 +710,8 @@ function PhaseCard({
   let line;
   if (inStory) {
     line = `故事 · ${formatYearCN(storyYear)}`;
-  } else if (dynasty && phase) {
-    line = `${dynasty.title} · ${formatYearCN(selectedYear)}`;
+  } else if (snapshotDynasty && phase) {
+    line = `${snapshotDynasty.title} · ${formatYearCN(selectedYear)}`;
   } else if (timelineDynasty) {
     line = `${timelineDynasty.title} · ${formatYearCN(selectedYear)} · 此时期暂无朝代疆域快照，以大区底衬示意`;
   } else {
@@ -723,7 +719,7 @@ function PhaseCard({
   }
 
   const refPhase = inStory ? storyRef?.phase ?? null : phase;
-  const refDynasty = inStory ? storyRef?.dynasty ?? null : dynasty;
+  const refDynasty = inStory ? storyRef?.dynasty ?? null : snapshotDynasty;
   const displayDynasty = refDynasty ?? timelineDynasty ?? null;
   const rationale = inStory && storyRef?.kind === "approved" ? storyRef.status?.rationale : null;
 

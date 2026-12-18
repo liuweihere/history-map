@@ -242,7 +242,6 @@ export function DynastyTimeline({ index, milestones, selectedYear, onYearChange,
               const cls = [
                 "dynasty-timeline__band",
                 bandLabelClass(b.weight / totalWeight),
-                b.hasSnapshot === false ? "is-no-snapshot" : "",
                 i === activeIdx ? "is-active" : "",
               ].filter(Boolean).join(" ");
 

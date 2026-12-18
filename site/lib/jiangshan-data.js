@@ -22,9 +22,9 @@
 // - 同 phase 不重复加载（snapshot 缓存按 phase 标识键）。
 
 import {
-  TIMELINE_MIN_YEAR,
   JIANGSHAN_MIN_YEAR,
   JIANGSHAN_MAX_YEAR,
+  TIMELINE_MIN_YEAR,
   hasSnapshotCoverage,
 } from "./jiangshan-time.js";
 

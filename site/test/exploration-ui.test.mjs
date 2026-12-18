@@ -1174,7 +1174,7 @@ test("宣纸竖吟立轴与行旅播放器：无框宣纸竖排/横排切换、�
   assert.match(milestoneEl.textContent, /安陆隐居，漫游襄汉/);
 });
 
-test("T21.1 先秦长河：战国前渲染五条无快照朝代带，aria-valuemin=-2697，支持点击跳至前2697与输入前770", async () => {
+test("T21.1 先秦长河：战国前渲染五条无快照朝代带，aria-valuemin=-2697，支持点击跳至前2697/前770与左步进至前404", async () => {
   const { createElement } = await import("react");
   const { DynastyTimeline } = await import("../components/dynasty-timeline.jsx");
   const PRE403_INDEX = {
