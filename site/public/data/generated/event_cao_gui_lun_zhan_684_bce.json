@@ -1,0 +1,49 @@
+{
+  "id": "event_cao_gui_lun_zhan_684_bce",
+  "title": "曹刿论战",
+  "year": -684,
+  "period": "春秋",
+  "era": "春秋篇",
+  "type": "war",
+  "review_status": "draft",
+  "source_refs": [
+    "source_cao_gui_lun_zhan_historical_digest",
+    "source_cao_gui_lun_zhan_child_retelling",
+    "史记·鲁周公世家",
+    "左传·庄公十年"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_cao_gui_lun_zhan_child_retelling",
+      "source_cao_gui_lun_zhan_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前684-曹刿论战-史料提要.md",
+      "kids-narration/前684-曹刿论战-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·鲁周公世家",
+      "左传·庄公十年"
+    ]
+  },
+  "people": [
+    "person_cao_gui",
+    "person_lu_zhuang_gong"
+  ],
+  "factions": [],
+  "places": [
+    "place_changshao",
+    "place_qufu"
+  ],
+  "result": "鲁军在长勺以少胜多击退齐军，曹刿凭借冷静把握战机与谨慎观察敌情，留下「一鼓作气，再而衰，三而竭」的千古名言。",
+  "importance": "在时间轴前 684 年点亮曹刿论战，既能让孩子记住「一鼓作气」这句天天会听到的成语到底从哪儿来，更能看懂两件非常实用的人生本领：第一是「沉住气」，人家冲得凶时先别慌着跟风乱动，等对手劲头散了再一口气使出真本领；第二是「看细节」，就算别人看上去输了、跑了，也要蹲下来看车印、抬头看旗子，确认真情况再往前迈步，不冒失、不莽撞。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "为什么曹刿听说鲁庄公「公平断案、体察百姓」，才觉得鲁国能打赢这场仗？",
+    "齐军第一遍敲鼓冲过来时，鲁庄公也想敲鼓反击，曹刿为什么要拦着，非要等到第三遍以后？",
+    "敌人都转身逃跑了，曹刿为什么还要下车看车轮印、站上车前横木看旗子，才肯去追？"
+  ],
+  "map_plan_id": "map_plan_684_bce_cao_gui_lun_zhan",
+  "child_story_id": "story_cao_gui_lun_zhan_age7",
+  "parent_note_id": "note_cao_gui_lun_zhan_684"
+}

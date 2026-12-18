@@ -1,0 +1,46 @@
+{
+  "id": "event_zhou_ping_wang_dong_qian_770_bce",
+  "title": "周平王东迁",
+  "year": -770,
+  "period": "春秋",
+  "era": "春秋篇",
+  "type": "march",
+  "review_status": "draft",
+  "source_refs": [
+    "source_zhou_ping_wang_dong_qian_historical_digest",
+    "source_zhou_ping_wang_dong_qian_child_retelling",
+    "史记·周本纪"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_zhou_ping_wang_dong_qian_child_retelling",
+      "source_zhou_ping_wang_dong_qian_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前770-周平王东迁-史料提要.md",
+      "kids-narration/前770-周平王东迁-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·周本纪"
+    ]
+  },
+  "people": [
+    "person_zhou_ping_wang"
+  ],
+  "factions": [],
+  "places": [
+    "place_haojing",
+    "place_luoyi"
+  ],
+  "result": "周平王于公元前 770 年迁都洛邑定下东周之局，周室虽延续数百年的名义共主地位，但王权日渐衰微，各路诸侯国开始强并弱、大吞小，进入群雄争霸的春秋时期。",
+  "importance": "在时间轴前 770 年点亮周平王东迁，能让孩子一下看懂整个春秋故事的起跑线：为什么西周只有一个周天子说了算，到了春秋突然冒出齐国、鲁国、晋国、楚国这么多各自做主的大诸侯？只要在地图上沿着这条从关中镐京往东走到中原洛邑的搬家路线看一遍，孩子就会明白：都城向东搬了一步，周天子的力量变小了，周围的大诸侯国才趁势长高长大，后面的管鲍之交、曹刿论战就全在这张新舞台上接连登场。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "周平王为什么要离开祖先住过几百年的镐京，一路向东搬到洛邑去？",
+    "搬完家之后，周天子还是天下共主，为什么齐国、楚国、秦国、晋国这些诸侯越来越不听他的话了？",
+    "如果你是当时的一位诸侯国国君，看见天子自己都搬家避祸，心里会怎么打算？"
+  ],
+  "map_plan_id": "map_plan_770_bce_zhou_ping_wang_dong_qian",
+  "child_story_id": "story_zhou_ping_wang_dong_qian_age7",
+  "parent_note_id": "note_zhou_ping_wang_dong_qian_770"
+}

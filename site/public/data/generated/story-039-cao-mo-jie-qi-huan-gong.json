@@ -1,0 +1,238 @@
+{
+  "story_id": "story_039_cao_mo_jie_qi_huan_gong",
+  "tags": [
+    "人物",
+    "制度/战事",
+    "典故"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": -681,
+    "label": "曹沫劫齐桓公",
+    "lesson": "真正让人服气的大国，不是拳头硬，而是说话算数守大信"
+  },
+  "event": {
+    "id": "event_cao_mo_jie_qi_huan_gong_681_bce",
+    "title": "曹沫劫齐桓公",
+    "type": "dialogue",
+    "year": -681,
+    "result": "齐桓公采纳管仲劝谏没有背约，将曹沫此前战败失去的土地全部还给鲁国，既保全了鲁国的体面，也为齐桓公树立起「一诺千金」的霸主信誉。",
+    "importance": "在时间轴前 681 年点亮这一课，正好和前 685 年的管鲍之交、前 684 年的曹刿论战拼成齐鲁三国两君的连续剧：孩子先看到鲁庄公在将军打输以后不抛弃他，再看到齐桓公差点生气翻脸、最后听进管仲的话忍住火气守住信用。这会让六七岁的孩子明白，真正让人服气的本事，不只是力气大，而是说话算数、守住大信用。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_cao_mo_jie_qi_huan_gong_child_retelling",
+      "source_cao_mo_jie_qi_huan_gong_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前681-曹沫劫齐桓公-史料提要.md",
+      "kids-narration/前681-曹沫劫齐桓公-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·刺客列传"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_cao_mo",
+      "name": "曹沫",
+      "role": "鲁国将领"
+    },
+    {
+      "id": "person_lu_zhuang_gong",
+      "name": "鲁庄公",
+      "role": "鲁国国君"
+    },
+    {
+      "id": "person_qi_huan_gong",
+      "name": "齐桓公",
+      "role": "齐国国君"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_kedi",
+      "name": "柯地",
+      "certainty": "high",
+      "lat": 36.17,
+      "lng": 116.25,
+      "map_label": "柯地"
+    },
+    {
+      "id": "place_qufu",
+      "name": "曲阜",
+      "certainty": "high",
+      "lat": 35.59,
+      "lng": 116.99,
+      "map_label": "曲阜"
+    }
+  ],
+  "child_story": {
+    "id": "story_cao_mo_jie_qi_huan_gong_age7",
+    "title": "曹沫劫齐桓公：大国说话算不算数？"
+  },
+  "panel": {
+    "child_spotlight": "先点东南侧的鲁国都城「曲阜」（今山东曲阜），再向西北看黄河岸边的会盟地「柯地」（今山东东阿西南旧县镇一带）：强齐与弱鲁的国君就在这块交界高坛上面对面定下约定！",
+    "year_tags": [
+      "鲁庄公十三年",
+      "柯地会盟"
+    ],
+    "map_focus": [
+      "先点东南侧的曲阜：鲁庄公没有抛弃吃过败仗的将军曹沫，带他一起出发赴会。",
+      "再顺着西北向的路线看柯地：两位国君在高坛结盟，管仲一句「不贪小利而失大信」帮齐桓公赢得全天下的信任。"
+    ],
+    "reading_keys": [
+      {
+        "label": "两次战败",
+        "value": "之前曹沫三战三败，鲁国土地被齐占去不少，却被鲁庄公继续信任"
+      },
+      {
+        "label": "盟坛交锋",
+        "value": "在柯地高坛上，曹沫勇敢替鲁国开口讨回被抢走的土地"
+      },
+      {
+        "label": "一诺千金",
+        "value": "齐桓公听从管仲劝告没有反悔，把地全部还给鲁国，从此天下佩服"
+      }
+    ],
+    "memory_anchors": [
+      "齐强鲁弱，而大国侵鲁亦已甚矣",
+      "贪小利以自快，弃信于诸侯，失天下之援，不如与之",
+      "曹沫三战所亡地尽复予鲁"
+    ],
+    "parent_prompt": [
+      "曹沫一连输了三次仗，鲁庄公为什么没有惩罚他，反而继续让他当将军？",
+      "齐桓公那么强、回到营帐已经安全了，反悔不还地会怎么样？为什么说「守住信用」比抢回几块地更重要？",
+      "在幼儿园或小学里，如果你不情愿答应了同学一件事，回头想反悔，想想管仲对霸主说的话，该怎么做才更有担当？"
+    ],
+    "source_boundary": [
+      "《史记》与《左传》的记载差异：《史记·刺客列传》（以及公羊学派的《公羊传·庄公十三年》）详细描写了曹沫执匕首劫盟、管仲劝信归地的戏剧性场面；但早出的编年史《左传·庄公十三年》只简记「冬，公会齐侯盟于柯」，对劫持之事毫无记载，后来司马光编《资治通鉴》也未取「劫盟」一节。很多学者认为《刺客列传》这一段带有战国游士讲史的传奇渲染色彩，而核心价值在于借故事凸显「大国守信」。",
+      "与《曹刿论战》的人物对照：少儿读本有时会提到曹刿与曹沫古音相近，甚至疑为同一人物的不同传闻；目前按《左传》讲前 684 年曹刿、按《史记》讲前 681 年曹沫，保留各自原典脉络最清晰。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "三战连败",
+      "value": "鲁将曹沫带兵和齐国打仗三次失利，鲁庄公割地求和却不怪罪他。"
+    },
+    {
+      "label": "会盟柯地",
+      "value": "公元前六八一年，齐桓公与鲁庄公相约在柯地筑坛会盟。"
+    },
+    {
+      "label": "登坛挟持",
+      "value": "会盟刚刚结束，曹沫手持匕首走上高坛拦住了齐桓公。"
+    },
+    {
+      "label": "当面陈词",
+      "value": "曹沫当众说出齐强鲁弱的委屈，要求把夺去的鲁国土地全还回来。"
+    },
+    {
+      "label": "被迫许诺",
+      "value": "齐桓公当众点点头答应，曹沫立刻放下匕首站回原位，神情沉稳。"
+    },
+    {
+      "label": "管仲劝信",
+      "value": "齐桓公事后气得想反悔，管仲提醒他不能贪小便宜丢掉诸侯信任。"
+    },
+    {
+      "label": "尽归侵地",
+      "value": "齐桓公咬牙遵守诺言归还土地，反倒赢得各诸侯国真心佩服。"
+    }
+  ],
+  "scene": {
+    "deck": "公元前 681 年，鲁庄公和将军曹沫从曲阜来到齐鲁之间的柯地筑坛会盟，这场惊心动魄的交锋最后成就了齐桓公「一诺千金」的信誉。",
+    "map_headline": "曲阜赴盟柯地坛 失地归还守大信",
+    "map_headline_en": "Cao Mo Confronts Duke Huan of Qi at the Covenant of Ke",
+    "meta_label": "曲阜赴盟与柯地守信",
+    "caption": "示意图：东南侧起点为鲁国都城曲阜（今山东曲阜），西北侧主落点为柯地古盟坛遗址一带（今山东聊城东阿县西南旧县镇一带），坐标确凿；故事主轴典出《史记·刺客列传》，《左传》仅简记柯地会盟，故整案标中可信度。",
+    "overlay_boundary": null,
+    "bounds": [
+      113.8,
+      33.1,
+      119.5,
+      38.6
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "齐鲁之交黄河畔 · 柯地筑坛会盟",
+        "left": "44%",
+        "top": "34%"
+      },
+      {
+        "kind": "disturbance",
+        "label": "齐强鲁弱争锋 · 守大信而服诸侯",
+        "left": "58%",
+        "top": "50%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "柯地（今山东东阿西南）· 齐鲁会盟与归还侵地的高坛现场"
+      },
+      {
+        "key": "uprising",
+        "label": "曲阜（今山东曲阜）· 鲁庄公与曹沫出发赴盟都城"
+      },
+      {
+        "key": "route",
+        "label": "鲁庄公与曹沫自曲阜西北赴柯地会盟示意路线"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_kedi",
+        "subtitle": "柯地古盟坛（齐桓公守信归还鲁地之处）",
+        "kind": "capital"
+      },
+      {
+        "place_id": "place_qufu",
+        "subtitle": "鲁国都城曲阜（鲁庄公与曹沫赴会出发地）",
+        "kind": "uprising"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Duke Zhuang of Lu and Cao Mo Travel from Qufu to Ke"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                116.99,
+                35.59
+              ],
+              [
+                116.75,
+                35.78
+              ],
+              [
+                116.5,
+                35.98
+              ],
+              [
+                116.25,
+                36.17
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_681_bce_cao_mo_jie_qi_huan_gong",
+    "display_type": "dialogue_scene",
+    "certainty": "medium"
+  }
+}

@@ -1,0 +1,226 @@
+{
+  "story_id": "story_036_zhou_ping_wang_dong_qian",
+  "tags": [
+    "山河/都城",
+    "制度/战事"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": -770,
+    "label": "周平王东迁",
+    "lesson": "很多英雄故事，是在旧王朝变弱以后才开始的"
+  },
+  "event": {
+    "id": "event_zhou_ping_wang_dong_qian_770_bce",
+    "title": "周平王东迁",
+    "type": "march",
+    "year": -770,
+    "result": "周平王于公元前 770 年迁都洛邑定下东周之局，周室虽延续数百年的名义共主地位，但王权日渐衰微，各路诸侯国开始强并弱、大吞小，进入群雄争霸的春秋时期。",
+    "importance": "在时间轴前 770 年点亮周平王东迁，能让孩子一下看懂整个春秋故事的起跑线：为什么西周只有一个周天子说了算，到了春秋突然冒出齐国、鲁国、晋国、楚国这么多各自做主的大诸侯？只要在地图上沿着这条从关中镐京往东走到中原洛邑的搬家路线看一遍，孩子就会明白：都城向东搬了一步，周天子的力量变小了，周围的大诸侯国才趁势长高长大，后面的管鲍之交、曹刿论战就全在这张新舞台上接连登场。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_zhou_ping_wang_dong_qian_child_retelling",
+      "source_zhou_ping_wang_dong_qian_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前770-周平王东迁-史料提要.md",
+      "kids-narration/前770-周平王东迁-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·周本纪"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_zhou_ping_wang",
+      "name": "周平王",
+      "role": "东周首位天子"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_haojing",
+      "name": "镐京",
+      "certainty": "high",
+      "lat": 34.23,
+      "lng": 108.77,
+      "map_label": "镐京"
+    },
+    {
+      "id": "place_luoyi",
+      "name": "洛邑",
+      "certainty": "high",
+      "lat": 34.67,
+      "lng": 112.42,
+      "map_label": "洛邑"
+    }
+  ],
+  "child_story": {
+    "id": "story_zhou_ping_wang_dong_qian_age7",
+    "title": "周平王东迁：为什么「东周」要向东搬家？"
+  },
+  "panel": {
+    "child_spotlight": "先看左边的关中大区里那座西周老家「镐京」（今西安西南），再沿着黄河与洛水走廊向右看中原大区的「洛邑」（今洛阳一带）：向东搬了这一大步，西周就变成了东周。",
+    "year_tags": [
+      "周平王元年",
+      "东周春秋起点"
+    ],
+    "map_focus": [
+      "先点左边的镐京：西周几百年都住在这里，可是前一年被犬戎攻破，已经守不住了。",
+      "再顺着向东的路线看到洛邑：周平王搬到这里继续奉守宗庙，东周与春秋时代从此开始。"
+    ],
+    "reading_keys": [
+      {
+        "label": "西旧东新",
+        "value": "镐京在西边关中，洛邑在东边中原，方位名字正好对应「西周」和「东周」"
+      },
+      {
+        "label": "避祸搬家",
+        "value": "犬戎攻破镐京后，洛邑地势较居中且早有城郭，成了王室安身的东都"
+      },
+      {
+        "label": "中心缩水",
+        "value": "离开关中广袤土地后，周天子身边只剩洛邑一小块王畿，诸侯开始壮大"
+      }
+    ],
+    "memory_anchors": [
+      "平王立，东迁于洛邑，辟戎寇",
+      "周室衰微，诸侯强并弱"
+    ],
+    "parent_prompt": [
+      "周平王搬家后躲开了犬戎，可是为什么周天子的权威却不如从前了？",
+      "洛邑其实早在西周初年就建好了，为什么早先住在西边的镐京，这回才搬到东边的洛邑？",
+      "西周时候周天子像班长一样管着大家，东迁之后大家都不太听班长的话了，接下来的诸侯国可能会发生什么事？"
+    ],
+    "source_boundary": [
+      "「烽火戏诸侯」的史料层次：孩子常在少儿读物里先听过「烽火戏诸侯」才接上「周平王东迁」。《史记·周本纪》确实记述了幽王为褒姒数举烽火、犬戎至而诸侯莫至的剧情；但《左传》《国语》不载「烽火戏诸侯」，近出战国竹书《清华简·系年》也侧重废太子宜臼出奔申国、周室内部二王并立的政变链条。共读时可沿《史记》交代背景，同时向孩子点明「一个国家出大危机，常常不是因为一个玩笑，而是本来内部已经吵乱了」。",
+      "东迁护送与秦人崛起：《史记·秦本纪》另记秦襄公率兵护送平王东迁并受封岐西之地，为秦国日后在关中崛起埋下伏笔；本篇聚焦平王迁都路线本身，故正史出处仅署直接详载本事的《史记·周本纪》。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "西周旧都",
+      "value": "西周天子原本住在关中镐京，把洛邑当作东边的陪都。"
+    },
+    {
+      "label": "烽火失守",
+      "value": "周幽王时期王室失和，犬戎攻破镐京，旧都遭到重创。"
+    },
+    {
+      "label": "平王即位",
+      "value": "诸侯拥立太子宜臼为周平王，但关中已经很难安稳住下。"
+    },
+    {
+      "label": "决定东迁",
+      "value": "公元前七七零年，周平王收拾宗庙礼器向东搬家躲避戎寇。"
+    },
+    {
+      "label": "沿河东行",
+      "value": "车马队伍沿着渭水和黄河东段一路向东穿过崤函山道。"
+    },
+    {
+      "label": "落脚洛邑",
+      "value": "王室在新都洛邑安顿下来，历史上从此称为东周和春秋。"
+    },
+    {
+      "label": "诸侯变强",
+      "value": "周天子地盘变小、号令变弱，齐楚秦晋等大国开始登场。"
+    }
+  ],
+  "scene": {
+    "deck": "公元前 770 年，周平王离开遭到犬戎攻破的西周旧都镐京，一路向东搬进中原洛邑，写下「东周」的第一个逗号。",
+    "map_headline": "告别镐京向东走 洛邑开启东周时代",
+    "map_headline_en": "King Ping of Zhou Moves East from Haojing to Luoyi",
+    "meta_label": "西京镐京到东京洛邑",
+    "caption": "示意图：西侧起点为西周都城镐京（今陕西西安西南一带），东侧主落点为东周王城洛邑（今河南洛阳西工区、老城区一带），坐标确凿。典出《史记·周本纪》。",
+    "overlay_boundary": null,
+    "bounds": [
+      106,
+      31.8,
+      115,
+      37.2
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "关中到中原 · 王室东迁之路",
+        "left": "44%",
+        "top": "44%"
+      },
+      {
+        "kind": "disturbance",
+        "label": "关中遇袭 · 周室退守洛邑王畿",
+        "left": "24%",
+        "top": "46%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "洛邑（今河南洛阳）· 周平王东迁后的东周王城"
+      },
+      {
+        "key": "uprising",
+        "label": "镐京（今陕西西安西南）· 遭犬戎攻破后离开的西周旧都"
+      },
+      {
+        "key": "route",
+        "label": "公元前 770 年周平王率王室东迁示意路线"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_luoyi",
+        "subtitle": "东周新都洛邑（避戎东迁落脚地）",
+        "kind": "capital"
+      },
+      {
+        "place_id": "place_haojing",
+        "subtitle": "西周旧都镐京（犬戎破城后离别地）",
+        "kind": "uprising"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "King Ping of Zhou Moves East from Haojing to Luoyi"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                108.77,
+                34.23
+              ],
+              [
+                110.22,
+                34.52
+              ],
+              [
+                111.2,
+                34.73
+              ],
+              [
+                112.42,
+                34.67
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_770_bce_zhou_ping_wang_dong_qian",
+    "display_type": "march_corridor",
+    "certainty": "high"
+  }
+}

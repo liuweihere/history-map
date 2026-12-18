@@ -1,0 +1,48 @@
+{
+  "id": "event_cao_mo_jie_qi_huan_gong_681_bce",
+  "title": "曹沫劫齐桓公",
+  "year": -681,
+  "period": "春秋",
+  "era": "春秋篇",
+  "type": "dialogue",
+  "review_status": "draft",
+  "source_refs": [
+    "source_cao_mo_jie_qi_huan_gong_historical_digest",
+    "source_cao_mo_jie_qi_huan_gong_child_retelling",
+    "史记·刺客列传"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_cao_mo_jie_qi_huan_gong_child_retelling",
+      "source_cao_mo_jie_qi_huan_gong_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前681-曹沫劫齐桓公-史料提要.md",
+      "kids-narration/前681-曹沫劫齐桓公-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·刺客列传"
+    ]
+  },
+  "people": [
+    "person_cao_mo",
+    "person_lu_zhuang_gong",
+    "person_qi_huan_gong"
+  ],
+  "factions": [],
+  "places": [
+    "place_kedi",
+    "place_qufu"
+  ],
+  "result": "齐桓公采纳管仲劝谏没有背约，将曹沫此前战败失去的土地全部还给鲁国，既保全了鲁国的体面，也为齐桓公树立起「一诺千金」的霸主信誉。",
+  "importance": "在时间轴前 681 年点亮这一课，正好和前 685 年的管鲍之交、前 684 年的曹刿论战拼成齐鲁三国两君的连续剧：孩子先看到鲁庄公在将军打输以后不抛弃他，再看到齐桓公差点生气翻脸、最后听进管仲的话忍住火气守住信用。这会让六七岁的孩子明白，真正让人服气的本事，不只是力气大，而是说话算数、守住大信用。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "曹沫打输了三次仗，为什么鲁庄公没有把他赶走，还留着他当将军？",
+    "齐桓公那么强大、手里兵那么多，事后反悔不还土地行不行？管仲为什么偏偏劝他一定要还？",
+    "在平时和小朋友相处时，如果遇上不公平的事，我们应该像故事里那样拿危险东西逼别人，还是用更好的办法讲道理守规则？"
+  ],
+  "map_plan_id": "map_plan_681_bce_cao_mo_jie_qi_huan_gong",
+  "child_story_id": "story_cao_mo_jie_qi_huan_gong_age7",
+  "parent_note_id": "note_cao_mo_jie_qi_huan_gong_681"
+}

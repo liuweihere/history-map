@@ -18,6 +18,7 @@ const WIKI_ROOT = path.join(REPO_ROOT, "wiki");
 // 独立正向白名单：当前知识库故事允许作为主轴原典落款的古代典籍基名（不含篇名后缀）。
 const KNOWN_ANCIENT_CLASSICS = new Set([
   "史记",
+  "左传",
   "汉书",
   "后汉书",
   "三国志",

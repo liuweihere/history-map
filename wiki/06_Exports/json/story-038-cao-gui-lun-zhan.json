@@ -1,0 +1,235 @@
+{
+  "story_id": "story_038_cao_gui_lun_zhan",
+  "tags": [
+    "人物",
+    "制度/战事",
+    "典故"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": -684,
+    "label": "曹刿论战",
+    "lesson": "沉住气等最好时机、看清细节再追击，弱小也能战胜强大"
+  },
+  "event": {
+    "id": "event_cao_gui_lun_zhan_684_bce",
+    "title": "曹刿论战",
+    "type": "war",
+    "year": -684,
+    "result": "鲁军在长勺以少胜多击退齐军，曹刿凭借冷静把握战机与谨慎观察敌情，留下「一鼓作气，再而衰，三而竭」的千古名言。",
+    "importance": "在时间轴前 684 年点亮曹刿论战，既能让孩子记住「一鼓作气」这句天天会听到的成语到底从哪儿来，更能看懂两件非常实用的人生本领：第一是「沉住气」，人家冲得凶时先别慌着跟风乱动，等对手劲头散了再一口气使出真本领；第二是「看细节」，就算别人看上去输了、跑了，也要蹲下来看车印、抬头看旗子，确认真情况再往前迈步，不冒失、不莽撞。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_cao_gui_lun_zhan_child_retelling",
+      "source_cao_gui_lun_zhan_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前684-曹刿论战-史料提要.md",
+      "kids-narration/前684-曹刿论战-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·鲁周公世家",
+      "左传·庄公十年"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_cao_gui",
+      "name": "曹刿",
+      "role": "鲁国谋士"
+    },
+    {
+      "id": "person_lu_zhuang_gong",
+      "name": "鲁庄公",
+      "role": "鲁国国君"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_changshao",
+      "name": "长勺",
+      "certainty": "medium",
+      "lat": 36.25,
+      "lng": 117.73,
+      "map_label": "长勺"
+    },
+    {
+      "id": "place_qufu",
+      "name": "曲阜",
+      "certainty": "high",
+      "lat": 35.59,
+      "lng": 116.99,
+      "map_label": "曲阜"
+    }
+  ],
+  "child_story": {
+    "id": "story_cao_gui_lun_zhan_age7",
+    "title": "曹刿论战：为什么偏要等第三遍鼓响？"
+  },
+  "panel": {
+    "child_spotlight": "先在鲁国南边的中心找到都城「曲阜」（今山东曲阜），再顺着向东北方向的短线看到「长勺」（今山东莱芜东北一带）：强齐从更北边的临淄南下，鲁军迎上去在长勺布下防线！",
+    "year_tags": [
+      "鲁庄公十年",
+      "一鼓作气"
+    ],
+    "map_focus": [
+      "先点南侧的曲阜：曹刿主动走进宫门问鲁庄公打仗靠什么，才决定一起出征。",
+      "再顺着东北向的路线看长勺：两军在这里摆开战车，曹刿一停「三鼓」、二看「辙乱旗靡」，帮鲁国以弱胜强。"
+    ],
+    "reading_keys": [
+      {
+        "label": "同车北上",
+        "value": "曹刿在曲阜问明「公平断案得民心」后，和鲁庄公坐同一辆战车出征"
+      },
+      {
+        "label": "守在北门",
+        "value": "长勺挡在齐鲁交界的山丘通道前，退无可退却稳住阵脚"
+      },
+      {
+        "label": "三鼓出击",
+        "value": "在长勺阵地上按兵等齐军三鼓耗尽士气，才一鼓反击、细察追敌"
+      }
+    ],
+    "memory_anchors": [
+      "一鼓作气，再而衰，三而竭",
+      "彼竭我盈，故克之",
+      "吾视其辙乱，望其旗靡，故逐之"
+    ],
+    "parent_prompt": [
+      "为什么给身边人分小礼物（小惠）和祈祷保佑（小信），都比不上把每一件案子判得公平（必以情）？",
+      "如果你坐在曹刿的战车上，齐军第一次敲鼓冲过来时，你会不会紧张得想马上击鼓？怎么让自己忍住？",
+      "为什么敌人逃跑留下「乱七八糟的车辙」和「歪倒的旗子」，就能说明他们真的败了、不是装出来的？"
+    ],
+    "source_boundary": [
+      "《左传》与《史记》的叙事分工：《史记·鲁周公世家》在鲁庄公十年只简笔记录「十年，齐伐我，战于长勺」，未写曹刿出场；整段「三问何以战」「一鼓作气」「视辙望旗」全出自编年史主典《左传·庄公十年》，两书互为表里、互补成章。",
+      "曹刿与曹沫的史料辨析：再过三年（前 681 年）的《曹沫劫齐桓公》出自《史记·刺客列传》，后世有学者推测曹刿与曹沫名字古音相近、可能原本指同一位鲁国勇士；但两则文本各自在《左传》与《史记》形成独立故事线，共读时不必强行合为一人，按典籍原文分开讲述最清楚。",
+      "长勺地点与中可信度：古今学者对长勺方位有山东莱芜东北与曲阜北境等不同意见，地图按莱芜东北通说标 certainty: medium。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "齐兵压境",
+      "value": "公元前六八四年春天，强齐派兵南下攻鲁，大战一触即发。"
+    },
+    {
+      "label": "乡人请见",
+      "value": "普通百姓曹刿关心国家安危，特意走进曲阜宫门求见鲁庄公。"
+    },
+    {
+      "label": "三问得失",
+      "value": "鲁庄公回答审案一定查清实情，曹刿点头赞同并请求随车出征。"
+    },
+    {
+      "label": "按兵不动",
+      "value": "到长勺布阵后，齐军敲第一遍和第二遍战鼓，曹刿都按住不打。"
+    },
+    {
+      "label": "三鼓出击",
+      "value": "齐军三遍鼓响后士气散尽，曹刿才下令击鼓，鲁军一口气冲垮敌阵。"
+    },
+    {
+      "label": "查辙追敌",
+      "value": "齐军败逃时，曹刿看清车印乱、军旗倒，确认没有埋伏才去追赶。"
+    },
+    {
+      "label": "千古名句",
+      "value": "这场以弱胜强的大战，留下了「一鼓作气」的成语和冷静的智慧。"
+    }
+  ],
+  "scene": {
+    "deck": "公元前 684 年春天，鲁庄公和曹刿坐上同一辆战车，从曲阜北上长勺迎战强齐，用冷静与耐心赢下「一鼓作气」的奇迹。",
+    "map_headline": "曲阜北出赴长勺 一鼓作气退强齐",
+    "map_headline_en": "Cao Gui Advises Duke Zhuang of Lu at the Battle of Changshao",
+    "meta_label": "曲阜出发与长勺以弱胜强",
+    "caption": "示意图：西南侧起点为鲁国都城曲阜（今山东曲阜），东北侧主落点为长勺古战场（今山东济南市莱芜区东北一带，古籍另有曲阜近郊说，取莱芜通说并标中可信度）。典出《左传·庄公十年》与《史记·鲁周公世家》。",
+    "overlay_boundary": null,
+    "bounds": [
+      114.5,
+      33.1,
+      120.2,
+      38.7
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "齐鲁山丘之间 · 鲁军北上长勺布阵",
+        "left": "52%",
+        "top": "36%"
+      },
+      {
+        "kind": "disturbance",
+        "label": "强齐南下压境 · 曹刿三鼓克敌",
+        "left": "56%",
+        "top": "24%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "长勺（今山东济南莱芜东北）· 曹刿以弱胜强主战场"
+      },
+      {
+        "key": "uprising",
+        "label": "曲阜（今山东曲阜）· 鲁国都城，曹刿求见鲁庄公出发地"
+      },
+      {
+        "key": "route",
+        "label": "鲁庄公与曹刿自曲阜北赴长勺迎敌示意路线"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_changshao",
+        "subtitle": "长勺古战场（一鼓作气击退齐军之处）",
+        "kind": "capital"
+      },
+      {
+        "place_id": "place_qufu",
+        "subtitle": "鲁国都城曲阜（曹刿问政与出征之地）",
+        "kind": "uprising"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Duke Zhuang of Lu and Cao Gui March from Qufu to Changshao"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                116.99,
+                35.59
+              ],
+              [
+                117.24,
+                35.81
+              ],
+              [
+                117.5,
+                36.04
+              ],
+              [
+                117.73,
+                36.25
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_684_bce_cao_gui_lun_zhan",
+    "display_type": "march_corridor",
+    "certainty": "medium"
+  }
+}

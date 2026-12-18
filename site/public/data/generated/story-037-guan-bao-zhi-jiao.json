@@ -1,0 +1,236 @@
+{
+  "story_id": "story_037_guan_bao_zhi_jiao",
+  "tags": [
+    "人物",
+    "典故"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": -685,
+    "label": "管鲍之交",
+    "lesson": "好朋友和好搭档，也能改变国家命运"
+  },
+  "event": {
+    "id": "event_guan_bao_zhi_jiao_685_bce",
+    "title": "管鲍之交",
+    "type": "dialogue",
+    "year": -685,
+    "result": "鲍叔牙力荐管仲并自甘居其下，齐桓公不计射钩前嫌拜管仲为相，齐国上下同心整顿内政与军备，迅速崛起为春秋第一位霸主，管鲍二人也留下千古流传的知己佳话。",
+    "importance": "对六七岁的孩子来说，「好朋友」往往只是分享玩具和一起玩，而管鲍之交帮孩子看见更深的友情：真正的知己会在别人误会你的时候，看见你背后的难处和本领，也会在你最倒霉的时候伸手拉你一把；而鲍叔牙主动把更重要的位置让给更有本事的管仲、齐桓公不记当年那一箭的仇怨，则悄悄在孩子心里种下「胸怀宽广、会合作才能把事情做成」的种子。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_guan_bao_zhi_jiao_child_retelling",
+      "source_guan_bao_zhi_jiao_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前685-管鲍之交-史料提要.md",
+      "kids-narration/前685-管鲍之交-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·管晏列传"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_bao_shuya",
+      "name": "鲍叔牙",
+      "role": "齐国大夫"
+    },
+    {
+      "id": "person_guan_zhong",
+      "name": "管仲",
+      "role": "齐国相国"
+    },
+    {
+      "id": "person_qi_huan_gong",
+      "name": "齐桓公",
+      "role": "齐国国君"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_linzi",
+      "name": "临淄",
+      "certainty": "high",
+      "lat": 36.82,
+      "lng": 118.31,
+      "map_label": "临淄"
+    },
+    {
+      "id": "place_tangfu",
+      "name": "堂阜",
+      "certainty": "medium",
+      "lat": 35.8,
+      "lng": 117.78,
+      "map_label": "堂阜"
+    }
+  ],
+  "child_story": {
+    "id": "story_guan_bao_zhi_jiao_age7",
+    "title": "管鲍之交：真正懂你的好朋友什么样？"
+  },
+  "panel": {
+    "child_spotlight": "先看南边靠近齐鲁交界的「堂阜」（今山东蒙阴西北一带），那是囚车停下、锁链解开的地方；再往东北一路看到齐国大都城「临淄」（今山东淄博临淄），鲍叔牙就是把老朋友一路带到这里见齐桓公的！",
+    "year_tags": [
+      "齐桓公元年",
+      "管鲍之交"
+    ],
+    "map_focus": [
+      "先点南侧的堂阜：管仲曾是对手公子纠的谋士，被送回齐国时本来以为性命不保。",
+      "再顺着东北向的路线看临淄：齐桓公在这里听从鲍叔牙举荐，不计射钩前嫌重用管仲为相。"
+    ],
+    "reading_keys": [
+      {
+        "label": "解锁启程",
+        "value": "管仲原本被关在囚车里，鲍叔牙在堂阜接回他、立刻替他解开手铐脚镣"
+      },
+      {
+        "label": "知人让贤",
+        "value": "鲍叔牙不仅接回朋友，还主动向齐桓公让出宰相之位，甘当管仲的助手"
+      },
+      {
+        "label": "共兴齐国",
+        "value": "从堂阜到临淄，这一趟北行让昔日好朋友变成齐桓公最强搭档"
+      }
+    ],
+    "memory_anchors": [
+      "生我者父母，知我者鲍子也",
+      "天下不多管仲之贤而多鲍叔能知人也"
+    ],
+    "parent_prompt": [
+      "别人都在说管仲贪财、胆小的时候，为什么只有鲍叔牙觉得他是个了不起的人才？",
+      "当好朋友其实比自己更适合做一件事时，像鲍叔牙那样主动把最重要的位置让给他，需要怎样的勇气？",
+      "齐桓公原本中过管仲一箭，为什么最后不但不报仇，还把整个齐国交给他治理？"
+    ],
+    "source_boundary": [
+      "时间跨度浓缩：少儿版本常常把「做生意多拿钱」「打仗后撤」「射钩」「堂阜解囚」连成一个连贯故事，实际在《史记·管晏列传》中，前几件事属于管鲍早年游学经商、在齐为吏的旧谊，公元前 685 年各辅其主与齐桓公拜相则是成年后的政局考验。",
+      "跨篇地名补充：接回管仲并解去囚具的地点「堂阜」，以及管仲箭中公子小白衣带钩的细节，详载于《史记·齐太公世家》；而「生我者父母，知我者鲍子也」五重知交全段集中于《史记·管晏列传》，故本篇主轴原典只署《史记·管晏列传》。另堂阜今地有山东蒙阴西北与聊城东阿两说，地图按蒙阴通说标中可信度。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "少时相知",
+      "value": "管仲和鲍叔牙早年一起经商，鲍叔牙从不计较管仲多拿钱。"
+    },
+    {
+      "label": "屡遭误解",
+      "value": "管仲三次做官被赶、三次打仗后撤，只有鲍叔牙懂他的苦衷。"
+    },
+    {
+      "label": "各事其主",
+      "value": "齐国内乱抢王位时，两人站在不同阵营，管仲甚至射中过小白。"
+    },
+    {
+      "label": "小白即位",
+      "value": "公子小白抢先回到临淄当上齐桓公，管仲兵败成了阶下囚。"
+    },
+    {
+      "label": "堂阜解囚",
+      "value": "鲁国交出管仲，鲍叔牙在边境堂阜接回老友并解开他的枷锁。"
+    },
+    {
+      "label": "临淄荐相",
+      "value": "鲍叔牙推辞高官，向齐桓公大力举荐管仲，自己甘心做副手。"
+    },
+    {
+      "label": "君臣同心",
+      "value": "齐桓公不计前嫌重用管仲，齐国很快强盛起来，留下千古知音。"
+    }
+  ],
+  "scene": {
+    "deck": "公元前 685 年，鲍叔牙从齐鲁交界的堂阜迎回被囚的好朋友管仲，一路送进齐国都城临淄，成就了「管鲍之交」与齐国霸业。",
+    "map_headline": "堂阜脱囚赴临淄 知己一言定齐霸",
+    "map_headline_en": "Guan Zhong Freed at Tangfu and Recommended to Linzi",
+    "meta_label": "堂阜迎友与临淄拜相",
+    "caption": "示意图：南侧起点为堂阜（今山东蒙阴西北一带，另有聊城东阿说，取蒙阴通说，标中可信度），北侧主落点为齐国都城临淄（今山东淄博临淄区）。主轴典出《史记·管晏列传》，堂阜地名互见《史记·齐太公世家》。",
+    "overlay_boundary": null,
+    "bounds": [
+      115.2,
+      33.3,
+      121,
+      39.3
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "齐鲁山海之间 · 知己相逢成霸业",
+        "left": "55%",
+        "top": "34%"
+      },
+      {
+        "kind": "disturbance",
+        "label": "齐国新定 · 弃前嫌而用贤才",
+        "left": "34%",
+        "top": "52%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "临淄（今山东淄博临淄）· 齐国都城，齐桓公拜管仲为相之地"
+      },
+      {
+        "key": "uprising",
+        "label": "堂阜（今山东蒙阴西北一带）· 鲍叔牙迎回管仲、解去枷锁之地"
+      },
+      {
+        "key": "route",
+        "label": "管仲自堂阜脱囚赴临淄拜相示意路线"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_linzi",
+        "subtitle": "齐国都城临淄（齐桓公拜管仲为相之处）",
+        "kind": "capital"
+      },
+      {
+        "place_id": "place_tangfu",
+        "subtitle": "齐鲁边境堂阜（鲍叔牙迎管仲脱囚之处）",
+        "kind": "uprising"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Guan Zhong Travels from Tangfu to Linzi"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                117.78,
+                35.8
+              ],
+              [
+                117.92,
+                36.12
+              ],
+              [
+                118.14,
+                36.48
+              ],
+              [
+                118.31,
+                36.82
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_685_bce_guan_bao_zhi_jiao",
+    "display_type": "person_journey",
+    "certainty": "medium"
+  }
+}

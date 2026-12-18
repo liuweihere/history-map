@@ -1,0 +1,48 @@
+{
+  "id": "event_guan_bao_zhi_jiao_685_bce",
+  "title": "管鲍之交",
+  "year": -685,
+  "period": "春秋",
+  "era": "春秋篇",
+  "type": "dialogue",
+  "review_status": "draft",
+  "source_refs": [
+    "source_guan_bao_zhi_jiao_historical_digest",
+    "source_guan_bao_zhi_jiao_child_retelling",
+    "史记·管晏列传"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_guan_bao_zhi_jiao_child_retelling",
+      "source_guan_bao_zhi_jiao_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/前685-管鲍之交-史料提要.md",
+      "kids-narration/前685-管鲍之交-小星星讲述.md"
+    ],
+    "bibliography": [
+      "史记·管晏列传"
+    ]
+  },
+  "people": [
+    "person_bao_shuya",
+    "person_guan_zhong",
+    "person_qi_huan_gong"
+  ],
+  "factions": [],
+  "places": [
+    "place_linzi",
+    "place_tangfu"
+  ],
+  "result": "鲍叔牙力荐管仲并自甘居其下，齐桓公不计射钩前嫌拜管仲为相，齐国上下同心整顿内政与军备，迅速崛起为春秋第一位霸主，管鲍二人也留下千古流传的知己佳话。",
+  "importance": "对六七岁的孩子来说，「好朋友」往往只是分享玩具和一起玩，而管鲍之交帮孩子看见更深的友情：真正的知己会在别人误会你的时候，看见你背后的难处和本领，也会在你最倒霉的时候伸手拉你一把；而鲍叔牙主动把更重要的位置让给更有本事的管仲、齐桓公不记当年那一箭的仇怨，则悄悄在孩子心里种下「胸怀宽广、会合作才能把事情做成」的种子。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "管仲分钱多拿、打仗又先撤退，为什么鲍叔牙一点儿也不讨厌他，还一直替他说好话？",
+    "明明是鲍叔牙一路护着齐桓公当上国君，为什么他不自己当大官，反而推荐差点害过国君的管仲？",
+    "齐桓公自己挨过管仲一箭，为什么最后还是愿意相信鲍叔牙、把国家交给管仲管？"
+  ],
+  "map_plan_id": "map_plan_685_bce_guan_bao_zhi_jiao",
+  "child_story_id": "story_guan_bao_zhi_jiao_age7",
+  "parent_note_id": "note_guan_bao_zhi_jiao_685"
+}

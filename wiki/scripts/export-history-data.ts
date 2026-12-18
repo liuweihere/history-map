@@ -81,6 +81,13 @@ const PERSON_FILE_BY_ID: Record<string, string> = {
   person_tao_yuan_ming: "wiki/entities/people/陶渊明.md",
   person_zhou_ya_fu: "wiki/entities/people/周亚夫.md",
   person_han_wen_di: "wiki/entities/people/汉文帝.md",
+  person_zhou_ping_wang: "wiki/entities/people/周平王.md",
+  person_guan_zhong: "wiki/entities/people/管仲.md",
+  person_bao_shuya: "wiki/entities/people/鲍叔牙.md",
+  person_qi_huan_gong: "wiki/entities/people/齐桓公.md",
+  person_cao_gui: "wiki/entities/people/曹刿.md",
+  person_lu_zhuang_gong: "wiki/entities/people/鲁庄公.md",
+  person_cao_mo: "wiki/entities/people/曹沫.md",
 };
 
 const FACTION_FILE_BY_ID: Record<string, string> = {
@@ -121,6 +128,13 @@ const PLACE_FILE_BY_ID: Record<string, string> = {
   place_chaisang: "wiki/entities/places/柴桑.md",
   place_chang_an: "wiki/entities/places/长安.md",
   place_xi_liu: "wiki/entities/places/细柳.md",
+  place_haojing: "wiki/entities/places/镐京.md",
+  place_luoyi: "wiki/entities/places/洛邑.md",
+  place_tangfu: "wiki/entities/places/堂阜.md",
+  place_linzi: "wiki/entities/places/临淄.md",
+  place_qufu: "wiki/entities/places/曲阜.md",
+  place_changshao: "wiki/entities/places/长勺.md",
+  place_kedi: "wiki/entities/places/柯地.md",
 };
 
 const STORY_CONFIGS: StoryCompileConfig[] = [
@@ -712,6 +726,70 @@ const STORY_CONFIGS: StoryCompileConfig[] = [
     ],
     outputEventFile: "event_zhou_ya_fu_zhi_jun_158_bce.json",
     outputStoryFile: "story-035-zhou-ya-fu-zhi-jun.json",
+  },
+  {
+    storyId: "story_036_zhou_ping_wang_dong_qian",
+    eventFile: "wiki/entities/events/前770-周平王东迁.md",
+    childStoryFile: "wiki/synthesis/child-stories/前770-周平王东迁-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/前770-周平王东迁-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/前770-周平王东迁-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/前770-周平王东迁-史料提要.md",
+      "wiki/sources/前770-周平王东迁-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_zhou_ping_wang_dong_qian_historical_digest",
+    ],
+    outputEventFile: "event_zhou_ping_wang_dong_qian_770_bce.json",
+    outputStoryFile: "story-036-zhou-ping-wang-dong-qian.json",
+  },
+  {
+    storyId: "story_037_guan_bao_zhi_jiao",
+    eventFile: "wiki/entities/events/前685-管鲍之交.md",
+    childStoryFile: "wiki/synthesis/child-stories/前685-管鲍之交-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/前685-管鲍之交-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/前685-管鲍之交-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/前685-管鲍之交-史料提要.md",
+      "wiki/sources/前685-管鲍之交-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_guan_bao_zhi_jiao_historical_digest",
+    ],
+    outputEventFile: "event_guan_bao_zhi_jiao_685_bce.json",
+    outputStoryFile: "story-037-guan-bao-zhi-jiao.json",
+  },
+  {
+    storyId: "story_038_cao_gui_lun_zhan",
+    eventFile: "wiki/entities/events/前684-曹刿论战.md",
+    childStoryFile: "wiki/synthesis/child-stories/前684-曹刿论战-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/前684-曹刿论战-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/前684-曹刿论战-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/前684-曹刿论战-史料提要.md",
+      "wiki/sources/前684-曹刿论战-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_cao_gui_lun_zhan_historical_digest",
+    ],
+    outputEventFile: "event_cao_gui_lun_zhan_684_bce.json",
+    outputStoryFile: "story-038-cao-gui-lun-zhan.json",
+  },
+  {
+    storyId: "story_039_cao_mo_jie_qi_huan_gong",
+    eventFile: "wiki/entities/events/前681-曹沫劫齐桓公.md",
+    childStoryFile: "wiki/synthesis/child-stories/前681-曹沫劫齐桓公-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/前681-曹沫劫齐桓公-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/前681-曹沫劫齐桓公-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/前681-曹沫劫齐桓公-史料提要.md",
+      "wiki/sources/前681-曹沫劫齐桓公-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_cao_mo_jie_qi_huan_gong_historical_digest",
+    ],
+    outputEventFile: "event_cao_mo_jie_qi_huan_gong_681_bce.json",
+    outputStoryFile: "story-039-cao-mo-jie-qi-huan-gong.json",
   },
 ];
 
