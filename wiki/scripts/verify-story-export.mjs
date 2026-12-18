@@ -369,12 +369,14 @@ if (narration === "placeholder") {
   ok("口述状态", "placeholder（占位待回填，站点显示「等待真实录音」——这是正确状态）");
 } else if (narration === "recorded") {
   ok("口述状态", "recorded（确认已有真实转写，不是代笔内容冒充）");
+} else if (narration === "unknown" && storyId === "story_000_xiang_yu_wujiang") {
+  // 历史遗留：story_000 早于后续 placeholder/recorded 口述制度，保持 honest unknown。
+  ok("口述状态", "unknown（story_000 历史遗留基线：含早期儿童反馈记录，保持 honest unknown）");
 } else {
-  // 历史遗留：story_000 早于「小星星讲述」页制度，无 source 页 → unknown。
   // 新录入故事必须建占位口述页，不允许停在 unknown。
   warn(
     "口述状态",
-    `${narration}（缺小星星讲述 source 页。story_000 为历史遗留；新录入故事应建成 placeholder）`,
+    `${narration}（缺小星星讲述 source 页；新录入故事应建成 placeholder）`,
   );
 }
 

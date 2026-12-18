@@ -154,7 +154,7 @@ test("全库产物与夹具：书名·篇名自动消去裸书名、复合书名
   assert.deepEqual(duplicates, [], duplicates.join("\n"));
 
   const byId = new Map(stories.map((s) => [s.json.story_id, s.json.sources.bibliography]));
-  assert.deepEqual(byId.get("story_000_xiang_yu_wujiang"), ["汉书", "史记"]);
+  assert.deepEqual(byId.get("story_000_xiang_yu_wujiang"), ["史记·项羽本纪"]);
   assert.deepEqual(byId.get("story_001_cai_lun_zao_zhi"), ["后汉书"]);
   assert.deepEqual(
     byId.get("story_015_yang_xiu_jue_miao_hao_ci"),
@@ -175,7 +175,7 @@ test("全库产物与夹具：书名·篇名自动消去裸书名、复合书名
     await replaceInFile(
       rootDir,
       "wiki/sources/前202-项羽乌江自刎-史料提要.md",
-      "  - 史记\n",
+      "  - 史记·项羽本纪\n",
       [
         "  - 史记",
         "  - 《史记·项羽本纪》《汉书》",
@@ -218,6 +218,95 @@ test("反向夹具：净化后若某故事无任何主轴原典（仅剩口述/�
         assert.ok(error instanceof Error);
         assert.ok(
           error.message.includes("story_006_cao_zhi_qi_bu_cheng_shi"),
+          `报错应指明违规故事，实际：${error.message}`,
+        );
+        assert.match(error.message, /主轴原典|bibliography/);
+        return true;
+      },
+    );
+  });
+});
+
+test("反向夹具：T21.2 五份《史记》共读读本、分册名、编注者与音频导读均被滤除，单独作来源时编译硬失败", async () => {
+  const shijiReadingEditions = [
+    "《藏在地图里的史记》",
+    "刘鹤",
+    "麦芽文化",
+    "《写给孩子的〈史记〉》",
+    "《写给孩子的《史记》》",
+    "写给孩子的史记",
+    "《天子与诸侯》",
+    "《谋臣与名相》",
+    "《国难思良将》",
+    "《诸子与百家》",
+    "《士人的绝唱》",
+    "孙立权",
+    "李大成",
+    "卢丽艳",
+    "吉林出版集团",
+    "中华书局「三全本」《史记》",
+    "商务印书馆《史记通解》",
+    "《史记通解》",
+    "张大可",
+    "丁德科",
+    "商务印书馆",
+    "杨照《史记百讲》",
+    "《史记百讲》",
+    "杨照",
+  ];
+
+  await withWikiFixture("shiji-reading-editions-filter", async (rootDir, outputDir) => {
+    await replaceInFile(
+      rootDir,
+      "wiki/sources/前202-项羽乌江自刎-史料提要.md",
+      "  - 史记·项羽本纪\n",
+      ["  - 史记·项羽本纪", ...shijiReadingEditions.map((item) => `  - ${item}`), ""].join("\n"),
+    );
+    await replaceInFile(
+      rootDir,
+      "wiki/entities/events/前202-项羽乌江自刎.md",
+      "  - 史记·项羽本纪\n",
+      "  - 史记·项羽本纪\n",
+    );
+    await replaceInFile(
+      rootDir,
+      "wiki/sources/前202-项羽乌江自刎-史记摘录.md",
+      "  - 史记·项羽本纪\n",
+      "  - 史记·项羽本纪\n",
+    );
+    await runExport({ rootDir, outputDir });
+    const story000 = JSON.parse(await readFile(path.join(outputDir, "story-000-xiang-yu-wujiang.json"), "utf8"));
+    const event000 = JSON.parse(await readFile(path.join(outputDir, "event_xiang_yu_wujiang_202_bce.json"), "utf8"));
+    assert.deepEqual(story000.sources.bibliography, ["史记·项羽本纪"]);
+    assert.deepEqual(event000.sources.bibliography, ["史记·项羽本纪"]);
+  });
+
+  await withWikiFixture("shiji-reading-editions-sole-source-fail", async (rootDir, outputDir) => {
+    await replaceInFile(
+      rootDir,
+      "wiki/entities/events/前202-项羽乌江自刎.md",
+      "  - 史记·项羽本纪\n",
+      "  - 《写给孩子的《史记》》\n  - 《藏在地图里的史记》\n  - 《天子与诸侯》\n  - 《谋臣与名相》\n  - 《国难思良将》\n  - 《诸子与百家》\n  - 《士人的绝唱》\n",
+    );
+    await replaceInFile(
+      rootDir,
+      "wiki/sources/前202-项羽乌江自刎-史料提要.md",
+      "  - 史记·项羽本纪\n",
+      "  - 孙立权\n  - 李大成\n  - 卢丽艳\n  - 刘鹤\n  - 麦芽文化\n  - 吉林出版集团\n",
+    );
+    await replaceInFile(
+      rootDir,
+      "wiki/sources/前202-项羽乌江自刎-史记摘录.md",
+      "  - 史记·项羽本纪\n",
+      "  - 商务印书馆《史记通解》\n  - 张大可\n  - 丁德科\n  - 杨照《史记百讲》\n",
+    );
+
+    await assert.rejects(
+      () => runExport({ rootDir, outputDir }),
+      (error) => {
+        assert.ok(error instanceof Error);
+        assert.ok(
+          error.message.includes("story_000_xiang_yu_wujiang"),
           `报错应指明违规故事，实际：${error.message}`,
         );
         assert.match(error.message, /主轴原典|bibliography/);
@@ -730,4 +819,47 @@ test("SPEC 0006 / T20.6：江乘金城考辨、淝水之战（点亮 ms_090）�
   assert.match(taoyuanBoundary, /世外理想乡/);
   assert.match(taoyuanBoundary, /不在真实朝代疆域上/);
   assert.doesNotMatch(taoyuanBoundary, /版图|领土/);
+});
+
+test("SPEC 0007 / T21.2：story_000（项羽乌江自刎）落款精确至史记·项羽本纪、点睛原句、史料边界与诚实口述状态契约", async () => {
+  const { stories, eventsById } = await loadStoryExports();
+  const story000 = stories.find((s) => s.json.story_id === "story_000_xiang_yu_wujiang")?.json;
+  assert.ok(story000, "缺少 story_000_xiang_yu_wujiang 产物");
+
+  assert.deepEqual(story000.sources.bibliography, ["史记·项羽本纪"]);
+  assert.deepEqual(
+    eventsById.get(story000.event.id)?.json?.sources?.bibliography,
+    ["史记·项羽本纪"],
+  );
+  assert.equal(story000.narration_status, "unknown");
+  assert.equal(story000.event.year, -202);
+  assert.deepEqual(
+    story000.places.map((p) => ({ id: p.id, lat: p.lat, lng: p.lng })),
+    [
+      { id: "place_gaixia", lat: 33.008, lng: 117.354 },
+      { id: "place_wujiang", lat: 31.727, lng: 118.497 },
+    ],
+  );
+  assertSingleLineRoute(story000);
+
+  assertStoryQuotesAndFlow(story000, {
+    storyId: "story_000_xiang_yu_wujiang",
+    quotes: [
+      "不肯过江东",
+      "无颜见江东父老",
+      "纵江东父兄怜而王我，我何面目见之？",
+    ],
+    quoteSourceLabel: "《史记·项羽本纪》",
+  });
+  for (const step of story000.narration_flow) {
+    assert.ok(
+      [...step.label].length <= 6,
+      `story_000 讲述脉络标签「${step.label}」应控制在四字口径（<=6 字）`,
+    );
+  }
+
+  const boundary = story000.panel.source_boundary.join("\n");
+  assert.match(boundary, /史记·项羽本纪/);
+  assert.match(boundary, /夏日绝句/);
+  assert.match(boundary, /不肯过江东/);
 });

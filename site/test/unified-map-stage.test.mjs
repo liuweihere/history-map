@@ -693,7 +693,7 @@ test("§7A-3 抽屉：入口「故事与事件」，标签「历史故事 / 历�
   assert.match(r.textContent, /为什么大家会一直记得一个失败的英雄/, "亲子问题");
   assert.match(r.textContent, /不肯过江东/, "经典语句");
   assert.match(r.textContent, /讲述状态/, "讲述状态显示");
-  assert.match(r.textContent, /典出：《汉书》《史记》/, "主轴原典落款");
+  assert.match(r.textContent, /典出：《史记·项羽本纪》/, "主轴原典落款");
   assert.ok(!/已学完|已完成学习/.test(r.textContent), "不把可打开当已学完");
   await exitStory();
   assert.ok($(".exploration-story-list"), "关闭还原探索列表");

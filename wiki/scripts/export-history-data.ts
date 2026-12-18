@@ -1555,6 +1555,7 @@ const NON_ANCHOR_CLASSIC_PATTERNS: RegExp[] = [
   /[\\/]/,
   /\.(md|markdown|pdf|txt|json|csv|yaml|yml)$/i,
   /漫画世说新语|世说新语来了|歪歪兔|戴建业|果麦|三全本|全注全译|中华书局|精装典藏版|轻松读懂小古文|小学生必背|75\+80|^底本\s*p\./i,
+  /藏在地图里的史记|写给孩子的[〈《]?史记[〉》]?|天子与诸侯|谋臣与名相|国难思良将|诸子与百家|士人的绝唱|孙立权|李大成|卢丽艳|刘鹤|麦芽文化|张大可|丁德科|杨照|商务印书馆|吉林出版集团|史记通解|史记百讲/,
 ];
 
 function compactEditionKey(value: string): string {
