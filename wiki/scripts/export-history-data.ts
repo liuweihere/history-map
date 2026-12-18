@@ -1721,23 +1721,26 @@ async function compileStory(
   const childStory = childStoryFrontmatterSchema.parse(childStoryPage.frontmatter);
   const parentNote = parentNoteFrontmatterSchema.parse(parentNotePage.frontmatter);
   const mapLayer = mapLayerFrontmatterSchema.parse(mapLayerPage.frontmatter);
+  const parsedSourceDocs = sourcePageDocs.map((page) => ({
+    page,
+    fm: sourceFrontmatterSchema.parse(page.frontmatter),
+  }));
   const sourcePages = stableOrder(
-    sourcePageDocs.map((page) => sourceFrontmatterSchema.parse(page.frontmatter)),
+    parsedSourceDocs.map((entry) => entry.fm),
     (item) => item.id,
   );
 
   // 真实口述状态：从「小星星讲述」source 页正文与显式 frontmatter 声明编译。
   // 只有在 content_mode=儿童口述 的 source 页显式声明 narration_status=recorded
   // 且正文不含占位标记时才允许输出 recorded；否则仅按正文判定 placeholder/unknown。
-  const narrationSourcePage = sourcePageDocs.find((page) => {
-    const fm = sourceFrontmatterSchema.parse(page.frontmatter);
-    return fm.content_mode === "儿童口述";
-  });
-  const narrationStatus: NarrationStatus = narrationSourcePage
+  const narrationSourceEntry = parsedSourceDocs.find(
+    ({ fm }) => fm.content_mode === "儿童口述",
+  );
+  const narrationStatus: NarrationStatus = narrationSourceEntry
     ? resolveNarrationStatus(
         config.storyId,
-        sourceFrontmatterSchema.parse(narrationSourcePage.frontmatter),
-        narrationSourcePage.body,
+        narrationSourceEntry.fm,
+        narrationSourceEntry.page.body,
       )
     : "unknown";
 
@@ -2384,6 +2387,9 @@ function resolveNarrationStatus(
       );
     }
     return "recorded";
+  }
+  if (sourceFrontmatter.narration_status === "placeholder") {
+    return "placeholder";
   }
   return bodyStatus;
 }

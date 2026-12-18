@@ -2519,3 +2519,33 @@ test("T21.1 故事态进入前403年以前故事：清空政权叠加与手绘�
   unmount();
 });
 
+test("T21.3 故事抽屉打开《周亚夫治军》（-158）：渲染 7 行讲述脉络、史记·绛侯周勃世家落款、真实口述状态与史料边界", async () => {
+  const { unmount } = await mountApp();
+  await openDrawer();
+  $(".exploration-story-catalog").open = true;
+  await enterStory("story_035_zhou_ya_fu_zhi_jun");
+
+  await waitFor(() => /前158/.test($(".dynasty-timeline__bubble")?.textContent ?? ""), "锁定前158 年");
+  await waitFor(() => map().getLayer("story-route-line"), "渲染长安至细柳营路线");
+
+  const reader = $(".story-reader");
+  assert.equal(reader?.dataset?.storyId, "story_035_zhou_ya_fu_zhi_jun");
+  assert.equal($(".story-reader__narration")?.dataset?.narrationStatus, "recorded");
+  assert.match($(".story-reader__narration")?.textContent ?? "", /真实口述已记录/);
+
+  const flowSteps = document.querySelectorAll(".narration-flow__step");
+  assert.equal(flowSteps.length, 7, "渲染 7 行周亚夫治军讲述脉络");
+  assert.match(reader?.textContent ?? "", /匈奴侵边/);
+  assert.match(reader?.textContent ?? "", /军中闻将军令，不闻天子之诏/);
+  assert.match(reader?.textContent ?? "", /典出：《史记·绛侯周勃世家》/);
+
+  const details = $(".parent-details");
+  assert.ok(details, "存在给家长展开折叠区");
+  assert.match(details.textContent, /前 158/);
+  assert.match(details.textContent, /前 154/);
+  assert.match(details.textContent, /七国之乱/);
+
+  await exitStory();
+  unmount();
+});
+

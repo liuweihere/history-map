@@ -101,9 +101,9 @@ test("narration_status 存在且所有标为 recorded 的故事均有同步故�
     const story = JSON.parse(await readFile(path.join(dataRoot, name), "utf8"));
     storiesById.set(story.story_id, story);
   }
-  const interactive = milestones.filter((m) => m.story_id);
-  const recordedNarr = interactive.filter((m) => m.narration_status === "recorded");
+  const recordedNarr = milestones.filter((m) => m.narration_status === "recorded");
   for (const m of recordedNarr) {
+    assert.ok(m.story_id, `${m.milestone_id} 标为 recorded，但缺少 story_id`);
     const story = storiesById.get(m.story_id);
     assert.ok(story, `${m.story_id} 标为 recorded，但站点未同步到对应故事 JSON`);
     assert.equal(

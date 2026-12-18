@@ -866,15 +866,12 @@ test("SPEC 0007 / T21.2：story_000（项羽乌江自刎）落款精确至史记
 test("反向夹具：儿童口述页正文含占位标记却声明 narration_status: recorded 时硬失败；省略时不自动推断 recorded", async () => {
   // (b) 占位正文 + narration_status: recorded → 必须硬失败
   await withWikiFixture("fake-recorded-narration", async (rootDir, outputDir) => {
-    const relPath = "wiki/sources/383-淝水之战-小星星讲述.md";
-    const full = path.join(rootDir, relPath);
-    const before = await readFile(full, "utf8");
-    const injected = before.replace(
+    await replaceInFile(
+      rootDir,
+      "wiki/sources/383-淝水之战-小星星讲述.md",
       "content_mode: 儿童口述",
       "content_mode: 儿童口述\nnarration_status: recorded",
     );
-    assert.notEqual(injected, before, "应成功注入 narration_status: recorded");
-    await writeFile(full, injected, "utf8");
 
     await assert.rejects(
       () => runExport({ rootDir, outputDir }),
@@ -892,15 +889,12 @@ test("反向夹具：儿童口述页正文含占位标记却声明 narration_sta
 
   // (c) 省略 narration_status 且删净占位标记 → 仍返回 unknown（绝不自动推断 recorded）
   await withWikiFixture("omit-narration-status-no-placeholder", async (rootDir, outputDir) => {
-    const relPath = "wiki/sources/383-淝水之战-小星星讲述.md";
-    const full = path.join(rootDir, relPath);
-    const before = await readFile(full, "utf8");
-    const cleaned = before.replace(
-      /儿童口述记录位[\s\S]*$/,
+    await replaceInFile(
+      rootDir,
+      "wiki/sources/383-淝水之战-小星星讲述.md",
+      "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
       "这是一段没有显式声明 narration_status 的测试口述记录文本。",
     );
-    assert.notEqual(cleaned, before, "应成功替换占位正文");
-    await writeFile(full, cleaned, "utf8");
 
     await runExport({ rootDir, outputDir });
     const exportedStory = JSON.parse(
