@@ -1,0 +1,49 @@
+{
+  "id": "event_le_bu_si_shu_264_ce",
+  "title": "乐不思蜀",
+  "year": 264,
+  "period": "三国",
+  "era": "三国篇",
+  "type": "dialogue",
+  "review_status": "draft",
+  "source_refs": [
+    "source_le_bu_si_shu_historical_digest",
+    "source_le_bu_si_shu_child_retelling",
+    "三国志·蜀书·后主传（裴松之注引汉晋春秋）",
+    "资治通鉴·卷七十八"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_le_bu_si_shu_child_retelling",
+      "source_le_bu_si_shu_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/264-乐不思蜀-史料提要.md",
+      "kids-narration/264-乐不思蜀-小星星讲述.md"
+    ],
+    "bibliography": [
+      "三国志·蜀书·后主传（裴松之注引汉晋春秋）",
+      "资治通鉴·卷七十八"
+    ]
+  },
+  "people": [
+    "person_liu_shan",
+    "person_si_ma_zhao"
+  ],
+  "factions": [],
+  "places": [
+    "place_luoyang"
+  ],
+  "result": "刘禅在洛阳说出「此间乐，不思蜀」，成为成语「乐不思蜀」的出处；他此后留居洛阳，至 271 年去世。郤正所教的「思蜀」回答没有瞒过司马昭，留下「诚如尊命」的对话。",
+  "importance": "这个故事让六七岁的孩子从一个具体的小场景理解一个常用成语：刘禅的回答很轻巧，背后却是蜀汉灭亡、他被迫离开成都迁到洛阳的大背景。也可以借机练习倾听和表达：听别人问话时，想想他为什么这样问；回答时，想清楚自己真正想说什么。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "263 年蜀汉灭亡后，刘禅被带到了哪里？他在那里得到了什么封号？",
+    "宴会上奏起蜀地旧乐时，旁边的人很难过，刘禅却笑了。你觉得他为什么有这样的反应？",
+    "郤正教刘禅怎样回答？司马昭为什么一听就觉得这话像郤正教的？",
+    "「乐不思蜀」这个成语现在常用来形容什么？"
+  ],
+  "map_plan_id": "map_plan_264_ce_le_bu_si_shu",
+  "child_story_id": "story_le_bu_si_shu_age7",
+  "parent_note_id": "note_le_bu_si_shu_264"
+}

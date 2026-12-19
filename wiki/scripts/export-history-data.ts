@@ -112,6 +112,7 @@ const PERSON_FILE_BY_ID: Record<string, string> = {
   person_sun_wu: "wiki/entities/people/孙武.md",
   person_gou_jian: "wiki/entities/people/勾践.md",
   person_fu_chai: "wiki/entities/people/夫差.md",
+  person_liu_shan: "wiki/entities/people/刘禅.md",
 };
 
 const FACTION_FILE_BY_ID: Record<string, string> = {
@@ -1037,6 +1038,22 @@ const STORY_CONFIGS: StoryCompileConfig[] = [
     ],
     outputEventFile: "event_wo_xin_chang_dan_494_bce.json",
     outputStoryFile: "story-052-wo-xin-chang-dan.json",
+  },
+  {
+    storyId: "story_053_le_bu_si_shu",
+    eventFile: "wiki/entities/events/264-乐不思蜀.md",
+    childStoryFile: "wiki/synthesis/child-stories/264-乐不思蜀-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/264-乐不思蜀-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/264-乐不思蜀-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/264-乐不思蜀-史料提要.md",
+      "wiki/sources/264-乐不思蜀-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_le_bu_si_shu_historical_digest",
+    ],
+    outputEventFile: "event_le_bu_si_shu_264_ce.json",
+    outputStoryFile: "story-053-le-bu-si-shu.json",
   },
 ];
 

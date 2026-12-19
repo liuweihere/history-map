@@ -1521,6 +1521,22 @@
       "duplicate_count": 1
     },
     {
+      "milestone_id": "ms_120",
+      "render_key": "ms_120",
+      "year": 264,
+      "period": "三国",
+      "label": "乐不思蜀",
+      "note": "一句「此间乐，不思蜀」成了成语",
+      "lesson": "换了新地方也别忘了自己的来处；听别人问话时，先想一想他真正想问什么",
+      "story_id": "story_053_le_bu_si_shu",
+      "story_status": "recorded",
+      "narration_status": "placeholder",
+      "region_id": null,
+      "duplicate": false,
+      "duplicate_index": 0,
+      "duplicate_count": 1
+    },
+    {
       "milestone_id": "ms_079",
       "render_key": "ms_079",
       "year": 280,
