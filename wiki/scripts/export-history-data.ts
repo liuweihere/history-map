@@ -113,6 +113,12 @@ const PERSON_FILE_BY_ID: Record<string, string> = {
   person_gou_jian: "wiki/entities/people/勾践.md",
   person_fu_chai: "wiki/entities/people/夫差.md",
   person_liu_shan: "wiki/entities/people/刘禅.md",
+  person_si_ma_zhong: "wiki/entities/people/司马衷.md",
+  person_jia_nan_feng: "wiki/entities/people/贾南风.md",
+  person_si_ma_lun: "wiki/entities/people/司马伦.md",
+  person_si_ma_yue: "wiki/entities/people/司马越.md",
+  person_wang_dun: "wiki/entities/people/王敦.md",
+  person_wang_meng: "wiki/entities/people/王猛.md",
 };
 
 const FACTION_FILE_BY_ID: Record<string, string> = {
@@ -175,6 +181,10 @@ const PLACE_FILE_BY_ID: Record<string, string> = {
   place_chen: "wiki/entities/places/陈.md",
   place_cai: "wiki/entities/places/蔡.md",
   place_ye: "wiki/entities/places/叶.md",
+  place_wuchang: "wiki/entities/places/武昌.md",
+  place_jiangling: "wiki/entities/places/江陵.md",
+  place_bashang: "wiki/entities/places/灞上.md",
+  place_pengze: "wiki/entities/places/彭泽.md",
 };
 
 const STORY_CONFIGS: StoryCompileConfig[] = [
@@ -1054,6 +1064,118 @@ const STORY_CONFIGS: StoryCompileConfig[] = [
     ],
     outputEventFile: "event_le_bu_si_shu_264_ce.json",
     outputStoryFile: "story-053-le-bu-si-shu.json",
+  },
+  {
+    storyId: "story_054_he_bu_shi_rou_mi",
+    eventFile: "wiki/entities/events/290-何不食肉糜.md",
+    childStoryFile: "wiki/synthesis/child-stories/290-何不食肉糜-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/290-何不食肉糜-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/290-何不食肉糜-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/290-何不食肉糜-史料提要.md",
+      "wiki/sources/290-何不食肉糜-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_he_bu_shi_rou_mi_historical_digest",
+    ],
+    outputEventFile: "event_he_bu_shi_rou_mi_290_ce.json",
+    outputStoryFile: "story-054-he-bu-shi-rou-mi.json",
+  },
+  {
+    storyId: "story_055_jia_hou_zhuan_quan",
+    eventFile: "wiki/entities/events/291-贾后专权.md",
+    childStoryFile: "wiki/synthesis/child-stories/291-贾后专权-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/291-贾后专权-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/291-贾后专权-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/291-贾后专权-史料提要.md",
+      "wiki/sources/291-贾后专权-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_jia_hou_zhuan_quan_historical_digest",
+    ],
+    outputEventFile: "event_jia_hou_zhuan_quan_291_ce.json",
+    outputStoryFile: "story-055-jia-hou-zhuan-quan.json",
+  },
+  {
+    storyId: "story_056_ba_wang_zhi_luan",
+    eventFile: "wiki/entities/events/300-八王之乱.md",
+    childStoryFile: "wiki/synthesis/child-stories/300-八王之乱-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/300-八王之乱-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/300-八王之乱-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/300-八王之乱-史料提要.md",
+      "wiki/sources/300-八王之乱-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_ba_wang_zhi_luan_historical_digest",
+    ],
+    outputEventFile: "event_ba_wang_zhi_luan_300_ce.json",
+    outputStoryFile: "story-056-ba-wang-zhi-luan.json",
+  },
+  {
+    storyId: "story_057_wang_dun_zhi_luan",
+    eventFile: "wiki/entities/events/322-王敦之乱.md",
+    childStoryFile: "wiki/synthesis/child-stories/322-王敦之乱-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/322-王敦之乱-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/322-王敦之乱-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/322-王敦之乱-史料提要.md",
+      "wiki/sources/322-王敦之乱-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_wang_dun_zhi_luan_historical_digest",
+    ],
+    outputEventFile: "event_wang_dun_zhi_luan_322_ce.json",
+    outputStoryFile: "story-057-wang-dun-zhi-luan.json",
+  },
+  {
+    storyId: "story_058_huan_wen_bei_fa",
+    eventFile: "wiki/entities/events/354-桓温北伐.md",
+    childStoryFile: "wiki/synthesis/child-stories/354-桓温北伐-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/354-桓温北伐-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/354-桓温北伐-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/354-桓温北伐-史料提要.md",
+      "wiki/sources/354-桓温北伐-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_huan_wen_bei_fa_historical_digest",
+    ],
+    outputEventFile: "event_huan_wen_bei_fa_354_ce.json",
+    outputStoryFile: "story-058-huan-wen-bei-fa.json",
+  },
+  {
+    storyId: "story_059_gui_yuan_tian_ju",
+    eventFile: "wiki/entities/events/406-归园田居.md",
+    childStoryFile: "wiki/synthesis/child-stories/406-归园田居-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/406-归园田居-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/406-归园田居-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/406-归园田居-史料提要.md",
+      "wiki/sources/406-归园田居-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_gui_yuan_tian_ju_historical_digest",
+    ],
+    outputEventFile: "event_gui_yuan_tian_ju_406_ce.json",
+    outputStoryFile: "story-059-gui-yuan-tian-ju.json",
+  },
+  {
+    storyId: "story_060_chuan_shen_zhao_shi",
+    eventFile: "wiki/entities/events/364-传神写照.md",
+    childStoryFile: "wiki/synthesis/child-stories/364-传神写照-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/364-传神写照-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/364-传神写照-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/364-传神写照-史料提要.md",
+      "wiki/sources/364-传神写照-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_chuan_shen_zhao_shi_historical_digest",
+    ],
+    outputEventFile: "event_chuan_shen_zhao_shi_364_ce.json",
+    outputStoryFile: "story-060-chuan-shen-zhao-shi.json",
   },
 ];
 

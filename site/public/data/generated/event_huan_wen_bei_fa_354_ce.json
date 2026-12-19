@@ -1,0 +1,53 @@
+{
+  "id": "event_huan_wen_bei_fa_354_ce",
+  "title": "桓温北伐",
+  "year": 354,
+  "period": "东晋",
+  "era": "魏晋篇",
+  "type": "march",
+  "review_status": "draft",
+  "source_refs": [
+    "source_huan_wen_bei_fa_historical_digest",
+    "source_huan_wen_bei_fa_child_retelling",
+    "晋书·桓温传",
+    "晋书·苻坚载记下",
+    "资治通鉴·卷九十九"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_huan_wen_bei_fa_child_retelling",
+      "source_huan_wen_bei_fa_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/354-桓温北伐-史料提要.md",
+      "kids-narration/354-桓温北伐-小星星讲述.md"
+    ],
+    "bibliography": [
+      "晋书·苻坚载记下",
+      "晋书·桓温传",
+      "资治通鉴·卷九十九"
+    ]
+  },
+  "people": [
+    "person_huan_wen",
+    "person_wang_meng"
+  ],
+  "factions": [],
+  "places": [
+    "place_bashang",
+    "place_jiangling"
+  ],
+  "result": "桓温这次北伐没有收复长安，因军粮不继而退兵；王猛没有随他南归，后来辅佐前秦苻坚。桓温此后在 356 年、369 年又发动北伐，369 年望柳感叹「木犹如此」是另一则故事。",
+  "importance": "六七岁的孩子可以从地图上看清这次北伐的路线：从江陵出发，经襄阳、淅川、蓝田，一直走到长安附近的灞上。故事里的王猛穿着粗布衣服、身上带着虱子，却能从容谈论天下大事，让孩子知道真正有学问、有胆识的人，不一定穿得华丽。桓温因缺粮退兵也提醒孩子：做大事不仅要看目标，还要看准备是否充分。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "桓温北伐从哪里出发？最后到了哪里？离长安还有多远？",
+    "关中父老见到晋军时为什么哭了？他们说了什么？",
+    "王猛来见桓温时是什么样子？他说桓温为什么不渡灞水？",
+    "桓温为什么退兵？如果给养充足，故事会不会不一样？",
+    "「扪虱而谈」现在常用来形容什么样的人？"
+  ],
+  "map_plan_id": "map_plan_354_ce_huan_wen_bei_fa",
+  "child_story_id": "story_huan_wen_bei_fa_age7",
+  "parent_note_id": "note_huan_wen_bei_fa_354"
+}

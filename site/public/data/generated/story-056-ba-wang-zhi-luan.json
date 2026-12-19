@@ -1,0 +1,247 @@
+{
+  "story_id": "story_056_ba_wang_zhi_luan",
+  "tags": [
+    "人物",
+    "制度/战事"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 300,
+    "label": "八王之乱",
+    "lesson": "争权夺利打内战，最受苦的是百姓"
+  },
+  "event": {
+    "id": "event_ba_wang_zhi_luan_300_ce",
+    "title": "八王之乱",
+    "type": "war",
+    "year": 300,
+    "result": "八王之乱从 291 年持续到 306 年，前后约十六年。306 年惠帝去世，晋怀帝即位，西晋朝廷已元气大伤；不久北方战乱扩大，西晋在 316 年灭亡。",
+    "importance": "孩子可以从「八个王爷抢权力」看到，一个国家的内部如果失去规矩，亲人之间也会为了权力打起来。它上接 290 年惠帝即位、291 年贾后专权，下连 313 年祖逖闻鸡起舞和 317 年衣冠南渡，是理解西晋为什么很快衰落、东晋为什么会在江南建立的重要背景。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_ba_wang_zhi_luan_child_retelling",
+      "source_ba_wang_zhi_luan_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/300-八王之乱-史料提要.md",
+      "kids-narration/300-八王之乱-小星星讲述.md"
+    ],
+    "bibliography": [
+      "晋书·惠帝纪"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_jia_nan_feng",
+      "name": "贾南风",
+      "role": "晋惠帝皇后"
+    },
+    {
+      "id": "person_si_ma_lun",
+      "name": "司马伦",
+      "role": "赵王"
+    },
+    {
+      "id": "person_si_ma_yue",
+      "name": "司马越",
+      "role": "东海王"
+    },
+    {
+      "id": "person_si_ma_zhong",
+      "name": "司马衷",
+      "role": "晋惠帝"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_luoyang",
+      "name": "洛阳",
+      "certainty": "high",
+      "lat": 34.66,
+      "lng": 112.45,
+      "map_label": "洛阳"
+    }
+  ],
+  "child_story": {
+    "id": "story_ba_wang_zhi_luan_age7",
+    "title": "八王之乱：八个王爷抢天下"
+  },
+  "panel": {
+    "child_spotlight": "先找到地图中央的洛阳，这里是西晋的都城，也是八个王爷争夺的中心；再看看地图上的邺城和长安，那是另外几位王爷的地盘。",
+    "year_tags": [
+      "西晋永康元年（300年）",
+      "八王之乱（291—306）"
+    ],
+    "map_focus": [
+      "找到地图中央的洛阳：这是西晋都城，也是八王争夺的核心。",
+      "在地图上找邺城和长安的方位注记：成都王颖镇邺城，河间王颙镇长安。",
+      "想一想：当王爷们从各地带兵来洛阳争权时，沿路的百姓会过什么样的日子？"
+    ],
+    "reading_keys": [
+      {
+        "label": "诸王争权",
+        "value": "八个王爷都想掌握朝廷大权"
+      },
+      {
+        "label": "贾后乱政",
+        "value": "291 年贾后诛杨骏、杀汝南王亮与楚王玮"
+      },
+      {
+        "label": "赵王起兵",
+        "value": "300 年赵王伦矫诏废贾后，301 年篡位"
+      },
+      {
+        "label": "混战十六年",
+        "value": "291 年到 306 年，西晋元气大伤"
+      }
+    ],
+    "memory_anchors": [
+      "梁王肜、赵王伦矫诏废贾后为庶人",
+      "赵王伦篡帝位",
+      "八王之乱"
+    ],
+    "parent_prompt": [
+      "八王之乱发生在哪个朝代？大约从哪一年到哪一年？持续了多久？",
+      "这八个王爷是谁？他们争夺的是什么？",
+      "300 年发生了什么事，让诸王的争斗变得更激烈？",
+      "为什么王爷们打内战，最后受苦的却是普通百姓？",
+      "如果你生活在那时的洛阳，你最希望大人们停止做什么？"
+    ],
+    "source_boundary": [
+      "本故事据《晋书·惠帝纪》改写，属于正史记载；没有采用《三国演义》或其他演义的虚构对白。",
+      "「八王之乱」是后人对这场长期内乱的概括；原典没有一句「八王之乱开始了」的宣告，实际卷入的宗室也不止八人。八王之间不同阶段有结盟、反目和反复，不是始终固定的两个阵营。",
+      "本包把主年份定在 300 年，是取「贾后废杀太子、赵王伦起兵」这一全面混战的关键年作叙事代表年，而不是说八王之乱始于 300 年；起讫仍为 291—306，certainty 标 medium。",
+      "《晋书·惠帝纪》中还有灾异、天象等记载，属于当时的观念与史书笔法，本故事不把这些当作战争原因。",
+      "八王之乱后期，惠帝被诸王挟持，304 年荡阴之战中侍中嵇绍为保护惠帝遇难；这段可与 280 年「鹤立鸡群」的嵇绍故事对照，但不在本故事展开。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "分封诸王",
+      "value": "西晋皇室分封宗室诸王，诸王手下有自己的军队"
+    },
+    {
+      "label": "惠帝暗弱",
+      "value": "290 年惠帝即位，皇后贾后与宗室诸王都来争权"
+    },
+    {
+      "label": "贾后乱政",
+      "value": "291 年贾后诛杨骏、杀汝南王亮与楚王玮"
+    },
+    {
+      "label": "废杀太子",
+      "value": "300 年贾后矫诏害愍怀太子司马遹"
+    },
+    {
+      "label": "赵王起兵",
+      "value": "赵王伦矫诏废贾后，自为相国，随后篡位"
+    },
+    {
+      "label": "诸王混战",
+      "value": "齐王冏、成都王颖、河间王颙、长沙王乂等起兵"
+    },
+    {
+      "label": "洛阳遭殃",
+      "value": "诸王混战，惠帝被挟持，百姓流离"
+    },
+    {
+      "label": "西晋转衰",
+      "value": "306 年惠帝崩，八王之乱结束，西晋元气大伤"
+    }
+  ],
+  "scene": {
+    "deck": "西晋的八个王爷带着兵马，为了争夺朝廷大权打来打去；洛阳是这场混战的中心，周围的城市也被卷了进去。",
+    "map_headline": "洛阳城里 八王争权",
+    "map_headline_en": "Eight Princes Fight for Power",
+    "meta_label": "八王之乱",
+    "caption": "示意图：洛阳取今河南洛阳一带；邺城、长安以方位注记示意，不画行军路线。八王之乱起于 291 年、讫于 306 年，本包以 300 年贾后废杀太子、赵王伦起兵为叙事代表年。典出《晋书·惠帝纪》。",
+    "overlay_boundary": null,
+    "bounds": [
+      110,
+      32.2,
+      114.9,
+      37
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "西晋都城 · 洛阳",
+        "left": "58%",
+        "top": "28%"
+      },
+      {
+        "kind": "region",
+        "label": "北方 · 邺城（成都王颖）",
+        "left": "50%",
+        "top": "10%"
+      },
+      {
+        "kind": "region",
+        "label": "西方 · 长安（河间王颙）",
+        "left": "16%",
+        "top": "46%"
+      },
+      {
+        "kind": "disturbance",
+        "label": "八王争权",
+        "left": "38%",
+        "top": "58%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "洛阳 · 八王争夺的西晋都城"
+      },
+      {
+        "key": "route",
+        "label": "洛阳宫廷短路线（示意）"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_luoyang",
+        "subtitle": "八王争夺的西晋都城",
+        "kind": "capital"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Eight Princes and Luoyang"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                112.435,
+                34.662
+              ],
+              [
+                112.45,
+                34.655
+              ],
+              [
+                112.465,
+                34.648
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_300_ce_ba_wang_zhi_luan",
+    "display_type": "place_story",
+    "certainty": "medium"
+  }
+}

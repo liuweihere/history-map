@@ -1,0 +1,46 @@
+{
+  "id": "event_he_bu_shi_rou_mi_290_ce",
+  "title": "何不食肉糜",
+  "year": 290,
+  "period": "西晋",
+  "era": "魏晋篇",
+  "type": "daily",
+  "review_status": "draft",
+  "source_refs": [
+    "source_he_bu_shi_rou_mi_historical_digest",
+    "source_he_bu_shi_rou_mi_child_retelling",
+    "晋书·惠帝纪"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_he_bu_shi_rou_mi_child_retelling",
+      "source_he_bu_shi_rou_mi_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/290-何不食肉糜-史料提要.md",
+      "kids-narration/290-何不食肉糜-小星星讲述.md"
+    ],
+    "bibliography": [
+      "晋书·惠帝纪"
+    ]
+  },
+  "people": [
+    "person_si_ma_zhong"
+  ],
+  "factions": [],
+  "places": [
+    "place_luoyang"
+  ],
+  "result": "「何不食肉糜」成为流传至今的成语。晋惠帝继续在位，291 年贾后专权，随后西晋陷入宗室诸王混战，惠帝本人在 306 年去世。",
+  "importance": "六七岁的孩子也能听懂这个故事的教训：站在高处的人，不能只看见自己眼前的生活。孩子可以借「何不食肉糜」想一想，为什么听别人说话、亲自去看看，比只凭想象下判断更重要。故事也帮助孩子把西晋建国后的短暂统一与后来的内乱连起来看。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "晋惠帝听说百姓饿死时，问了一句什么话？「肉糜」是什么？",
+    "连饭都吃不上的人，为什么吃不到肉粥？这句话哪里不对劲？",
+    "惠帝在华林园听到蛤蟆叫，问了什么？如果你是他的大臣，你会怎么给他讲百姓的生活？",
+    "「何不食肉糜」现在常用来形容什么样的人？"
+  ],
+  "map_plan_id": "map_plan_290_ce_he_bu_shi_rou_mi",
+  "child_story_id": "story_he_bu_shi_rou_mi_age7",
+  "parent_note_id": "note_he_bu_shi_rou_mi_290"
+}

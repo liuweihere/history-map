@@ -1,0 +1,261 @@
+{
+  "story_id": "story_057_wang_dun_zhi_luan",
+  "tags": [
+    "人物",
+    "制度/战事"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 322,
+    "label": "王敦之乱",
+    "lesson": "功劳再大也不能凭兵权压过朝廷，权力要有约束"
+  },
+  "event": {
+    "id": "event_wang_dun_zhi_luan_322_ce",
+    "title": "王敦之乱",
+    "type": "war",
+    "year": 322,
+    "result": "王敦之乱从 322 年持续到 324 年。明帝平定王敦后，王氏家族仍由王导主持朝政，东晋渡过了一次严重的统治危机；但东晋的军政格局并未彻底稳定。",
+    "importance": "孩子可以从地图上看到，王敦从武昌顺长江东下，直抵都城建康，这说明长江既是一条交通大道，也是军事要道。故事还让孩子认识「权力要有边界」：功劳再大，也不能凭手里的兵权压过朝廷；而皇帝猜疑功臣、只靠身边人，也会让矛盾越来越大。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_wang_dun_zhi_luan_child_retelling",
+      "source_wang_dun_zhi_luan_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/322-王敦之乱-史料提要.md",
+      "kids-narration/322-王敦之乱-小星星讲述.md"
+    ],
+    "bibliography": [
+      "晋书·明帝纪",
+      "晋书·王敦传"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_si_ma_rui",
+      "name": "司马睿",
+      "role": "晋元帝"
+    },
+    {
+      "id": "person_wang_dao",
+      "name": "王导",
+      "role": "东晋丞相"
+    },
+    {
+      "id": "person_wang_dun",
+      "name": "王敦",
+      "role": "东晋大将军"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_jiankang",
+      "name": "建康",
+      "certainty": "high",
+      "lat": 32.06,
+      "lng": 118.8,
+      "map_label": "建康"
+    },
+    {
+      "id": "place_wuchang",
+      "name": "武昌",
+      "certainty": "high",
+      "lat": 30.4,
+      "lng": 114.89,
+      "map_label": "武昌"
+    }
+  ],
+  "child_story": {
+    "id": "story_wang_dun_zhi_luan_age7",
+    "title": "王敦之乱：顺江水而下的兵船"
+  },
+  "panel": {
+    "child_spotlight": "先找到地图左边的武昌（今湖北鄂州），王敦在这里起兵；再顺长江向右找到建康，那里是东晋的都城。",
+    "year_tags": [
+      "东晋永昌元年（322年）",
+      "王敦之乱（322—324）"
+    ],
+    "map_focus": [
+      "找到地图左边的武昌（今湖北鄂州）：王敦从这里起兵，注意它不是今天武汉的武昌区。",
+      "顺着长江向右边找到建康（今江苏南京）：这是东晋的都城，王敦攻入了城边的石头城。",
+      "想一想：从上游城市带兵顺江而下，为什么容易威胁到下游的都城？"
+    ],
+    "reading_keys": [
+      {
+        "label": "功臣王敦",
+        "value": "东晋初年王敦与王导辅佐司马睿，时称「王与马，共天下」"
+      },
+      {
+        "label": "君臣猜疑",
+        "value": "晋元帝重用刘隗、刁协，王敦心中不平"
+      },
+      {
+        "label": "武昌起兵",
+        "value": "322 年王敦以诛刘隗为名，从武昌率兵东下"
+      },
+      {
+        "label": "攻入石头",
+        "value": "王敦顺江攻入建康石头城，拥兵不朝"
+      }
+    ],
+    "memory_anchors": [
+      "王与马，共天下",
+      "永昌元年，敦率众内向，以诛隗为名",
+      "欲得我处，但当早道，我自还琅邪"
+    ],
+    "parent_prompt": [
+      "王敦为什么能从武昌起兵，一路打到都城建康？他手里有什么？",
+      "晋元帝面对王敦攻入都城，说了什么？你觉得他心里是什么感受？",
+      "王敦和王导是兄弟，王导有没有参加叛乱？后来谁带兵平定了王敦？",
+      "功劳很大的人，能不能因为自己有兵权就不听朝廷的？为什么？"
+    ],
+    "source_boundary": [
+      "本故事据《晋书·王敦传》《明帝纪》改写；《晋书》为唐代所修正史，不是演义小说。",
+      "「王敦之乱」是后人对这段事件的称呼；《晋书》原文用「敦率众内向」「以诛隗为名」等说法，没有直接这样命名。",
+      "王敦与王导是堂兄弟，但王导没有参与叛乱；明帝讨敦时还以王导为大都督。不要把「王敦起兵」误讲成「王导、王敦一起反」。",
+      "《晋书·王敦传》还记有王敦少年时残忍好杀的事，以及「蜂目豺声」等评价，这些内容不适合直接讲给六至七岁儿童，本包只取他由功臣到举兵的主线。",
+      "王敦在 324 年病死后，其党羽仍作乱一阵才被平定；故事用「乱平」作收束，不展开全部战事。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "王氏助晋",
+      "value": "王敦与王导等辅佐司马睿建立东晋"
+    },
+    {
+      "label": "王敦掌兵",
+      "value": "王敦以大将军、江州牧镇守长江上游"
+    },
+    {
+      "label": "君臣猜疑",
+      "value": "元帝重用刘隗、刁协，想抑制王氏势力"
+    },
+    {
+      "label": "武昌起兵",
+      "value": "322 年王敦以诛刘隗为名，从武昌率众东下"
+    },
+    {
+      "label": "顺江东下",
+      "value": "王敦军沿长江向建康进发"
+    },
+    {
+      "label": "攻入石头",
+      "value": "王敦攻入建康石头城，拥兵不朝"
+    },
+    {
+      "label": "元帝叹息",
+      "value": "元帝说「欲得我处，但当早道」，随后王敦杀大臣、还屯武昌"
+    },
+    {
+      "label": "乱及明帝",
+      "value": "323 年元帝崩，324 年明帝讨平王敦"
+    }
+  ],
+  "scene": {
+    "deck": "王敦从武昌起兵，顺着长江一路往东；他的目标，是下游那座东晋的都城建康。",
+    "map_headline": "武昌到建康 王敦顺江而下",
+    "map_headline_en": "Wang Dun Marches Down the Yangtze",
+    "meta_label": "王敦之乱",
+    "caption": "示意图：武昌取东晋武昌郡治（今湖北鄂州，不是今武汉武昌区），建康取今江苏南京；路线沿长江作示意，非精确航道。典出《晋书·王敦传》《晋书·明帝纪》，主年份取永昌元年（322）。",
+    "overlay_boundary": null,
+    "bounds": [
+      112.5,
+      28.2,
+      121.5,
+      34.4
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "武昌 · 王敦起兵",
+        "left": "12%",
+        "top": "48%"
+      },
+      {
+        "kind": "region",
+        "label": "建康 · 东晋都城",
+        "right": "12%",
+        "top": "22%"
+      },
+      {
+        "kind": "disturbance",
+        "label": "顺江东下",
+        "left": "45%",
+        "top": "42%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "建康 · 东晋都城，王敦攻入石头城"
+      },
+      {
+        "key": "uprising",
+        "label": "武昌 · 王敦起兵处"
+      },
+      {
+        "key": "route",
+        "label": "王敦顺长江东下示意线"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_jiankang",
+        "subtitle": "东晋都城 · 王敦攻入石头城",
+        "kind": "capital"
+      },
+      {
+        "place_id": "place_wuchang",
+        "subtitle": "王敦起兵处",
+        "kind": "uprising"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Wang Dun Down the Yangtze"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                114.89,
+                30.4
+              ],
+              [
+                115.99,
+                30.72
+              ],
+              [
+                116.98,
+                30.97
+              ],
+              [
+                118.35,
+                31.33
+              ],
+              [
+                118.8,
+                32.06
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_322_ce_wang_dun_zhi_luan",
+    "display_type": "march_corridor",
+    "certainty": "high"
+  }
+}
