@@ -1,0 +1,47 @@
+{
+  "id": "event_jia_si_xie_yu_qi_min_yao_shu_533_ce",
+  "title": "贾思勰与《齐民要术》",
+  "year": 533,
+  "period": "南北朝",
+  "era": "魏晋篇",
+  "type": "invention",
+  "review_status": "draft",
+  "source_refs": [
+    "source_jia_si_xie_yu_qi_min_yao_shu_historical_digest",
+    "source_jia_si_xie_yu_qi_min_yao_shu_child_retelling",
+    "齐民要术·序"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_jia_si_xie_yu_qi_min_yao_shu_child_retelling",
+      "source_jia_si_xie_yu_qi_min_yao_shu_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/533-贾思勰与《齐民要术》-史料提要.md",
+      "kids-narration/533-贾思勰与《齐民要术》-小星星讲述.md"
+    ],
+    "bibliography": [
+      "齐民要术·序"
+    ]
+  },
+  "people": [
+    "person_jia_si_xie"
+  ],
+  "factions": [],
+  "places": [
+    "place_gaoyang"
+  ],
+  "result": "《齐民要术》九十二篇、十卷流传后世，成为中国农学的重要经典。贾思勰的生平没有完整保存下来，但他的书保存了大量古代农业生产知识，后世农书常引用它。",
+  "importance": "这个故事让孩子知道，种田的学问也是大学问。贾思勰不只在书斋里抄书，还向有经验的人请教，再把经验记下来。也要知道，他的生平我们了解得很少，不能替他编故事；但一本书可以帮我们记住一个人。读的时候还要把话说准：《齐民要术》是“现存最早最完整的农书”，不是“最早的农书”。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "贾思勰做过什么官？史书有没有给他写传记？",
+    "他写《齐民要术》时，向谁请教？怎样检验经验？",
+    "《齐民要术》有多少篇、多少卷？",
+    "为什么说它是“现存最早最完整的农书”，而不是“最早的农书”？",
+    "你觉得向有经验的人请教有什么好处？"
+  ],
+  "map_plan_id": "map_plan_533_ce_jia_si_xie_yu_qi_min_yao_shu",
+  "child_story_id": "story_jia_si_xie_yu_qi_min_yao_shu_age7",
+  "parent_note_id": "note_jia_si_xie_yu_qi_min_yao_shu_533"
+}

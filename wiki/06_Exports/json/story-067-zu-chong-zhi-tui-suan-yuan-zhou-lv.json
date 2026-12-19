@@ -1,0 +1,252 @@
+{
+  "story_id": "story_067_zu_chong_zhi_tui_suan_yuan_zhou_lv",
+  "tags": [
+    "人物",
+    "器物/发明"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 462,
+    "label": "祖冲之推算圆周率",
+    "lesson": "认真计算、耐心检验，才能把大概变成精确"
+  },
+  "event": {
+    "id": "event_zu_chong_zhi_tui_suan_yuan_zhou_lv_462_ce",
+    "title": "祖冲之推算圆周率",
+    "type": "invention",
+    "year": 462,
+    "result": "祖冲之算出圆周率在 3.1415926 与 3.1415927 之间，并给出密率 355/113、约率 22/7。他所著的《缀术》后来失传；圆周率的数值却经《隋书·律历志上》保存下来，被后世反复称引。",
+    "importance": "这个故事让孩子认识一位耐心的数学家：他不满足于大概的“3”，而是一步步算到更精确的范围。孩子也能学到一个重要的读史习惯：把前人的贡献说清楚，不把刘徽的割圆术张冠李戴给祖冲之。日期不确定时，故事也不假装知道确年，而是把“462 年只是代表年”的话讲明白。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_zu_chong_zhi_tui_suan_yuan_zhou_lv_child_retelling",
+      "source_zu_chong_zhi_tui_suan_yuan_zhou_lv_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/462-祖冲之推算圆周率-史料提要.md",
+      "kids-narration/462-祖冲之推算圆周率-小星星讲述.md"
+    ],
+    "bibliography": [
+      "隋书·律历志上"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_zu_chong_zhi",
+      "name": "祖冲之",
+      "role": "南朝数学家"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_jiankang",
+      "name": "建康",
+      "certainty": "high",
+      "lat": 32.06,
+      "lng": 118.8,
+      "map_label": "建康"
+    },
+    {
+      "id": "place_jingkou",
+      "name": "京口",
+      "certainty": "medium",
+      "lat": 32.2,
+      "lng": 119.42,
+      "map_label": "京口"
+    }
+  ],
+  "child_story": {
+    "id": "story_zu_chong_zhi_tui_suan_yuan_zhou_lv_age7",
+    "title": "祖冲之推算圆周率：把数夹在中间"
+  },
+  "panel": {
+    "child_spotlight": "先找到地图上的建康（今江苏南京）和京口（今江苏镇江），再沿着两点之间的路线看祖冲之的活动背景。",
+    "year_tags": [
+      "宋大明六年（462，代表年）",
+      "算学·圆周率"
+    ],
+    "map_focus": [
+      "找到地图上的建康（今江苏南京）：南朝宋都城，祖冲之奏上《大明历》的年份被取作本故事的代表年。",
+      "找到地图东边的京口（今江苏镇江）：南徐州治所，祖冲之曾任南徐州从事史。",
+      "想一想：地图上的两个点只是活动背景，史书并没有写下他到底在哪一间屋子里计算。"
+    ],
+    "reading_keys": [
+      {
+        "label": "古法疏舛",
+        "value": "旧法用周三径一，误差较大"
+      },
+      {
+        "label": "更开密法",
+        "value": "宋末祖冲之推算圆周率"
+      },
+      {
+        "label": "盈朒二限",
+        "value": "π在3.1415926与3.1415927之间"
+      },
+      {
+        "label": "密率约率",
+        "value": "355/113与22/7"
+      },
+      {
+        "label": "代表年份",
+        "value": "462取《大明历》年，非确年"
+      }
+    ],
+    "memory_anchors": [
+      "宋末，南徐州从事史祖冲之，更开密法。",
+      "正数在盈朒二限之间。",
+      "密率，圆径一百一十三，圆周三百五十五。"
+    ],
+    "parent_prompt": [
+      "祖冲之算出的圆周率在哪两个数之间？",
+      "密率和约率分别是多少？它们表示什么？",
+      "割圆术是谁的方法？为什么不能说是祖冲之发明的？",
+      "462 年是祖冲之算出圆周率的确切年份吗？我们为什么用它作代表年？",
+      "你觉得把数算得更精确，为什么需要耐心？"
+    ],
+    "source_boundary": [
+      "《隋书》是唐代所修正史，本包直接依据是《隋书·律历志上》；“南齐书·祖冲之传”只作生平背景，不作为圆周率的直接记载。",
+      "传说把圆周率的发现讲成某个确定年份的事，但《隋书》没有写祖冲之是在哪一年算出的。本包取他奏上《大明历》的宋大明六年（462）作代表年，certainty 标 low，属于推定。",
+      "割圆术是用圆内接多边形逼近圆的方法，属于刘徽；《隋书》列刘徽等前人“各设新率”，祖冲之的贡献是“更开密法”，不能把割圆术的首创权安给他。",
+      "《隋书》没有写祖冲之用多少边形计算，也没有写某一个具体的多边形数；后世流传的某些说法不出自《隋书》，本包正文不用。",
+      "《缀术》是祖冲之所著的书名，但《隋书》已说“学官莫能究其深奥，是故废而不理”；这部书后来失传，今天不能把《缀术》原文当作现存材料。",
+      "本故事不是演义小说，没有虚构对白。圆周率的数字与“代表年 462”都在文中说明，不把推定的年份说成确年。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "古法疏舛",
+      "value": "旧法用周三径一，圆周率误差较大"
+    },
+    {
+      "label": "前人探索",
+      "value": "刘徽等学者各设新率，仍未折衷"
+    },
+    {
+      "label": "更开密法",
+      "value": "宋末祖冲之继续推算圆周率"
+    },
+    {
+      "label": "盈朒二限",
+      "value": "算出π在3.1415926与3.1415927之间"
+    },
+    {
+      "label": "密率约率",
+      "value": "给出355/113与22/7两个近似值"
+    },
+    {
+      "label": "代表年份",
+      "value": "462年取《大明历》奏上年，非确年"
+    },
+    {
+      "label": "缀术失传",
+      "value": "所著《缀术》后来失传"
+    },
+    {
+      "label": "算氏之最",
+      "value": "隋书称其“指要精密，算氏之最者也”"
+    }
+  ],
+  "scene": {
+    "deck": "从建康到京口，祖冲之在长江下游的城市之间留下足迹；他用更细的方法，把圆周率算到两个小数位之间。",
+    "map_headline": "建康与京口 祖冲之算圆周率",
+    "map_headline_en": "Zu Chongzhi and the Calculation of Pi",
+    "meta_label": "更开密法，算到七位",
+    "caption": "示意图：建康取今江苏南京，京口取今江苏镇江；两点连线只是活动背景示意，不表示祖冲之在某年沿此线旅行。本故事据《隋书·律历志上》；圆周率研究无确切年份，462 取《大明历》奏上年作代表年，《南齐书·祖冲之传》只作生平背景。",
+    "overlay_boundary": null,
+    "bounds": [
+      116.5,
+      29.4,
+      122,
+      34.8
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "建康 · 南朝宋都城",
+        "left": "28%",
+        "top": "34%"
+      },
+      {
+        "kind": "region",
+        "label": "京口 · 南徐州治所",
+        "left": "64%",
+        "top": "58%"
+      },
+      {
+        "kind": "region",
+        "label": "圆周率测算",
+        "left": "44%",
+        "top": "20%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "建康 · 南朝宋都城"
+      },
+      {
+        "key": "uprising",
+        "label": "京口 · 南徐州治所"
+      },
+      {
+        "key": "route",
+        "label": "建康至京口活动路线（示意）"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_jiankang",
+        "subtitle": "南朝宋都城 · 圆周率代表年",
+        "kind": "capital"
+      },
+      {
+        "place_id": "place_jingkou",
+        "subtitle": "南徐州治所 · 祖冲之任职地",
+        "kind": "uprising"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Zu Chongzhi between Jiankang and Jingkou"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                118.8,
+                32.06
+              ],
+              [
+                119,
+                32.1
+              ],
+              [
+                119.2,
+                32.16
+              ],
+              [
+                119.42,
+                32.2
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_462_ce_zu_chong_zhi_tui_suan_yuan_zhou_lv",
+    "display_type": "invention_origin",
+    "certainty": "low"
+  }
+}

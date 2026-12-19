@@ -129,6 +129,19 @@ const PERSON_FILE_BY_ID: Record<string, string> = {
   person_chu_yuan: "wiki/entities/people/褚渊.md",
   person_wang_jingze: "wiki/entities/people/王敬则.md",
   person_xiao_yan: "wiki/entities/people/萧衍.md",
+  person_hou_jing: "wiki/entities/people/侯景.md",
+  person_xiao_gang: "wiki/entities/people/萧纲.md",
+  person_xiao_yi: "wiki/entities/people/萧绎.md",
+  person_wang_seng_bian: "wiki/entities/people/王僧辩.md",
+  person_chen_ba_xian: "wiki/entities/people/陈霸先.md",
+  person_zu_chong_zhi: "wiki/entities/people/祖冲之.md",
+  person_chen_shu_bao: "wiki/entities/people/陈叔宝.md",
+  person_zhang_li_hua: "wiki/entities/people/张丽华.md",
+  person_kong_gui_pin: "wiki/entities/people/孔贵嫔.md",
+  person_han_qin_hu: "wiki/entities/people/韩擒虎.md",
+  person_he_ruo_bi: "wiki/entities/people/贺若弼.md",
+  person_jia_si_xie: "wiki/entities/people/贾思勰.md",
+  person_li_dao_yuan: "wiki/entities/people/郦道元.md",
 };
 
 const FACTION_FILE_BY_ID: Record<string, string> = {
@@ -197,6 +210,8 @@ const PLACE_FILE_BY_ID: Record<string, string> = {
   place_pengze: "wiki/entities/places/彭泽.md",
   place_licheng: "wiki/entities/places/历城.md",
   place_pingcheng: "wiki/entities/places/平城.md",
+  place_taicheng: "wiki/entities/places/台城.md",
+  place_gaoyang: "wiki/entities/places/高阳郡.md",
 };
 
 const STORY_CONFIGS: StoryCompileConfig[] = [
@@ -1268,6 +1283,86 @@ const STORY_CONFIGS: StoryCompileConfig[] = [
     ],
     outputEventFile: "event_liang_wu_di_she_shen_tong_tai_si_527_ce.json",
     outputStoryFile: "story-065-liang-wu-di-she-shen-tong-tai-si.json",
+  },
+  {
+    storyId: "story_066_hou_jing_zhi_luan",
+    eventFile: "wiki/entities/events/548-侯景之乱.md",
+    childStoryFile: "wiki/synthesis/child-stories/548-侯景之乱-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/548-侯景之乱-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/548-侯景之乱-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/548-侯景之乱-史料提要.md",
+      "wiki/sources/548-侯景之乱-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_hou_jing_zhi_luan_historical_digest",
+    ],
+    outputEventFile: "event_hou_jing_zhi_luan_548_ce.json",
+    outputStoryFile: "story-066-hou-jing-zhi-luan.json",
+  },
+  {
+    storyId: "story_067_zu_chong_zhi_tui_suan_yuan_zhou_lv",
+    eventFile: "wiki/entities/events/462-祖冲之推算圆周率.md",
+    childStoryFile: "wiki/synthesis/child-stories/462-祖冲之推算圆周率-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/462-祖冲之推算圆周率-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/462-祖冲之推算圆周率-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/462-祖冲之推算圆周率-史料提要.md",
+      "wiki/sources/462-祖冲之推算圆周率-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_zu_chong_zhi_tui_suan_yuan_zhou_lv_historical_digest",
+    ],
+    outputEventFile: "event_zu_chong_zhi_tui_suan_yuan_zhou_lv_462_ce.json",
+    outputStoryFile: "story-067-zu-chong-zhi-tui-suan-yuan-zhou-lv.json",
+  },
+  {
+    storyId: "story_068_chen_hou_zhu_wang_guo",
+    eventFile: "wiki/entities/events/589-陈后主亡国.md",
+    childStoryFile: "wiki/synthesis/child-stories/589-陈后主亡国-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/589-陈后主亡国-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/589-陈后主亡国-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/589-陈后主亡国-史料提要.md",
+      "wiki/sources/589-陈后主亡国-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_chen_hou_zhu_wang_guo_historical_digest",
+    ],
+    outputEventFile: "event_chen_hou_zhu_wang_guo_589_ce.json",
+    outputStoryFile: "story-068-chen-hou-zhu-wang-guo.json",
+  },
+  {
+    storyId: "story_069_jia_si_xie_yu_qi_min_yao_shu",
+    eventFile: "wiki/entities/events/533-贾思勰与《齐民要术》.md",
+    childStoryFile: "wiki/synthesis/child-stories/533-贾思勰与《齐民要术》-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/533-贾思勰与《齐民要术》-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/533-贾思勰与《齐民要术》-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/533-贾思勰与《齐民要术》-史料提要.md",
+      "wiki/sources/533-贾思勰与《齐民要术》-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_jia_si_xie_yu_qi_min_yao_shu_historical_digest",
+    ],
+    outputEventFile: "event_jia_si_xie_yu_qi_min_yao_shu_533_ce.json",
+    outputStoryFile: "story-069-jia-si-xie-yu-qi-min-yao-shu.json",
+  },
+  {
+    storyId: "story_070_li_dao_yuan_zhuan_xie_shui_jing_zhu",
+    eventFile: "wiki/entities/events/515-郦道元撰写《水经注》.md",
+    childStoryFile: "wiki/synthesis/child-stories/515-郦道元撰写《水经注》-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/515-郦道元撰写《水经注》-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/515-郦道元撰写《水经注》-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/515-郦道元撰写《水经注》-史料提要.md",
+      "wiki/sources/515-郦道元撰写《水经注》-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_li_dao_yuan_zhuan_xie_shui_jing_zhu_historical_digest",
+    ],
+    outputEventFile: "event_li_dao_yuan_zhuan_xie_shui_jing_zhu_515_ce.json",
+    outputStoryFile: "story-070-li-dao-yuan-zhuan-xie-shui-jing-zhu.json",
   },
 ];
 

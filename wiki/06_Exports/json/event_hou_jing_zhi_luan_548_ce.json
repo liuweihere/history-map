@@ -1,0 +1,54 @@
+{
+  "id": "event_hou_jing_zhi_luan_548_ce",
+  "title": "侯景之乱",
+  "year": 548,
+  "period": "南北朝",
+  "era": "魏晋篇",
+  "type": "war",
+  "review_status": "draft",
+  "source_refs": [
+    "source_hou_jing_zhi_luan_historical_digest",
+    "source_hou_jing_zhi_luan_child_retelling",
+    "梁书·侯景传",
+    "梁书·武帝纪下"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_hou_jing_zhi_luan_child_retelling",
+      "source_hou_jing_zhi_luan_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/548-侯景之乱-史料提要.md",
+      "kids-narration/548-侯景之乱-小星星讲述.md"
+    ],
+    "bibliography": [
+      "梁书·侯景传",
+      "梁书·武帝纪下"
+    ]
+  },
+  "people": [
+    "person_chen_ba_xian",
+    "person_hou_jing",
+    "person_wang_seng_bian",
+    "person_xiao_gang",
+    "person_xiao_yan",
+    "person_xiao_yi"
+  ],
+  "factions": [],
+  "places": [
+    "place_taicheng"
+  ],
+  "result": "太清三年（549）台城陷落，梁武帝去世，侯景控制朝政；承圣元年（552）侯景败亡。侯景之乱使建康残破，梁朝宗室互相攻伐，南朝梁由盛转衰。",
+  "importance": "这个故事让孩子看到，一场内乱会让一座繁华的都城很快陷入战火。侯景从归附到反叛，梁朝的猜疑和边防的松懈，都让局势一步步失控。读这个故事，还能练习分辨史书的原话和后世的传说：梁武帝去世，《梁书》写的是“忧愤寝疾”和“忧愤感疾而崩”，并没有直接写“饿死”。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "侯景在哪一年起兵？哪一年攻陷台城？",
+    "台城陷落后，梁武帝在哪一年去世？《梁书》是怎么写他去世前的情况的？",
+    "侯景最后在哪一年败亡？被谁杀死？",
+    "为什么说侯景之乱让梁朝由盛转衰？",
+    "台城陷落后，萧纲、萧绎、王僧辩、陈霸先分别在乱中做了什么？"
+  ],
+  "map_plan_id": "map_plan_548_ce_hou_jing_zhi_luan",
+  "child_story_id": "story_hou_jing_zhi_luan_age7",
+  "parent_note_id": "note_hou_jing_zhi_luan_548"
+}

@@ -1,0 +1,256 @@
+{
+  "story_id": "story_068_chen_hou_zhu_wang_guo",
+  "tags": [
+    "人物",
+    "制度/战事",
+    "典故"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 589,
+    "label": "陈后主亡国",
+    "lesson": "分开很久的两半，总有一天会重新合在一起"
+  },
+  "event": {
+    "id": "event_chen_hou_zhu_wang_guo_589_ce",
+    "title": "陈后主亡国",
+    "type": "collapse",
+    "year": 589,
+    "result": "589 年，隋军攻入建康，陈后主被俘，陈朝灭亡；隋朝统一南北。陈后主被送往长安，604 年在洛阳去世，时年五十二，并不是被隋朝处死。",
+    "importance": "这个故事让孩子知道，国家治理不能只看皇帝会不会写诗、会不会享乐。陈后主把心思放在宴饮和宫室上，疏于边防，隋军南下时措手不及。也要记住，亡国不等于被处死：陈后主被俘后住在长安，后来在洛阳去世。读历史故事，要把“事实”和“后人加上的感叹”分开。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_chen_hou_zhu_wang_guo_child_retelling",
+      "source_chen_hou_zhu_wang_guo_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/589-陈后主亡国-史料提要.md",
+      "kids-narration/589-陈后主亡国-小星星讲述.md"
+    ],
+    "bibliography": [
+      "陈书·后主纪",
+      "陈书·皇后传·张贵妃",
+      "南史·陈本纪下"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_chen_shu_bao",
+      "name": "陈叔宝",
+      "role": "南朝陈末代皇帝"
+    },
+    {
+      "id": "person_han_qin_hu",
+      "name": "韩擒虎",
+      "role": "隋朝将领"
+    },
+    {
+      "id": "person_he_ruo_bi",
+      "name": "贺若弼",
+      "role": "隋朝将领"
+    },
+    {
+      "id": "person_kong_gui_pin",
+      "name": "孔贵嫔",
+      "role": "陈后主嫔妃"
+    },
+    {
+      "id": "person_zhang_li_hua",
+      "name": "张丽华",
+      "role": "陈后主贵妃"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_taicheng",
+      "name": "台城",
+      "certainty": "medium",
+      "lat": 32.06,
+      "lng": 118.79,
+      "map_label": "台城"
+    }
+  ],
+  "child_story": {
+    "id": "story_chen_hou_zhu_wang_guo_age7",
+    "title": "陈后主亡国：景阳井里的皇帝"
+  },
+  "panel": {
+    "child_spotlight": "先找到地图上的建康台城（今江苏南京），再找一找宫城里的景阳井。",
+    "year_tags": [
+      "陈祯明三年（589）",
+      "隋开皇九年（589）",
+      "亡国·玉树后庭花"
+    ],
+    "map_focus": [
+      "找到地图上的建康台城（今江苏南京）：589 年隋军攻入陈朝宫城。",
+      "找一找台城里的景阳井：陈后主与张贵妃、孔贵嫔躲进井中被发现。",
+      "想一想：陈朝的军队不少，为什么隋军能这么快打到都城？"
+    ],
+    "reading_keys": [
+      {
+        "label": "骄奢宴乐",
+        "value": "陈后主与妃嫔宾客宴饮赋诗"
+      },
+      {
+        "label": "隋军渡江",
+        "value": "贺若弼自京口，韩擒虎自采石"
+      },
+      {
+        "label": "后主投井",
+        "value": "从宫人十余出景阳殿，自投于井"
+      },
+      {
+        "label": "井中三人",
+        "value": "张贵妃、孔贵嫔与后主同出"
+      },
+      {
+        "label": "被俘长安",
+        "value": "604年卒于洛阳，非隋所杀"
+      }
+    ],
+    "memory_anchors": [
+      "从宫人十余出后堂景阳殿，将自投于井。",
+      "既而军人窥井而呼之，后主不应。",
+      "及出，乃与张贵妃、孔贵人三人同乘而上。"
+    ],
+    "parent_prompt": [
+      "陈后主最宠爱哪些妃子？宫中唱着哪首曲子？",
+      "589 年，隋朝的哪两位大将率军渡江？他们分别从哪里渡江？",
+      "陈后主躲进的那口井，正史里叫什么？后来人们又叫它什么？",
+      "陈后主被俘后，结局是什么？他是被隋朝处死的吗？",
+      "你觉得陈后主为什么会在隋军到来时措手不及？"
+    ],
+    "source_boundary": [
+      "《陈书》与《南史》都是正史，但详略不同：《陈书·后主纪》只写陈后主“从宫人十余……将自投于井”，没有写出张贵妃、孔贵嫔；《南史·陈本纪下》与《陈书·张贵妃传》补出井中三人。",
+      "《南史》称“孔贵人”，《陈书·张贵妃传》称“孔贵嫔”。本包人物页用“孔贵嫔”，并注明《南史》的异称。",
+      "“胭脂井”是后世对景阳井的俗称，又名辱井。今本《南史·陈本纪下》记陈后主与张贵妃、孔贵人同被绳引出，但正文中没有“胭脂井”这三个字；不要把后世的井名说成《南史》的原文。",
+      "陈后主被俘后没有被隋朝处死。《陈书·后主纪》明记“隋仁寿四年十一月壬子，薨于洛阳，时年五十二”。亡国不等于被杀。",
+      "《玉树后庭花》在正史中是宫中乐曲的名称；后世诗人常用它和“胭脂井”来写亡国之悲，那是文学化用，不能当作隋军入城当天的实录。",
+      "《陈书·张贵妃传》记晋王杨广命斩张贵妃，榜于青溪中桥；这属于张贵妃的结局，不要与陈后主被俘混为一谈。儿童版不展开这一细节。",
+      "本故事不是演义小说，没有虚构的三国人物；陈后主、张贵妃、孔贵嫔、韩擒虎、贺若弼都见正史记载。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "骄奢宴乐",
+      "value": "陈后主与宾客妃嫔宴饮赋诗"
+    },
+    {
+      "label": "三阁华美",
+      "value": "临春、结绮、望仙三阁盛修"
+    },
+    {
+      "label": "隋军渡江",
+      "value": "贺若弼、韩擒虎分路进攻"
+    },
+    {
+      "label": "建康告急",
+      "value": "隋军攻入宫城，后主投井"
+    },
+    {
+      "label": "井中三人",
+      "value": "后主与张贵妃、孔贵嫔同出井"
+    },
+    {
+      "label": "被俘长安",
+      "value": "589年三月被送往长安"
+    },
+    {
+      "label": "洛阳去世",
+      "value": "604年卒于洛阳，非隋所杀"
+    },
+    {
+      "label": "南北统一",
+      "value": "陈亡，隋朝结束南北分裂"
+    }
+  ],
+  "scene": {
+    "deck": "隋军南北两路渡江，陈后主躲进台城的景阳井；陈朝灭亡，南北重新统一。",
+    "map_headline": "建康台城 陈后主亡国",
+    "map_headline_en": "The Fall of Chen's Last Emperor at Taicheng",
+    "meta_label": "景阳井中，陈朝灭亡",
+    "caption": "示意图：台城取今江苏南京六朝建康宫城故址一带，景阳井在宫城内，具体井址用注记提示。本故事据《陈书·后主纪》《南史·陈本纪下》《陈书·皇后传·张贵妃》；“胭脂井”是后世对景阳井的俗称，正史所记为投井与出井事。",
+    "overlay_boundary": null,
+    "bounds": [
+      116.5,
+      29.6,
+      121,
+      34.5
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "建康台城 · 陈宫所在",
+        "left": "56%",
+        "top": "28%"
+      },
+      {
+        "kind": "region",
+        "label": "景阳井 · 后主藏身处",
+        "left": "34%",
+        "top": "58%"
+      },
+      {
+        "kind": "disturbance",
+        "label": "隋军南北并进（589）",
+        "left": "17%",
+        "top": "38%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "建康台城 · 景阳井"
+      },
+      {
+        "key": "route",
+        "label": "台城中的短路线（示意）"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_taicheng",
+        "subtitle": "台城 · 景阳井",
+        "kind": "capital"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Taicheng in Jiankang"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                118.775,
+                32.062
+              ],
+              [
+                118.79,
+                32.055
+              ],
+              [
+                118.805,
+                32.048
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_589_ce_chen_hou_zhu_wang_guo",
+    "display_type": "place_story",
+    "certainty": "high"
+  }
+}

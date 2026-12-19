@@ -1,0 +1,55 @@
+{
+  "id": "event_chen_hou_zhu_wang_guo_589_ce",
+  "title": "陈后主亡国",
+  "year": 589,
+  "period": "隋",
+  "era": "魏晋篇",
+  "type": "collapse",
+  "review_status": "draft",
+  "source_refs": [
+    "source_chen_hou_zhu_wang_guo_historical_digest",
+    "source_chen_hou_zhu_wang_guo_child_retelling",
+    "陈书·后主纪",
+    "南史·陈本纪下",
+    "陈书·皇后传·张贵妃"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_chen_hou_zhu_wang_guo_child_retelling",
+      "source_chen_hou_zhu_wang_guo_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/589-陈后主亡国-史料提要.md",
+      "kids-narration/589-陈后主亡国-小星星讲述.md"
+    ],
+    "bibliography": [
+      "陈书·后主纪",
+      "陈书·皇后传·张贵妃",
+      "南史·陈本纪下"
+    ]
+  },
+  "people": [
+    "person_chen_shu_bao",
+    "person_han_qin_hu",
+    "person_he_ruo_bi",
+    "person_kong_gui_pin",
+    "person_zhang_li_hua"
+  ],
+  "factions": [],
+  "places": [
+    "place_taicheng"
+  ],
+  "result": "589 年，隋军攻入建康，陈后主被俘，陈朝灭亡；隋朝统一南北。陈后主被送往长安，604 年在洛阳去世，时年五十二，并不是被隋朝处死。",
+  "importance": "这个故事让孩子知道，国家治理不能只看皇帝会不会写诗、会不会享乐。陈后主把心思放在宴饮和宫室上，疏于边防，隋军南下时措手不及。也要记住，亡国不等于被处死：陈后主被俘后住在长安，后来在洛阳去世。读历史故事，要把“事实”和“后人加上的感叹”分开。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "陈后主最宠爱哪些妃子？宫中唱着什么曲子？",
+    "589 年，隋朝的哪两位大将率军渡江？他们分别从哪里渡江？",
+    "陈后主躲进的那口井，后来被叫作什么？",
+    "陈后主被俘后，结局是什么？他是被隋朝处死的吗？",
+    "你觉得陈后主为什么会失去国家？"
+  ],
+  "map_plan_id": "map_plan_589_ce_chen_hou_zhu_wang_guo",
+  "child_story_id": "story_chen_hou_zhu_wang_guo_age7",
+  "parent_note_id": "note_chen_hou_zhu_wang_guo_589"
+}

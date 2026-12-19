@@ -1,0 +1,257 @@
+{
+  "story_id": "story_066_hou_jing_zhi_luan",
+  "tags": [
+    "人物",
+    "制度/战事"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 548,
+    "label": "侯景之乱",
+    "lesson": "国家内部一乱，繁华的都城也会受伤"
+  },
+  "event": {
+    "id": "event_hou_jing_zhi_luan_548_ce",
+    "title": "侯景之乱",
+    "type": "war",
+    "year": 548,
+    "result": "太清三年（549）台城陷落，梁武帝去世，侯景控制朝政；承圣元年（552）侯景败亡。侯景之乱使建康残破，梁朝宗室互相攻伐，南朝梁由盛转衰。",
+    "importance": "这个故事让孩子看到，一场内乱会让一座繁华的都城很快陷入战火。侯景从归附到反叛，梁朝的猜疑和边防的松懈，都让局势一步步失控。读这个故事，还能练习分辨史书的原话和后世的传说：梁武帝去世，《梁书》写的是“忧愤寝疾”和“忧愤感疾而崩”，并没有直接写“饿死”。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_hou_jing_zhi_luan_child_retelling",
+      "source_hou_jing_zhi_luan_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/548-侯景之乱-史料提要.md",
+      "kids-narration/548-侯景之乱-小星星讲述.md"
+    ],
+    "bibliography": [
+      "梁书·侯景传",
+      "梁书·武帝纪下"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_chen_ba_xian",
+      "name": "陈霸先",
+      "role": "梁朝将领"
+    },
+    {
+      "id": "person_hou_jing",
+      "name": "侯景",
+      "role": "东魏降将"
+    },
+    {
+      "id": "person_wang_seng_bian",
+      "name": "王僧辩",
+      "role": "南朝梁将领"
+    },
+    {
+      "id": "person_xiao_gang",
+      "name": "萧纲",
+      "role": "梁武帝太子"
+    },
+    {
+      "id": "person_xiao_yan",
+      "name": "萧衍",
+      "role": "南朝梁开国皇帝"
+    },
+    {
+      "id": "person_xiao_yi",
+      "name": "萧绎",
+      "role": "湘东王"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_taicheng",
+      "name": "台城",
+      "certainty": "medium",
+      "lat": 32.06,
+      "lng": 118.79,
+      "map_label": "台城"
+    }
+  ],
+  "child_story": {
+    "id": "story_hou_jing_zhi_luan_age7",
+    "title": "侯景之乱：台城被围"
+  },
+  "panel": {
+    "child_spotlight": "先找到地图上的建康台城（今江苏南京），这里是侯景围攻梁朝都城的中心。",
+    "year_tags": [
+      "梁太清二年（548）",
+      "战乱·侯景之乱"
+    ],
+    "map_focus": [
+      "找到地图上的建康台城（今江苏南京）：549 年侯景攻陷宫城，梁武帝被困在这里。",
+      "沿着台城周围的短路线看：故事的重点是围攻、陷落和城中发生的事，不是全国行军路线。",
+      "想一想：为什么一座都城的陷落，会让整个王朝从强盛走向衰落？"
+    ],
+    "reading_keys": [
+      {
+        "label": "起兵反梁",
+        "value": "548 年八月，侯景举兵反梁，攻马头、木栅等戍"
+      },
+      {
+        "label": "渡江逼京",
+        "value": "十月自横江渡采石，兵临建康"
+      },
+      {
+        "label": "台城陷落",
+        "value": "549 年三月宫城陷落，纵兵大掠"
+      },
+      {
+        "label": "武帝去世",
+        "value": "四月忧愤寝疾，五月崩于净居殿"
+      },
+      {
+        "label": "侯景败亡",
+        "value": "552 年侯景逃至壶豆洲，被羊鲲杀死"
+      }
+    ],
+    "memory_anchors": [
+      "戊戌，侯景举兵反，擅攻马头、木栅、荆山等戍。",
+      "己酉，高祖以所求不供，忧愤寝疾。",
+      "五月丙辰，高祖崩于净居殿，时年八十六。"
+    ],
+    "parent_prompt": [
+      "侯景在哪一年起兵？哪一年攻陷台城？",
+      "台城陷落后，梁武帝在哪一年去世？《梁书》是怎么写他去世前的情况的？",
+      "侯景最后在哪一年败亡？被谁杀死？",
+      "为什么说侯景之乱让梁朝由盛转衰？",
+      "为什么古书只写“忧愤寝疾”，我们却会听到“饿死台城”的说法？读史时该怎么对待这样的传言？"
+    ],
+    "source_boundary": [
+      "《梁书》是唐代姚思廉所撰正史。本包前台 source_refs 只列《梁书·侯景传》《梁书·武帝纪下》，不把《南史》《资治通鉴》或后世小说列为典出。",
+      "梁武帝之死有不同记载：《武帝纪下》记“忧愤寝疾”“崩于净居殿”；《侯景传》记“御膳亦被裁抑，遂忧愤感疾而崩”，又记“崩于文德殿”。两处都没有直接写“饿死”。“饿死台城”是后世流传很广的说法，不能当作《梁书》原文；儿童版只讲“又气又病，五月去世”。",
+      "陈霸先参与平定侯景，见《陈书·高祖纪上》；《梁书·侯景传》没有写他。本包只在家长说明和人物页提这条背景，不把它列进前台典出。",
+      "萧纲是梁武帝太子，侯景攻陷台城后立他为帝（简文帝）；萧绎是梁武帝第七子、湘东王，后来在江陵即位为梁元帝。两人的后续经历很复杂，本包只取与平乱相关的线索，不展开宗室相争。",
+      "“台城”是建康的宫城。《武帝纪下》用“宫城”，《侯景传》用“台城”；地图上的台城是城市内宫城的示意，不定位到某一座宫门。",
+      "故事不是《三国演义》一类的历史演义，没有虚构的三国人物和对白。侯景之乱见《梁书》，讲述时要保持正史的分寸。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "危局初起",
+      "value": "侯景归附又反叛，548 年举兵南下"
+    },
+    {
+      "label": "渡江逼京",
+      "value": "侯景自采石渡江，兵临建康"
+    },
+    {
+      "label": "台城被围",
+      "value": "549 年攻陷宫城，梁武帝困守台城"
+    },
+    {
+      "label": "武帝去世",
+      "value": "忧愤寝疾，五月崩于净居殿"
+    },
+    {
+      "label": "太子即位",
+      "value": "萧纲即位为简文帝，侯景控制朝政"
+    },
+    {
+      "label": "宗室反击",
+      "value": "萧绎遣王僧辩东下，陈霸先参与讨伐"
+    },
+    {
+      "label": "侯景败亡",
+      "value": "552 年侯景逃至壶豆洲被杀"
+    },
+    {
+      "label": "梁朝转衰",
+      "value": "建康残破，宗室拥兵，南朝梁走向衰落"
+    }
+  ],
+  "scene": {
+    "deck": "侯景的军队来到建康，台城被围；梁武帝在城中忧愤成疾，三年后侯景败亡。",
+    "map_headline": "建康台城 侯景之乱",
+    "map_headline_en": "The Hou Jing Rebellion and the Siege of Taicheng",
+    "meta_label": "台城被围，梁朝转衰",
+    "caption": "示意图：台城取今江苏南京六朝建康宫城故址一带，虚线短路线为示意，不定位精确宫门。本故事据《梁书·侯景传》《梁书·武帝纪下》；梁武帝死因，《梁书》只写“忧愤寝疾”“忧愤感疾而崩”，没有直接写饿死。",
+    "overlay_boundary": null,
+    "bounds": [
+      116.5,
+      29.6,
+      121,
+      34.5
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "建康 · 台城宫城",
+        "left": "56%",
+        "top": "26%"
+      },
+      {
+        "kind": "region",
+        "label": "梁武帝被困台城",
+        "left": "36%",
+        "top": "58%"
+      },
+      {
+        "kind": "disturbance",
+        "label": "侯景围城（548—549）",
+        "left": "18%",
+        "top": "36%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "台城 · 梁朝宫城"
+      },
+      {
+        "key": "route",
+        "label": "台城内外短路线（示意）"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_taicheng",
+        "subtitle": "台城 · 梁武帝被困",
+        "kind": "capital"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Taicheng in Jiankang"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                118.775,
+                32.062
+              ],
+              [
+                118.79,
+                32.055
+              ],
+              [
+                118.805,
+                32.048
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_548_ce_hou_jing_zhi_luan",
+    "display_type": "place_story",
+    "certainty": "high"
+  }
+}
