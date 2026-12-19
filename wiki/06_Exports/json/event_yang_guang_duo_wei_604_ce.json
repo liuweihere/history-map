@@ -1,0 +1,54 @@
+{
+  "id": "event_yang_guang_duo_wei_604_ce",
+  "title": "杨广夺位",
+  "year": 604,
+  "period": "隋",
+  "era": "魏晋篇",
+  "type": "court",
+  "review_status": "draft",
+  "source_refs": [
+    "source_yang_guang_duo_wei_historical_digest",
+    "source_yang_guang_duo_wei_child_retelling",
+    "隋书·炀帝纪上",
+    "隋书·高祖纪下"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_yang_guang_duo_wei_child_retelling",
+      "source_yang_guang_duo_wei_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/604-杨广夺位-史料提要.md",
+      "kids-narration/604-杨广夺位-小星星讲述.md"
+    ],
+    "bibliography": [
+      "隋书·高祖纪下",
+      "隋书·炀帝纪上"
+    ]
+  },
+  "people": [
+    "person_du_gu_huang_hou",
+    "person_yang_guang",
+    "person_yang_jian",
+    "person_yang_su",
+    "person_yang_yong"
+  ],
+  "factions": [],
+  "places": [
+    "place_chang_an",
+    "place_renshou_gong"
+  ],
+  "result": "600 年，杨勇被废，杨广被立为皇太子。604 年，文帝崩于仁寿宫大宝殿，杨广在仁寿宫即皇帝位，八月奉梓宫还长安。文帝崩后，杨勇被赐死，追封房陵王。605 年，杨广改元大业。",
+  "importance": "这个故事让孩子看到皇位继承的一个真实例子：名义上是父皇的决定，背后有太子人选的变化，也有众多人物的作用。同时，它也提醒孩子读历史要看证据从哪里来：哪些事是本纪明确写的，哪些是其他传记里的细节，哪些是后来文学作品的演绎。儿童版只讲可以确证的主干，争议留给家长说明。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "600 年，隋文帝把太子换成了谁？",
+    "604 年，文帝在哪里去世？他去世时多少岁？",
+    "杨广在哪里即皇帝位？后来他把年号改成了什么？",
+    "文帝崩后，原来的太子杨勇结局如何？",
+    "读这段历史时，为什么要把“正史记载”和“后世文学演绎”分开？"
+  ],
+  "map_plan_id": "map_plan_604_ce_yang_guang_duo_wei",
+  "child_story_id": "story_yang_guang_duo_wei_age7",
+  "parent_note_id": "note_yang_guang_duo_wei_604"
+}

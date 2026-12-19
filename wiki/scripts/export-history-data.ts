@@ -142,6 +142,12 @@ const PERSON_FILE_BY_ID: Record<string, string> = {
   person_he_ruo_bi: "wiki/entities/people/贺若弼.md",
   person_jia_si_xie: "wiki/entities/people/贾思勰.md",
   person_li_dao_yuan: "wiki/entities/people/郦道元.md",
+  person_yang_jian: "wiki/entities/people/杨坚.md",
+  person_yu_wen_chan: "wiki/entities/people/宇文阐.md",
+  person_yang_guang: "wiki/entities/people/杨广.md",
+  person_yang_yong: "wiki/entities/people/杨勇.md",
+  person_yang_su: "wiki/entities/people/杨素.md",
+  person_du_gu_huang_hou: "wiki/entities/people/独孤皇后.md",
 };
 
 const FACTION_FILE_BY_ID: Record<string, string> = {
@@ -212,6 +218,9 @@ const PLACE_FILE_BY_ID: Record<string, string> = {
   place_pingcheng: "wiki/entities/places/平城.md",
   place_taicheng: "wiki/entities/places/台城.md",
   place_gaoyang: "wiki/entities/places/高阳郡.md",
+  place_renshou_gong: "wiki/entities/places/仁寿宫.md",
+  place_zhuojun: "wiki/entities/places/涿郡.md",
+  place_yuhang: "wiki/entities/places/余杭.md",
 };
 
 const STORY_CONFIGS: StoryCompileConfig[] = [
@@ -1363,6 +1372,54 @@ const STORY_CONFIGS: StoryCompileConfig[] = [
     ],
     outputEventFile: "event_li_dao_yuan_zhuan_xie_shui_jing_zhu_515_ce.json",
     outputStoryFile: "story-070-li-dao-yuan-zhuan-xie-shui-jing-zhu.json",
+  },
+  {
+    storyId: "story_071_yang_jian_cheng_di_jian_sui",
+    eventFile: "wiki/entities/events/581-杨坚称帝建隋.md",
+    childStoryFile: "wiki/synthesis/child-stories/581-杨坚称帝建隋-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/581-杨坚称帝建隋-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/581-杨坚称帝建隋-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/581-杨坚称帝建隋-史料提要.md",
+      "wiki/sources/581-杨坚称帝建隋-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_yang_jian_cheng_di_jian_sui_historical_digest",
+    ],
+    outputEventFile: "event_yang_jian_cheng_di_jian_sui_581_ce.json",
+    outputStoryFile: "story-071-yang-jian-cheng-di-jian-sui.json",
+  },
+  {
+    storyId: "story_072_yang_guang_duo_wei",
+    eventFile: "wiki/entities/events/604-杨广夺位.md",
+    childStoryFile: "wiki/synthesis/child-stories/604-杨广夺位-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/604-杨广夺位-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/604-杨广夺位-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/604-杨广夺位-史料提要.md",
+      "wiki/sources/604-杨广夺位-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_yang_guang_duo_wei_historical_digest",
+    ],
+    outputEventFile: "event_yang_guang_duo_wei_604_ce.json",
+    outputStoryFile: "story-072-yang-guang-duo-wei.json",
+  },
+  {
+    storyId: "story_073_sui_yang_di_xiu_da_yun_he",
+    eventFile: "wiki/entities/events/605-隋炀帝修大运河.md",
+    childStoryFile: "wiki/synthesis/child-stories/605-隋炀帝修大运河-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/605-隋炀帝修大运河-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/605-隋炀帝修大运河-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/605-隋炀帝修大运河-史料提要.md",
+      "wiki/sources/605-隋炀帝修大运河-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_sui_yang_di_xiu_da_yun_he_historical_digest",
+    ],
+    outputEventFile: "event_sui_yang_di_xiu_da_yun_he_605_ce.json",
+    outputStoryFile: "story-073-sui-yang-di-xiu-da-yun-he.json",
   },
 ];
 
