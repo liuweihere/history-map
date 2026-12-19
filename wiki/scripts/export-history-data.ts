@@ -119,6 +119,16 @@ const PERSON_FILE_BY_ID: Record<string, string> = {
   person_si_ma_yue: "wiki/entities/people/司马越.md",
   person_wang_dun: "wiki/entities/people/王敦.md",
   person_wang_meng: "wiki/entities/people/王猛.md",
+  person_liu_yu: "wiki/entities/people/刘裕.md",
+  person_si_ma_dewen: "wiki/entities/people/司马德文.md",
+  person_tan_daoji: "wiki/entities/people/檀道济.md",
+  person_yuan_hong: "wiki/entities/people/元宏.md",
+  person_feng_taihou: "wiki/entities/people/冯太后.md",
+  person_xiao_daocheng: "wiki/entities/people/萧道成.md",
+  person_liu_zhun: "wiki/entities/people/刘准.md",
+  person_chu_yuan: "wiki/entities/people/褚渊.md",
+  person_wang_jingze: "wiki/entities/people/王敬则.md",
+  person_xiao_yan: "wiki/entities/people/萧衍.md",
 };
 
 const FACTION_FILE_BY_ID: Record<string, string> = {
@@ -185,6 +195,8 @@ const PLACE_FILE_BY_ID: Record<string, string> = {
   place_jiangling: "wiki/entities/places/江陵.md",
   place_bashang: "wiki/entities/places/灞上.md",
   place_pengze: "wiki/entities/places/彭泽.md",
+  place_licheng: "wiki/entities/places/历城.md",
+  place_pingcheng: "wiki/entities/places/平城.md",
 };
 
 const STORY_CONFIGS: StoryCompileConfig[] = [
@@ -1176,6 +1188,86 @@ const STORY_CONFIGS: StoryCompileConfig[] = [
     ],
     outputEventFile: "event_chuan_shen_zhao_shi_364_ce.json",
     outputStoryFile: "story-060-chuan-shen-zhao-shi.json",
+  },
+  {
+    storyId: "story_061_liu_yu_jian_song",
+    eventFile: "wiki/entities/events/420-刘裕建宋.md",
+    childStoryFile: "wiki/synthesis/child-stories/420-刘裕建宋-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/420-刘裕建宋-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/420-刘裕建宋-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/420-刘裕建宋-史料提要.md",
+      "wiki/sources/420-刘裕建宋-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_liu_yu_jian_song_historical_digest",
+    ],
+    outputEventFile: "event_liu_yu_jian_song_420_ce.json",
+    outputStoryFile: "story-061-liu-yu-jian-song.json",
+  },
+  {
+    storyId: "story_062_chang_chou_liang_sha",
+    eventFile: "wiki/entities/events/431-唱筹量沙.md",
+    childStoryFile: "wiki/synthesis/child-stories/431-唱筹量沙-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/431-唱筹量沙-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/431-唱筹量沙-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/431-唱筹量沙-史料提要.md",
+      "wiki/sources/431-唱筹量沙-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_chang_chou_liang_sha_historical_digest",
+    ],
+    outputEventFile: "event_chang_chou_liang_sha_431_ce.json",
+    outputStoryFile: "story-062-chang-chou-liang-sha.json",
+  },
+  {
+    storyId: "story_063_xiao_wen_di_qian_du_luo_yang",
+    eventFile: "wiki/entities/events/494-孝文帝迁都洛阳.md",
+    childStoryFile: "wiki/synthesis/child-stories/494-孝文帝迁都洛阳-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/494-孝文帝迁都洛阳-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/494-孝文帝迁都洛阳-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/494-孝文帝迁都洛阳-史料提要.md",
+      "wiki/sources/494-孝文帝迁都洛阳-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_xiao_wen_di_qian_du_luo_yang_historical_digest",
+    ],
+    outputEventFile: "event_xiao_wen_di_qian_du_luo_yang_494_ce.json",
+    outputStoryFile: "story-063-xiao-wen-di-qian-du-luo-yang.json",
+  },
+  {
+    storyId: "story_064_xiao_dao_cheng_jian_nan_qi",
+    eventFile: "wiki/entities/events/479-萧道成建南齐.md",
+    childStoryFile: "wiki/synthesis/child-stories/479-萧道成建南齐-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/479-萧道成建南齐-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/479-萧道成建南齐-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/479-萧道成建南齐-史料提要.md",
+      "wiki/sources/479-萧道成建南齐-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_xiao_dao_cheng_jian_nan_qi_historical_digest",
+    ],
+    outputEventFile: "event_xiao_dao_cheng_jian_nan_qi_479_ce.json",
+    outputStoryFile: "story-064-xiao-dao-cheng-jian-nan-qi.json",
+  },
+  {
+    storyId: "story_065_liang_wu_di_she_shen_tong_tai_si",
+    eventFile: "wiki/entities/events/527-梁武帝舍身同泰寺.md",
+    childStoryFile: "wiki/synthesis/child-stories/527-梁武帝舍身同泰寺-age7.md",
+    parentNoteFile: "wiki/synthesis/parent-notes/527-梁武帝舍身同泰寺-家长说明.md",
+    mapLayerFile: "wiki/entities/map-layers/527-梁武帝舍身同泰寺-地图计划.md",
+    sourcePageFiles: [
+      "wiki/sources/527-梁武帝舍身同泰寺-史料提要.md",
+      "wiki/sources/527-梁武帝舍身同泰寺-小星星讲述.md",
+    ],
+    requiredMapSourceIds: [
+      "source_liang_wu_di_she_shen_tong_tai_si_historical_digest",
+    ],
+    outputEventFile: "event_liang_wu_di_she_shen_tong_tai_si_527_ce.json",
+    outputStoryFile: "story-065-liang-wu-di-she-shen-tong-tai-si.json",
   },
 ];
 

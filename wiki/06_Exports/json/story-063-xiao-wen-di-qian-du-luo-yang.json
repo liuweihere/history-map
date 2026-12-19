@@ -1,0 +1,258 @@
+{
+  "story_id": "story_063_xiao_wen_di_qian_du_luo_yang",
+  "tags": [
+    "人物",
+    "山河/都城",
+    "制度/战事"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 494,
+    "label": "孝文帝迁都洛阳",
+    "lesson": "不同民族生活在一起，会互相学习变成新的样子"
+  },
+  "event": {
+    "id": "event_xiao_wen_di_qian_du_luo_yang_494_ce",
+    "title": "孝文帝迁都洛阳",
+    "type": "court",
+    "year": 494,
+    "result": "494 年下诏迁都，495 年六宫与文武百官尽迁洛阳；496 年改姓元氏。北魏在中原的统治加强，胡汉文化进一步融合。孝文帝在 499 年去世，北魏后来在六镇起义等动荡中走向分裂。",
+    "importance": "这个故事让孩子看到，一个国家的都城和制度是可以改变的。孝文帝和冯太后学习中原的文化和制度，把家从平城搬到洛阳，还让百姓有田种、户口有登记。不同民族在一起生活，会互相学习，慢慢变成新的样子。也要让孩子知道，这么大的改变不是一个人一下子完成的，有冯太后前期的经营，也有孝文帝后来的坚持，还有许多官员和百姓的参与。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_xiao_wen_di_qian_du_luo_yang_child_retelling",
+      "source_xiao_wen_di_qian_du_luo_yang_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/494-孝文帝迁都洛阳-史料提要.md",
+      "kids-narration/494-孝文帝迁都洛阳-小星星讲述.md"
+    ],
+    "bibliography": [
+      "魏书·高祖纪下",
+      "魏书·食货志"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_feng_taihou",
+      "name": "冯氏",
+      "role": "北魏文成帝皇后"
+    },
+    {
+      "id": "person_yuan_hong",
+      "name": "元宏",
+      "role": "北魏孝文帝"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_luoyang",
+      "name": "洛阳",
+      "certainty": "high",
+      "lat": 34.66,
+      "lng": 112.45,
+      "map_label": "洛阳"
+    },
+    {
+      "id": "place_pingcheng",
+      "name": "平城",
+      "certainty": "high",
+      "lat": 40.09,
+      "lng": 113.3,
+      "map_label": "平城"
+    }
+  ],
+  "child_story": {
+    "id": "story_xiao_wen_di_qian_du_luo_yang_age7",
+    "title": "孝文帝迁都洛阳：把家搬到中原"
+  },
+  "panel": {
+    "child_spotlight": "先找到地图上的平城（今山西大同）和洛阳（今河南洛阳），再沿着迁都路线从北向南看。",
+    "year_tags": [
+      "北魏太和十八年（494）",
+      "改革·迁都洛阳"
+    ],
+    "map_focus": [
+      "找到地图北边的平城（今山西大同）：北魏的旧都，迁都从此出发。",
+      "沿着路线向南经过太原一带，来到黄河边的洛阳（今河南洛阳）：北魏的新都。",
+      "想一想：把都城从北方搬到中原，会带来哪些新的变化？"
+    ],
+    "reading_keys": [
+      {
+        "label": "旧都平城",
+        "value": "北魏前期定都平城，鲜卑旧俗与中原文化在此交汇"
+      },
+      {
+        "label": "太后摄政",
+        "value": "471 年孝文帝五岁即位，冯太后临朝称制，主持朝政"
+      },
+      {
+        "label": "均田三长",
+        "value": "485 年行均田，486 年立三长，百姓有田可耕、户籍清楚"
+      },
+      {
+        "label": "迁都洛阳",
+        "value": "494 年下诏迁都，495 年六宫与文武尽迁洛阳"
+      }
+    ],
+    "memory_anchors": [
+      "甲辰，诏天下，喻以迁都之意。",
+      "诏迁洛之民，死葬河南，不得还北。",
+      "春正月丁卯，诏改姓为元氏。"
+    ],
+    "parent_prompt": [
+      "北魏原来的都城在哪里？后来搬到了哪里？",
+      "均田和三长是什么？这两件事是在谁主持时期推行的？",
+      "孝文帝为什么要把都城搬到洛阳？搬家会遇到什么困难？",
+      "迁都以后，北魏的皇帝为什么要把姓改成「元」？",
+      "不同民族住在一起，会互相学到什么？又可能遇到什么困难？"
+    ],
+    "source_boundary": [
+      "《魏书》是北齐魏收所修正史，带有北魏官方与北齐史家的立场；迁都等大事的记载大体可靠，但对本朝君主多有回护，家长可以提醒孩子「正史也有立场」。",
+      "冯太后的临朝听政，详细记载在《魏书·皇后传·文明皇后》；本故事只把《魏书·高祖纪下》《魏书·食货志》列为前台典出，冯太后的具体事迹另见本传。均田、三长在她摄政时期推行，不能全写成孝文帝一人。",
+      "年份要分清：493 年定计，494 年下诏迁都，495 年百官尽迁，496 年改姓；改革整体是 471—499 年。本包取 494 年为主年，certainty 标 high。",
+      "迁都的原因，传统说法强调孝文帝仰慕中原文化、要摆脱平城鲜卑旧贵族阻力；现代史家还提醒要看到粮食供应、加强对中原统治、南北对峙等现实因素。讲给孩子时可以简单说「为了学习中原文化，也为了把国家管得更好」。",
+      "本故事不是《三国演义》一类演义，没有虚构的三国人物对白。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "旧都平城",
+      "value": "北魏前期定都平城，鲜卑旧俗与中原文化在此交汇"
+    },
+    {
+      "label": "太后摄政",
+      "value": "471 年孝文帝五岁即位，冯太后临朝称制，主持朝政"
+    },
+    {
+      "label": "均田三长",
+      "value": "485 年行均田，486 年立三长，百姓有田可耕、户籍清楚"
+    },
+    {
+      "label": "南迁定计",
+      "value": "493 年孝文帝以南伐为名，群臣劝阻，定下迁都之计"
+    },
+    {
+      "label": "迁都之诏",
+      "value": "494 年下诏迁都洛阳，回到平城安排迁留"
+    },
+    {
+      "label": "百官尽迁",
+      "value": "495 年六宫与文武尽迁洛阳，代人南迁者皆为河南洛阳人"
+    },
+    {
+      "label": "改姓元氏",
+      "value": "496 年改姓元氏，学习中原礼制，推动胡汉融合"
+    },
+    {
+      "label": "胡汉相融",
+      "value": "迁都与改革让不同民族在洛阳共同生活、互相学习"
+    }
+  ],
+  "scene": {
+    "deck": "从北方的平城到中原的洛阳，一支迁都的队伍把北魏的都城搬到了黄河边的古都。",
+    "map_headline": "平城到洛阳 孝文帝迁都",
+    "map_headline_en": "Moving the Capital from Pingcheng to Luoyang",
+    "meta_label": "迁都洛阳，胡汉相融",
+    "caption": "示意图：平城取今山西大同，洛阳取今河南洛阳，路线经太原一带南下的折线为示意，不画精确驿道。本故事据《魏书·高祖纪下》《魏书·食货志》；主年取迁都诏与部分迁留的 494 年，决策在 493、尽迁在 495、改姓在 496，详见家长说明。",
+    "overlay_boundary": null,
+    "bounds": [
+      109,
+      31.8,
+      116.5,
+      43.2
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "平城 · 北魏旧都",
+        "left": "30%",
+        "top": "18%"
+      },
+      {
+        "kind": "region",
+        "label": "洛阳 · 北魏新都",
+        "left": "34%",
+        "top": "72%"
+      },
+      {
+        "kind": "region",
+        "label": "迁都诏 · 胡汉相融",
+        "left": "62%",
+        "top": "44%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "洛阳 · 北魏新都"
+      },
+      {
+        "key": "uprising",
+        "label": "平城 · 北魏旧都、迁都起点"
+      },
+      {
+        "key": "route",
+        "label": "平城至洛阳迁都路线（示意）"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_luoyang",
+        "subtitle": "北魏新都 · 迁都诏与改革",
+        "kind": "capital"
+      },
+      {
+        "place_id": "place_pingcheng",
+        "subtitle": "北魏旧都 · 迁都起点",
+        "kind": "uprising"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Xiaowendi Moves the Capital from Pingcheng to Luoyang"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                113.3,
+                40.09
+              ],
+              [
+                112.95,
+                38.5
+              ],
+              [
+                112.55,
+                37.87
+              ],
+              [
+                112.5,
+                36.2
+              ],
+              [
+                112.45,
+                34.66
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_494_ce_xiao_wen_di_qian_du_luo_yang",
+    "display_type": "march_corridor",
+    "certainty": "high"
+  }
+}

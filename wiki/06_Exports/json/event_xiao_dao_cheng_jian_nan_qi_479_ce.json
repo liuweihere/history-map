@@ -1,0 +1,50 @@
+{
+  "id": "event_xiao_dao_cheng_jian_nan_qi_479_ce",
+  "title": "萧道成建南齐",
+  "year": 479,
+  "period": "南北朝",
+  "era": "魏晋篇",
+  "type": "court",
+  "review_status": "draft",
+  "source_refs": [
+    "source_xiao_dao_cheng_jian_nan_qi_historical_digest",
+    "source_xiao_dao_cheng_jian_nan_qi_child_retelling",
+    "南齐书·高帝纪"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_xiao_dao_cheng_jian_nan_qi_child_retelling",
+      "source_xiao_dao_cheng_jian_nan_qi_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/479-萧道成建南齐-史料提要.md",
+      "kids-narration/479-萧道成建南齐-小星星讲述.md"
+    ],
+    "bibliography": [
+      "南齐书·高帝纪"
+    ]
+  },
+  "people": [
+    "person_chu_yuan",
+    "person_liu_zhun",
+    "person_wang_jingze",
+    "person_xiao_daocheng"
+  ],
+  "factions": [],
+  "places": [
+    "place_jiankang"
+  ],
+  "result": "479 年四月萧道成即皇帝位，改元建元，国号齐，史称南齐；封宋顺帝刘准为汝阴王。同年五月汝阴王薨，追谥宋顺帝。南齐建立后，褚渊为司徒，王敬则任中领军，后为南兖州刺史。萧道成在 482 年去世，谥高帝。",
+  "importance": "这个故事让孩子看到，南朝四个朝代一个接一个地更换，很多次都披着「禅让」的外衣。萧道成建立南齐，不是宋顺帝心甘情愿把皇位送给他，而是萧道成已经掌握了军队和朝政。宋顺帝刘准年纪很小，被将军王敬则带兵迎请出宫时哭着说「愿后身世世勿复生天王家」，这句话让后人看见皇位背后的无奈。读历史时，既要看隆重的仪式，也要看仪式背后真实的人。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "萧道成建立的国家叫什么？都城在哪里？",
+    "宋顺帝刘准后来被封为什么王？",
+    "褚渊和王敬则分别做了什么？",
+    "宋顺帝说「愿后身世世勿复生天王家」，你觉得他为什么这样说？",
+    "南齐和后来的北齐是同一个国家吗？"
+  ],
+  "map_plan_id": "map_plan_479_ce_xiao_dao_cheng_jian_nan_qi",
+  "child_story_id": "story_xiao_dao_cheng_jian_nan_qi_age7",
+  "parent_note_id": "note_xiao_dao_cheng_jian_nan_qi_479"
+}

@@ -1,0 +1,47 @@
+{
+  "id": "event_liu_yu_jian_song_420_ce",
+  "title": "刘裕建宋",
+  "year": 420,
+  "period": "南北朝",
+  "era": "魏晋篇",
+  "type": "court",
+  "review_status": "draft",
+  "source_refs": [
+    "source_liu_yu_jian_song_historical_digest",
+    "source_liu_yu_jian_song_child_retelling",
+    "宋书·武帝纪下"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_liu_yu_jian_song_child_retelling",
+      "source_liu_yu_jian_song_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/420-刘裕建宋-史料提要.md",
+      "kids-narration/420-刘裕建宋-小星星讲述.md"
+    ],
+    "bibliography": [
+      "宋书·武帝纪下"
+    ]
+  },
+  "people": [
+    "person_liu_yu",
+    "person_si_ma_dewen"
+  ],
+  "factions": [],
+  "places": [
+    "place_jiankang"
+  ],
+  "result": "刘裕即宋武帝，改元永初；东晋灭亡，刘宋建立，南北朝开始。晋恭帝被降封为零陵王，421 年去世；《宋书》记为零陵王薨，后世多认为是为刘裕所杀。刘裕在 422 年去世。",
+  "importance": "这个故事让孩子看到朝代更替的一个真实样子：皇位不是凭空交给谁的，而是由掌握军队和朝政的人决定。所谓受禅、禅让听起来很客气，其实常常只是把权力交接包装成礼仪。读历史时，要把书上漂亮的仪式语言和当时的真实力量对比放在一起看。对六七岁的孩子来说，不必讲权谋细节，只需知道东晋结束了，刘裕建立了新的宋朝。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "刘裕在南郊做了一件什么事？",
+    "刘裕建立的宋和后来赵匡胤建立的宋一样吗？",
+    "故事里的禅让是真的把皇位让出来吗？刘裕当时已经掌握了什么？",
+    "晋恭帝后来被封为什么王？他是什么时候去世的？"
+  ],
+  "map_plan_id": "map_plan_420_ce_liu_yu_jian_song",
+  "child_story_id": "story_liu_yu_jian_song_age7",
+  "parent_note_id": "note_liu_yu_jian_song_420"
+}

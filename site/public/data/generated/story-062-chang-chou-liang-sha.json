@@ -1,0 +1,227 @@
+{
+  "story_id": "story_062_chang_chou_liang_sha",
+  "tags": [
+    "人物",
+    "制度/战事",
+    "典故"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 431,
+    "label": "唱筹量沙",
+    "lesson": "困境中冷静想办法；权谋与诚实要分清"
+  },
+  "event": {
+    "id": "event_chang_chou_liang_sha_431_ce",
+    "title": "唱筹量沙",
+    "type": "war",
+    "year": 431,
+    "result": "魏军停止追击，宋军全军而返；檀道济虽未收复河南，却雄名大振。此后檀道济进司空，镇守寻阳。元嘉十三年（436），檀道济被召入朝，遭收捕杀害，诸子同时被害；他临死投帻说「乃坏汝万里长城」。",
+    "importance": "故事让孩子看到，在非常危险的时刻，冷静和想办法可以救很多人。檀道济没有粮食，却用一座座沙堆稳住了局面，保全了士兵。也要和孩子说清楚：这是战场上的计策，目的是让敌人判断错误，保护自己的军队；在平常生活里，我们仍然要诚实，不能因为古人骗过敌人，就学会对身边的人撒谎。读这个故事，还可以让孩子知道，历史书有不同的写法，有的写得很详细，有的只记结果。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_chang_chou_liang_sha_child_retelling",
+      "source_chang_chou_liang_sha_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/431-唱筹量沙-史料提要.md",
+      "kids-narration/431-唱筹量沙-小星星讲述.md"
+    ],
+    "bibliography": [
+      "南史·檀道济传"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_tan_daoji",
+      "name": "檀道济",
+      "role": "南朝宋名将"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_licheng",
+      "name": "历城",
+      "certainty": "high",
+      "lat": 36.67,
+      "lng": 117.02,
+      "map_label": "历城"
+    }
+  ],
+  "child_story": {
+    "id": "story_chang_chou_liang_sha_age7",
+    "title": "唱筹量沙：粮草不够的夜晚"
+  },
+  "panel": {
+    "child_spotlight": "先找到地图上的历城（今山东济南），元嘉八年宋军北伐退到这里时，粮食已经不够了。",
+    "year_tags": [
+      "南朝宋元嘉八年（431，异说 430）",
+      "典故·唱筹量沙"
+    ],
+    "map_focus": [
+      "找到地图上的历城（今山东济南）：宋军北伐退到此处时粮草已尽。",
+      "想一想沙堆：如果夜里量沙、高声报数，第二天敌人会看到什么、听到什么？",
+      "找一找「白服乘舆」：檀道济为什么敢穿白衣、慢慢在营外走？"
+    ],
+    "reading_keys": [
+      {
+        "label": "粮尽退兵",
+        "value": "宋军进至历城，因粮运竭尽而还"
+      },
+      {
+        "label": "降者泄密",
+        "value": "投降魏军的人把宋军缺粮的消息告诉魏军"
+      },
+      {
+        "label": "夜唱量沙",
+        "value": "檀道济夜里量沙，一边量一边高声唱筹"
+      },
+      {
+        "label": "少米覆沙",
+        "value": "把剩下的一点米撒在沙堆上，远看像粮堆"
+      }
+    ],
+    "memory_anchors": [
+      "道济夜唱筹量沙，以所余少米散其上。",
+      "及旦，魏军谓资粮有余，故不复追。",
+      "道济虽不克定河南，全军而反，雄名大振。"
+    ],
+    "parent_prompt": [
+      "檀道济为什么要在夜里量沙？",
+      "「唱筹」是什么意思？在沙堆上撒一点米有什么用？",
+      "魏军第二天为什么不再追赶宋军？",
+      "檀道济用沙子骗过敌人，救了自己的士兵。这和平时撒谎一样吗？为什么？",
+      "《宋书》没有写唱筹量沙，只写了什么？读历史时遇到不同写法该怎么办？"
+    ],
+    "source_boundary": [
+      "《南史》是唐代李延寿所撰正史，采宋、齐、梁、陈四书及杂传而成；《宋书·檀道济传》只记历城全军而返，不载唱筹量沙。两书对同一件事的详略不同，读史时可以对照。",
+      "年份异说：本包取元嘉八年（431），另有元嘉七年（430）之说；《南史》明系元嘉八年，certainty 标 medium。",
+      "「唱筹量沙」是战场上的示形欺敌，属于兵家权谋；它不是日常生活中可以随意说谎的理由。讲给孩子时，要强调这是特殊情境下保护士兵的计策。",
+      "故事最后提到的「万里长城」是檀道济临死前的感叹，见《南史·檀道济传》，不是说他真的修了长城。",
+      "本故事不是《三国演义》一类演义，没有虚构的三国人物对白。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "北伐粮尽",
+      "value": "元嘉八年北伐，宋军转战至历城，粮运耗尽"
+    },
+    {
+      "label": "降者泄密",
+      "value": "降魏者说宋军粮食已尽，士卒忧惧"
+    },
+    {
+      "label": "夜唱量沙",
+      "value": "檀道济夜里让士兵量沙，一边量一边高声唱筹"
+    },
+    {
+      "label": "少米覆沙",
+      "value": "把剩下的一点米撒在沙堆上，远看像粮堆"
+    },
+    {
+      "label": "魏军误判",
+      "value": "天亮魏军以为粮草充足，不再追击"
+    },
+    {
+      "label": "全军而返",
+      "value": "道济命军士披甲、自己白服乘舆，魏军疑有伏兵"
+    },
+    {
+      "label": "威名大振",
+      "value": "宋军虽未收复河南，却全军而返，檀道济威名更盛"
+    },
+    {
+      "label": "智谋诚实",
+      "value": "战场上靠智谋保全部队，生活中要分清权谋与诚实"
+    }
+  ],
+  "scene": {
+    "deck": "粮草快没了，魏军就要追来；历城的夜色里，一位将军让士兵量沙报数，把剩下的一点米撒在沙堆上。",
+    "map_headline": "历城夜沙 唱筹量沙",
+    "map_headline_en": "Measuring Sand by Night at Licheng",
+    "meta_label": "夜唱筹量沙，以所余少米散其上",
+    "caption": "示意图：历城取今山东济南一带，城中短路线为方位示意，不定位古历城精确城址。本故事据《南史·檀道济传》；《宋书·檀道济传》只记历城全军而返，不载唱筹量沙。主年取元嘉八年（431），异说 430 见家长说明。",
+    "overlay_boundary": null,
+    "bounds": [
+      114,
+      33.7,
+      120,
+      39.7
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "历城 · 济南郡治",
+        "left": "58%",
+        "top": "30%"
+      },
+      {
+        "kind": "region",
+        "label": "粮尽退兵",
+        "left": "22%",
+        "top": "62%"
+      },
+      {
+        "kind": "disturbance",
+        "label": "唱筹量沙 · 少米覆沙",
+        "left": "38%",
+        "top": "46%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "历城 · 唱筹量沙"
+      },
+      {
+        "key": "route",
+        "label": "历城城中短路线（示意）"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_licheng",
+        "subtitle": "唱筹量沙 · 全军而返",
+        "kind": "capital"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Tan Daoji at Licheng"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                117.005,
+                36.672
+              ],
+              [
+                117.02,
+                36.665
+              ],
+              [
+                117.035,
+                36.658
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_431_ce_chang_chou_liang_sha",
+    "display_type": "place_story",
+    "certainty": "medium"
+  }
+}
