@@ -21,7 +21,7 @@ L3 Bundle   故事包（event + map-layer + child-story + parent-note + 实体 +
 L4 Product  wiki/06_Exports/json/（脚本生成，禁手改）→ npm --prefix site run sync:data
 ```
 
-开工第一步**必须先查重**（时间线 + `export-history-data.ts` + 导出 JSON + 实体页）。
+开工第一步**必须先查重**（时间线 + `wiki/wiki/entities/events/` `story_id` + 导出 JSON + 实体页）。
 
 ## Skill 索引（`.cursor/skills/`）
 
@@ -38,7 +38,7 @@ L4 Product  wiki/06_Exports/json/（脚本生成，禁手改）→ npm --prefix 
 ## 编号与命名（只记取法，禁写死计数）
 
 ```bash
-grep -c 'storyId: "story_' wiki/scripts/export-history-data.ts                # 当前故事数 = 下一个 story 三位编号
+grep -h '^story_id:' wiki/wiki/entities/events/*.md | wc -l              # 当前故事数 = 下一个 story 三位编号
 ls wiki/06_Exports/json/story-*.json | wc -l                                  # 交叉核对，须与上行相等
 grep -o "ms_[0-9]*" wiki/wiki/synthesis/curriculum/小星星历史时间线.md | sort -V | tail -1  # milestone 真实最大值（禁漏 sort -V）
 ```
@@ -55,7 +55,7 @@ grep -o "ms_[0-9]*" wiki/wiki/synthesis/curriculum/小星星历史时间线.md |
 5. **原典落款精确性**：`event` 与 `source` 页的 `source_refs` 只填**直接记载本事迹**的古代**主轴原典**（精确到篇名/门类，如 `世说新语·言语`）；未载该轶事的背景正史只写进家长说明，否则前台 `典出：` 会误报出处。
 6. **诚实状态**：口述未录保持 `placeholder`（含占位关键词）；诗页 `base_text` 未读原图核对不得写「已逐字核对」；未走完验收不得报「已上线」。
 7. 新故事不写 `map_ref`（走年份解析路径）。
-8. 时间线**点亮**（`planned` → `recorded` + 填 `story_id`）必须在四页注册且第 1 轮导出通过之后，点亮后必须跑**第 2 轮导出**把状态编进 `timeline-rail.json`。
+8. 时间线**点亮**（`planned` → `recorded` + 填 `story_id`）必须在 `event` 页声明 `story_id` 且第 1 轮导出通过之后，点亮后必须跑**第 2 轮导出**把状态编进 `timeline-rail.json`。
 9. 导出锁 `.export-lock` fail-closed：残留锁按 `ownerTag` 人工核查本机进程与产物完整性后处理，禁自动盲删。
 10. 诗页文件名 `<诗题>.md` 非 ID 派生，跨作者同题须写 `<诗题>（<作者>）.md` 防覆盖；诗页 `source_refs` 为弱引用，须手核存在性。
 11. wiki 所有 YAML frontmatter **禁写 `#` 注释**（解析器会把 `# ...` 吞进字段值且不报错）。

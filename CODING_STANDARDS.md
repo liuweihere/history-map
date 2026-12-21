@@ -25,7 +25,7 @@
 ## 3. 模块设计与测试接缝
 
 - **纯逻辑与 IO/UI 解耦**：解析、校验、合并、坐标换算与时间轴计算优先写成纯函数模块（如 `pre403-milestone-parser.mjs`、`dynasty-bands.js`、`jiangshan-data.js`），便于单测直接覆盖边界与失败路径。
-- **测公有接缝，不测私有实现**：优先通过 `runExport`、`fetchMilestones`、`mergeMilestones`、`buildPre403MilestonesGeoJson` 等公有入口断言行为与失败文案；新增降级路径（如 404 与网络异常）须分别覆盖真实分支。
+- **测公有接缝，不测私有实现**：优先通过 `exportHistory`、`verifyStory`、`verifyFootprint`、`fetchMilestones`、`mergeMilestones`、`buildPre403MilestonesGeoJson` 等公有入口断言行为与失败文案；新增降级路径（如 404 与网络异常）须分别覆盖真实分支。
 - **优雅降级 vs fail-closed**：`wiki/` 编译与发布事务严格 fail-closed（坏数据、非法 `review_status`、并发锁冲突均须硬失败）；`site/` 对可选补充层（如 `pre403-milestones.geojson`、`story-bridge.json`）允许缺失时退回上游基线。
 
 ## 4. 文档卫生

@@ -53,6 +53,7 @@ sources:
 ---
 type: event
 id: event_<拼音>_<年份>_<bce|ce>
+story_id: story_<NNN>_<拼音>
 title: <故事名，同年多故事时须与时间线事件列逐字一致>
 created: YYYY-MM-DD
 updated: YYYY-MM-DD
@@ -264,18 +265,9 @@ source_refs:
 ---
 ```
 
-## 8. 导出器注册片段 `wiki/scripts/export-history-data.ts`
+## 8. 自动发现（无需改动导出器代码）
 
-```ts
-{
-  storyId: "story_<NNN>_<拼音>",
-  eventFile: "wiki/entities/events/<前缀>.md",
-  childStoryFile: "wiki/synthesis/child-stories/<前缀>-age7.md",
-  parentNoteFile: "wiki/synthesis/parent-notes/<前缀>-家长说明.md",
-  mapLayerFile: "wiki/entities/map-layers/<前缀>-地图计划.md",
-  sourcePageFiles: ["wiki/sources/<前缀>-史料提要.md", "wiki/sources/<前缀>-小星星讲述.md"],
-  requiredMapSourceIds: ["source_<拼音>_historical_digest"],
-  outputEventFile: "event_<拼音>_<年份>_<bce|ce>.json",
-  outputStoryFile: "story-<NNN>-<拼音>.json",
-},
-```
+`wiki/scripts/knowledge-compiler/` 会自动扫描 `event` 页的 `story_id`、关联四页与实体页并推导输出文件名（`event_<id>.json` 与 `story-<NNN>-<拼音>.json`）。只要满足：
+1. `event` 页 frontmatter 已声明唯一 `story_id: story_<NNN>_<拼音>`；
+2. `child_story`、`parent_note`、`map_layer` 的 `event:` 均指向该 `event` 的 `id`；
+3. `map_layer` 的 `source_refs` 至少引用本故事包一篇非「儿童口述」L2 来源页（如 `source_<拼音>_historical_digest`）。
