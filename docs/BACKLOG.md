@@ -32,6 +32,10 @@
 ## 3. 故事与史料
 
 - [ ] **`story_000` 口述回填与豁免清理**：`前202-项羽乌江自刎` 当前维持诚实的 `narration_status: "unknown"`（`verify-story-export.mjs` 暂保留定向豁免）；录得真实儿童口述后回填并移除豁免。
+- [ ] **T22.1 知识编译器定名、ADR 0020 与 53 篇事件页 `story_id` 回填** `doing`（依据 `docs/adr/0020-knowledge-compiler-auto-discovery.md`）。
+- [ ] **T22.2 知识编译器自动发现与作用域编译内核落地（移除千行静态注册表）**（blocked by T22.1）。
+- [ ] **T22.3 故事与足迹校验并入深模块（进程内直调 + 无参全量足迹校验）**（blocked by T22.2）。
+- [ ] **T22.4 知识编译器指引、模板与待办收口验收**（blocked by T22.3）。
 - [ ] **同期同坐标相邻站的零长度线段拦截**：`buildFootprintRoute` 编译期未拦截相邻同坐标，导出端可与 `footprint-stops-contract` 对齐硬校验。
 - [ ] **`writing_place.modern_location` 非空收紧**：确认全库地点页均有值后，将产物 schema 从 `z.string()` 收紧为 `z.string().min(1)`。
 - [ ] **长跨度足迹连线的时间提示**：如 727→759 长跨度弧线上缺少中间年份提示。
