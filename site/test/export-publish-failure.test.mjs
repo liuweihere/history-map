@@ -14,7 +14,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { runExport, STORY_CONFIGS } from "../../wiki/scripts/export-history-data.ts";
+import { exportHistory } from "../../wiki/scripts/knowledge-compiler/index.ts";
 import {
   cp,
   rm,
@@ -169,7 +169,7 @@ test("RED→GREEN: 发布阶段第 N 个 rename 失败时旧产物保全或可�
   const fsOps = { rename: makeFailingRename(realRename, 3) };
 
   await assert.rejects(
-    () => runExport({ rootDir, outputDir, fsOps }),
+    () => exportHistory({ wikiRoot: rootDir, outputDir, publishFs: fsOps }),
     /injected publish-phase rename failure|export/i,
     "注入的发布阶段 rename 失败应使 runExport 抛错",
   );
@@ -187,7 +187,7 @@ test("RED→GREEN: 发布阶段首个 rename 失败时旧产物保全或可恢�
   const fsOps = { rename: makeFailingRename(realRename, 1) };
 
   await assert.rejects(
-    () => runExport({ rootDir, outputDir, fsOps }),
+    () => exportHistory({ wikiRoot: rootDir, outputDir, publishFs: fsOps }),
     /injected publish-phase rename failure|export/i,
   );
 
@@ -205,7 +205,7 @@ test("RED→GREEN: 发布阶段靠后 rename 失败时旧产物保全或可恢�
   const fsOps = { rename: makeFailingRename(realRename, 20) };
 
   await assert.rejects(
-    () => runExport({ rootDir, outputDir, fsOps }),
+    () => exportHistory({ wikiRoot: rootDir, outputDir, publishFs: fsOps }),
     /injected publish-phase rename failure|export/i,
   );
 
@@ -219,13 +219,12 @@ test("SUCCESS 路径不受 fsOps 注入影响：全量输出且非生成物保�
   await seedOldOutputs(outputDir);
 
   // 不注入任何失败（空 fsOps），验证注入机制不破坏成功路径。
-  await runExport({ rootDir, outputDir, fsOps: {} });
+  const result = await exportHistory({ wikiRoot: rootDir, outputDir, publishFs: {} });
 
   const files = await readdir(outputDir);
   const events = files.filter((f) => f.startsWith("event_"));
   const stories = files.filter((f) => f.startsWith("story-"));
-  // 期望数量从 STORY_CONFIGS 派生：新增故事后无需手改测试。
-  const expected = STORY_CONFIGS.length;
+  const expected = result.counts.stories;
   assert.equal(events.length, expected, `应输出 ${expected} 个 event 文件`);
   assert.equal(stories.length, expected, `应输出 ${expected} 个 story 文件`);
   assert.ok(files.includes("timeline-rail.json"), "应输出 timeline-rail.json");

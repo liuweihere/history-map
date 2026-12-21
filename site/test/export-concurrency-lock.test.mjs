@@ -9,7 +9,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { runExport, STORY_CONFIGS } from "../../wiki/scripts/export-history-data.ts";
+import { exportHistory } from "../../wiki/scripts/knowledge-compiler/index.ts";
 import {
   cp,
   rm,
@@ -58,7 +58,7 @@ test("并发锁：锁已存在时 fail-closed，不发布、不删除他人锁",
   await writeFile(lockPath, otherOwner, "utf8");
 
   await assert.rejects(
-    () => runExport({ rootDir, outputDir }),
+    () => exportHistory({ wikiRoot: rootDir, outputDir }),
     /导出锁已存在|fail-closed|并发/,
     "锁已存在应 fail-closed 抛错",
   );
@@ -78,7 +78,7 @@ test("并发锁：成功导出后锁被释放，可再次导出", async () => {
   await seedOldOutputs(outputDir);
   const lockPath = path.join(path.dirname(outputDir), ".export-lock");
 
-  await runExport({ rootDir, outputDir });
+  await exportHistory({ wikiRoot: rootDir, outputDir });
   // 锁应已释放。
   await assert.rejects(
     () => readFile(lockPath, "utf8"),
@@ -86,7 +86,7 @@ test("并发锁：成功导出后锁被释放，可再次导出", async () => {
     "成功导出后锁文件应已删除",
   );
   // 再次导出应成功（锁可用）。
-  await runExport({ rootDir, outputDir });
+  await exportHistory({ wikiRoot: rootDir, outputDir });
   await rm(rootDir, { recursive: true, force: true });
 });
 
@@ -107,7 +107,7 @@ test("并发锁：发布失败但回滚完整后锁释放（允许重试）", as
   };
 
   await assert.rejects(
-    () => runExport({ rootDir, outputDir, fsOps }),
+    () => exportHistory({ wikiRoot: rootDir, outputDir, publishFs: fsOps }),
     /injected retry failure/,
     "注入失败应抛错",
   );
@@ -118,9 +118,9 @@ test("并发锁：发布失败但回滚完整后锁释放（允许重试）", as
     "回滚完整后锁应释放",
   );
   // 重试应成功。
-  await runExport({ rootDir, outputDir });
+  await exportHistory({ wikiRoot: rootDir, outputDir });
   const files = await readdir(outputDir);
-  assert.equal(files.filter((f) => f.startsWith("event_")).length, STORY_CONFIGS.length);
+  assert.equal(files.filter((f) => f.startsWith("event_")).length, (await readdir(path.join(rootDir, "wiki/entities/events"))).filter((f) => f.endsWith(".md")).length);
   await rm(rootDir, { recursive: true, force: true });
 });
 
@@ -175,8 +175,8 @@ test("RED→GREEN: 两个真实 runExport 同目标并发，仅一个获得锁�
 
   try {
     const results = await Promise.allSettled([
-      runExport({ rootDir, outputDir, fsOps }),
-      runExport({ rootDir, outputDir, fsOps }),
+      exportHistory({ wikiRoot: rootDir, outputDir, publishFs: fsOps }),
+      exportHistory({ wikiRoot: rootDir, outputDir, publishFs: fsOps }),
     ]);
 
     const fulfilled = results.filter((r) => r.status === "fulfilled");
@@ -208,7 +208,7 @@ test("RED→GREEN: 两个真实 runExport 同目标并发，仅一个获得锁�
     const files = await readdir(outputDir);
     assert.equal(
       files.filter((f) => f.startsWith("event_")).length,
-       STORY_CONFIGS.length,
+       (await readdir(path.join(rootDir, "wiki/entities/events"))).filter((f) => f.endsWith(".md")).length,
       "成功者应输出全部 story 对应的 event",
     );
     assert.ok(files.includes("timeline-rail.json"), "成功者应输出 timeline-rail.json");
@@ -228,8 +228,8 @@ test("不同目标锁相互独立：两个不同父级输出目录并发导出�
 
   try {
     const results = await Promise.allSettled([
-      runExport({ rootDir, outputDir: outputDirA }),
-      runExport({ rootDir, outputDir: outputDirB }),
+      exportHistory({ wikiRoot: rootDir, outputDir: outputDirA }),
+      exportHistory({ wikiRoot: rootDir, outputDir: outputDirB }),
     ]);
 
     assert.equal(results[0].status, "fulfilled", "A 应成功（独立锁）");
@@ -248,7 +248,7 @@ test("不同目标锁相互独立：两个不同父级输出目录并发导出�
       const files = await readdir(od);
       assert.equal(
         files.filter((f) => f.startsWith("event_")).length,
-        STORY_CONFIGS.length,
+        (await readdir(path.join(rootDir, "wiki/entities/events"))).filter((f) => f.endsWith(".md")).length,
         `${od} 应输出全部 story 对应的 event`,
       );
     }
@@ -280,7 +280,7 @@ test("发布失败不错误删除不同目标的他人锁", async () => {
 
   try {
     await assert.rejects(
-      () => runExport({ rootDir, outputDir, fsOps }),
+      () => exportHistory({ wikiRoot: rootDir, outputDir, publishFs: fsOps }),
       /injected other-lock failure/,
       "注入失败应抛错",
     );
@@ -364,7 +364,7 @@ test("故障注入：open 成功后 writeFile 抛错 → 清理残留锁，后�
 
   try {
     await assert.rejects(
-      () => runExport({ rootDir, outputDir, fsOps }),
+      () => exportHistory({ wikiRoot: rootDir, outputDir, publishFs: fsOps }),
       /injected writeFile failure|写入.*失败|残留/,
       "writeFile 失败应抛错",
     );
@@ -377,11 +377,11 @@ test("故障注入：open 成功后 writeFile 抛错 → 清理残留锁，后�
     );
 
     // 后续导出应可正常恢复（锁已清理）。
-    await runExport({ rootDir, outputDir });
+    await exportHistory({ wikiRoot: rootDir, outputDir });
     const files = await readdir(outputDir);
     assert.equal(
       files.filter((f) => f.startsWith("event_")).length,
-      STORY_CONFIGS.length,
+      (await readdir(path.join(rootDir, "wiki/entities/events"))).filter((f) => f.endsWith(".md")).length,
       "恢复后应输出全部 story 对应的 event",
     );
   } finally {
@@ -398,7 +398,7 @@ test("故障注入：open 成功后 close 抛错 → 清理残留锁，后续导
 
   try {
     await assert.rejects(
-      () => runExport({ rootDir, outputDir, fsOps }),
+      () => exportHistory({ wikiRoot: rootDir, outputDir, publishFs: fsOps }),
       /injected close failure|关闭.*失败|残留/,
       "close 失败应抛错",
     );
@@ -411,11 +411,11 @@ test("故障注入：open 成功后 close 抛错 → 清理残留锁，后续导
     );
 
     // 后续导出应可正常恢复。
-    await runExport({ rootDir, outputDir });
+    await exportHistory({ wikiRoot: rootDir, outputDir });
     const files = await readdir(outputDir);
     assert.equal(
       files.filter((f) => f.startsWith("event_")).length,
-      STORY_CONFIGS.length,
+      (await readdir(path.join(rootDir, "wiki/entities/events"))).filter((f) => f.endsWith(".md")).length,
       "恢复后应输出全部 story 对应的 event",
     );
   } finally {
@@ -451,7 +451,7 @@ test("故障注入：清理残留时不删除他人锁（所有权不明确 → 
 
   try {
     await assert.rejects(
-      () => runExport({ rootDir, outputDir, fsOps }),
+      () => exportHistory({ wikiRoot: rootDir, outputDir, publishFs: fsOps }),
       /injected writeFile failure with race|写入.*失败|残留/,
       "writeFile 失败应抛错",
     );
@@ -504,7 +504,7 @@ test("EEXIST→ENOENT 反复时有限重试后 fail-closed，不无界递归", a
   try {
     // 用 Promise.race 防止无界递归挂起整个测试进程。
     const result = await Promise.race([
-      runExport({ rootDir, outputDir, fsOps }).then(
+      exportHistory({ wikiRoot: rootDir, outputDir, publishFs: fsOps }).then(
         () => "fulfilled",
         (e) => `rejected: ${e instanceof Error ? e.message : String(e)}`,
       ),

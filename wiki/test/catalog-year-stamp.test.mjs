@@ -9,7 +9,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { runExport } from "../scripts/export-history-data.ts";
+import { exportHistory } from "../scripts/knowledge-compiler/index.ts";
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
@@ -126,7 +126,7 @@ test("诗目表「足迹=不进」的行也回填系年，零站人物照样导�
       "utf8",
     );
 
-    await runExport({ rootDir, outputDir: path.join(rootDir, "out") });
+    await exportHistory({ wikiRoot: rootDir, outputDir: path.join(rootDir, "out"), scope: "footprints" });
 
     const poem = await readJson(rootDir, "out/poem_test_one.json");
     assert.equal(poem.writing_year, 700, "不进站的诗也要有年份（否则星槎里全排末尾）");
@@ -171,7 +171,7 @@ test("诗目表与足迹表的写作地不一致时，导出硬失败", async ()
     );
 
     await assert.rejects(
-      () => runExport({ rootDir, outputDir: path.join(rootDir, "out") }),
+      () => exportHistory({ wikiRoot: rootDir, outputDir: path.join(rootDir, "out"), scope: "footprints" }),
       (error) => {
         assert.ok(error instanceof Error);
         assert.ok(
@@ -209,7 +209,7 @@ test("诗目表与足迹表对同一首诗的年份不一致时，导出硬失�
     );
 
     await assert.rejects(
-      () => runExport({ rootDir, outputDir: path.join(rootDir, "out") }),
+      () => exportHistory({ wikiRoot: rootDir, outputDir: path.join(rootDir, "out"), scope: "footprints" }),
       (error) => {
         assert.ok(error instanceof Error);
         assert.match(error.message, /700/, "错误信息应指出冲突的年份");

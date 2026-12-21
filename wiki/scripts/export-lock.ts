@@ -34,16 +34,33 @@ export const DEFAULT_PUBLISH_FS: PublishFs = {
 // 不被覆盖、不被删除。
 // 注意：与 site/scripts/sync-history-data.mjs 的 isHistoryExport 必须保持一致
 // （由 site/test/cross-package-contract.test.mjs 守护）。
-export function isGeneratedExportName(fileName: string): boolean {
+export type CompileScope = "all" | "stories" | "footprints";
+
+export function isStoryExportName(fileName: string): boolean {
   return (
     fileName === "pre403-milestones.geojson" ||
     ((fileName.startsWith("event_") ||
       fileName.startsWith("story-") ||
-      fileName.startsWith("poem_") ||
-      fileName.startsWith("person_") ||
       fileName === "timeline-rail.json") &&
       fileName.endsWith(".json"))
   );
+}
+
+export function isFootprintExportName(fileName: string): boolean {
+  return (
+    (fileName.startsWith("poem_") || fileName.startsWith("person_")) &&
+    fileName.endsWith(".json")
+  );
+}
+
+export function isExportNameInScope(fileName: string, scope: CompileScope): boolean {
+  if (scope === "stories") return isStoryExportName(fileName);
+  if (scope === "footprints") return isFootprintExportName(fileName);
+  return isGeneratedExportName(fileName);
+}
+
+export function isGeneratedExportName(fileName: string): boolean {
+  return isStoryExportName(fileName) || isFootprintExportName(fileName);
 }
 
 // 发布阶段发布失败且回滚未能完整恢复旧产物时抛出。backupDir 被保留不删除，
@@ -192,10 +209,11 @@ export async function publishOutputs(
   outputDir: string,
   stagingDir: string,
   backupDir: string,
+  shouldReplace: (fileName: string) => boolean = isGeneratedExportName,
 ) {
   await fs.mkdir(outputDir, { recursive: true });
   const existing = await fs.readdir(outputDir);
-  const oldGenerated = existing.filter((fileName) => isGeneratedExportName(fileName));
+  const oldGenerated = existing.filter((fileName) => shouldReplace(fileName));
 
   const movedToBackup: string[] = [];
   const publishedFromStaging: string[] = [];

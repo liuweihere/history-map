@@ -7,7 +7,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { runExport, STORY_CONFIGS } from "../scripts/export-history-data.ts";
+import { exportHistory } from "../scripts/knowledge-compiler/index.ts";
 import { cp, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
@@ -63,7 +63,7 @@ function loadStoryExports() {
       const outputParent = await mkdtemp(path.join(os.tmpdir(), "hm-story-source-base-"));
       const outputDir = path.join(outputParent, "json");
       try {
-        await runExport({ rootDir: WIKI_ROOT, outputDir });
+        const res = await exportHistory({ wikiRoot: WIKI_ROOT, outputDir });
         const names = (await readdir(outputDir)).filter((name) => name.endsWith(".json")).sort();
         const stories = [];
         const eventsById = new Map();
@@ -72,7 +72,7 @@ function loadStoryExports() {
           if (name.startsWith("story-")) stories.push({ name, json });
           if (name.startsWith("event_")) eventsById.set(json.id, { name, json });
         }
-        return { stories, eventsById };
+        return { stories, eventsById, expectedCount: res.counts.stories };
       } finally {
         await rm(outputParent, { recursive: true, force: true });
       }
@@ -100,8 +100,8 @@ async function replaceInFile(rootDir, relPath, from, to) {
 }
 
 test("全库导出故事与事件产物的 bibliography 非空、无残留书名号，且每项基名均属已知古代主轴原典", async () => {
-  const { stories, eventsById } = await loadStoryExports("clean-bib");
-  assert.equal(stories.length, STORY_CONFIGS.length, "导出故事数量应等于 STORY_CONFIGS.length");
+  const { stories, eventsById, expectedCount } = await loadStoryExports("clean-bib");
+  assert.equal(stories.length, expectedCount, "导出故事数量应等于编译结果 counts.stories");
 
   const offenders = [];
   for (const { name, json: story } of stories) {
@@ -190,7 +190,7 @@ test("全库产物与夹具：书名·篇名自动消去裸书名、复合书名
         "",
       ].join("\n"),
     );
-    await runExport({ rootDir, outputDir });
+    await exportHistory({ wikiRoot: rootDir, outputDir });
     const [story000, event000] = await readStoryAndEventExports(
       outputDir,
       "story-000-xiang-yu-wujiang.json",
@@ -210,7 +210,7 @@ async function readStoryAndEventExports(outputDir, storyFile, eventFile) {
 
 async function assertBibliographyRejectsStory(rootDir, outputDir, storyId) {
   await assert.rejects(
-    () => runExport({ rootDir, outputDir }),
+    () => exportHistory({ wikiRoot: rootDir, outputDir }),
     (error) => {
       assert.ok(error instanceof Error);
       assert.ok(
@@ -281,7 +281,7 @@ test("反向夹具：T21.2 五份《史记》共读读本、分册名、编注�
       "  - 史记·项羽本纪\n",
       ["  - 史记·项羽本纪", ...shijiReadingEditions.map((item) => `  - ${item}`), ""].join("\n"),
     );
-    await runExport({ rootDir, outputDir });
+    await exportHistory({ wikiRoot: rootDir, outputDir });
     const [story000, event000] = await readStoryAndEventExports(
       outputDir,
       "story-000-xiang-yu-wujiang.json",
@@ -378,7 +378,7 @@ test("反向夹具：家长说明缺失或清空史料性质边界小节时，�
     await writeFile(full, stripped, "utf8");
 
     await assert.rejects(
-      () => runExport({ rootDir, outputDir }),
+      () => exportHistory({ wikiRoot: rootDir, outputDir }),
       (error) => {
         assert.ok(error instanceof Error);
         assert.ok(error.message.includes("story_010_xie_daoyun_yong_xue"), `应指明故事：${error.message}`);
@@ -398,7 +398,7 @@ test("反向夹具：家长说明缺失或清空史料性质边界小节时，�
     await writeFile(full, emptied, "utf8");
 
     await assert.rejects(
-      () => runExport({ rootDir, outputDir }),
+      () => exportHistory({ wikiRoot: rootDir, outputDir }),
       (error) => {
         assert.ok(error instanceof Error);
         assert.ok(error.message.includes("story_017_ma_su_shi_jieting"), `应指明故事：${error.message}`);
@@ -875,7 +875,7 @@ test("反向夹具：儿童口述页正文含占位标记却声明 narration_sta
     );
 
     await assert.rejects(
-      () => runExport({ rootDir, outputDir }),
+      () => exportHistory({ wikiRoot: rootDir, outputDir }),
       (error) => {
         assert.ok(error instanceof Error);
         assert.ok(
@@ -897,7 +897,7 @@ test("反向夹具：儿童口述页正文含占位标记却声明 narration_sta
       "这是一段没有显式声明 narration_status 的测试口述记录文本。",
     );
 
-    await runExport({ rootDir, outputDir });
+    await exportHistory({ wikiRoot: rootDir, outputDir });
     const exportedStory = JSON.parse(
       await readFile(path.join(outputDir, "story-033-fei-shui-zhi-zhan.json"), "utf8"),
     );

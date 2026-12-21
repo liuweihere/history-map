@@ -137,7 +137,7 @@ test("buildTimelineMilestones 是 export-history-data.ts 使用的同一生产�
   const { readFile } = await import("node:fs/promises");
   const path = await import("node:path");
   const exportScript = await readFile(
-    path.join(process.cwd(), "..", "wiki", "scripts", "export-history-data.ts"),
+    path.join(process.cwd(), "..", "wiki", "scripts", "knowledge-compiler", "compile.ts"),
     "utf8",
   );
   assert.ok(

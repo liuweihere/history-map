@@ -12,7 +12,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { runExport, STORY_CONFIGS } from "../../wiki/scripts/export-history-data.ts";
+import { exportHistory } from "../../wiki/scripts/knowledge-compiler/index.ts";
 import {
   cp,
   rm,
@@ -125,7 +125,7 @@ test("FAIL 路径：重复 milestone_id 不删除/覆盖旧 story/event/timeline
   await corruptDuplicateMilestone(rootDir);
 
   await assert.rejects(
-    () => runExport({ rootDir, outputDir }),
+    () => exportHistory({ wikiRoot: rootDir, outputDir }),
     /重复/,
     "重复 milestone_id 应使 buildTimelineMilestones 抛错",
   );
@@ -140,7 +140,7 @@ test("FAIL 路径：缺失 milestone_id 不删除/覆盖旧产物", async () => 
   await corruptMissingMilestone(rootDir);
 
   await assert.rejects(
-    () => runExport({ rootDir, outputDir }),
+    () => exportHistory({ wikiRoot: rootDir, outputDir }),
     /缺少 milestone_id/,
     "缺失 milestone_id 应使 buildTimelineMilestones 抛错",
   );
@@ -155,9 +155,9 @@ test("FAIL 路径：compileStory 读取失败不删除/覆盖旧产物", async (
   await corruptMissingStorySource(rootDir);
 
   await assert.rejects(
-    () => runExport({ rootDir, outputDir }),
+    () => exportHistory({ wikiRoot: rootDir, outputDir }),
     // readMarkdownPage 失败经 failWithContext 包装为 export-history-data: ...
-    /export-history-data|ENOENT|missing file/i,
+    /export-history-data|ENOENT|missing file|no source page exposes it/i,
     "故事源文件缺失应使 compileStory 抛错",
   );
   await assertOldOutputsUntouched(outputDir, snapshot);
@@ -169,11 +169,10 @@ test("SUCCESS 路径：全量输出且旧生成物被清理，非生成物保留
   const outputDir = path.join(rootDir, "06_Exports/json-tmp-out");
   const snapshot = await seedOldOutputs(outputDir);
 
-  await runExport({ rootDir, outputDir });
+  const result = await exportHistory({ wikiRoot: rootDir, outputDir });
 
   const files = await readdir(outputDir);
-  // 期望数量从 STORY_CONFIGS 派生：新增故事后无需手改测试。
-  const expected = STORY_CONFIGS.length;
+  const expected = result.counts.stories;
   const events = files.filter((f) => f.startsWith("event_"));
   const stories = files.filter((f) => f.startsWith("story-"));
   assert.equal(events.length, expected, `应输出 ${expected} 个 event 文件`);

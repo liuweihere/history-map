@@ -9,7 +9,7 @@ import {
   buildPre403MilestonesGeoJson,
   validatePre403Frontmatter,
 } from "../scripts/pre403-milestone-parser.mjs";
-import { runExport } from "../scripts/export-history-data.ts";
+import { exportHistory } from "../scripts/knowledge-compiler/index.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -171,7 +171,7 @@ test("validatePre403Frontmatter：仅接受 draft / ai_generated / human_reviewe
 test("端到端：runExport 对真实 wiki 产出 pre403-milestones.geojson（32 条 chunqiu 事件）", async () => {
   const tmpDir = await mkdtemp(path.join(os.tmpdir(), "pre403-export-"));
   try {
-    await runExport({ rootDir: WIKI_ROOT, outputDir: tmpDir });
+    await exportHistory({ wikiRoot: WIKI_ROOT, outputDir: tmpDir, scope: "stories" });
     const raw = await readFile(path.join(tmpDir, "pre403-milestones.geojson"), "utf8");
     const fc = JSON.parse(raw);
 

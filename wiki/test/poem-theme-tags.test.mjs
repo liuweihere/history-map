@@ -7,7 +7,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { runExport } from "../scripts/export-history-data.ts";
+import { exportHistory } from "../scripts/knowledge-compiler/index.ts";
 import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
@@ -58,7 +58,7 @@ test("闭集之外的题材词：导出硬失败，错误信息列出题材闭�
     await writeFile(path.join(rootDir, POEM_REL), poemPage("诗文, 悲秋"), "utf8");
 
     await assert.rejects(
-      () => runExport({ rootDir, outputDir: path.join(rootDir, "out") }),
+      () => exportHistory({ wikiRoot: rootDir, outputDir: path.join(rootDir, "out"), scope: "footprints" }),
       (error) => {
         assert.ok(error instanceof Error);
         assert.match(error.message, /悲秋/, "错误信息应指出写错的词");
@@ -78,7 +78,7 @@ test("诗页写了题材却漏掉「诗文」：导出硬失败", async () => {
     await writeFile(path.join(rootDir, POEM_REL), poemPage("送别"), "utf8");
 
     await assert.rejects(
-      () => runExport({ rootDir, outputDir: path.join(rootDir, "out") }),
+      () => exportHistory({ wikiRoot: rootDir, outputDir: path.join(rootDir, "out"), scope: "footprints" }),
       (error) => {
         assert.ok(error instanceof Error);
         assert.match(error.message, /诗文/, "错误信息应指出诗页必须含「诗文」");
@@ -93,7 +93,7 @@ test("合法题材原样透传到诗产物（前端只筛选、不推断）", as
   await withFixture("ok", async (rootDir) => {
     await writeFile(path.join(rootDir, POEM_REL), poemPage("诗文, 送别, 思乡"), "utf8");
 
-    await runExport({ rootDir, outputDir: path.join(rootDir, "out") });
+    await exportHistory({ wikiRoot: rootDir, outputDir: path.join(rootDir, "out"), scope: "footprints" });
     const poem = JSON.parse(
       await readFile(path.join(rootDir, "out/poem_ti_cai_ce_shi.json"), "utf8"),
     );

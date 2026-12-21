@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 import { isHistoryExport } from "../scripts/sync-history-data.mjs";
 import { PRE_403_DYNASTIES } from "../lib/dynasty-bands.js";
-import { isGeneratedExportName } from "../../wiki/scripts/export-history-data.ts";
+import { isGeneratedExportName } from "../../wiki/scripts/knowledge-compiler/index.ts";
 import { PRE403_DYNASTY_RANGES } from "../../wiki/scripts/pre403-milestone-parser.mjs";
 
 test("跨包契约：export-lock 的 isGeneratedExportName 与 sync 的 isHistoryExport 判定 100% 一致", () => {

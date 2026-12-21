@@ -15,7 +15,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { runExport } from "../scripts/export-history-data.ts";
+import { exportHistory } from "../scripts/knowledge-compiler/index.ts";
 import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
@@ -80,7 +80,7 @@ async function loadExport(label) {
   const outputParent = await mkdtemp(path.join(os.tmpdir(), `hm-catalog-${label}-`));
   const outputDir = path.join(outputParent, "json");
   try {
-    await runExport({ rootDir: WIKI_ROOT, outputDir });
+    await exportHistory({ wikiRoot: WIKI_ROOT, outputDir, scope: "footprints" });
     const names = (await readdir(outputDir)).filter((name) => name.endsWith(".json"));
     const poems = [];
     for (const name of names.filter((n) => n.startsWith("poem_"))) {
