@@ -1,10 +1,22 @@
 import { createRequire } from "node:module";
-import { access, mkdir, mkdtemp, open, readFile, readdir, rename, rm, unlink, writeFile } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildTimelineMilestones } from "./timeline-milestone-parser.mjs";
-import { buildPre403MilestonesGeoJson } from "./pre403-milestone-parser.mjs";
+import {
+  buildPre403MilestonesGeoJson,
+  validatePre403Frontmatter,
+} from "./pre403-milestone-parser.mjs";
 import { buildFootprintRoute } from "./footprint-route.mjs";
+import {
+  DEFAULT_PUBLISH_FS,
+  ExportRollbackIncompleteError,
+  type PublishFs,
+  acquireExportLock,
+  isGeneratedExportName,
+  publishOutputs,
+  releaseExportLock,
+} from "./export-lock.ts";
 
 type FrontmatterValue = string | number | boolean | string[] | undefined;
 
@@ -1075,6 +1087,7 @@ function loadZod() {
 const { z } = loadZod();
 
 const stringArraySchema = z.array(z.string().min(1));
+const reviewStatusSchema = z.enum(["draft", "ai_generated", "human_reviewed"]);
 
 const eventFrontmatterSchema = z.object({
   type: z.literal("event"),
@@ -1082,7 +1095,7 @@ const eventFrontmatterSchema = z.object({
   title: z.string().min(1),
   created: z.string().min(1),
   updated: z.string().min(1),
-  review_status: z.string().min(1),
+  review_status: reviewStatusSchema,
   source_refs: stringArraySchema.min(1),
   year: z.number().int(),
   period: z.string().min(1),
@@ -1106,7 +1119,7 @@ const childStoryFrontmatterSchema = z.object({
   title: z.string().min(1),
   created: z.string().min(1),
   updated: z.string().min(1),
-  review_status: z.string().min(1),
+  review_status: reviewStatusSchema,
   source_refs: stringArraySchema.min(1),
   event: z.string().min(1),
   age_level: z.number().int(),
@@ -1121,7 +1134,7 @@ const parentNoteFrontmatterSchema = z.object({
   title: z.string().min(1),
   created: z.string().min(1),
   updated: z.string().min(1),
-  review_status: z.string().min(1),
+  review_status: reviewStatusSchema,
   source_refs: stringArraySchema.min(1),
   event: z.string().min(1),
 });
@@ -1149,7 +1162,7 @@ const mapLayerFrontmatterSchema = z.object({
   title: z.string().min(1),
   created: z.string().min(1),
   updated: z.string().min(1),
-  review_status: z.string().min(1),
+  review_status: reviewStatusSchema,
   source_refs: stringArraySchema.min(1),
   year: z.number().int(),
   event: z.string().min(1),
@@ -1175,7 +1188,7 @@ const factionFrontmatterSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
   name: z.string().min(1),
-  review_status: z.string().min(1),
+  review_status: reviewStatusSchema,
   color: z.string().min(1),
   source_refs: stringArraySchema.min(1),
 });
@@ -1185,7 +1198,7 @@ const placeFrontmatterSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
   name: z.string().min(1),
-  review_status: z.string().min(1),
+  review_status: reviewStatusSchema,
   certainty: z.enum(["high", "medium", "low"]),
   source_refs: stringArraySchema.min(1),
   lat: z.number(),
@@ -1198,7 +1211,7 @@ const personFrontmatterSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
   name: z.string().min(1),
-  review_status: z.string().min(1),
+  review_status: reviewStatusSchema,
   roles: stringArraySchema.min(1),
   source_refs: stringArraySchema.min(1),
 });
@@ -1211,7 +1224,7 @@ const sourceFrontmatterSchema = z.object({
   title: z.string().min(1),
   created: z.string().min(1),
   updated: z.string().min(1),
-  review_status: z.string().min(1),
+  review_status: reviewStatusSchema,
   source_refs: stringArraySchema.min(1),
   content_mode: z.string().min(1),
   child_ready: z.boolean(),
@@ -1222,7 +1235,7 @@ const sourceFrontmatterSchema = z.object({
 const storyBundleSchema = z.object({
   story_id: z.string().min(1),
   tags: z.array(z.string().min(1)).min(1),
-  review_status: z.string().min(1),
+  review_status: reviewStatusSchema,
   // narration_status：真实口述状态，从「小星星讲述」source 正文编译。
   // recorded = 已有真实转写；placeholder = 占位待回填；unknown = 无法判定。
   // 与 timeline 的 story_status（recorded/planned=是否有故事包/可打开）分离。
@@ -1370,7 +1383,7 @@ const eventBundleSchema = z.object({
   period: z.string().min(1),
   era: z.string().min(1),
   type: z.string().min(1),
-  review_status: z.string().min(1),
+  review_status: reviewStatusSchema,
   source_refs: z.array(z.string()).min(1),
   sources: z.object({
     page_ids: stringArraySchema.min(1),
@@ -2396,299 +2409,6 @@ async function compileStory(
   return narrationStatus;
 }
 
-// 发布阶段使用的 fs 操作集合。默认指向 node:fs/promises；测试可通过
-// runExport({ fsOps }) 注入受控失败，精确复现发布阶段某一文件操作出错时的
-// 数据保全行为。注入仅作用于发布阶段（备份/搬运/回滚/锁），编译/读取阶段
-// 始终使用真实 fs，避免测试意外改变编译语义。
-type PublishFs = {
-  mkdir: typeof mkdir;
-  mkdtemp: typeof mkdtemp;
-  readdir: typeof readdir;
-  rename: typeof rename;
-  unlink: typeof unlink;
-  rm: typeof rm;
-  writeFile: typeof writeFile;
-  readFile: typeof readFile;
-  open: typeof open;
-};
-
-const DEFAULT_PUBLISH_FS: PublishFs = {
-  mkdir,
-  mkdtemp,
-  readdir,
-  rename,
-  unlink,
-  rm,
-  writeFile,
-  readFile,
-  open,
-};
-
-// 判定输出目录中属于「生成物」的文件名：发布阶段只移动/清理这些文件，
-// 所有未知非生成文件（README、手写 JSON 等）一律原位保留，不被搬运、
-// 不被覆盖、不被删除。
-function isGeneratedExportName(fileName: string): boolean {
-  return (
-    fileName.startsWith("event_") ||
-    fileName.startsWith("story-") ||
-    fileName.startsWith("poem_") ||
-    fileName.startsWith("person_") ||
-    fileName === "timeline-rail.json" ||
-    fileName === "pre403-milestones.geojson"
-  );
-}
-
-// 发布阶段发布失败且回滚未能完整恢复旧产物时抛出。backupDir 被保留不删除，
-// 操作者可据此人工恢复。runExport 据此类型保留并发锁（fail-closed）。
-class ExportRollbackIncompleteError extends Error {
-  readonly backupDir: string;
-  readonly cause: unknown;
-  constructor(backupDir: string, cause: unknown) {
-    super(
-      `导出发布失败且回滚未能完整恢复旧产物。可恢复备份保留于：${backupDir}\n` +
-        `请检查输出目录是否完整，不完整则从上述备份恢复旧生成物，` +
-        `确认无误后删除同级 .export-lock 与残留暂存/备份目录再重跑。\n` +
-        `原始失败原因：${cause instanceof Error ? cause.message : String(cause)}`,
-    );
-    this.name = "ExportRollbackIncompleteError";
-    this.backupDir = backupDir;
-    this.cause = cause;
-  }
-}
-
-// acquireExportLock：原子排他创建（open 'wx' = O_CREAT|O_EXCL）守卫同目标并发导出。
-// 创建成功即获得所有权；锁已存在 → fail-closed（抛错），绝不删除/覆盖他人锁。
-// 写入 ownerTag（pid + 时间 + stagingDir）便于 releaseExportLock 核验归属。
-//
-// 历史的 readFile(check)→writeFile(act) 是非原子 check-then-write，存在 TOCTOU
-// 窗口：两个并发导出可同时读到 ENOENT 后各自建锁，双双获得所有权，互斥被击穿。
-// 改用单次 open('wx') 原子排他创建：由内核保证「创建即唯一拥有」，EEXIST 即失败。
-//
-// open('wx') 成功后若 handle.writeFile 或 handle.close 抛错，错误在 lockHeld = true
-// 之前传播到 runExport → finally 不释放锁 → 空锁/半成品锁残留，所有后续导出永久
-// fail-closed。修复：acquireExportLock 在 open 成功后若 write/close 失败，先尝试
-// 清理自有残留（cleanupLockResidue 验证内容为空或匹配 ownerTag 才 unlink），使后续
-// 导出可恢复正常重试；所有权不明确时保留锁并抛诊断错误（fail-closed）。
-//
-// EEXIST→ENOENT 窗口（锁在 EEXIST 与读取间被释放）用有界重试收敛，杜绝无界递归。
-
-// EEXIST→ENOENT 重试上限：该窗口极小（EEXIST 后到 readFile 之间的微秒级间隙），
-// 正常情况下 0~1 次即可收敛。3 次上限覆盖极端抖动，超出则 fail-closed。
-const MAX_EEXIST_ENOENT_RETRIES = 3;
-
-async function acquireExportLock(
-  fs: PublishFs,
-  lockPath: string,
-  ownerTag: string,
-  _eexistRetry = 0,
-) {
-  let handle;
-  try {
-    // 原子排他创建：文件不存在则创建并独占；已存在则抛 EEXIST（不覆盖他人锁）。
-    handle = await fs.open(lockPath, "wx");
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "EEXIST") {
-      // 锁已存在 → fail-closed。读取现有 ownerTag 用于诊断，绝不删除/覆盖。
-      // 极小窗口：EEXIST 后读取时锁已被他人释放（ENOENT）→ 有界重试原子创建。
-      let existing: string | null = null;
-      try {
-        existing = await fs.readFile(lockPath, "utf8");
-      } catch (readError) {
-        if ((readError as NodeJS.ErrnoException).code !== "ENOENT") throw readError;
-        // 锁在 EEXIST 与读取之间被释放 → 重试原子创建（有界，杜绝无界递归）。
-        if (_eexistRetry >= MAX_EEXIST_ENOENT_RETRIES) {
-          throw new Error(
-            `导出锁创建反复 EEXIST→ENOENT（已重试 ${_eexistRetry} 次），` +
-            `疑似竞争抖动：${lockPath}\n` +
-            `请稍后重试；若持续失败请手动核查锁文件状态。`,
-          );
-        }
-        return acquireExportLock(fs, lockPath, ownerTag, _eexistRetry + 1);
-      }
-      throw new Error(
-        `导出锁已存在，同目标并发导出被拒绝（fail-closed）：${lockPath}\n` +
-        `锁内容：\n${existing}\n` +
-        `若为残留锁（进程意外退出），请先核查输出目录与同级 export-backup-* ` +
-        `备份完整性，确认无误后手动删除该锁再重跑。本实现不会自动清除他人/残留锁。`,
-      );
-    }
-    throw error;
-  }
-
-  // open('wx') 成功 — 我们创建了文件。写入 ownerTag。
-  // 分别捕获 write/close 错误，避免 finally 中 close 抛错覆盖 write 的根因错误。
-  let writeError: unknown = null;
-  try {
-    await handle.writeFile(ownerTag, "utf8");
-  } catch (error) {
-    writeError = error;
-  }
-
-  let closeError: unknown = null;
-  try {
-    await handle.close();
-  } catch (error) {
-    closeError = error;
-  }
-
-  if (writeError !== null || closeError !== null) {
-    // 清理自有残留：我们用 open('wx') 创建了文件，但 write/close 失败后
-    // runExport 的 lockHeld 未设 → finally 不释放锁 → 残留永久阻塞后续导出。
-    // cleanupLockResidue 验证内容为空或匹配 ownerTag 才 unlink（安全约束：
-    // 所有权不明确时不删除可能是他人锁的文件）。
-    const cleaned = await cleanupLockResidue(fs, lockPath, ownerTag);
-    const cause = (writeError ?? closeError) as Error;
-    const causeMsg = cause instanceof Error ? cause.message : String(cause);
-    if (cleaned) {
-      throw new Error(
-        `导出锁写入/关闭失败，残留锁已自动清理（后续导出可正常重试）：${causeMsg}\n` +
-        `锁路径：${lockPath}`,
-      );
-    } else {
-      throw new Error(
-        `导出锁写入/关闭失败，残留锁未能自动清理（所有权不明确或读取失败）：${causeMsg}\n` +
-        `锁路径：${lockPath}\n` +
-        `请手动核查锁文件内容：若为本进程残留（空或本进程 ownerTag）可安全删除后重跑；` +
-        `若为他人锁请勿删除。`,
-      );
-    }
-  }
-}
-
-// cleanupLockResidue：open('wx') 成功后 write/close 失败时清理自有残留锁。
-// 返回 true 表示残留已清除（或本就不存在）；false 表示无法安全清除（保留为 fail-closed）。
-//
-// 安全约束：仅当锁内容可验证为本进程所有时才 unlink：
-//   - content === ownerTag → write 成功但 close 失败 → 确为本进程锁
-//   - content === "" → write 失败前未写入任何数据 → 确为本进程空残留
-//   - 其他 → 所有权不明确（可能手动删除+他人重建竞争）→ 不 unlink，fail-closed
-//
-// 注意：releaseExportLock 的 read→unlink 同样不是对手动删除活锁原子的。
-// 若用户手动删除活锁、另一进程在读取与 unlink 之间重建锁，releaseExportLock
-// 可能读到新 owner 的内容。本实现通过 ownerTag 精确匹配缓解（仅删除内容完全
-// 匹配本进程 ownerTag 的锁），但不能声称对他人锁的原子解除。常规路径（持有者
-// 正常释放）和错误路径（write/close 失败清理）均明确可诊断。
-async function cleanupLockResidue(
-  fs: PublishFs,
-  lockPath: string,
-  ownerTag: string,
-): Promise<boolean> {
-  let content: string | null = null;
-  try {
-    content = await fs.readFile(lockPath, "utf8");
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return true; // 已不存在
-    // 无法读取 → 无法验证所有权 → 保留为 fail-closed。
-    return false;
-  }
-  if (content === ownerTag || content === "") {
-    try {
-      await fs.unlink(lockPath);
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") return true;
-      return false; // unlink 失败 → 保留为 fail-closed。
-    }
-    return true;
-  }
-  // 内容不匹配本进程 ownerTag 且非空 → 所有权不明确 → 不 unlink，fail-closed。
-  return false;
-}
-
-// releaseExportLock：仅当锁内容仍是本进程 ownerTag 才删除，绝不误删他人锁。
-async function releaseExportLock(fs: PublishFs, lockPath: string, ownerTag: string) {
-  let current: string | null = null;
-  try {
-    current = await fs.readFile(lockPath, "utf8");
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    return; // 锁已不存在，无需释放。
-  }
-  if (current !== ownerTag) {
-    // 锁不属于本进程（他人持有或被替换）——不删除。
-    return;
-  }
-  await fs.unlink(lockPath);
-}
-
-// publishOutputs：串行发布，备份优先，失败即精确回滚。
-//
-// 步骤：
-//   1. mkdir outputDir（如不存在），readdir 取旧生成物名单；
-//   2. 串行 rename 每个旧生成物 outputDir→backupDir，记录 movedToBackup
-//      （任一失败→回滚）；
-//   3. 串行 rename 暂存产物 stagingDir→outputDir，记录 publishedFromStaging
-//      （任一失败→回滚）；
-//   4. 回滚（精确）：
-//        a. 先把 publishedFromStaging 中已落入 outputDir 的新产物移回 staging
-//           （或 rm），腾出槽位——这些名字可能与旧产物同名，必须先清；
-//        b. 再把 movedToBackup 中的旧产物从 backupDir 搬回 outputDir；
-//        c. movedToBackup 之外、仍在 outputDir 的旧产物从未被移动，保持不动。
-//      回滚完整→删除 backupDir 后重抛原始失败；回滚不完整（任何 backup 文件
-//      无法搬回）→保留 backupDir 并抛 ExportRollbackIncompleteError。
-// 非生成物全程不动（既不搬入 backup，也不清理）。
-async function publishOutputs(
-  fs: PublishFs,
-  outputDir: string,
-  stagingDir: string,
-  backupDir: string,
-) {
-  await fs.mkdir(outputDir, { recursive: true });
-  const existing = await fs.readdir(outputDir);
-  const oldGenerated = existing.filter((fileName) => isGeneratedExportName(fileName));
-
-  const movedToBackup: string[] = [];
-  const publishedFromStaging: string[] = [];
-
-  try {
-    // 1. 旧生成物 → 备份（串行）。
-    for (const name of oldGenerated) {
-      await fs.rename(path.join(outputDir, name), path.join(backupDir, name));
-      movedToBackup.push(name);
-    }
-    // 2. 暂存产物 → 输出（串行）。
-    const staged = await fs.readdir(stagingDir);
-    for (const name of staged) {
-      await fs.rename(path.join(stagingDir, name), path.join(outputDir, name));
-      publishedFromStaging.push(name);
-    }
-  } catch (publishError) {
-    // 回滚 a：清理 outputDir 中已落入的新产物（搬回 staging 或 rm）。
-    for (const name of publishedFromStaging) {
-      const p = path.join(outputDir, name);
-      try {
-        await fs.rename(p, path.join(stagingDir, name));
-      } catch {
-        try {
-          await fs.rm(p, { force: true });
-        } catch {
-          // 尽力而为；若清理失败，下方 backup 恢复同名文件会因目标存在而失败，
-          // 落入不完整回滚（保留备份），仍可人工恢复。
-        }
-      }
-    }
-    // 回滚 b：把已移入备份的旧产物搬回 outputDir。
-    let rollbackFailed = false;
-    for (const name of movedToBackup) {
-      try {
-        await fs.rename(path.join(backupDir, name), path.join(outputDir, name));
-      } catch {
-        rollbackFailed = true;
-        // 继续尝试其余文件，最大化恢复；备份目录保留供人工恢复。
-      }
-    }
-    if (rollbackFailed) {
-      throw new ExportRollbackIncompleteError(backupDir, publishError);
-    }
-    // 回滚完整：删除 backupDir（旧产物已恢复原位），重抛原始发布失败。
-    try {
-      await fs.rm(backupDir, { recursive: true, force: true });
-    } catch {
-      // backupDir 删除失败不影响输出一致性；残留空目录无害，忽略。
-    }
-    throw publishError;
-  }
-}
-
 // detectNarrationStatus：从「小星星讲述」source 正文识别占位标记。
 function detectNarrationStatus(sourceBody: string): "placeholder" | "unknown" {
   if (
@@ -2744,6 +2464,7 @@ async function exportPre403Milestones(rootDir: string, outputDir: string) {
     "wiki/synthesis/chronology/先秦历史事件表.md",
     rootDir,
   );
+  validatePre403Frontmatter(page.frontmatter);
   const rows = parseMarkdownTable(page.body);
   const geojson = buildPre403MilestonesGeoJson(rows);
   await writeFile(
@@ -3759,7 +3480,7 @@ async function main() {
   await runExport();
 }
 
-export { runExport, STORY_CONFIGS };
+export { runExport, STORY_CONFIGS, isGeneratedExportName };
 
 // 仅在直接执行时运行 main()（import 时不自动执行）
 const isMainModule = fileURLToPath(import.meta.url) === path.resolve(process.argv[1] ?? "");

@@ -1,0 +1,16 @@
+{
+  "name": "history-map",
+  "private": true,
+  "scripts": {
+    "check:wiki": "npm --prefix wiki run check",
+    "check:site": "npm --prefix site run check",
+    "check": "npm run check:wiki && npm run check:site",
+    "export:history": "npm --prefix wiki run export:history",
+    "sync:data": "npm --prefix site run sync:data",
+    "test:wiki": "npm --prefix wiki test",
+    "test:site": "npm --prefix site test",
+    "build:site": "npm --prefix site run build",
+    "check:drift": "npm run export:history && npm run sync:data && git diff --exit-code wiki/06_Exports/json site/public/data/generated",
+    "check:all": "npm run check && npm run test:wiki && npm run test:site && npm run build:site"
+  }
+}

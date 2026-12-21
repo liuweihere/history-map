@@ -6,6 +6,24 @@
 // - 坐标须满足 73 <= lng <= 135、18 <= lat <= 54；两列均为空或「—」时输出 geometry: null；
 // - 按 year 升序、source_key 升序稳定排序，不写入「考据备注」等内部列。
 
+export const VALID_REVIEW_STATUSES = Object.freeze([
+  "draft",
+  "ai_generated",
+  "human_reviewed",
+]);
+
+export function validatePre403Frontmatter(frontmatter) {
+  const status = typeof frontmatter?.review_status === "string"
+    ? frontmatter.review_status.trim()
+    : "";
+  if (!VALID_REVIEW_STATUSES.includes(status)) {
+    throw new Error(
+      `pre403-milestones 校验失败: 非法 review_status "${status}"（仅允许 ${VALID_REVIEW_STATUSES.join(" / ")}）`,
+    );
+  }
+  return status;
+}
+
 export const PRE403_DYNASTY_RANGES = Object.freeze({
   sandai: Object.freeze({ from: -2070, to: -771 }),
   chunqiu: Object.freeze({ from: -770, to: -404 }),

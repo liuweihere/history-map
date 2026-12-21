@@ -5,7 +5,10 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { buildPre403MilestonesGeoJson } from "../scripts/pre403-milestone-parser.mjs";
+import {
+  buildPre403MilestonesGeoJson,
+  validatePre403Frontmatter,
+} from "../scripts/pre403-milestone-parser.mjs";
 import { runExport } from "../scripts/export-history-data.ts";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -154,6 +157,15 @@ test("经纬度越界或写反抛错（须满足 18<=lat<=54 且 73<=lng<=135）
   assert.throws(() => buildPre403MilestonesGeoJson([validRow({ lng: "34.62", lat: "112.45" })]), /越界/);
   assert.throws(() => buildPre403MilestonesGeoJson([validRow({ lng: "140", lat: "34.62" })]), /越界/);
   assert.throws(() => buildPre403MilestonesGeoJson([validRow({ lng: "112.45", lat: "12" })]), /越界/);
+});
+
+test("validatePre403Frontmatter：仅接受 draft / ai_generated / human_reviewed 闭集", () => {
+  for (const status of ["draft", "ai_generated", "human_reviewed"]) {
+    assert.equal(validatePre403Frontmatter({ review_status: status }), status);
+  }
+  for (const bad of ["reviewed", "published", "", undefined]) {
+    assert.throws(() => validatePre403Frontmatter({ review_status: bad }), /review_status/);
+  }
 });
 
 test("端到端：runExport 对真实 wiki 产出 pre403-milestones.geojson（32 条 chunqiu 事件）", async () => {

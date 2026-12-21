@@ -191,8 +191,8 @@ flow.forEach((step, i) => {
   const value = step?.value;
   if (!isNonEmptyString(label) || !isNonEmptyString(value)) {
     fail(`讲述脉络第 ${i + 1} 条`, "label/value 为空（检查是否用了半角 | 而非全角 ｜）");
-  } else if ([...label].length > 6) {
-    warn(`讲述脉络第 ${i + 1} 条`, `标签 "${label}" 偏长（建议四字）`);
+  } else if ([...label].length !== 4) {
+    warn(`讲述脉络第 ${i + 1} 条`, `标签 "${label}" 为 ${[...label].length} 字（新故事须为严格四字）`);
   }
 });
 
@@ -225,6 +225,9 @@ const scene = story.scene ?? {};
 for (const key of ["deck", "map_headline", "map_headline_en", "meta_label", "caption"]) {
   if (isNonEmptyString(scene[key])) ok(`场景 ${key}`, "已填");
   else fail(`场景 ${key}`, "为空（地图计划页对应小节缺失）");
+}
+if (isNonEmptyString(scene.caption) && scene.caption.includes("`")) {
+  fail("场景 caption", "地图注脚含裸反引号 `，请移除 Markdown 行内代码标记");
 }
 
 const markers = scene.markers ?? [];

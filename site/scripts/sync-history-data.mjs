@@ -10,8 +10,10 @@ const wikiRoot = path.resolve(root, "../wiki");
 const wikiJsonRoot = path.join(wikiRoot, "06_Exports/json");
 const siteJsonRoot = path.join(root, "public/data/generated");
 
-// 同步白名单（spec 0001 §3.5）：clearSiteExports 与拷贝循环共用这一个判定，
+// 同步白名单（spec 0001 §3.5）：clearStaleExports 与拷贝循环共用这一个判定，
 // 绝不拆成两套——「清了不拷」或「拷了不清」都会在 site 侧留下脏副本。
+// 注意：本脚本须保持零本地相对 import（会被 footprint-data.test.mjs 单文件拷入临时目录）；
+// 与 wiki/scripts/export-lock.ts 的 isGeneratedExportName 一致性由 cross-package-contract.test.mjs 守护。
 export function isHistoryExport(fileName) {
   return (
     fileName === "pre403-milestones.geojson" ||
@@ -32,28 +34,30 @@ async function ensureReadable(filePath) {
   }
 }
 
-async function clearSiteExports() {
+async function clearStaleExports(keepSet) {
   await mkdir(siteJsonRoot, { recursive: true });
   const existingFiles = await readdir(siteJsonRoot);
 
   await Promise.all(
     existingFiles
-      .filter((fileName) => isHistoryExport(fileName))
+      .filter((fileName) => isHistoryExport(fileName) && !keepSet.has(fileName))
       .map((fileName) => unlink(path.join(siteJsonRoot, fileName))),
   );
 }
 
 async function main() {
-  await clearSiteExports();
-
+  await mkdir(siteJsonRoot, { recursive: true });
   const files = (await readdir(wikiJsonRoot)).filter((fileName) => isHistoryExport(fileName)).sort();
 
+  // 先覆盖拷贝最新产物，再仅删陈旧副本，避免全删再拷在 dev 运行期制造瞬时 404。
   for (const file of files) {
     const from = path.join(wikiJsonRoot, file);
     const to = path.join(siteJsonRoot, file);
     await ensureReadable(from);
     await copyFile(from, to);
   }
+
+  await clearStaleExports(new Set(files));
 
   console.log(`Synced ${files.length} history export file(s) into public/data/generated.`);
 }

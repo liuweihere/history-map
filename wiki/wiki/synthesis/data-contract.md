@@ -3,7 +3,7 @@ type: parent_note
 id: product_data_contract
 title: Product Data Contract
 created: 2026-05-11
-updated: 2026-05-19
+updated: 2026-12-21
 review_status: human_reviewed
 source_refs: []
 ---
@@ -20,7 +20,12 @@ source_refs: []
 
 - `event_<event-id>.json`
 - `story-<story-slug>.json`
+- `poem_<poem-id>.json`
+- `person_<person-id>.json`
 - `timeline-rail.json`
+- `pre403-milestones.geojson`
+
+生成物白名单权威定义位于 `wiki/scripts/export-lock.ts`（`isGeneratedExportName`）与 `site/scripts/sync-history-data.mjs`（`isHistoryExport`），二者一致性由 `site/test/cross-package-contract.test.mjs` 守护。
 
 ## Event JSON
 

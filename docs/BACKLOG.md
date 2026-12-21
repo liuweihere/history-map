@@ -28,6 +28,10 @@
 - [ ] **`verify:footprint` 支持无参全量校验**：无参时遍历全部 `has_footprint=true` 的 `person_*.json`，替代当前 `exit 2`。
 - [ ] **时间轴读屏锁语参数化**：`site/components/dynasty-timeline.jsx` 的 `aria-valuetext` 硬编码「故事发生的时间，已锁定」，足迹态锁年时需区分文案。
 - [ ] **换人首帧状态派生**：`footprintStop` 在 `useEffect` 内更新，从锁年人物切到零站或低可信度人物时存在一帧残留，可改为按 `activePerson.stops[0]` 派生。
+
+## 3. 故事与史料
+
+- [ ] **`story_000` 口述回填与豁免清理**：`前202-项羽乌江自刎` 当前维持诚实的 `narration_status: "unknown"`（`verify-story-export.mjs` 暂保留定向豁免）；录得真实儿童口述后回填并移除豁免。
 - [ ] **同期同坐标相邻站的零长度线段拦截**：`buildFootprintRoute` 编译期未拦截相邻同坐标，导出端可与 `footprint-stops-contract` 对齐硬校验。
 - [ ] **`writing_place.modern_location` 非空收紧**：确认全库地点页均有值后，将产物 schema 从 `z.string()` 收紧为 `z.string().min(1)`。
 - [ ] **长跨度足迹连线的时间提示**：如 727→759 长跨度弧线上缺少中间年份提示。

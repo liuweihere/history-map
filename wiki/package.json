@@ -6,6 +6,7 @@
     "export:history": "tsx scripts/export-history-data.ts",
     "verify:story": "node scripts/verify-story-export.mjs",
     "verify:footprint": "node scripts/verify-footprint-export.mjs",
+    "check": "node --import tsx scripts/check-syntax.mjs",
     "test": "node --import tsx --test test/*.test.mjs"
   },
   "devDependencies": {
