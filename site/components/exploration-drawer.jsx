@@ -7,7 +7,8 @@ import {
   honestPoetAge,
   honestPoemYearLabel,
   honestPoemPlaceLabel,
-} from "./footprint-journey-player";
+  lookupPoem,
+} from "../lib/poem-format.js";
 import {
   formatYear,
 } from "../lib/jiangshan-time";
@@ -37,54 +38,41 @@ function PinIcon({ className = "drawer-pin-icon" }) {
  * - 诗人足迹：诗单展示朝代/别号/跨度统计与编号站点票卡（含代表诗句）；诗页采用「路线圆点进度 + 远山轻舟水墨底纹诵读明信片 + 时空车票底栏 + 上/下一站漫游」。
  */
 export function ExplorationDrawer({
-  open,
-  onToggle,
-  tab,
-  onTabChange,
-  dynasty,
-  dynastyStories,
-  allStories = [],
-  dynastyMilestones,
-  selectedYear,
-  bridge,
-  onSelectStory,
-  onSelectYear,
-  onFocusSite,
+  drawer,
+  actions = {},
+  context = {},
+  mapActions = {},
   bodyRef = null,
-  activeStory = null,
-  onExitStory = null,
-  storyMapStatus = null,
-  onLocateStory = null,
-  footprintPerson = null,
-  footprintPoemsById = null,
-  footprintActiveOrder = null,
-  footprintPoemId = null,
-  onSelectFootprintStop = null,
-  onOpenFootprintPoem = null,
-  onCloseFootprintPoem = null,
-  onExitFootprint = null,
 }) {
+  const {
+    mode = "explore",
+    open = false,
+    tab = "stories",
+    selectedYear = null,
+    activeStory = null,
+    footprint = null,
+  } = drawer ?? {};
+  const {
+    dynasty = null,
+    dynastyStories = [],
+    allStories = [],
+    dynastyMilestones = [],
+    bridge = null,
+    storyMapStatus = null,
+  } = context;
+  const { onFocusSite, onLocateStory = null } = mapActions;
+
   const storyCount = Array.isArray(dynastyStories) ? dynastyStories.length : 0;
   const eventCount = Array.isArray(dynastyMilestones) ? dynastyMilestones.length : 0;
   const tabs = [
     { key: "stories", label: "历史故事", count: storyCount },
     { key: "events", label: "历史事件", count: eventCount },
   ];
-  const reading = Boolean(activeStory);
-  const footprintMode = Boolean(footprintPerson);
-  const currentPersonId = footprintPerson?.person_id ?? null;
-
-  // 「其他诗」折叠态挂在抽屉级并绑定当前 person_id：
-  // 同一次足迹会话内（含「诗单↔诗页」及抽屉临时收起/展开）保持展开；退出足迹态或换人即复位（spec §10.7）。
-  const [otherOpenPersonId, setOtherOpenPersonId] = useState(null);
-  if (!currentPersonId && otherOpenPersonId !== null) {
-    setOtherOpenPersonId(null);
-  }
-  const otherOpen = Boolean(currentPersonId && otherOpenPersonId === currentPersonId);
-  const toggleOtherOpen = () => {
-    if (!currentPersonId) return;
-    setOtherOpenPersonId((prev) => (prev === currentPersonId ? null : currentPersonId));
-  };
+  const reading = mode === "story" && Boolean(activeStory);
+  const footprintMode = mode === "footprint" && Boolean(footprint?.person);
+  const footprintPerson = footprintMode ? footprint.person : null;
+  const footprintPoemId = footprintMode ? footprint.poemId ?? null : null;
+  const otherOpen = Boolean(footprintMode && footprint.otherPoemsOpen);
 
   useEffect(() => {
     if (footprintPoemId && bodyRef?.current) {
@@ -108,7 +96,7 @@ export function ExplorationDrawer({
           <button
             type="button"
             className="exploration-drawer__toggle exploration-drawer__toggle--pill"
-            onClick={onToggle}
+            onClick={() => actions.toggle?.()}
             title={footprintMode ? "展开「诗人足迹」" : "展开「故事与事件」"}
             aria-label={footprintMode ? "展开诗人足迹" : "展开故事与事件"}
             aria-expanded={false}
@@ -128,7 +116,7 @@ export function ExplorationDrawer({
                   aria-selected={tab === t.key}
                   data-count={t.count}
                   className={`exploration-drawer__tab${tab === t.key ? " is-active" : ""}`}
-                  onClick={() => onTabChange(t.key)}
+                  onClick={() => actions.setTab?.(t.key)}
                 >
                   {t.label}
                 </button>
@@ -143,7 +131,7 @@ export function ExplorationDrawer({
               <button
                 type="button"
                 className="exploration-drawer__toggle"
-                onClick={onToggle}
+                onClick={() => actions.toggle?.()}
                 title="收起「故事与事件」"
                 aria-label="收起故事与事件"
                 aria-expanded={true}
@@ -162,7 +150,7 @@ export function ExplorationDrawer({
               <button
                 type="button"
                 className="exploration-drawer__toggle"
-                onClick={onToggle}
+                onClick={() => actions.toggle?.()}
                 title="收起「故事与事件」"
                 aria-label="收起故事与事件"
                 aria-expanded={true}
@@ -180,16 +168,16 @@ export function ExplorationDrawer({
             <FootprintPanel
               key={footprintPerson.person_id}
               person={footprintPerson}
-              poemsById={footprintPoemsById}
-              activeOrder={footprintActiveOrder}
+              poemsById={footprint.poemsById}
+              activeOrder={footprint.activeOrder}
               poemId={footprintPoemId}
               otherOpen={otherOpen}
-              onToggleOther={toggleOtherOpen}
-              onCollapseDrawer={onToggle}
-              onSelectStop={onSelectFootprintStop}
-              onOpenPoem={onOpenFootprintPoem}
-              onClosePoem={onCloseFootprintPoem}
-              onExit={onExitFootprint}
+              onToggleOther={() => actions.toggleOtherPoems?.()}
+              onCollapseDrawer={() => actions.toggle?.()}
+              onSelectStop={actions.selectStop}
+              onOpenPoem={actions.openPoem}
+              onClosePoem={actions.closePoem}
+              onExit={actions.exitToExplore}
               onFocusSite={onFocusSite}
             />
           ) : null}
@@ -197,7 +185,7 @@ export function ExplorationDrawer({
           {!footprintMode && reading ? (
             <StoryReader
               entry={activeStory}
-              onExit={onExitStory}
+              onExit={actions.exitToExplore}
               mapStatus={storyMapStatus}
               onLocate={onLocateStory}
             />
@@ -208,7 +196,7 @@ export function ExplorationDrawer({
               dynasty={dynasty}
               stories={dynastyStories}
               allStories={allStories}
-              onSelectStory={onSelectStory}
+              onSelectStory={actions.selectStory}
             />
           ) : null}
 
@@ -218,9 +206,9 @@ export function ExplorationDrawer({
               milestones={dynastyMilestones}
               selectedYear={selectedYear}
               bridge={bridge}
-              onSelectYear={onSelectYear}
+              onSelectYear={actions.selectYear}
               onFocusSite={onFocusSite}
-              onSelectStory={onSelectStory}
+              onSelectStory={actions.selectStory}
             />
           ) : null}
         </div>
@@ -581,12 +569,6 @@ const POEM_THEME_SET = new Set([
   "山水", "送别", "思乡", "边塞", "咏物", "田园",
   "怀古", "讽喻", "羁旅", "节日", "哲理", "爱国",
 ]);
-
-function lookupPoem(poemsById, id) {
-  if (!id) return null;
-  if (poemsById instanceof Map) return poemsById.get(id) ?? null;
-  return poemsById?.[id] ?? null;
-}
 
 function defensiblePoemYear(poem) {
   return poem?.year_certainty !== "low" && Number.isInteger(poem?.writing_year)

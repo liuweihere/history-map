@@ -133,18 +133,8 @@ test("抽屉默认收起：不渲染标签内容，但入口可见", async () =>
   const { ExplorationDrawer } = await import("../components/exploration-drawer.jsx");
   const { document } = await render(
     createElement(ExplorationDrawer, {
-      open: false,
-      onToggle: () => {},
-      tab: "stories",
-      onTabChange: () => {},
-      dynasty: MOCK_INDEX.dynasties[0],
-      dynastyStories: MOCK_STORIES,
-      dynastyMilestones: [],
-      selectedYear: -202,
-      bridge: MOCK_BRIDGE,
-      onSelectStory: () => {},
-      onSelectYear: () => {},
-      onFocusSite: () => {},
+      drawer: { mode: "explore", open: false, tab: "stories", selectedYear: -202, activeStory: null, footprint: null },
+      context: { dynasty: MOCK_INDEX.dynasties[0], dynastyStories: MOCK_STORIES, dynastyMilestones: [], bridge: MOCK_BRIDGE },
     }),
   );
   assert.ok(document.querySelector(".exploration-drawer__toggle"), "收起时入口按钮可见");
@@ -156,18 +146,8 @@ test("抽屉展开后双标签：默认「历史故事」，另一标签「历�
   const { ExplorationDrawer } = await import("../components/exploration-drawer.jsx");
   const { document } = await render(
     createElement(ExplorationDrawer, {
-      open: true,
-      onToggle: () => {},
-      tab: "stories",
-      onTabChange: () => {},
-      dynasty: MOCK_INDEX.dynasties[0],
-      dynastyStories: MOCK_STORIES,
-      dynastyMilestones: [],
-      selectedYear: -202,
-      bridge: MOCK_BRIDGE,
-      onSelectStory: () => {},
-      onSelectYear: () => {},
-      onFocusSite: () => {},
+      drawer: { mode: "explore", open: true, tab: "stories", selectedYear: -202, activeStory: null, footprint: null },
+      context: { dynasty: MOCK_INDEX.dynasties[0], dynastyStories: MOCK_STORIES, dynastyMilestones: [], bridge: MOCK_BRIDGE },
     }),
   );
   const tabs = [...document.querySelectorAll(".exploration-drawer__tab")].map((t) => t.textContent.trim());
@@ -180,18 +160,8 @@ test("空故事列表显示「这个朝代的故事还在准备中」", async ()
   const { ExplorationDrawer } = await import("../components/exploration-drawer.jsx");
   const { document } = await render(
     createElement(ExplorationDrawer, {
-      open: true,
-      onToggle: () => {},
-      tab: "stories",
-      onTabChange: () => {},
-      dynasty: MOCK_INDEX.dynasties[0],
-      dynastyStories: [],
-      dynastyMilestones: [],
-      selectedYear: -202,
-      bridge: MOCK_BRIDGE,
-      onSelectStory: () => {},
-      onSelectYear: () => {},
-      onFocusSite: () => {},
+      drawer: { mode: "explore", open: true, tab: "stories", selectedYear: -202, activeStory: null, footprint: null },
+      context: { dynasty: MOCK_INDEX.dynasties[0], dynastyStories: [], dynastyMilestones: [], bridge: MOCK_BRIDGE },
     }),
   );
   const empty = document.querySelector(".exploration-empty");
@@ -205,18 +175,8 @@ test("重大事件：突出所选年份、有审定关联才显示查看相关�
   const chuMilestones = MOCK_MILESTONES.features.filter((f) => f.properties.dynasty === "chuhan");
   const { document } = await render(
     createElement(ExplorationDrawer, {
-      open: true,
-      onToggle: () => {},
-      tab: "events",
-      onTabChange: () => {},
-      dynasty: MOCK_INDEX.dynasties[0],
-      dynastyStories: MOCK_STORIES,
-      dynastyMilestones: chuMilestones,
-      selectedYear: -202,
-      bridge: MOCK_BRIDGE,
-      onSelectStory: () => {},
-      onSelectYear: () => {},
-      onFocusSite: () => {},
+      drawer: { mode: "explore", open: true, tab: "events", selectedYear: -202, activeStory: null, footprint: null },
+      context: { dynasty: MOCK_INDEX.dynasties[0], dynastyStories: MOCK_STORIES, dynastyMilestones: chuMilestones, bridge: MOCK_BRIDGE },
     }),
   );
   // 所选年份 -202 高亮
@@ -385,7 +345,6 @@ test("index fetch 失败时显示友好提示，不锁死（保留故事入口�
     const { document } = await render(
       createElement(ExplorationStage, {
         entries: MOCK_STORIES,
-        onEnterStory: () => {},
         onStateChange: () => {},
       }),
     );
@@ -410,7 +369,6 @@ test("数据缺失首屏：空态卡含明显可发现的「进入故事目录�
     const { document } = await render(
       createElement(ExplorationStage, {
         entries: MOCK_STORIES,
-        onEnterStory: () => {},
         onGoToStories: () => { called = true; },
         onStateChange: () => {},
       }),
@@ -483,7 +441,6 @@ test("restoredState 恢复年份/抽屉/标签，onStateChange 仅在实际变�
     const { document } = await render(
       createElement(ExplorationStage, {
         entries: MOCK_STORIES,
-        onEnterStory: () => {},
         onStateChange: (s) => emissions.push(s),
         restoredState: saved,
       }),
@@ -532,7 +489,6 @@ test("无 restoredState 时默认 220 年、抽屉收起（首次进入探索）
     const { document } = await render(
       createElement(ExplorationStage, {
         entries: MOCK_STORIES,
-        onEnterStory: () => {},
         onStateChange: () => {},
       }),
     );
@@ -584,7 +540,6 @@ test("相邻 phase 预取：初始阶段挂载后即预取下一/上一 phase（
     const { document } = await render(
       createElement(ExplorationStage, {
         entries: MOCK_STORIES,
-        onEnterStory: () => {},
         onStateChange: () => {},
       }),
     );
@@ -754,7 +709,6 @@ test("P4 往返恢复：enabledKinds 纳入探索现场快照，onStateChange �
     const { document } = await render(
       createElement(ExplorationStage, {
         entries: MOCK_STORIES,
-        onEnterStory: () => {},
         onStateChange: (s) => emissions.push(s),
         restoredState: { selectedYear: 245, enabledKinds: ["wall", "sea"] },
       }),
@@ -858,7 +812,6 @@ test("走廊数据获取失败时显示明确降级提示，地图仍可用（�
     const { document } = await render(
       createElement(ExplorationStage, {
         entries: MOCK_STORIES,
-        onEnterStory: () => {},
         onStateChange: () => {},
       }),
     );
@@ -890,7 +843,6 @@ test("走廊数据获取成功时不显示降级提示", async () => {
     const { document } = await render(
       createElement(ExplorationStage, {
         entries: MOCK_STORIES,
-        onEnterStory: () => {},
         onStateChange: () => {},
       }),
     );
@@ -922,7 +874,6 @@ test("走廊获取因 AbortError（卸载/切换）不显示降级提示（区�
     const { document } = await render(
       createElement(ExplorationStage, {
         entries: MOCK_STORIES,
-        onEnterStory: () => {},
         onStateChange: () => {},
       }),
     );
@@ -977,18 +928,9 @@ test("博物手账事件条卡：移除「有可信坐标」冗余行，改为�
   const focused = [];
   const { document } = await render(
     createElement(ExplorationDrawer, {
-      open: true,
-      onToggle: () => {},
-      tab: "events",
-      onTabChange: () => {},
-      dynasty: MOCK_INDEX.dynasties[0],
-      dynastyStories: MOCK_STORIES,
-      dynastyMilestones: chuMilestones,
-      selectedYear: -202,
-      bridge: MOCK_BRIDGE,
-      onSelectStory: () => {},
-      onSelectYear: () => {},
-      onFocusSite: (coord) => focused.push(coord),
+      drawer: { mode: "explore", open: true, tab: "events", selectedYear: -202, activeStory: null, footprint: null },
+      context: { dynasty: MOCK_INDEX.dynasties[0], dynastyStories: MOCK_STORIES, dynastyMilestones: chuMilestones, bridge: MOCK_BRIDGE },
+      mapActions: { onFocusSite: (coord) => focused.push(coord) },
     }),
   );
   const listText = document.querySelector(".exploration-event-list")?.textContent ?? "";
@@ -1079,29 +1021,44 @@ test("宣纸竖吟立轴与行旅播放器：无框宣纸竖排/横排切换、�
       "div",
       null,
       createElement(FootprintJourneyPlayer, {
-        person,
-        poemsById,
-        activeOrder: 3,
-        drawerOpen: true,
-        onSelectStop: (s) => selectedStops.push(s.order),
+        player: {
+          person,
+          poemsById,
+          stops: person.stops,
+          activeStop: person.stops[2],
+          activeOrder: 3,
+          activeIdx: 2,
+          totalStops: 3,
+          progressPct: 100,
+          playing: false,
+          canPlay: true,
+          canPrev: true,
+          canNext: false,
+          drawerOpen: true,
+        },
+        actions: {
+          stepStop: (delta) => selectedStops.push(person.stops[2 + delta].order),
+        },
       }),
       createElement(ExplorationDrawer, {
-        open: true,
-        onToggle: () => {},
-        tab: "stories",
-        onTabChange: () => {},
-        dynasty: null,
-        dynastyStories: [],
-        dynastyMilestones: [],
-        selectedYear: 759,
-        bridge: { entries: [] },
-        onSelectStory: () => {},
-        onSelectYear: () => {},
-        footprintPerson: person,
-        footprintPoemsById: poemsById,
-        footprintActiveOrder: 3,
-        footprintPoemId: null,
-        onSelectFootprintStop: (s) => selectedStops.push(s.order),
+        drawer: {
+          mode: "footprint",
+          open: true,
+          tab: "stories",
+          selectedYear: 759,
+          activeStory: null,
+          footprint: {
+            person,
+            poemsById,
+            activeOrder: 3,
+            poemId: null,
+            otherPoemsOpen: false,
+          },
+        },
+        actions: {
+          selectStop: (s) => selectedStops.push(s.order),
+        },
+        context: { dynasty: null, dynastyStories: [], dynastyMilestones: [], bridge: { entries: [] } },
       }),
     ),
   );
@@ -1150,22 +1107,21 @@ test("宣纸竖吟立轴与行旅播放器：无框宣纸竖排/横排切换、�
   // 4. 骨架站（kind=narrative）：渲染端庄「行旅纪事」卡片
   const narrativeRender = await render(
     createElement(ExplorationDrawer, {
-      open: true,
-      onToggle: () => {},
-      tab: "stories",
-      onTabChange: () => {},
-      dynasty: null,
-      dynastyStories: [],
-      dynastyMilestones: [],
-      selectedYear: 730,
-      bridge: { entries: [] },
-      onSelectStory: () => {},
-      onSelectYear: () => {},
-      footprintPerson: person,
-      footprintPoemsById: poemsById,
-      footprintActiveOrder: 2,
-      footprintPoemId: null,
-      onSelectFootprintStop: () => {},
+      drawer: {
+        mode: "footprint",
+        open: true,
+        tab: "stories",
+        selectedYear: 730,
+        activeStory: null,
+        footprint: {
+          person,
+          poemsById,
+          activeOrder: 2,
+          poemId: null,
+          otherPoemsOpen: false,
+        },
+      },
+      context: { dynasty: null, dynastyStories: [], dynastyMilestones: [], bridge: { entries: [] } },
     }),
   );
   const milestoneEl = narrativeRender.document.querySelector(".footprint-scroll__milestone");

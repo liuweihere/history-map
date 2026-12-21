@@ -25,8 +25,7 @@
 
 依据：`docs/specs/0001-poet-footprint.md` §4.7–§4.8。
 
-- [ ] **时间轴读屏锁语参数化**：`site/components/dynasty-timeline.jsx` 的 `aria-valuetext` 硬编码「故事发生的时间，已锁定」，足迹态锁年时需区分文案。
-- [ ] **换人首帧状态派生**：`footprintStop` 在 `useEffect` 内更新，从锁年人物切到零站或低可信度人物时存在一帧残留，可改为按 `activePerson.stops[0]` 派生。
+（本节开放项已清零）
 
 ## 3. 故事与史料
 
@@ -35,7 +34,6 @@
 - [ ] **`writing_place.modern_location` 非空收紧**：确认全库地点页均有值后，将产物 schema 从 `z.string()` 收紧为 `z.string().min(1)`。
 - [ ] **长跨度足迹连线的时间提示**：如 727→759 长跨度弧线上缺少中间年份提示。
 - [ ] **多站足迹动画几何更新优化**：几十站规模时可用 `line-gradient` + `lineMetrics` 替代每帧 `setData` 重传顶点。
-- [ ] **朝代说明浮层进退态恢复**：`phaseInfoOpen` 在进出故事态/足迹态时不恢复；`exitStory` 与 `exitFootprint` 可合并公共 `backToExplore`。
 
 ## 3. 故事与数据
 

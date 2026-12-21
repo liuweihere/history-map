@@ -47,7 +47,7 @@ import {
  *   按钮均不提交年份；显示真实故事年份（范围外不经 clampYear 伪装为边界年）
  * @param {string|null} lockNote  锁定说明（读屏经 aria-describedby 可读）
  */
-export function DynastyTimeline({ index, milestones, selectedYear, onYearChange, onPhaseStep, locked = false, lockNote = null, leadingSlot = null }) {
+export function DynastyTimeline({ index, milestones, selectedYear, onYearChange, onPhaseStep, locked = false, lockNote = null, ariaValueText = null, leadingSlot = null }) {
   const trackRef = useRef(null);
   const [inputValue, setInputValue] = useState("");
   const [inputError, setInputError] = useState("");
@@ -218,7 +218,7 @@ export function DynastyTimeline({ index, milestones, selectedYear, onYearChange,
           aria-valuemin={TIMELINE_MIN_YEAR}
           aria-valuemax={JIANGSHAN_MAX_YEAR}
           aria-valuenow={year}
-          aria-valuetext={locked ? `${formatYear(year)}（故事发生的时间，已锁定）` : formatYear(year)}
+          aria-valuetext={ariaValueText ?? (locked ? `${formatYear(year)}（故事发生的时间，已锁定）` : formatYear(year))}
           aria-disabled={locked ? "true" : undefined}
           aria-describedby={describedBy}
           tabIndex={0}

@@ -764,9 +764,10 @@ test("§7A-3 事件：点击条目只选年并显示说明，不调用 onFocusSi
   const years = []; const focus = []; const opened = [];
   const root = createRoot(document.getElementById("root"));
   const props = {
-    open: true, onToggle() {}, tab: "events", onTabChange() {}, dynasty: dyn,
-    dynastyStories: [], allStories: [], dynastyMilestones: ms, selectedYear: -202, bridge,
-    onSelectStory: (s) => opened.push(s), onSelectYear: (y) => years.push(y), onFocusSite: (c) => focus.push(c),
+    drawer: { mode: "explore", open: true, tab: "events", selectedYear: -202, activeStory: null, footprint: null },
+    actions: { selectStory: (s) => opened.push(s), selectYear: (y) => years.push(y) },
+    context: { dynasty: dyn, dynastyStories: [], allStories: [], dynastyMilestones: ms, bridge },
+    mapActions: { onFocusSite: (c) => focus.push(c) },
   };
   flushSync(() => root.render(React.createElement(ExplorationDrawer, props)));
   const items = [...document.querySelectorAll(".exploration-event-list__item")];
@@ -900,25 +901,24 @@ test("§7A-2 竞态：同一地图上 storyA→storyB（不经探索）期间 A 
   const { flushSync } = await import("react-dom");
   const stagePath = fileURLToPath(new URL("../components/exploration-stage.jsx", import.meta.url));
   const { ExplorationStage } = await loadBundled(stagePath, "stage");
+  const { createStageSession } = await import("../lib/stage-session.js");
   const f = makeFetch();
   globalThis.fetch = f.fetchImpl;
   const es = await realEntries();
   const A = es.find((e) => e.story.story_id === "story_000_xiang_yu_wujiang");
   const B = es.find((e) => e.story.story_id === "story_009_guan_ning_ge_xi");
+  const session = createStageSession({ entries: es });
   const root = createRoot(document.getElementById("root"));
-  const renderWith = (activeStory, restoreRequest = null) => flushSync(() => root.render(
-    React.createElement(ExplorationStage, { entries: es, activeStory, onEnterStory() {}, onExitStory() {}, restoreRequest }),
-  ));
-  renderWith(null);
+  flushSync(() => root.render(React.createElement(ExplorationStage, { session, entries: es })));
   await waitFor(() => map()?._loaded && map().sources.has("jiangshan-polity"), "explore ready");
   const exploreData = polityData();
   const camBefore = { ...map().camera };
   const gate = f.addGate((u) => u.includes("snapshots/s_qin_chuhan.geojson"));
-  renderWith(A);
+  flushSync(() => session.enterStory(A.story.story_id));
   await waitFor(() => gate.hit, "A snapshot requested");
   const storyMarkers = () => globalThis.__ums.markers.filter((m) => !m.removed && m._el.classList?.contains("map-marker"));
   await waitFor(() => storyMarkers().length === 2, "A markers");
-  renderWith(B);
+  flushSync(() => session.enterStory(B.story.story_id));
   const idx = JSON.parse(readFileSync(`${PUBLIC_DIR}/data/jiangshan/index.json`, "utf8"));
   const expected = resolvePhase(resolveDynasty(idx, 190), 190).snapshot;
   await waitFor(() => sameData(polityData(), snapshotJson(expected)), "B polity");
@@ -932,7 +932,7 @@ test("§7A-2 竞态：同一地图上 storyA→storyB（不经探索）期间 A 
   assert.equal(globalThis.__ums.instances.length, 1, "仍是同一地图");
   assert.equal(map().cameraCalls.length, 0, "A→B 切换不调用任何相机方法");
   assert.deepEqual(map().camera, camBefore, "相机保持用户原视角");
-  renderWith(null, { state: { selectedYear: 220, drawerOpen: false, drawerTab: "stories", enabledKinds: null, camera: null }, nonce: 1 });
+  flushSync(() => session.exitToExplore());
   await waitFor(() => sameData(polityData(), exploreData), "退出恢复探索快照");
   assert.equal(storyMarkers().length, 0, "退出后无故事 marker");
   assert.ok(!map().getLayer("story-route-line"), "退出后无故事路线");
@@ -1224,6 +1224,7 @@ test("T5 首帧·首站高信（connects=true）：锁年到该站年份并移�
 
   assert.equal($(".dynasty-timeline__input").disabled, true, "时间轴锁定");
   assert.match($(".dynasty-timeline__lock-note")?.textContent ?? "", /这一站的时间/, "足迹锁语文案");
+  assert.match($(".dynasty-timeline__track")?.getAttribute("aria-valuetext") ?? "", /这一站的时间，已锁定/, "足迹态读屏锁语区分于故事态");
   assert.equal(map().cameraCalls.length, before + 1, "相机移动 1 次");
   unmount();
 });
