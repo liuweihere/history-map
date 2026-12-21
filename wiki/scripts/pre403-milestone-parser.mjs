@@ -28,6 +28,16 @@ function isEmptyCoord(value) {
   return value === "" || value === "—";
 }
 
+function requireText(row, col, rowIndex, sourceKey) {
+  const value = (row[col] ?? "").trim();
+  if (!value) {
+    throw new Error(
+      `pre403-milestones 校验失败: 行 ${rowIndex + 1} (${sourceKey}) 「${col}」不能为空`,
+    );
+  }
+  return value;
+}
+
 function parseCoordinatePair(lngRaw, latRaw, rowIndex, sourceKey) {
   const lngEmpty = isEmptyCoord(lngRaw);
   const latEmpty = isEmptyCoord(latRaw);
@@ -112,22 +122,10 @@ export function buildPre403MilestonesGeoJson(rows) {
     }
     seenSourceKeys.set(sourceKey, index);
 
-    const headline = (row["事件摘要"] ?? "").trim();
-    if (!headline) {
-      throw new Error(`pre403-milestones 校验失败: 行 ${index + 1} (${sourceKey}) 「事件摘要」不能为空`);
-    }
-    const headlineEn = (row["headline_en"] ?? "").trim();
-    if (!headlineEn) {
-      throw new Error(`pre403-milestones 校验失败: 行 ${index + 1} (${sourceKey}) 「headline_en」不能为空`);
-    }
-    const site = (row["古地名"] ?? "").trim();
-    if (!site) {
-      throw new Error(`pre403-milestones 校验失败: 行 ${index + 1} (${sourceKey}) 「古地名」不能为空`);
-    }
-    const siteEn = (row["site_en"] ?? "").trim();
-    if (!siteEn) {
-      throw new Error(`pre403-milestones 校验失败: 行 ${index + 1} (${sourceKey}) 「site_en」不能为空`);
-    }
+    const headline = requireText(row, "事件摘要", index, sourceKey);
+    const headlineEn = requireText(row, "headline_en", index, sourceKey);
+    const site = requireText(row, "古地名", index, sourceKey);
+    const siteEn = requireText(row, "site_en", index, sourceKey);
 
     const geometry = parseCoordinatePair(
       (row["lng"] ?? "").trim(),

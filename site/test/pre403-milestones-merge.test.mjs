@@ -106,16 +106,28 @@ test("fetchMilestones：并行加载两份 GeoJSON 并合并", async () => {
 
 test("fetchMilestones：pre403 缺失（404）或网络异常时优雅降级返回上游", async () => {
   const originalFetch = globalThis.fetch;
-  globalThis.fetch = async (url) => {
-    if (String(url) === JIANGSHAN_MILESTONES_URL) {
-      return new Response(JSON.stringify(UPSTREAM), { status: 200 });
-    }
-    return new Response("not found", { status: 404 });
-  };
   try {
-    const merged = await fetchMilestones();
+    globalThis.fetch = async (url) => {
+      if (String(url) === JIANGSHAN_MILESTONES_URL) {
+        return new Response(JSON.stringify(UPSTREAM), { status: 200 });
+      }
+      return new Response("not found", { status: 404 });
+    };
+    const merged404 = await fetchMilestones();
     assert.deepEqual(
-      merged.features.map((f) => f.properties.source_key),
+      merged404.features.map((f) => f.properties.source_key),
+      ["zhanguo:-403:1", "qin:-221:1"],
+    );
+
+    globalThis.fetch = async (url) => {
+      if (String(url) === JIANGSHAN_MILESTONES_URL) {
+        return new Response(JSON.stringify(UPSTREAM), { status: 200 });
+      }
+      throw new TypeError("network down");
+    };
+    const mergedNetErr = await fetchMilestones();
+    assert.deepEqual(
+      mergedNetErr.features.map((f) => f.properties.source_key),
       ["zhanguo:-403:1", "qin:-221:1"],
     );
   } finally {
