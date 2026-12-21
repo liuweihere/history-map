@@ -296,9 +296,12 @@ test("同步白名单：poem_/person_ 前缀入列，其他 json/非 json 出列
   assert.equal(isHistoryExport("event_x.json"), true);
   assert.equal(isHistoryExport("story-000-x.json"), true);
   assert.equal(isHistoryExport("timeline-rail.json"), true);
+  assert.equal(isHistoryExport("pre403-milestones.geojson"), true);
 
   assert.equal(isHistoryExport("foo.json"), false);
   assert.equal(isHistoryExport("poem_x.txt"), false);
   assert.equal(isHistoryExport("person_x.json.bak"), false);
   assert.equal(isHistoryExport("timeline-rail-extra.json"), false);
+  assert.equal(isHistoryExport("pre403-milestones.txt"), false);
+  assert.equal(isHistoryExport("pre403-milestones.json"), false);
 });

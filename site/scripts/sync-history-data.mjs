@@ -14,12 +14,13 @@ const siteJsonRoot = path.join(root, "public/data/generated");
 // 绝不拆成两套——「清了不拷」或「拷了不清」都会在 site 侧留下脏副本。
 export function isHistoryExport(fileName) {
   return (
-    (fileName.startsWith("event_") ||
+    fileName === "pre403-milestones.geojson" ||
+    ((fileName.startsWith("event_") ||
       fileName.startsWith("story-") ||
       fileName.startsWith("poem_") ||
       fileName.startsWith("person_") ||
       fileName === "timeline-rail.json") &&
-    fileName.endsWith(".json")
+      fileName.endsWith(".json"))
   );
 }
 

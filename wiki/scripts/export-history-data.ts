@@ -3,6 +3,7 @@ import { access, mkdir, mkdtemp, open, readFile, readdir, rename, rm, unlink, wr
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildTimelineMilestones } from "./timeline-milestone-parser.mjs";
+import { buildPre403MilestonesGeoJson } from "./pre403-milestone-parser.mjs";
 import { buildFootprintRoute } from "./footprint-route.mjs";
 
 type FrontmatterValue = string | number | boolean | string[] | undefined;
@@ -2432,7 +2433,8 @@ function isGeneratedExportName(fileName: string): boolean {
     fileName.startsWith("story-") ||
     fileName.startsWith("poem_") ||
     fileName.startsWith("person_") ||
-    fileName === "timeline-rail.json"
+    fileName === "timeline-rail.json" ||
+    fileName === "pre403-milestones.geojson"
   );
 }
 
@@ -2733,6 +2735,20 @@ async function exportTimelineRail(
   await writeFile(
     path.join(outputDir, "timeline-rail.json"),
     `${JSON.stringify(timelineRail, null, 2)}\n`,
+    "utf8",
+  );
+}
+
+async function exportPre403Milestones(rootDir: string, outputDir: string) {
+  const page = await readMarkdownPage(
+    "wiki/synthesis/chronology/先秦历史事件表.md",
+    rootDir,
+  );
+  const rows = parseMarkdownTable(page.body);
+  const geojson = buildPre403MilestonesGeoJson(rows);
+  await writeFile(
+    path.join(outputDir, "pre403-milestones.geojson"),
+    `${JSON.stringify(geojson, null, 2)}\n`,
     "utf8",
   );
 }
@@ -3705,6 +3721,7 @@ async function runExport({
     }
 
     await exportTimelineRail(timelineRows, narrationByStoryId, stagingDir);
+    await exportPre403Milestones(rootDir, stagingDir);
 
     // 诗与人物足迹：同一 staging 目录、同一发布事务（校验失败整体回滚）。
     const footprintArtifacts = await compileFootprintArtifacts(rootDir, stagingDir);
