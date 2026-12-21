@@ -12,7 +12,7 @@ description: 发布内容更新到 Web 本地预览或 iPad 真机（ship-ipad �
 | 目标 | 命令 | 说明 |
 |---|---|---|
 | 本地 Web | `npm --prefix site run dev` | 自动执行 `sync:data` 并启动本地热更新预览 |
-| 静态产物 | `npm --prefix site run build` | 同步数据并导出静态站点至 `site/out/` |
+| 静态产物 | `npm --prefix site run build` | 同步数据并导出静态站点至 `site/out/`；构建后校验 out 是否刷新，未刷新即失败 |
 | iPad 真机 | `npm --prefix site run ship-ipad` | 一键全链路：`wiki` 导出 → `next build` → `cap copy` → `xcodebuild` → 安装到 iPad |
 
 `ship-ipad` 常用参数：
@@ -28,4 +28,4 @@ description: 发布内容更新到 Web 本地预览或 iPad 真机（ship-ipad �
 | `provisioning profile has expired` | Apple Personal Team 免费签名有效期仅 7 天 | 脚本自动清 `DerivedData` 重签；若仍失败，打开 Xcode 手动 Run 一次刷新描述文件 |
 | `No Accounts` | Xcode 内 Apple ID 登录态失效 | Xcode → Settings → Accounts 重新登录 |
 | `The device is currently locked` | iPad 处于锁屏态 | 解锁亮屏后重跑命令 |
-| 安装后打开 App 内容仍旧 | WKWebView 本地缓存 | 在 iPad 多任务界面上划彻底关闭 App 后重开 |
+| 安装后打开 App 内容仍旧 | WKWebView 本地缓存；或构建输出未刷新到 `site/out/`，`cap copy` 打包了旧站点 | 先确认 `site/out/index.html` 是本次 build 后的新产物（构建脚本已 fail-closed）；再在 iPad 多任务界面上划彻底关闭 App 后重开 |
