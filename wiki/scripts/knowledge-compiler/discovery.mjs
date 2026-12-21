@@ -144,9 +144,12 @@ export async function discoverWorkspace(rootDir) {
     const sourcePageFiles = [];
     for (const sourceId of [...refIds].sort()) {
       const sourceEntry = sources.get(sourceId);
-      if (sourceEntry) {
-        sourcePageFiles.push(sourceEntry.relPath);
+      if (!sourceEntry) {
+        throw new Error(
+          `Discovery failed (${storyId}): source_refs references missing source page "${sourceId}".`,
+        );
       }
+      sourcePageFiles.push(sourceEntry.relPath);
     }
 
     stories.push({
@@ -162,19 +165,15 @@ export async function discoverWorkspace(rootDir) {
     });
   }
 
-  for (const [eventId, entry] of childStories) {
-    if (!events.has(eventId)) {
-      throw new Error(`Discovery failed (orphan child_story): ${entry.relPath} references missing event "${eventId}".`);
-    }
-  }
-  for (const [eventId, entry] of parentNotes) {
-    if (!events.has(eventId)) {
-      throw new Error(`Discovery failed (orphan parent_note): ${entry.relPath} references missing event "${eventId}".`);
-    }
-  }
-  for (const [eventId, entry] of mapLayers) {
-    if (!events.has(eventId)) {
-      throw new Error(`Discovery failed (orphan map_layer): ${entry.relPath} references missing event "${eventId}".`);
+  for (const [kind, map] of [
+    ["child_story", childStories],
+    ["parent_note", parentNotes],
+    ["map_layer", mapLayers],
+  ]) {
+    for (const [eventId, entry] of map) {
+      if (!events.has(eventId)) {
+        throw new Error(`Discovery failed (orphan ${kind}): ${entry.relPath} references missing event "${eventId}".`);
+      }
     }
   }
 

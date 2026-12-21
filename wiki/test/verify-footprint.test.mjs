@@ -39,6 +39,7 @@ async function withFixture(fn) {
     await mkdir(peopleDir, { recursive: true });
     await mkdir(sourcesDir, { recursive: true });
 
+    // 复制 sync-history-data.mjs 以触发 verifyFootprint 第 8 项的「白名单已含 poem_」硬校验分支。
     await cp(SYNC_SCRIPT_SOURCE, path.join(syncDir, "sync-history-data.mjs"));
 
     const person = await readJson(path.join(REAL_JSON, `${PERSON_ID}.json`));

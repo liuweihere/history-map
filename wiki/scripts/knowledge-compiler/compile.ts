@@ -21,6 +21,7 @@ import {
 } from "../export-lock.ts";
 import {
   POEM_CATALOG_HEADERS,
+  inBbox,
   parseFrontmatter,
   parseMarkdownSections,
   parseMarkdownTable,
@@ -104,6 +105,7 @@ const reviewStatusSchema = z.enum(["draft", "ai_generated", "human_reviewed"]);
 const eventFrontmatterSchema = z.object({
   type: z.literal("event"),
   id: z.string().min(1),
+  story_id: z.string().min(1),
   title: z.string().min(1),
   created: z.string().min(1),
   updated: z.string().min(1),
@@ -415,7 +417,7 @@ const eventBundleSchema = z.object({
 });
 
 // ===== 诗与人物足迹（spec 0001 §3.1 / §3.2）=====
-// 诗不是故事包：不进 STORY_CONFIGS、不占时间线里程碑（ADR 0003）。
+// 诗不是故事包：不占时间线里程碑（ADR 0003）。
 // 足迹只由可辩护站点构成（ADR 0004）；站点年份与地点分两个可信度（ADR 0002）。
 const footprintCertaintySchema = z.enum(["high", "medium", "low"]);
 
@@ -1880,7 +1882,7 @@ async function compileFootprintPages(
               `（检查 entities/places 是否存在该页且有 lat/lng）。`,
           );
         }
-        if (place.lat < 18 || place.lat > 54 || place.lng < 73 || place.lng > 135) {
+        if (!inBbox(place.lng, place.lat)) {
           throw new Error(
             `${relPath}:${rowLine}: 地点 ${placeId} 坐标越界 ` +
               `(lng=${place.lng}, lat=${place.lat})，须满足 18≤lat≤54、73≤lng≤135。`,
@@ -2201,7 +2203,7 @@ function buildPoemOutputs(
 async function compileFootprintArtifacts(
   rootDir: string,
   outputDir: string,
-): Promise<{ poemCount: number; footprintCount: number }> {
+): Promise<{ poemCount: number; footprintCount: number; personIds: string[] }> {
   const placeIndex = await buildPlaceIndex(rootDir);
   const poems = await compilePoemPages(rootDir);
   const footprints = await compileFootprintPages(rootDir, placeIndex, poems);

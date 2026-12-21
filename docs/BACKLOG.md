@@ -30,7 +30,7 @@
 
 ## 3. 故事与史料
 
-- [ ] **`story_000` 口述回填与豁免清理**：`前202-项羽乌江自刎` 当前维持诚实的 `narration_status: "unknown"`（`verify-story-export.mjs` 暂保留定向豁免）；录得真实儿童口述后回填并移除豁免。
+- [ ] **`story_000` 口述回填与豁免清理**：`前202-项羽乌江自刎` 当前维持诚实的 `narration_status: "unknown"`（`wiki/scripts/knowledge-compiler/verify.mjs` 暂保留定向豁免）；录得真实儿童口述后回填并移除豁免。
 - [ ] **同期同坐标相邻站的零长度线段拦截**：`buildFootprintRoute` 编译期未拦截相邻同坐标，导出端可与 `footprint-stops-contract` 对齐硬校验。
 - [ ] **`writing_place.modern_location` 非空收紧**：确认全库地点页均有值后，将产物 schema 从 `z.string()` 收紧为 `z.string().min(1)`。
 - [ ] **长跨度足迹连线的时间提示**：如 727→759 长跨度弧线上缺少中间年份提示。
@@ -41,7 +41,7 @@
 
 依据：`docs/specs/0006-shishuo-xinyu-and-source-attribution.md`、`docs/specs/0007-shiji-foundation-and-pre403-timeline.md`、`docs/adr/0017-prose-classics-and-reading-editions.md`、`docs/adr/0018-pre-403-timeline-and-region-fallback.md`。
 
-- [ ] **故事侧坐标范围前置编译断言**：`export-history-data.ts` 的经纬度范围断言目前只在足迹编译段生效，故事侧靠 `verify:story` 事后拦截，可提前至导出期。
+- [ ] **故事侧坐标范围前置编译断言**：`wiki/scripts/knowledge-compiler/compile.ts` 的经纬度范围断言目前只在足迹编译段生效，故事侧靠 `verify:story` 事后拦截，可提前至导出期。
 - [ ] **旧故事脉络首行标签字数收敛**：`story_001`（蔡伦造纸）讲述脉络首行标签为 8 字（早于四字标签契约），修订该故事时一并收敛为四字。
 - [ ] **`wiki/raw/sources/` 孤儿文件检测**：补自动扫描测试，检测未挂入 `wiki/wiki/sources/` 的原始素材文件。
 - [ ] **儿童口述占位回填**：按 `narration_status: placeholder` 检索，随亲子共读进度逐步回填真实口述（见 `.cursor/skills/history-story-ingest/SKILL.md`）。

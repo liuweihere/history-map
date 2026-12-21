@@ -157,7 +157,7 @@ test("FAIL 路径：compileStory 读取失败不删除/覆盖旧产物", async (
   await assert.rejects(
     () => exportHistory({ wikiRoot: rootDir, outputDir }),
     // readMarkdownPage 失败经 failWithContext 包装为 export-history-data: ...
-    /export-history-data|ENOENT|missing file|no source page exposes it/i,
+    /export-history-data|ENOENT|missing file|no source page exposes it|missing source page/i,
     "故事源文件缺失应使 compileStory 抛错",
   );
   await assertOldOutputsUntouched(outputDir, snapshot);
