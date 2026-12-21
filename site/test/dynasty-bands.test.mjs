@@ -116,19 +116,16 @@ test("bandLabelClass：按带宽占比分级（上游 is-compact / is-narrow 的
   assert.equal(bandLabelClass(0.01), "is-narrow");
 });
 
-test("PRE_403_DYNASTIES + withPre403Dynasties：战国左侧前置五条无快照先秦朝代带且不重复拼接", () => {
+test("PRE_403_DYNASTIES + withPre403Dynasties：战国左侧前置两条无快照先秦朝代带（夏商周+春秋）且不重复拼接", () => {
   const realIndex = JSON.parse(
     readFileSync(new URL("../public/data/jiangshan/index.json", import.meta.url), "utf8"),
   );
   const full = withPre403Dynasties(realIndex.dynasties);
-  assert.equal(full.length, 5 + realIndex.dynasties.length);
+  assert.equal(full.length, 2 + realIndex.dynasties.length);
   assert.deepEqual(
-    full.slice(0, 6).map((d) => [d.key, d.title, d.from, d.to]),
+    full.slice(0, 3).map((d) => [d.key, d.title, d.from, d.to]),
     [
-      ["shanggu", "上古（五帝）", -2697, -2071],
-      ["xia", "夏", -2070, -1601],
-      ["shang", "商", -1600, -1047],
-      ["xizhou", "西周", -1046, -771],
+      ["sandai", "夏商周", -2070, -771],
       ["chunqiu", "春秋", -770, -404],
       ["zhanguo", "战国", -403, -222],
     ],
@@ -151,13 +148,13 @@ test("buildBands：无快照先秦带施加紧凑上限权重，不挤扁秦汉�
     `无快照上限应在 120–150 年等效宽度内，实际 ${BAND_NO_SNAPSHOT_MAX_SPAN}`,
   );
   const model = buildBands(withPre403Dynasties(realIndex.dynasties));
-  const preBands = model.bands.slice(0, 5);
+  const preBands = model.bands.slice(0, 2);
   for (const b of preBands) {
     assert.equal(b.weight, BAND_NO_SNAPSHOT_MAX_SPAN, `${b.title} 权重封顶为 ${BAND_NO_SNAPSHOT_MAX_SPAN}`);
     assert.equal(b.hasSnapshot, false);
   }
   const preShare = preBands.reduce((s, b) => s + b.weight, 0) / model.totalWeight;
-  assert.ok(preShare < 0.25, `五条先秦带合计占比应紧凑（<25%），实际 ${(preShare * 100).toFixed(1)}%`);
+  assert.ok(preShare < 0.15, `两条先秦带合计占比应紧凑（<15%），实际 ${(preShare * 100).toFixed(1)}%`);
 
   // 秦/西汉/唐/北宋仍保有可读占比
   const qin = model.bands.find((b) => b.key === "qin");
@@ -171,20 +168,20 @@ test("buildBands：无快照先秦带施加紧凑上限权重，不挤扁秦汉�
   // 边界与反解：-404 属春秋、-403 属战国；全轨道反解永不产 0 年
   assert.equal(model.bands[findBandIndex(model.bands, yearToOrdinal(-404))].key, "chunqiu");
   assert.equal(model.bands[findBandIndex(model.bands, yearToOrdinal(-403))].key, "zhanguo");
-  assert.equal(ordinalToYear(progressToYearOrd(model, 0)), -2697);
-  const midShanggu = yearToProgress(model, yearToOrdinal(-2400));
-  assert.equal(ordinalToYear(progressToYearOrd(model, midShanggu)), -2400);
+  assert.equal(ordinalToYear(progressToYearOrd(model, 0)), -2070);
+  const midSandai = yearToProgress(model, yearToOrdinal(-1400));
+  assert.equal(ordinalToYear(progressToYearOrd(model, midSandai)), -1400);
 });
 
 test("resolveTimelineDynasty 解析先秦导航朝代，而 resolveDynasty 仍对 < -403 返回 null", () => {
   const realIndex = JSON.parse(
     readFileSync(new URL("../public/data/jiangshan/index.json", import.meta.url), "utf8"),
   );
-  assert.equal(resolveTimelineDynasty(realIndex, -2697)?.key, "shanggu");
-  assert.equal(resolveTimelineDynasty(realIndex, -1600)?.key, "shang");
+  assert.equal(resolveTimelineDynasty(realIndex, -2070)?.key, "sandai");
+  assert.equal(resolveTimelineDynasty(realIndex, -1600)?.key, "sandai");
   assert.equal(resolveTimelineDynasty(realIndex, -770)?.key, "chunqiu");
   assert.equal(resolveTimelineDynasty(realIndex, -404)?.key, "chunqiu");
   assert.equal(resolveTimelineDynasty(realIndex, -403)?.key, "zhanguo");
-  assert.equal(resolveDynasty(realIndex, -2697), null);
+  assert.equal(resolveDynasty(realIndex, -2070), null);
   assert.equal(resolveDynasty(realIndex, -404), null);
 });

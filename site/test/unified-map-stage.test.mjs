@@ -2057,23 +2057,20 @@ test("T19.7 诗页车票：地点可信度 low 写「大致」，高信年份照
   unmount();
 });
 
-test("星槎联调：位于时间轴左端弹性槽位（非 fixed 压色带），展开手账显示真实故事与朝代并持久化切换进度", async () => {
+test("星槎联调：位于顶栏右侧弹性槽位（ADR 0019，不占时间轴宽度且非 fixed 压色带），展开手账显示真实故事与朝代并持久化切换进度", async () => {
   globalThis.window?.localStorage?.removeItem("history_map_voyage_v1");
   const { unmount } = await mountApp();
 
+  const topbar = $(".atlas-topbar");
   const timeline = $(".dynasty-timeline");
-  const railWrap = $(".dynasty-timeline__rail-wrap");
   const raftButtons = [...document.querySelectorAll("button")].filter((b) =>
     b.textContent.includes("星槎"),
   );
   assert.equal(raftButtons.length, 1, "全页仅有一个星槎入口");
   const raftBtn = raftButtons[0];
-  assert.ok(timeline.contains(raftBtn), "星槎位于 .dynasty-timeline 弹性容器内");
+  assert.ok(topbar.contains(raftBtn), "星槎位于顶栏 .atlas-topbar 弹性容器内");
+  assert.ok(!timeline.contains(raftBtn), "星槎不再占据底部 .dynasty-timeline 宽度");
   assert.notEqual(raftBtn.style.position, "fixed", "星槎按钮不用 fixed 硬编码叠盖色带");
-  assert.ok(
-    Boolean(raftBtn.compareDocumentPosition(railWrap) & window.Node.DOCUMENT_POSITION_FOLLOWING),
-    "星槎排在朝代色带轨道 .dynasty-timeline__rail-wrap 左侧之前",
-  );
 
   click(raftBtn);
   const dialog = await waitFor(
@@ -2408,8 +2405,15 @@ test("SPEC 0006 / T20.1 故事抽屉：底部渲染干净的「典出：《…�
   unmount();
 });
 
-test("T21.1 探索态滑入前403年以前（春秋/-2697）：清空政权叠加、保留大区底衬、显示轻提示与清晰时代概览，回到战国恢复快照", async () => {
+test("T21.1/ADR 0019 探索态滑入前403年以前（夏商周/春秋）且星槎置顶：清空政权叠加、保留大区底衬、显示轻提示与清晰时代概览，回到战国恢复快照", async () => {
   const { unmount } = await mountApp();
+
+  // 星槎入口位于顶栏右侧，不再占据底部时间轴左侧空间（ADR 0019 方案 C）
+  const topbar = $(".atlas-topbar");
+  const timeline = $(".dynasty-timeline");
+  assert.ok(topbar && [...topbar.querySelectorAll("button")].some((b) => b.textContent.includes("星槎")), "星槎按钮位于顶栏");
+  assert.ok(timeline && ![...timeline.querySelectorAll("button")].some((b) => b.textContent.includes("星槎")), "时间轴内不再渲染星槎按钮");
+
   // 先进入战国（-403），确保政权层与标签存在
   await setExploreYear(-403);
   await waitFor(() => polityData()?.name === "s_zhanguo_a", "先停在战国 -403（s_zhanguo_a）");
@@ -2417,28 +2421,28 @@ test("T21.1 探索态滑入前403年以前（春秋/-2697）：清空政权叠�
   const zhanguoLabels = globalThis.__ums.markers.filter((m) => !m.removed && m._el.classList?.contains("polity-label"));
   assert.ok(zhanguoLabels.length > 0, "战国存在政权标签");
 
-  // 滑入上古（-2697）：点击最左侧朝代带（短标签「上古」，完整 title 为「上古（五帝）」）
+  // 滑入夏商周（-2070）：点击最左侧朝代带
   const firstBand = document.querySelector(".dynasty-timeline__band");
-  assert.ok(firstBand && firstBand.textContent.trim() === "上古", "最左侧朝代带短标签为上古");
-  assert.match(firstBand.getAttribute("title") ?? "", /上古（五帝）/, "title 保留完整上古（五帝）");
+  assert.ok(firstBand && firstBand.textContent.trim() === "夏商周", "最左侧朝代带为夏商周");
+  assert.match(firstBand.getAttribute("title") ?? "", /夏商周/, "title 为夏商周");
   click(firstBand);
-  await waitFor(() => /前2697/.test($(".dynasty-timeline__bubble")?.textContent ?? ""), "进入前2697");
+  await waitFor(() => /前2070/.test($(".dynasty-timeline__bubble")?.textContent ?? ""), "进入前2070");
   await waitFor(() => polityData() === null, "清空政权数据源");
 
-  // 阶段步进按钮可向前步进到 -2070（夏），再从 -403 向后步进回 -770（春秋）
+  // 阶段步进按钮可向前步进到 -770（春秋），再从 -403 向后步进回 -770（春秋）
   const nextStageBtn = document.querySelector('[aria-label="下一阶段"]');
   const prevStageBtn = document.querySelector('[aria-label="上一阶段"]');
   assert.ok(nextStageBtn && prevStageBtn, "存在阶段步进按钮");
   click(nextStageBtn);
-  await waitFor(() => /前2070/.test($(".dynasty-timeline__bubble")?.textContent ?? ""), "阶段步进从前2697跳至夏前2070");
+  await waitFor(() => /前770/.test($(".dynasty-timeline__bubble")?.textContent ?? ""), "阶段步进从前2070跳至春秋前770");
   await setExploreYear(-403);
   await waitFor(() => polityData()?.name === "s_zhanguo_a", "切至 -403 战国");
   click(prevStageBtn);
   await waitFor(() => /前770/.test($(".dynasty-timeline__bubble")?.textContent ?? ""), "阶段步进从前403退回春秋前770");
   click(firstBand);
-  await waitFor(() => /前2697/.test($(".dynasty-timeline__bubble")?.textContent ?? ""), "切回前2697");
+  await waitFor(() => /前2070/.test($(".dynasty-timeline__bubble")?.textContent ?? ""), "切回前2070");
 
-  assert.equal($(".dynasty-timeline__bubble").textContent.trim(), "前2697 · 上古（五帝）");
+  assert.equal($(".dynasty-timeline__bubble").textContent.trim(), "前2070 · 夏商周");
   assert.equal(map().getLayer("polity-fill"), undefined, "polity-fill 已移除");
   assert.equal(map().getLayer("polity-outline"), undefined, "polity-outline 已移除");
   const staleLabels = globalThis.__ums.markers.filter((m) => !m.removed && m._el.classList?.contains("polity-label"));
@@ -2453,8 +2457,8 @@ test("T21.1 探索态滑入前403年以前（春秋/-2697）：清空政权叠�
   click($(".exploration-phase-info-btn"));
   await waitFor(() => $("#exploration-phase-details"), "展开时代概览浮层");
   const detailsText = $("#exploration-phase-details").textContent;
-  assert.match(detailsText, /上古（五帝）/);
-  assert.match(detailsText, /前2697/);
+  assert.match(detailsText, /夏商周/);
+  assert.match(detailsText, /前2070/);
   assert.doesNotMatch(detailsText, /undefined/i);
 
   // 输入「前770」进入春秋：同样无政权残影、显示轻提示
@@ -2471,10 +2475,10 @@ test("T21.1 探索态滑入前403年以前（春秋/-2697）：清空政权叠�
   await waitFor(() => polityData()?.name === "s_zhanguo_a", "回到 -403 恢复战国快照");
   assert.equal($("[data-pre403-fallback]"), null, "有快照时期不显示无快照轻提示");
 
-  // 滑杆拖动进入前403年以前（模拟 pointerdown 拖到轨道左端 10%）
+  // 滑杆拖动进入前403年以前（模拟 pointerdown 拖到轨道左端 5%）
   const track = $(".dynasty-timeline__track");
   track.getBoundingClientRect = () => ({ left: 0, width: 1000, top: 0, height: 34, right: 1000, bottom: 34 });
-  track.dispatchEvent(new window.MouseEvent("pointerdown", { clientX: 100, bubbles: true, cancelable: true }));
+  track.dispatchEvent(new window.MouseEvent("pointerdown", { clientX: 50, bubbles: true, cancelable: true }));
   await waitFor(() => polityData() === null, "拖动滑杆进先秦区间清空政权快照");
   assert.match($(".dynasty-timeline__bubble").textContent, /前\d+/, "拖动滑杆停在先秦年份（不钳回战国）");
   assert.ok($("[data-pre403-fallback]"), "拖动滑杆进先秦显示轻提示");
