@@ -119,6 +119,9 @@ export function HistoryAtlasApp({
         <div className="atlas-topbar__title">
           <h1>{title}</h1>
         </div>
+        <div className="atlas-topbar__trailing">
+          <StarRaftJournal entries={raftEntries} onOpenPoem={openPoemFromJournal} />
+        </div>
       </header>
 
       <ExplorationStage
@@ -133,9 +136,6 @@ export function HistoryAtlasApp({
         poemsById={footprint.poemsById}
         restoreRequest={restoreRequest}
         pendingPoem={pendingPoem}
-        timelineLeading={
-          <StarRaftJournal entries={raftEntries} onOpenPoem={openPoemFromJournal} />
-        }
       />
     </main>
   );

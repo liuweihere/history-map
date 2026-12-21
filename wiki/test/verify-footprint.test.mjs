@@ -4,52 +4,42 @@
 // 只会让坏产物通过——比导出器写错更危险。本测试把 §5.1 的关键判定固定下来：
 // 真实产物必须 PASS，而每一类坏数据必须 FAIL 且命中对应的检查项。
 //
-// 做法：在临时目录里搭一个最小仓库骨架（wiki/scripts + wiki/06_Exports/json +
-// site/scripts + site/public/data/generated），把验收器本身复制进去，再把真实
-// 导出产物复制成 fixture。脚本按自身 __dirname 定位根目录，因此跑的是**真实
-// 脚本**，不是测试里重写的另一份逻辑；改动只发生在临时目录，不碰真实仓库。
-//
-// 为什么 site 侧要放一份与源一致的副本：T3 阶段同步白名单（T4）还没加
-// poem_/person_，真实 site/public/data/generated 下没有足迹副本；本测试直接
-// 构造「已同步」的终态，避免依赖 T4 的进度，同时覆盖第 8 项逐字节比对。
+// 做法：在临时目录里搭一个最小仓库骨架，直接进程内调用真实深模块接口
+// `verifyFootprint`（不再拷贝脚本起子进程），改动只发生在临时目录，不碰真实仓库。
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
-import { promisify } from "node:util";
 
-const execFileAsync = promisify(execFile);
+import { verifyFootprint } from "../scripts/knowledge-compiler/verify.mjs";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
 const WIKI_ROOT = path.join(REPO_ROOT, "wiki");
-const SCRIPT_SOURCE = path.join(WIKI_ROOT, "scripts/verify-footprint-export.mjs");
 const SYNC_SCRIPT_SOURCE = path.join(REPO_ROOT, "site/scripts/sync-history-data.mjs");
 const REAL_JSON = path.join(WIKI_ROOT, "06_Exports/json");
 const REAL_PEOPLE = path.join(WIKI_ROOT, "wiki/entities/people");
 const REAL_SOURCES = path.join(WIKI_ROOT, "wiki/sources");
 const PERSON_ID = "person_li_bai";
 
-// 临时骨架：脚本 + 真实人物/诗产物（导出侧与 site 侧各一份，逐字节一致）+ 对应 wiki 人物页与诗目页。
+// 临时骨架：真实人物/诗产物（导出侧与 site 侧各一份，逐字节一致）+ 对应 wiki 人物页与诗目页。
 async function withFixture(fn) {
   const rootDir = await mkdtemp(path.join(os.tmpdir(), "hm-verify-footprint-"));
   try {
-    const exportDir = path.join(rootDir, "wiki/06_Exports/json");
+    const wikiRoot = path.join(rootDir, "wiki");
+    const exportDir = path.join(wikiRoot, "06_Exports/json");
     const siteDir = path.join(rootDir, "site/public/data/generated");
-    const scriptDir = path.join(rootDir, "wiki/scripts");
     const syncDir = path.join(rootDir, "site/scripts");
-    const peopleDir = path.join(rootDir, "wiki/wiki/entities/people");
-    const sourcesDir = path.join(rootDir, "wiki/wiki/sources");
+    const peopleDir = path.join(wikiRoot, "wiki/entities/people");
+    const sourcesDir = path.join(wikiRoot, "wiki/sources");
     await mkdir(exportDir, { recursive: true });
     await mkdir(siteDir, { recursive: true });
-    await mkdir(scriptDir, { recursive: true });
     await mkdir(syncDir, { recursive: true });
     await mkdir(peopleDir, { recursive: true });
     await mkdir(sourcesDir, { recursive: true });
 
-    await cp(SCRIPT_SOURCE, path.join(scriptDir, "verify-footprint-export.mjs"));
+    // 复制 sync-history-data.mjs 以触发 verifyFootprint 第 8 项的「白名单已含 poem_」硬校验分支。
     await cp(SYNC_SCRIPT_SOURCE, path.join(syncDir, "sync-history-data.mjs"));
 
     const person = await readJson(path.join(REAL_JSON, `${PERSON_ID}.json`));
@@ -64,7 +54,7 @@ async function withFixture(fn) {
     await cp(path.join(REAL_PEOPLE, personMdName), path.join(peopleDir, personMdName));
     await cp(path.join(REAL_SOURCES, catalogMdName), path.join(sourcesDir, catalogMdName));
 
-    await fn({ rootDir, exportDir, siteDir, peopleDir, sourcesDir, names, person });
+    await fn({ rootDir, wikiRoot, exportDir, siteDir, peopleDir, sourcesDir, names, person });
   } finally {
     await rm(rootDir, { recursive: true, force: true });
   }
@@ -81,19 +71,21 @@ async function writeJsonBothSides(dirs, name, value) {
 }
 
 async function runVerify(rootDir, args) {
-  const script = path.join(rootDir, "wiki/scripts/verify-footprint-export.mjs");
-  try {
-    const { stdout, stderr } = await execFileAsync(process.execPath, [script, ...args], {
-      encoding: "utf8",
-    });
-    return { code: 0, stdout, stderr };
-  } catch (error) {
-    return {
-      code: error.code ?? 1,
-      stdout: error.stdout ?? "",
-      stderr: error.stderr ?? "",
-    };
-  }
+  const strict = args.includes("--strict");
+  const id = args.find((arg) => !arg.startsWith("--"));
+  const wikiRoot = path.join(rootDir, "wiki");
+  const report = await verifyFootprint(id, {
+    strict,
+    wikiRoot,
+    outputDir: path.join(wikiRoot, "06_Exports/json"),
+    siteDir: path.join(rootDir, "site/public/data/generated"),
+  });
+  const text = report.format();
+  return {
+    code: report.exitCode,
+    stdout: report.exitCode === 2 ? "" : text,
+    stderr: report.exitCode === 2 ? text : "",
+  };
 }
 
 const outputOf = (result) => `${result.stdout}${result.stderr}`;
@@ -117,10 +109,35 @@ test("真实产物 + 已同步副本 → --strict PASS", async () => {
   });
 });
 
-test("缺少参数 → 退出码 2（用法错误，不得与 FAIL 混淆）", async () => {
-  await withFixture(async ({ rootDir }) => {
-    const result = await runVerify(rootDir, []);
-    assert.equal(result.code, 2, outputOf(result));
+test("无参全量校验遍历全部 has_footprint=true 诗人；缺失 outputDir 返回退出码 2；siteDir: null 跳过同步核对", async () => {
+  await withFixture(async (dirs) => {
+    const passAll = await runVerify(dirs.rootDir, ["--strict"]);
+    assert.equal(passAll.code, 0, outputOf(passAll));
+    assert.match(outputOf(passAll), /RESULT: PASS/);
+    assert.match(outputOf(passAll), /person_li_bai/);
+
+    const noSync = await verifyFootprint("li_bai", {
+      strict: true,
+      wikiRoot: dirs.wikiRoot,
+      outputDir: dirs.exportDir,
+      siteDir: null,
+    });
+    assert.equal(noSync.ok, true, noSync.format());
+    assert.ok(!noSync.checks.some((c) => c.label === "site 同步副本"), "siteDir: null 应跳过同步比对");
+
+    const missingOut = await verifyFootprint(PERSON_ID, {
+      wikiRoot: dirs.wikiRoot,
+      outputDir: path.join(dirs.rootDir, "nonexistent-exports"),
+      siteDir: null,
+    });
+    assert.equal(missingOut.exitCode, 2);
+
+    const badPerson = { ...dirs.person, search_keys: [] };
+    await writeJsonBothSides(dirs, `${PERSON_ID}.json`, badPerson);
+    const failAll = await runVerify(dirs.rootDir, ["--strict"]);
+    assert.equal(failAll.code, 1, outputOf(failAll));
+    assert.match(outputOf(failAll), /RESULT: FAIL/);
+    assert.match(outputOf(failAll), /search_keys/);
   });
 });
 

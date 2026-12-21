@@ -1,0 +1,613 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.45,
+          34.62
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "周平王东迁洛邑，东周与春秋时期开启；秦襄公护送有功始列为诸侯",
+        "headline_en": "King Ping of Zhou moves the capital east to Luoyi, beginning the Eastern Zhou and Spring and Autumn period; Duke Xiang of Qin is elevated to feudal lord",
+        "site": "洛邑（洛阳）",
+        "site_en": "Luoyi (Luoyang)",
+        "source_key": "chunqiu:-770:1",
+        "year": -770
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.99,
+          35.59
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "鲁隐公元年，编年体史书《春秋》记事起点；郑庄公克段于鄢平定内乱",
+        "headline_en": "First year of Duke Yin of Lu, opening the Spring and Autumn Annals; Duke Zhuang of Zheng defeats Gongshu Duan at Yan to quell internal rebellion",
+        "site": "曲阜 · 新郑",
+        "site_en": "Qufu · Xinzheng",
+        "source_key": "chunqiu:-722:1",
+        "year": -722
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.77,
+          34.22
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "繻葛之战：郑庄公大败周桓王联军并射中王肩，周天子权威急剧衰落",
+        "headline_en": "Battle of Xuge: Duke Zhuang of Zheng defeats King Huan of Zhou and wounds him with an arrow, sharply eroding royal authority",
+        "site": "繻葛（长葛）",
+        "site_en": "Xuge (Changge)",
+        "source_key": "chunqiu:-707:1",
+        "year": -707
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.2,
+          30.35
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "楚武王熊通自立为王、会盟沈鹿，南方楚国公开挑战周室礼制",
+        "headline_en": "King Wu of Chu proclaims himself king and convenes the alliance at Shenlu, openly challenging Zhou ritual hierarchy",
+        "site": "郢都（江陵）",
+        "site_en": "Ying (Jiangling)",
+        "source_key": "chunqiu:-704:1",
+        "year": -704
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.35,
+          36.82
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "齐桓公即位，听鲍叔牙荐任管仲为相，推行“相地而衰征”与军政改革",
+        "headline_en": "Duke Huan of Qi ascends the throne and appoints Guan Zhong as chancellor on Bao Shuya's recommendation, launching fiscal and military reforms",
+        "site": "临淄",
+        "site_en": "Linzi",
+        "source_key": "chunqiu:-685:1",
+        "year": -685
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.73,
+          36.25
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "长勺之战：鲁曹刿以“一鼓作气”之策以弱胜强，大破齐师",
+        "headline_en": "Battle of Changshao: Lu strategist Cao Gui defeats a stronger Qi army by seizing the decisive moment of the first drumbeat",
+        "site": "长勺（莱芜）",
+        "site_en": "Changshao (Laiwu)",
+        "source_key": "chunqiu:-684:1",
+        "year": -684
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.25,
+          36.17
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "齐桓公北杏会盟初定霸业，柯地会盟守信归还鲁地，渐成诸侯盟主",
+        "headline_en": "Duke Huan of Qi convenes the Beixing meeting and honors his oath at Ke to return Lu lands, establishing himself as hegemon",
+        "site": "柯地（东阿）",
+        "site_en": "Ke (Dong'e)",
+        "source_key": "chunqiu:-681:1",
+        "year": -681
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.36,
+          39.89
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "齐桓公北伐山戎救燕，践行“尊王攘夷”，燕庄公送齐师出境",
+        "headline_en": "Duke Huan of Qi marches north against the Mountain Rong to rescue Yan under the banner of honoring the king and repelling outsiders",
+        "site": "蓟城（北京）",
+        "site_en": "Jicheng (Beijing)",
+        "source_key": "chunqiu:-663:1",
+        "year": -663
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.05,
+          33.58
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "召陵之盟：齐桓公统八国联军伐楚，楚屈完议和复贡周室，遏止楚师北进",
+        "headline_en": "Covenant of Shaoling: Duke Huan of Qi leads an eight-state coalition against Chu, securing a truce and renewed Chu tribute to Zhou",
+        "site": "召陵（漯河）",
+        "site_en": "Shaoling (Luohe)",
+        "source_key": "chunqiu:-656:1",
+        "year": -656
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.2,
+          34.77
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "晋献公“假途灭虢”并虞、虢，打通南下通道；同年秦穆公以五羖羊皮赎用百里奚",
+        "headline_en": "Duke Xian of Jin borrows passage through Yu to annex Guo and Yu; the same year Duke Mu of Qin ransoms and appoints Baili Xi",
+        "site": "虢（三门峡） · 雍城",
+        "site_en": "Guo (Sanmenxia) · Yongcheng",
+        "source_key": "chunqiu:-655:1",
+        "year": -655
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.95,
+          34.83
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "葵丘之盟：齐桓公大会诸侯、周襄王赐胙封伯，春秋首霸达到鼎盛",
+        "headline_en": "Covenant of Kuiqiu: Duke Huan of Qi hosts the feudal lords and receives sacrificial meat from King Xiang of Zhou, marking the peak of Qi hegemony",
+        "site": "葵丘（民权）",
+        "site_en": "Kuiqiu (Minquan)",
+        "source_key": "chunqiu:-651:1",
+        "year": -651
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.44,
+          35.47
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "韩原之战：秦穆公大败晋军俘晋惠公，秦晋河东争锋由此展开",
+        "headline_en": "Battle of Hanyuan: Duke Mu of Qin defeats Jin and captures Duke Hui of Jin, intensifying Qin-Jin rivalry east of the Yellow River",
+        "site": "韩原（韩城）",
+        "site_en": "Hanyuan (Hancheng)",
+        "source_key": "chunqiu:-645:1",
+        "year": -645
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.3,
+          34.08
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "泓水之战：宋襄公执守古礼“不鼓不成列”，大败于楚成王，争霸梦碎",
+        "headline_en": "Battle of Hongshui: Duke Xiang of Song refuses to attack unformed Chu ranks out of archaic ritual scruple and suffers a crushing defeat",
+        "site": "泓水（柘城）",
+        "site_en": "Hongshui (Zhecheng)",
+        "source_key": "chunqiu:-638:1",
+        "year": -638
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.68,
+          35.68
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "重耳结束十九年流亡，得秦穆公护送返晋即位为晋文公，次年平王子带之乱迎周襄王复位",
+        "headline_en": "After nineteen years in exile, Chong'er returns with Qin support as Duke Wen of Jin, then restores King Xiang of Zhou the next year",
+        "site": "绛（翼城） · 洛邑",
+        "site_en": "Jiang (Yicheng) · Luoyi",
+        "source_key": "chunqiu:-636:1",
+        "year": -636
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.39,
+          35.45
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "城濮之战：晋文公“退避三舍”大破楚军，旋即践土会盟，奠定晋国百年霸业",
+        "headline_en": "Battle of Chengpu: Duke Wen of Jin retreats ninety li to fulfill an old promise, then crushes Chu and secures century-long Jin hegemony",
+        "site": "城濮（鄄城）",
+        "site_en": "Chengpu (Juancheng)",
+        "source_key": "chunqiu:-632:1",
+        "year": -632
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.55,
+          34.5
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "殽之战：晋襄公联合姜戎在殽山全歼秦东征三帅，秦东进受阻转而西拓",
+        "headline_en": "Battle of Yao: Duke Xiang of Jin and the Jiang Rong ambush and annihilate Qin's eastern expedition, halting Qin's eastward advance",
+        "site": "殽山（洛宁）",
+        "site_en": "Yaoshan (Luoning)",
+        "source_key": "chunqiu:-627:1",
+        "year": -627
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.39,
+          34.52
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "秦穆公用由余之谋“益国十二，开地千里”，遂霸西戎",
+        "headline_en": "Following You Yu's counsel, Duke Mu of Qin subdues twelve Rong states and achieves hegemony over the western Rong",
+        "site": "雍城（凤翔）",
+        "site_en": "Yongcheng (Fengxiang)",
+        "source_key": "chunqiu:-623:1",
+        "year": -623
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.2,
+          30.35
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "楚庄王罢乐亲政“一鸣惊人”，任伍举、苏从，同年灭庸国稳固江汉后方",
+        "headline_en": "King Zhuang of Chu sets aside revelry to rule directly, appoints Wu Ju and Su Cong, and annexes Yong to secure the Han River basin",
+        "site": "郢都（江陵）",
+        "site_en": "Ying (Jiangling)",
+        "source_key": "chunqiu:-611:1",
+        "year": -611
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.45,
+          34.62
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "楚庄王北伐陆浑之戎、陈兵周郊“问鼎中原”，王孙满答“在德不在鼎”",
+        "headline_en": "King Zhuang of Chu parades his troops near the Zhou capital and inquires about the weight of the royal tripods; Wangsun Man replies that authority rests on virtue",
+        "site": "洛邑（洛阳）",
+        "site_en": "Luoyi (Luoyang)",
+        "source_key": "chunqiu:-606:1",
+        "year": -606
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.65,
+          34.76
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "邲之战：楚庄王大败晋军、饮马黄河，楚国登顶中原霸主之位",
+        "headline_en": "Battle of Bi: King Zhuang of Chu defeats Jin and waters his horses at the Yellow River, raising Chu to Central Plains hegemony",
+        "site": "邲（郑州）",
+        "site_en": "Bi (Zhengzhou)",
+        "source_key": "chunqiu:-597:1",
+        "year": -597
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.99,
+          35.59
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "鲁宣公行“初税亩”，按亩征税承认土地私有，井田制开始瓦解",
+        "headline_en": "Duke Xuan of Lu enacts the first land-acreage tax, effectively recognizing private landholding and hastening the decline of the well-field system",
+        "site": "曲阜",
+        "site_en": "Qufu",
+        "source_key": "chunqiu:-594:1",
+        "year": -594
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117,
+          36.67
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "鞍之战：晋郤克率晋鲁卫联军大破齐顷公，晋国稳固中原与东方霸权",
+        "headline_en": "Battle of An: Jin commander Xi Ke leads a Jin-Lu-Wei coalition to defeat Duke Qing of Qi, cementing Jin influence in the east",
+        "site": "鞍（济南）",
+        "site_en": "An (Jinan)",
+        "source_key": "chunqiu:-589:1",
+        "year": -589
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.19,
+          34.1
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "鄢陵之战：晋厉公大败楚共王并射伤其目，晋国重夺中原霸权",
+        "headline_en": "Battle of Yanling: Duke Li of Jin defeats King Gong of Chu and wounds him in the eye, restoring Jin's primacy in the Central Plains",
+        "site": "鄢陵",
+        "site_en": "Yanling",
+        "source_key": "chunqiu:-575:1",
+        "year": -575
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.99,
+          35.59
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "孔子生于鲁国陬邑，晚年兴办私学、删述六经，开创儒家学派（前 479 年卒）",
+        "headline_en": "Confucius is born in Zouyi in Lu; later he founds private schooling and shapes the Six Classics, originating Confucianism (d. 479 BCE)",
+        "site": "曲阜",
+        "site_en": "Qufu",
+        "source_key": "chunqiu:-551:1",
+        "year": -551
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.65,
+          34.41
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "宋向戌倡议第二次“弭兵之盟”，晋楚等十四国休兵分霸，中原获数十年休整",
+        "headline_en": "Xiang Xu of Song brokers the second Disarmament Covenant among fourteen states, sharing hegemony between Jin and Chu and bringing decades of respite",
+        "site": "商丘（宋都）",
+        "site_en": "Shangqiu (Song Capital)",
+        "source_key": "chunqiu:-546:1",
+        "year": -546
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.74,
+          34.4
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "郑国子产“铸刑书”于鼎，公布中国历史上首部成文法典",
+        "headline_en": "Zichan of Zheng casts penal laws onto bronze tripods, promulgating China's earliest published written legal code",
+        "site": "新郑",
+        "site_en": "Xinzheng",
+        "source_key": "chunqiu:-536:1",
+        "year": -536
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.62,
+          31.3
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "吴公子光用伍子胥荐以专诸刺杀吴王僚，即位为吴王阖闾，旋即兴建姑苏大城",
+        "headline_en": "Prince Guang of Wu takes the throne as King Helu after Zhuan Zhu assassinates King Liao on Wu Zixu's counsel, then builds the great city of Gusu",
+        "site": "姑苏（苏州）",
+        "site_en": "Gusu (Suzhou)",
+        "source_key": "chunqiu:-515:1",
+        "year": -515
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.01,
+          31.17
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "柏举之战：吴王阖闾任孙武、伍子胥大破楚军、五战入郢，申包胥哭秦庭复楚",
+        "headline_en": "Battle of Boju: With Sun Wu and Wu Zixu, King Helu of Wu defeats Chu in five battles and captures Ying before Shen Baoxu wins Qin aid to restore Chu",
+        "site": "柏举（麻城） · 郢都",
+        "site_en": "Boju (Macheng) · Ying",
+        "source_key": "chunqiu:-506:1",
+        "year": -506
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.58,
+          30
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "夫椒之战：吴王夫差大破越军，越王勾践退守会稽请降，开启卧薪尝胆复国路",
+        "headline_en": "Battle of Fujiao: King Fuchai of Wu defeats Yue, forcing King Goujian to surrender at Kuaiji and begin his long path to recovery",
+        "site": "夫椒 · 会稽（绍兴）",
+        "site_en": "Fujiao · Kuaiji (Shaoxing)",
+        "source_key": "chunqiu:-494:1",
+        "year": -494
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.42,
+          35.04
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "黄池之会：吴王夫差北上与晋定公争盟主，越王勾践乘虚袭破吴都姑苏",
+        "headline_en": "Conference of Huangchi: While King Fuchai of Wu competes with Jin for hegemony in the north, King Goujian of Yue raids and captures the Wu capital Gusu",
+        "site": "黄池（封丘） · 姑苏",
+        "site_en": "Huangchi (Fengqiu) · Gusu",
+        "source_key": "chunqiu:-482:1",
+        "year": -482
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.62,
+          31.3
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "越王勾践围困姑苏灭吴，夫差自刎，勾践北上徐州会盟成春秋末霸",
+        "headline_en": "King Goujian of Yue besieges Gusu and destroys Wu; Fuchai takes his own life, and Goujian becomes the last hegemon of the Spring and Autumn period",
+        "site": "姑苏 · 徐州（滕州）",
+        "site_en": "Gusu · Xuzhou (Tengzhou)",
+        "source_key": "chunqiu:-473:1",
+        "year": -473
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.48,
+          37.71
+        ]
+      },
+      "properties": {
+        "dynasty": "chunqiu",
+        "headline": "晋阳之战（三家灭智）：韩、赵、魏联合灭智伯并瓜分其地，实质形成三家分晋格局",
+        "headline_en": "Battle of Jinyang: Han, Zhao, and Wei unite to destroy the Zhi clan and divide its holdings, effectively partitioning the state of Jin",
+        "site": "晋阳（太原）",
+        "site_en": "Jinyang (Taiyuan)",
+        "source_key": "chunqiu:-453:1",
+        "year": -453
+      }
+    }
+  ]
+}

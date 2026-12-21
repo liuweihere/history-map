@@ -21,7 +21,7 @@ description: 录入、修订或口述回填历史故事包（材料导入、故�
 | L2 来源页数 | 无外部讲义时取最小闭环 2 页（`史料提要` + `小星星讲述` 占位） |
 | 年份有异说 | 取学界公认代表整数年 + `certainty: low`，在家长说明写清推定依据 |
 | 实体建页门槛 | 跨两篇以上复用、核心理解节点、或被地图/导出字段直接引用才建页；其余留事件正文 |
-| 故事顺序 | 追加到 `STORY_CONFIGS` 末尾，三位编号按当前故事总数连续递增 |
+| 故事顺序 | 在 `event` 页 frontmatter 声明 `story_id`，三位编号按当前故事总数连续递增（自动发现，零改代码） |
 
 ## Step 0 · 查重与四步史源考订
 
@@ -29,7 +29,7 @@ description: 录入、修订或口述回填历史故事包（材料导入、故�
 
 ```bash
 grep -n "<故事关键词>" wiki/wiki/synthesis/curriculum/小星星历史时间线.md
-grep -in "<拼音>" wiki/scripts/export-history-data.ts
+grep -rn "<拼音>" wiki/wiki/entities/events/
 ls wiki/06_Exports/json/ | grep -i "<拼音>"
 ls wiki/wiki/entities/{people,places,factions}/ | grep "<人名或地名>"
 ```
@@ -70,9 +70,9 @@ ls wiki/wiki/entities/{people,places,factions}/ | grep "<人名或地名>"
 
 **完成判据**：L2 来源页、L3 四页与所需实体页全部落盘，引用 ID 与路径闭合。
 
-## Step 6–8 · 注册、两轮导出点亮与验收
+## Step 6–8 · 两轮导出点亮与验收
 
-1. 在 `wiki/scripts/export-history-data.ts` 的 `STORY_CONFIGS` 末尾追加配置项，并在 `PERSON_FILE_BY_ID` / `FACTION_FILE_BY_ID` / `PLACE_FILE_BY_ID` 补登新实体映射（批量录入 N 篇时一次注册完再统一跑导出）。
+1. 核对新建 `event` 页 frontmatter 已声明唯一 `story_id: story_<NNN>_<拼音>`、`map_layer` 的 `source_refs` 至少引用一篇非「儿童口述」L2 来源页（`知识编译器`全量自动发现，**无需改动任何导出器代码**）。
 2. 按 `history-export-verify/SKILL.md` 执行**两轮导出与验收**：
    - 第 1 轮 `export:history`（验证未点亮态结构通过）→ 回时间线将该行改为 `recorded` 并填入 `story_id` → 第 2 轮 `export:history`（确认幂等）→ `sync:data` → `verify:story <story_id> --strict`（必须 `RESULT: PASS`，0 提醒 0 失败）。
    - 按 `AGENTS.md` 门禁节奏执行测试与构建，并输出三行硬指标报告。

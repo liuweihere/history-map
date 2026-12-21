@@ -32,6 +32,7 @@ export const JIANGSHAN_DATA_BASE = "/data/jiangshan";
 export const JIANGSHAN_INDEX_URL = `${JIANGSHAN_DATA_BASE}/index.json`;
 export const JIANGSHAN_CORRIDORS_URL = `${JIANGSHAN_DATA_BASE}/corridors.geojson`;
 export const JIANGSHAN_MILESTONES_URL = `${JIANGSHAN_DATA_BASE}/milestones.geojson`;
+export const PRE403_MILESTONES_URL = "/data/generated/pre403-milestones.geojson";
 export const JIANGSHAN_BRIDGE_URL = `${JIANGSHAN_DATA_BASE}/story-bridge.json`;
 
 // ── 纯解析函数（无 fetch，供测试与组件复用）──────────────────────────
@@ -320,10 +321,48 @@ export async function fetchCorridors(signal) {
 }
 
 /**
- * 加载 milestones.geojson（一次加载常驻，按朝代过滤）。
+ * 合并上游 milestones.geojson 与本站生成的先秦事件 pre403-milestones.geojson：
+ * - 仅接受补充文件中 year < JIANGSHAN_MIN_YEAR（-403）的要素，防止误混入或污染；
+ * - 按 source_key 去重，上游优先，补充文件内部也不允许重复；
+ * - 补充文件缺失或结构非法时优雅退化，仅返回上游要素。
+ */
+export function mergeMilestones(upstream, pre403) {
+  const upstreamFeatures = Array.isArray(upstream?.features) ? upstream.features : [];
+  const seenKeys = new Set();
+  for (const f of upstreamFeatures) {
+    const sk = f?.properties?.source_key;
+    if (typeof sk === "string" && sk) seenKeys.add(sk);
+  }
+
+  const pre403Raw = Array.isArray(pre403?.features) ? pre403.features : [];
+  const pre403Features = [];
+  for (const f of pre403Raw) {
+    const p = f?.properties;
+    if (!p || !Number.isInteger(p.year) || p.year >= JIANGSHAN_MIN_YEAR) continue;
+    const sk = p.source_key;
+    if (typeof sk === "string" && sk) {
+      if (seenKeys.has(sk)) continue;
+      seenKeys.add(sk);
+    }
+    pre403Features.push(f);
+  }
+
+  return {
+    type: "FeatureCollection",
+    features: [...pre403Features, ...upstreamFeatures],
+  };
+}
+
+/**
+ * 加载上游 milestones.geojson 与生成的先秦事件 GeoJSON 并合并（一次加载常驻）。
+ * 先秦补充文件缺失或加载失败时优雅降级为仅返回上游数据。
  */
 export async function fetchMilestones(signal) {
-  return fetchJson(JIANGSHAN_MILESTONES_URL, signal);
+  const [upstream, pre403] = await Promise.all([
+    fetchJson(JIANGSHAN_MILESTONES_URL, signal),
+    fetchJson(PRE403_MILESTONES_URL, signal).catch(() => null),
+  ]);
+  return mergeMilestones(upstream, pre403);
 }
 
 /**

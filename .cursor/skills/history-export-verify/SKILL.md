@@ -6,7 +6,7 @@ description: 导出、同步、严格校验与排障：执行两轮 export:histo
 # 导出 · 同步 · 验收与故障排障
 
 前置必读：`AGENTS.md`（两轮导出原理、导出锁规则、门禁节奏与交付三行硬指标）。
-`export-history-data.ts` 负责**结构与引用闭合校验**（staging 全过才原子发布）；`verify-story-export.mjs` 负责**站点渲染字段完整性与同步一致性校验**。
+`wiki/scripts/knowledge-compiler/` 为**知识编译器**深模块：`export-history-data.ts`、`verify-story-export.mjs`、`verify-footprint-export.mjs` 均为薄 CLI 适配器。`verify:footprint` 省略 `person_id` 时自动批量校验全部有足迹诗人（`npm --prefix wiki run verify:footprint -- --strict`）。
 
 ## 1. 命令序列（前一失败不进下一）
 
@@ -44,7 +44,8 @@ npm --prefix site run build                                   # 6  Next.js 静�
 | `map_bounds 覆盖 ... 之外` | `map_bounds` 未包住全部落点与路线顶点 | 按全部落点与路线顶点四向外扩 2–3° |
 | `Timeline is missing year <Y>` / `Timeline year Y is ambiguous` | 主年份不在时间线，或同年多故事未逐字匹配标题 | 时间线补该年行，确保「事件」列与 `event.title` 逐字一致 |
 | `milestone_id "ms_0XX" 重复` | 取最大值漏了 `sort -V` 拿到旧号 | 用 `grep -o "ms_[0-9]*" 时间线 \| sort -V \| tail -1` 取最大值 +1 |
-| `No file mapping configured for person/faction/place <id>` | `export-history-data.ts` 顶部三张映射表漏登 | 在 `PERSON_/FACTION_/PLACE_FILE_BY_ID` 补登路径 |
+| `Discovery failed (story_id)` / `orphan <kind>` / `missing <kind> page` | `event` 页缺/重 `story_id`，或四页 `event:` 断链/孤立 | 在 `event` 页补唯一 `story_id`（`story_NNN_slug`），并核对 `child_story`/`parent_note`/`map_layer` 四页 `event:` 一致 |
+| `Map layer source_refs must reference at least one non-oral L2 source page` | `map_layer` 只引了口述页，缺非口述来源页 | 在 `map_layer` 的 `source_refs` 补该故事的 `source_<拼音>_historical_digest` |
 | `source_refs is missing canonical/required source page X` | L3 页 `source_refs` 漏填本故事 L2 `source` 页 ID | 补齐对应 `source_<拼音>_*` ID |
 | `Event sources contains X, but no source page exposes it` | `event` 的 `sources:` 路径未被任何 L2 `source` 页声明 | 对齐 L2 `source` 页与 `event` 页的 `sources:` 数组 |
 | `Child story/Parent note/Map layer event mismatch` | 四页 `event:` ID 不一致 | 统一为该故事的 `event_<拼音>_<年>_<bce|ce>` |
@@ -52,6 +53,7 @@ npm --prefix site run build                                   # 6  Next.js 静�
 | `✗ 时间线点亮 / 时间线状态 = planned` | 点亮后漏跑第 2 轮 `export:history` 或漏跑 `sync:data` | 点亮时间线 → 重跑 `export:history` → `sync:data` → `verify:story` |
 | `site 同步副本 ... 不一致` | 导出后未同步到 `site/` | 运行 `npm --prefix site run sync:data` |
 | `.export-lock` 已存在（fail-closed） | 上次导出中断留锁 | 核查锁内 `ownerTag` 确认进程已死且 `06_Exports/json` 完整后人工清锁重跑 |
+| `site/.next` `ENOENT`/`ENOTEMPTY` 并发冲突 | `dev` 与 `build` 或测试竞争缓存/产物 | `build` 已隔离至 `.next-build`；跑全量 `site test` / 无头浏览器回归门前先停运行中 `dev` 并串行执行 |
 | `listen EPERM .../tsx-*.pipe` / `Failed to launch browser` / `stat /Users/.../package.json EPERM` | 沙箱限制 `tsx` IPC、Chrome 启动或上层目录 `stat` | 该单条命令在非沙箱环境重跑（`basemap unavailable` 日志属离线内置降级，非报错） |
 
 ## 3. 本地目视抽检注意

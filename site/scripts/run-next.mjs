@@ -17,6 +17,7 @@ if (!["dev", "build", "start"].includes(mode)) {
 
 const shouldSyncData = mode === "dev" || mode === "build";
 const shouldClearCache = mode === "dev" || mode === "build";
+const distDir = mode === "build" ? ".next-build" : ".next";
 
 if (shouldSyncData) {
   const syncResult = spawnSync(process.execPath, [path.join(projectRoot, "scripts", "sync-history-data.mjs")], {
@@ -30,10 +31,10 @@ if (shouldSyncData) {
 }
 
 if (shouldClearCache) {
-  rmSync(path.join(projectRoot, ".next"), { recursive: true, force: true });
+  rmSync(path.join(projectRoot, distDir), { recursive: true, force: true });
 }
 
-const nextEnv = { ...process.env };
+const nextEnv = { ...process.env, NEXT_DIST_DIR: distDir };
 delete nextEnv.NODE_ENV;
 
 const nextBin = path.join(projectRoot, "node_modules", "next", "dist", "bin", "next");

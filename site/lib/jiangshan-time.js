@@ -1,17 +1,17 @@
 // Phase 3 · 时空探索时间逻辑（纯函数，无 React / fetch 依赖）。
 //
 // 设计依据 原 PLAN.md V3 §3「时间轴与历史语义」与 §5「时间与内容验收」（PLAN 已删，见 ADR 0012）：
-// - 长河可探索与合法年份：前 2697（《史记·五帝本纪》起）~ 公元 1948，无 0 年（ADR 0018）。
+// - 长河可探索与合法年份：前 2070（夏商周起，ADR 0019）~ 公元 1948，无 0 年。
 // - 朝代疆域快照覆盖区间：前 403 ~ 公元 1948（与长河下限解耦）。
 // - 公元前后转换使用无零年的连续序号：序号 = year>0 ? year : year+1；
 //   于是 -1(序0) 与 1(序1) 相邻，序列连续且不含 0。
 // - 标签仍展示历史年份（前403 / 220），序号仅用于比例刻度与前后切换。
 // - selectedYear 与 resolvedPhaseId 独立：换年不必然换快照。
 //
-// 本模块由 test/jiangshan-time.test.mjs 覆盖边界年（-2697/-404/-403、-1↔1 无 0、
+// 本模块由 test/jiangshan-time.test.mjs 覆盖边界年（-2070/-404/-403、-1↔1 无 0、
 // -203/-202、219/220、1948/1949）与阶段解析，使用真实组件所需同一函数。
 
-export const TIMELINE_MIN_YEAR = -2697;
+export const TIMELINE_MIN_YEAR = -2070;
 export const JIANGSHAN_MIN_YEAR = -403;
 export const JIANGSHAN_MAX_YEAR = 1948;
 

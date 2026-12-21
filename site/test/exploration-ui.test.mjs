@@ -1174,7 +1174,7 @@ test("宣纸竖吟立轴与行旅播放器：无框宣纸竖排/横排切换、�
   assert.match(milestoneEl.textContent, /安陆隐居，漫游襄汉/);
 });
 
-test("T21.1 先秦长河：战国前渲染五条无快照朝代带，aria-valuemin=-2697，支持点击跳至前2697/前770与左步进至前404", async () => {
+test("T21.1/ADR 0019 先秦长河：战国前渲染两条无快照朝代带（夏商周+春秋），aria-valuemin=-2070，支持点击跳至前2070/前770与左步进至前404", async () => {
   const { createElement } = await import("react");
   const { DynastyTimeline } = await import("../components/dynasty-timeline.jsx");
   const PRE403_INDEX = {
@@ -1198,20 +1198,15 @@ test("T21.1 先秦长河：战国前渲染五条无快照朝代带，aria-valuem
     }),
   );
   const slider = document.querySelector('[role="slider"]');
-  assert.equal(slider.getAttribute("aria-valuemin"), "-2697", "滑杆下限放宽至 -2697");
+  assert.equal(slider.getAttribute("aria-valuemin"), "-2070", "滑杆下限为 -2070（夏商周起）");
   const bandTitles = [...document.querySelectorAll(".dynasty-timeline__band-label")].map((el) => el.textContent);
-  assert.deepEqual(bandTitles, ["上古", "夏", "商", "西周", "春秋", "战国", "秦"]);
-  assert.match(
-    document.querySelectorAll(".dynasty-timeline__band")[0].getAttribute("title") ?? "",
-    /上古（五帝）/,
-    "title 保留完整上古（五帝）",
-  );
+  assert.deepEqual(bandTitles, ["夏商周", "春秋", "战国", "秦"]);
 
-  // 点「上古（五帝）」带跳到 -2697
+  // 点「夏商周」带跳到 -2070
   const win = document.defaultView;
   document.querySelectorAll(".dynasty-timeline__band")[0].dispatchEvent(new win.MouseEvent("click", { bubbles: true }));
   await new Promise((r) => setTimeout(r, 20));
-  assert.equal(changes.at(-1), -2697, "点击上古（五帝）带跳至 -2697");
+  assert.equal(changes.at(-1), -2070, "点击夏商周带跳至 -2070");
 
   // 从 -403 点上一年步进到 -404（春秋）
   document.querySelector(".dynasty-timeline__handle-arrow--prev").click();
@@ -1224,7 +1219,7 @@ test("T21.1 先秦长河：战国前渲染五条无快照朝代带，aria-valuem
   assert.equal(changes.at(-1), -404, "滑杆 ArrowLeft 从前403 步进至前404");
 
   // 点「春秋」带跳到 -770
-  document.querySelectorAll(".dynasty-timeline__band")[4].dispatchEvent(new win.MouseEvent("click", { bubbles: true }));
+  document.querySelectorAll(".dynasty-timeline__band")[1].dispatchEvent(new win.MouseEvent("click", { bubbles: true }));
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(changes.at(-1), -770, "点击春秋带跳至 -770");
 });

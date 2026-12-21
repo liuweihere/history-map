@@ -3471,6 +3471,13 @@ button {
    进而改变地图高度（390px 实测 472→505）。统一舞台顶栏不换行，标题单行省略。 */
 .atlas-topbar--explore {
   flex-wrap: nowrap;
+  align-items: center;
+  gap: 12px;
+}
+.atlas-topbar__trailing {
+  flex: none;
+  display: flex;
+  align-items: center;
 }
 .atlas-topbar--explore .atlas-kicker {
   flex: none;

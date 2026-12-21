@@ -7,6 +7,7 @@
   },
   "scripts": {
     "sync:data": "node scripts/sync-history-data.mjs",
+    "check": "node scripts/check-syntax.mjs",
     "dev": "node scripts/run-next.mjs dev",
     "build": "node scripts/run-next.mjs build",
     "start": "node scripts/run-next.mjs start",

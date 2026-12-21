@@ -7,16 +7,22 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: site
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: site/package-lock.json
-      - run: npm ci
-      - run: npm test
-      - run: npm run build
+          cache-dependency-path: |
+            wiki/package-lock.json
+            site/package-lock.json
+      - run: npm --prefix wiki ci
+      - run: npm --prefix site ci
+      - run: npm --prefix wiki run check
+      - run: npm --prefix wiki test
+      - run: npm --prefix wiki run export:history
+      - run: npm --prefix site run sync:data
+      - run: git diff --exit-code wiki/06_Exports/json site/public/data/generated
+      - run: npm --prefix site run check
+      - run: npm --prefix site test
+      - run: npm --prefix site run build

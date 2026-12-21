@@ -15,7 +15,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { runExport } from "../scripts/export-history-data.ts";
+import { exportHistory } from "../scripts/knowledge-compiler/index.ts";
 import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
@@ -39,7 +39,7 @@ const SIXTY_POEM_SECTION_LAST_PAGE = 150;
 async function exportToTemp(label) {
   const outputParent = await mkdtemp(path.join(os.tmpdir(), `hm-contract-${label}-`));
   const outputDir = path.join(outputParent, "json");
-  await runExport({ rootDir: WIKI_ROOT, outputDir });
+  await exportHistory({ wikiRoot: WIKI_ROOT, outputDir, scope: "footprints" });
   return { outputParent, outputDir };
 }
 

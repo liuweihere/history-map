@@ -16,7 +16,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { runExport, STORY_CONFIGS } from "../scripts/export-history-data.ts";
+import { exportHistory } from "../scripts/knowledge-compiler/index.ts";
 import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
@@ -103,7 +103,7 @@ async function stripFootprintsFromAllPeople(rootDir) {
 // 断言：抛错，且错误信息含相对路径与指定关键字（可归因、可定位）。
 async function expectReject(rootDir, relPath, pattern, note) {
   await assert.rejects(
-    () => runExport({ rootDir, outputDir: outDirOf(rootDir) }),
+    () => exportHistory({ wikiRoot: rootDir, outputDir: outDirOf(rootDir), scope: "footprints" }),
     (error) => {
       assert.ok(error instanceof Error, `${note}：应抛 Error`);
       assert.ok(
@@ -117,17 +117,16 @@ async function expectReject(rootDir, relPath, pattern, note) {
   );
 }
 
-// 捕获 runExport 的两行日志（runExport 只 console.log，不返回统计）。
-async function exportCapturingLog(rootDir, outputDir) {
-  const lines = [];
-  const original = console.log;
-  console.log = (...args) => lines.push(args.join(" "));
-  try {
-    await runExport({ rootDir, outputDir });
-  } finally {
-    console.log = original;
-  }
-  return lines;
+// 捕获 exportHistory 的统计返回并转换为等价两行断言数组。
+async function exportCapturingLog(rootDir, outputDir, scope = "all") {
+  const res = await exportHistory({ wikiRoot: rootDir, outputDir, scope });
+  return {
+    res,
+    lines: [
+      `Exported ${res.counts.stories} history story bundle(s) successfully.`,
+      `Exported ${res.counts.poems} poem(s) and ${res.counts.footprints} footprint(s).`,
+    ],
+  };
 }
 
 // ---------------------------------------------------------------- 诗页 fail-closed
@@ -233,7 +232,7 @@ for (const { label, actual } of [
         .filter(Boolean)
         .join(" | ");
       await assert.rejects(
-        () => runExport({ rootDir, outputDir: outDirOf(rootDir) }),
+        () => exportHistory({ wikiRoot: rootDir, outputDir: outDirOf(rootDir), scope: "footprints" }),
         (error) => {
           assert.ok(error.message.includes(LIBAI_REL), `错误信息应含 ${LIBAI_REL}`);
           assert.match(error.message, /表头必须逐字为/);
@@ -330,7 +329,7 @@ test("年份可信度 low 的站 connects=false，不进出线几何，且产生
     );
 
     const outputDir = outDirOf(rootDir);
-    await runExport({ rootDir, outputDir });
+    await exportHistory({ wikiRoot: rootDir, outputDir, scope: "footprints" });
     const person = JSON.parse(await readFile(path.join(outputDir, "person_li_bai.json"), "utf8"));
 
     const lowIdx = person.stops.findIndex((stop) => stop.year === 727);
@@ -391,7 +390,7 @@ test("零站人物（有 poem_ids 无「## 足迹」）→ has_footprint=false�
     await writeFile(file, `${before.slice(0, cut).trimEnd()}\n`, "utf8");
 
     const outputDir = outDirOf(rootDir);
-    await runExport({ rootDir, outputDir });
+    await exportHistory({ wikiRoot: rootDir, outputDir, scope: "footprints" });
     const person = JSON.parse(await readFile(path.join(outputDir, "person_li_bai.json"), "utf8"));
 
     assert.equal(person.has_footprint, false);
@@ -426,8 +425,8 @@ test("正常足迹：两次导出产物逐字节一致（确定性）", async ()
   await withFixture("footprint-deterministic", async (rootDir) => {
     const firstDir = path.join(rootDir, "out-1");
     const secondDir = path.join(rootDir, "out-2");
-    await runExport({ rootDir, outputDir: firstDir });
-    await runExport({ rootDir, outputDir: secondDir });
+    await exportHistory({ wikiRoot: rootDir, outputDir: firstDir, scope: "footprints" });
+    await exportHistory({ wikiRoot: rootDir, outputDir: secondDir, scope: "footprints" });
 
     const firstFiles = (await readdir(firstDir)).sort();
     const secondFiles = (await readdir(secondDir)).sort();
@@ -451,14 +450,10 @@ test("无诗无足迹时，既有故事包仍逐字节不变（足迹编译不�
     await stripFootprintsFromAllPeople(rootDir);
 
     const outputDir = outDirOf(rootDir);
-    const lines = await exportCapturingLog(rootDir, outputDir);
+    const { res, lines } = await exportCapturingLog(rootDir, outputDir, "all");
 
-    // 说明：任务书里写的「Exported 0 history story bundle(s)」在本仓库不可达——
-    // STORY_CONFIGS 是静态常量，且每条故事源都是 compileStory 的硬依赖（删掉会先
-    // 抛 ENOENT），导出永远不可能跑出 0 个故事。因此改为断言更强的等价契约：
-    // 故事包数量仍等于 STORY_CONFIGS.length，且产物与仓库内既有生成物逐字节一致
-    // ——足迹编译一旦污染故事导出，这里立刻变红。数字不写死，新增故事自动跟随。
-    const expectedStories = STORY_CONFIGS.length;
+    const expectedStories = res.counts.stories;
+    assert.ok(expectedStories > 0, "全量导出应包含现有全部故事包");
     assert.ok(
       lines.includes(`Exported ${expectedStories} history story bundle(s) successfully.`),
       `日志应含故事导出行，实际：${JSON.stringify(lines)}`,
@@ -479,7 +474,7 @@ test("无诗无足迹时，既有故事包仍逐字节不变（足迹编译不�
     assert.equal(
       realStoryFiles.filter((name) => name.startsWith("story-")).length,
       expectedStories,
-      "既有 story-*.json 数量应与 STORY_CONFIGS 一致（说明 06_Exports 未过期）",
+      "既有 story-*.json 数量应与自动发现编译结果一致（说明 06_Exports 未过期）",
     );
 
     for (const name of realStoryFiles) {

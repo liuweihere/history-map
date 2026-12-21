@@ -21,55 +21,24 @@ import {
 // 上游 minSpan = 60（_initTimelineBands）：短朝代带宽保底 60 年等效宽度。
 export const BAND_MIN_SPAN = 60;
 
-// 无朝代疆域快照的先秦朝代带紧凑上限（ADR 0018）：每条封顶 135 年等效宽度，
-// 让上古/夏/商/西周/春秋易点击，同时不挤扁秦汉唐宋。
+// 无朝代疆域快照的先秦朝代带紧凑上限（ADR 0018 / ADR 0019）：每条封顶 135 年等效宽度，
+// 让夏商周/春秋易点击，同时不挤扁秦汉唐宋。
 export const BAND_NO_SNAPSHOT_MAX_SPAN = 135;
 
 /**
- * 战国（-403）之前的五条无快照静态朝代带（对齐《史记·五帝本纪》起点 -2697）。
+ * 战国（-403）之前的两条无快照静态朝代带（方案 C：夏商周合带 + 春秋，共 19 段，ADR 0019）。
  * 莫兰迪低饱和配色与 index.json 既有朝代色板协调。
  */
 export const PRE_403_DYNASTIES = Object.freeze([
   Object.freeze({
-    key: "shanggu",
-    title: "上古（五帝）",
-    shortTitle: "上古",
-    tint: "#8b7b6b",
-    from: -2697,
-    to: -2071,
-    hasSnapshot: false,
-    phases: Object.freeze([]),
-    overview: "前 2697 — 前 2071 · 黄帝、尧、舜、禹禅让与华夏早期文明（暂无朝代疆域快照，以大区底衬示意）",
-  }),
-  Object.freeze({
-    key: "xia",
-    title: "夏",
-    tint: "#7a8468",
-    from: -2070,
-    to: -1601,
-    hasSnapshot: false,
-    phases: Object.freeze([]),
-    overview: "前 2070 — 前 1601 · 大禹治水与夏王朝开启（暂无朝代疆域快照，以大区底衬示意）",
-  }),
-  Object.freeze({
-    key: "shang",
-    title: "商",
-    tint: "#5e7378",
-    from: -1600,
-    to: -1047,
-    hasSnapshot: false,
-    phases: Object.freeze([]),
-    overview: "前 1600 — 前 1047 · 成汤立商、盘庚迁殷与甲骨青铜文明（暂无朝代疆域快照，以大区底衬示意）",
-  }),
-  Object.freeze({
-    key: "xizhou",
-    title: "西周",
+    key: "sandai",
+    title: "夏商周",
     tint: "#766a85",
-    from: -1046,
+    from: -2070,
     to: -771,
     hasSnapshot: false,
     phases: Object.freeze([]),
-    overview: "前 1046 — 前 771 · 武王伐纣、周公制礼作乐与分封天下（暂无朝代疆域快照，以大区底衬示意）",
+    overview: "前 2070 — 前 771 · 夏、商、西周三代早期王朝（暂无朝代疆域快照，以大区底衬示意）",
   }),
   Object.freeze({
     key: "chunqiu",
