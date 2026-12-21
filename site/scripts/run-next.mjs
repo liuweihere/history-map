@@ -17,9 +17,9 @@ if (!["dev", "build", "start"].includes(mode)) {
 
 const shouldSyncData = mode === "dev" || mode === "build";
 const shouldClearCache = mode === "dev" || mode === "build";
-// Next 的 output: "export" 会把自定义 distDir 当作静态导出目录；
-// 因此 build 必须保持默认 .next（产物落 site/out），dev 才隔离到 .next-dev。
-const cacheDir = mode === "dev" ? ".next-dev" : ".next";
+// 不要在 output: "export" 下用自定义 distDir 隔离 build/dev 缓存：
+// Next 会把自定义 distDir 当成静态导出目录，导致 site/out 不刷新。
+const cacheDir = ".next";
 
 if (shouldSyncData) {
   const syncResult = spawnSync(process.execPath, [path.join(projectRoot, "scripts", "sync-history-data.mjs")], {
@@ -36,7 +36,7 @@ if (shouldClearCache) {
   rmSync(path.join(projectRoot, cacheDir), { recursive: true, force: true });
 }
 
-const nextEnv = { ...process.env, NEXT_DIST_DIR: cacheDir };
+const nextEnv = { ...process.env };
 delete nextEnv.NODE_ENV;
 const buildStartedAt = Date.now();
 

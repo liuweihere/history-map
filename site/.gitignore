@@ -1,5 +1,4 @@
 .next/
-.next-dev/
 .next-cache-backup-*/
 node_modules/
 out/

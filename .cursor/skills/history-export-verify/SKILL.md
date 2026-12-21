@@ -53,7 +53,7 @@ npm --prefix site run build                                   # 6  Next.js 静�
 | `✗ 时间线点亮 / 时间线状态 = planned` | 点亮后漏跑第 2 轮 `export:history` 或漏跑 `sync:data` | 点亮时间线 → 重跑 `export:history` → `sync:data` → `verify:story` |
 | `site 同步副本 ... 不一致` | 导出后未同步到 `site/` | 运行 `npm --prefix site run sync:data` |
 | `.export-lock` 已存在（fail-closed） | 上次导出中断留锁 | 核查锁内 `ownerTag` 确认进程已死且 `06_Exports/json` 完整后人工清锁重跑 |
-| `site/.next` `ENOENT`/`ENOTEMPTY` 并发冲突 | `dev` 与 `build` 或测试竞争缓存/产物 | `dev` 已隔离至 `.next-dev`；`build` 固定用 `.next` 并把静态产物导出到 `site/out/`（构建脚本会校验 out 是否刷新）；跑全量 `site test` / 无头浏览器回归门前先停运行中 `dev` 并串行执行 |
+| `site/.next` `ENOENT`/`ENOTEMPTY` 并发冲突 | `dev` 与 `build` 或测试竞争 `.next` 缓存/产物 | 禁止用自定义 `distDir` 隔离缓存：Next 在 `output: "export"` 下会把它当作静态导出目录，导致 `site/out` 不刷新；必须先停运行中 `dev`，再串行执行 `site test` / `site build`（`build` 自身会校验 `out` 已刷新，否则失败） |
 | `listen EPERM .../tsx-*.pipe` / `Failed to launch browser` / `stat /Users/.../package.json EPERM` | 沙箱限制 `tsx` IPC、Chrome 启动或上层目录 `stat` | 该单条命令在非沙箱环境重跑（`basemap unavailable` 日志属离线内置降级，非报错） |
 
 ## 3. 本地目视抽检注意
