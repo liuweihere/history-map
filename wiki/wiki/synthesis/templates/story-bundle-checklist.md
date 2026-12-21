@@ -38,7 +38,7 @@
 - [ ] map-layer 的 `年度标签 / 先看地图 / 阅读抓手 / 地图阅读步骤 / 记忆锚点` 已写
 - [ ] parent-note 的 `适合追问孩子的问题` 已写
 - [ ] 时间线页新增一行
-- [ ] `scripts/export-history-data.ts` 中 `STORY_CONFIGS` 已注册该故事
+- [ ] `event` 页 frontmatter 已声明唯一 `story_id`（编译器自动发现）
 - [ ] 时间线在完整接入前保持 `planned`
 - [ ] 时间线只有在 story bundle 完整后才改成 `recorded`
 

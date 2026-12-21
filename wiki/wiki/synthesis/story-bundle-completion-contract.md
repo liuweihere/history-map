@@ -35,7 +35,7 @@ content_mode: 正史改写
 - `child-story` 页存在
 - `parent-note` 页存在
 - 必要人物 / 地点 / 势力实体已存在
-- `scripts/export-history-data.ts` 的 `STORY_CONFIGS` 已注册该故事
+- `event` 页 frontmatter 已声明唯一 `story_id`
 - `06_Exports/json/` 中生成了新的 event / story JSON
 - 站点侧 `public/data/generated/` 已同步到新 JSON
 
@@ -88,7 +88,7 @@ LLM 不得把以下状态误报为“完成”：
 - map-layer
 - child-story
 - parent-note
-- `STORY_CONFIGS` 注册
+- `event` 页声明 `story_id`
 - 可点击 story export
 
 因此它当前正确状态只能是：
