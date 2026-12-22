@@ -1,0 +1,51 @@
+{
+  "id": "event_xiao_wen_di_qian_du_luo_yang_494_ce",
+  "title": "孝文帝迁都洛阳",
+  "year": 494,
+  "period": "南北朝",
+  "era": "魏晋篇",
+  "type": "court",
+  "review_status": "draft",
+  "source_refs": [
+    "source_xiao_wen_di_qian_du_luo_yang_historical_digest",
+    "source_xiao_wen_di_qian_du_luo_yang_child_retelling",
+    "魏书·高祖纪下",
+    "魏书·食货志"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_xiao_wen_di_qian_du_luo_yang_child_retelling",
+      "source_xiao_wen_di_qian_du_luo_yang_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/494-孝文帝迁都洛阳-史料提要.md",
+      "kids-narration/494-孝文帝迁都洛阳-小星星讲述.md"
+    ],
+    "bibliography": [
+      "魏书·高祖纪下",
+      "魏书·食货志"
+    ]
+  },
+  "people": [
+    "person_feng_taihou",
+    "person_yuan_hong"
+  ],
+  "factions": [],
+  "places": [
+    "place_luoyang",
+    "place_pingcheng"
+  ],
+  "result": "494 年下诏迁都，495 年六宫与文武百官尽迁洛阳；496 年改姓元氏。北魏在中原的统治加强，胡汉文化进一步融合。孝文帝在 499 年去世，北魏后来在六镇起义等动荡中走向分裂。",
+  "importance": "这个故事让孩子看到，一个国家的都城和制度是可以改变的。孝文帝和冯太后学习中原的文化和制度，把家从平城搬到洛阳，还让百姓有田种、户口有登记。不同民族在一起生活，会互相学习，慢慢变成新的样子。也要让孩子知道，这么大的改变不是一个人一下子完成的，有冯太后前期的经营，也有孝文帝后来的坚持，还有许多官员和百姓的参与。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "北魏原来的都城在哪里？后来搬到了哪里？",
+    "均田和三长是什么？这两件事是谁主持时期推行的？",
+    "孝文帝为什么要把都城搬到洛阳？",
+    "迁都以后，北魏的皇帝为什么要把姓改成「元」？",
+    "不同民族生活在一起，会互相学到什么？"
+  ],
+  "map_plan_id": "map_plan_494_ce_xiao_wen_di_qian_du_luo_yang",
+  "child_story_id": "story_xiao_wen_di_qian_du_luo_yang_age7",
+  "parent_note_id": "note_xiao_wen_di_qian_du_luo_yang_494"
+}

@@ -1,0 +1,237 @@
+{
+  "story_id": "story_071_yang_jian_cheng_di_jian_sui",
+  "tags": [
+    "人物",
+    "制度/战事"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 581,
+    "label": "杨坚称帝建隋",
+    "lesson": "受禅是礼仪，背后是权力与人心"
+  },
+  "event": {
+    "id": "event_yang_jian_cheng_di_jian_sui_581_ce",
+    "title": "杨坚称帝建隋",
+    "type": "court",
+    "year": 581,
+    "result": "581 年二月甲子，杨坚受禅称帝，改元开皇，建立隋朝；北周静帝宇文阐被封为介国公，北周结束。581 年只是隋朝建立，南北统一要到 589 年灭陈，是另一件事。",
+    "importance": "这个故事帮助孩子理解朝代更替不只是换一个国号。受禅的礼仪看起来很客气，但杨坚在登基前已经掌握军政大权。也要记住时间的先后：581 年隋朝建立，589 年才统一南北，两件事不能混在一起。读历史时，要把仪式上的说法和当时的真实力量放在一起看。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_yang_jian_cheng_di_jian_sui_child_retelling",
+      "source_yang_jian_cheng_di_jian_sui_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/581-杨坚称帝建隋-史料提要.md",
+      "kids-narration/581-杨坚称帝建隋-小星星讲述.md"
+    ],
+    "bibliography": [
+      "隋书·高祖纪上"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_yang_jian",
+      "name": "杨坚",
+      "role": "隋朝开国皇帝"
+    },
+    {
+      "id": "person_yu_wen_chan",
+      "name": "宇文阐",
+      "role": "北周静帝"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_chang_an",
+      "name": "长安",
+      "certainty": "high",
+      "lat": 34.34,
+      "lng": 108.94,
+      "map_label": "长安"
+    }
+  ],
+  "child_story": {
+    "id": "story_yang_jian_cheng_di_jian_sui_age7",
+    "title": "杨坚称帝建隋：从隋王到皇帝"
+  },
+  "panel": {
+    "child_spotlight": "先找到地图上的长安（今陕西西安），再看临光殿与南郊设坛的位置。",
+    "year_tags": [
+      "北周大定元年（581）",
+      "隋开皇元年（581）",
+      "受禅·改元开皇"
+    ],
+    "map_focus": [
+      "找到地图上的长安（今陕西西安）：581 年隋朝在这里建立。",
+      "找一找临光殿与南郊：杨坚在临光殿即位，在南郊设坛告天。",
+      "想一想：周帝把皇位让给杨坚，是自愿的吗？杨坚当时已经掌握了什么？"
+    ],
+    "reading_keys": [
+      {
+        "label": "周帝禅位",
+        "value": "581 年二月，周帝下诏让位，百官劝进"
+      },
+      {
+        "label": "临光殿",
+        "value": "杨坚在这里即皇帝位，改元开皇"
+      },
+      {
+        "label": "南郊设坛",
+        "value": "柴燎告天，告庙、大赦"
+      },
+      {
+        "label": "封介国公",
+        "value": "周静帝宇文阐被封为介国公"
+      },
+      {
+        "label": "581与589",
+        "value": "581 年建立隋朝，589 年才统一南北"
+      }
+    ],
+    "memory_anchors": [
+      "二月甲子，上自相府常服入宫，备礼即皇帝位于临光殿。",
+      "设坛于南郊，遣使柴燎告天。",
+      "己巳，以周帝为介国公，邑五千户，为隋室宾。"
+    ],
+    "parent_prompt": [
+      "581 年，北周哪位小皇帝下诏把皇位让给杨坚？",
+      "杨坚在哪个宫殿即位？他改的年号是什么？",
+      "周静帝宇文阐被封为什么？他后来怎样了？",
+      "“受禅”看起来是礼貌让位，杨坚在受禅前已经掌握了什么？",
+      "581 年隋朝建立后，南方还有哪个朝代？南北统一要到哪一年？"
+    ],
+    "source_boundary": [
+      "本故事直接依据唐初官修《隋书·高祖纪上》，不是演义小说，没有虚构人物和虚构对话。",
+      "受禅的诏书、劝进和郊坛告天都是礼仪语言；它把权力交接包装成“让位”，但杨坚在受禅前已经担任大丞相、隋王，掌握朝政和军权，不能理解成周帝自愿把皇位交出去。",
+      "后世叙述常把禅让写成“三让而后受”；本包所据《隋书·高祖纪上》只记百官劝进、高祖乃受，没有采用“三让”的细节。",
+      "宇文阐的结局：《隋书·高祖纪上》只记“介国公薨”，没有写明死因；后世有被害之说，但这不是本纪明文，不能当作定论。儿童版只说封介国公与去世。",
+      "581 年受禅建隋与 589 年灭陈统一必须分开讲：581 年北周结束、隋朝建立；589 年才是隋灭陈、南北统一。",
+      "隋书没有写“北周静帝自愿让位”的心理活动；故事中的“仪式很客气”是对礼仪形式的解释，不是史书原话。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "幼帝继位",
+      "value": "北周宣帝去世，静帝宇文阐年幼"
+    },
+    {
+      "label": "总揽朝政",
+      "value": "杨坚以皇后之父身份辅政，任大丞相，平定地方反抗"
+    },
+    {
+      "label": "进爵隋王",
+      "value": "杨坚受封隋王，北周皇室失去实际权力"
+    },
+    {
+      "label": "禅让上表",
+      "value": "581 年二月周帝下诏禅位，百官劝进"
+    },
+    {
+      "label": "临光即位",
+      "value": "二月甲子，杨坚即皇帝位于临光殿，改元开皇"
+    },
+    {
+      "label": "南郊告天",
+      "value": "设坛南郊，柴燎告天，大赦天下"
+    },
+    {
+      "label": "封介国公",
+      "value": "周静帝宇文阐被封为介国公，周氏诸王降为公"
+    },
+    {
+      "label": "隋朝建立",
+      "value": "581 年隋朝建立，589 年才统一南北"
+    }
+  ],
+  "scene": {
+    "deck": "北周的小皇帝下诏禅位，杨坚在长安临光殿登基，改元开皇，隋朝开始。",
+    "map_headline": "长安临光殿 杨坚受禅建隋",
+    "map_headline_en": "Yang Jian Founds the Sui Dynasty in Chang'an",
+    "meta_label": "受禅建隋，改元开皇",
+    "caption": "示意图：长安取今陕西西安；581 年隋都仍在汉长安城故址一带，582 至 583 年始营并迁入大兴城。临光殿、南郊坛址均作示意，不定位具体城门。本故事据《隋书·高祖纪上》。",
+    "overlay_boundary": null,
+    "bounds": [
+      106,
+      31.5,
+      112,
+      37
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "长安 · 北周都城与隋都",
+        "left": "58%",
+        "top": "30%"
+      },
+      {
+        "kind": "region",
+        "label": "临光殿 · 即位改元",
+        "left": "40%",
+        "top": "48%"
+      },
+      {
+        "kind": "region",
+        "label": "南郊 · 设坛告天",
+        "left": "24%",
+        "top": "64%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "长安 · 临光殿受禅称帝"
+      },
+      {
+        "key": "route",
+        "label": "长安城中短路线（示意）"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_chang_an",
+        "subtitle": "临光殿受禅 · 改元开皇",
+        "kind": "capital"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Sui Founding in Chang'an"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                108.925,
+                34.342
+              ],
+              [
+                108.94,
+                34.335
+              ],
+              [
+                108.955,
+                34.328
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_581_ce_yang_jian_cheng_di_jian_sui",
+    "display_type": "place_story",
+    "certainty": "high"
+  }
+}

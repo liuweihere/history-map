@@ -1,0 +1,214 @@
+{
+  "story_id": "story_054_he_bu_shi_rou_mi",
+  "tags": [
+    "人物",
+    "典故"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 290,
+    "label": "何不食肉糜",
+    "lesson": "坐在高处的决策者，要知道普通人的生活是什么样"
+  },
+  "event": {
+    "id": "event_he_bu_shi_rou_mi_290_ce",
+    "title": "何不食肉糜",
+    "type": "daily",
+    "year": 290,
+    "result": "「何不食肉糜」成为流传至今的成语。晋惠帝继续在位，291 年贾后专权，随后西晋陷入宗室诸王混战，惠帝本人在 306 年去世。",
+    "importance": "六七岁的孩子也能听懂这个故事的教训：站在高处的人，不能只看见自己眼前的生活。孩子可以借「何不食肉糜」想一想，为什么听别人说话、亲自去看看，比只凭想象下判断更重要。故事也帮助孩子把西晋建国后的短暂统一与后来的内乱连起来看。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_he_bu_shi_rou_mi_child_retelling",
+      "source_he_bu_shi_rou_mi_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/290-何不食肉糜-史料提要.md",
+      "kids-narration/290-何不食肉糜-小星星讲述.md"
+    ],
+    "bibliography": [
+      "晋书·惠帝纪"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_si_ma_zhong",
+      "name": "司马衷",
+      "role": "晋惠帝"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_luoyang",
+      "name": "洛阳",
+      "certainty": "high",
+      "lat": 34.66,
+      "lng": 112.45,
+      "map_label": "洛阳"
+    }
+  ],
+  "child_story": {
+    "id": "story_he_bu_shi_rou_mi_age7",
+    "title": "何不食肉糜：皇宫里的一句怪问题"
+  },
+  "panel": {
+    "child_spotlight": "先找到地图中央的洛阳，这里就是西晋的京城，也是皇帝每天生活的地方。",
+    "year_tags": [
+      "西晋惠帝初年（约290年）",
+      "典故·何不食肉糜"
+    ],
+    "map_focus": [
+      "找到地图中央的洛阳：这是西晋的都城，也是晋惠帝生活的地方。",
+      "想象一下宫城外面的百姓：他们没有饭吃，就更找不到肉粥了。",
+      "再看一眼地图上的注记：把皇帝的话和百姓的日子放在一起想一想。"
+    ],
+    "reading_keys": [
+      {
+        "label": "宫廷问答",
+        "value": "华林园里听到蛤蟆叫，皇帝问它是为公叫还是为私叫"
+      },
+      {
+        "label": "一句傻问",
+        "value": "听说百姓饿死，皇帝竟然问「何不食肉糜」"
+      },
+      {
+        "label": "成语来历",
+        "value": "这句问话后来成了成语，提醒人们要了解百姓生活"
+      }
+    ],
+    "memory_anchors": [
+      "何不食肉糜？",
+      "此鸣者为官乎，私乎？",
+      "其蒙蔽皆此类也"
+    ],
+    "parent_prompt": [
+      "晋惠帝听说百姓饿死时，问了一句什么话？「肉糜」是什么？",
+      "连饭都吃不上的人，为什么吃不到肉粥？这句话哪里不对劲？",
+      "惠帝在华林园听到蛤蟆叫，问了什么？如果你是他的大臣，你会怎么给他讲百姓的生活？",
+      "「何不食肉糜」现在常用来形容什么样的人？"
+    ],
+    "source_boundary": [
+      "《晋书·惠帝纪》是正史本纪；本故事没有采用《三国演义》一类演义的虚构情节。",
+      "「何不食肉糜」在正史中与「蛤蟆公私」的问答同在一段总评里，并不是一段有完整日期、在场人物对白的独立事件；讲述时可以说明这是史书留下的一段记载。",
+      "「白痴皇帝」等说法是后人对晋惠帝的概括，现代人对他的智力、成长环境和被权臣控制的处境也有不同讨论；本包只用「不了解百姓生活」来讲，不给人物贴医学或人格标签。",
+      "成语「何不食肉糜」今天的用法多带批评意味，但原典本身只是记下皇帝的一句问话。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "皇帝即位",
+      "value": "290 年司马衷即位，是为晋惠帝，贾南风为皇后"
+    },
+    {
+      "label": "深居宫中",
+      "value": "惠帝不熟悉宫外百姓的日子，常常问出奇怪问题"
+    },
+    {
+      "label": "华林蛙声",
+      "value": "他在华林园听到蛤蟆叫，问左右这是为公还是为私"
+    },
+    {
+      "label": "荒年饿殍",
+      "value": "天下发生荒乱，百姓饿死，消息传到皇帝耳边"
+    },
+    {
+      "label": "一句傻问",
+      "value": "惠帝问：「何不食肉糜？」"
+    },
+    {
+      "label": "肉粥难觅",
+      "value": "连饭都吃不上的人，哪里去找肉粥呢"
+    },
+    {
+      "label": "史书评语",
+      "value": "《晋书》说「其蒙蔽皆此类也」"
+    },
+    {
+      "label": "成语流传",
+      "value": "「何不食肉糜」成为成语，提醒人了解民生"
+    }
+  ],
+  "scene": {
+    "deck": "西晋的都城洛阳，皇帝坐在高高的宫殿里；百姓饿肚子的消息传来，他却问了一个让人哭笑不得的问题。",
+    "map_headline": "洛阳宫里的一问",
+    "map_headline_en": "A Question in Luoyang",
+    "meta_label": "何不食肉糜",
+    "caption": "示意图：洛阳取今河南洛阳一带，宫城以短路线示意，并非精确宫址。典出《晋书·惠帝纪》，年份取惠帝即位之年 290 为代表。",
+    "overlay_boundary": null,
+    "bounds": [
+      110,
+      32.2,
+      114.9,
+      37
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "西晋都城 · 洛阳",
+        "left": "58%",
+        "top": "28%"
+      },
+      {
+        "kind": "disturbance",
+        "label": "何不食肉糜",
+        "left": "30%",
+        "top": "48%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "洛阳 · 西晋都城与惠帝宫廷"
+      },
+      {
+        "key": "route",
+        "label": "洛阳宫廷短路线（示意）"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_luoyang",
+        "subtitle": "西晋都城 · 何不食肉糜",
+        "kind": "capital"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Question in Luoyang Palace"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                112.435,
+                34.662
+              ],
+              [
+                112.45,
+                34.655
+              ],
+              [
+                112.465,
+                34.648
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_290_ce_he_bu_shi_rou_mi",
+    "display_type": "place_story",
+    "certainty": "low"
+  }
+}

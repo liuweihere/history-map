@@ -1,0 +1,51 @@
+{
+  "id": "event_sui_yang_di_xiu_da_yun_he_605_ce",
+  "title": "隋炀帝修大运河",
+  "year": 605,
+  "period": "隋",
+  "era": "魏晋篇",
+  "type": "invention",
+  "review_status": "draft",
+  "source_refs": [
+    "source_sui_yang_di_xiu_da_yun_he_historical_digest",
+    "source_sui_yang_di_xiu_da_yun_he_child_retelling",
+    "隋书·炀帝纪上",
+    "资治通鉴·隋纪五"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_sui_yang_di_xiu_da_yun_he_child_retelling",
+      "source_sui_yang_di_xiu_da_yun_he_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/605-隋炀帝修大运河-史料提要.md",
+      "kids-narration/605-隋炀帝修大运河-小星星讲述.md"
+    ],
+    "bibliography": [
+      "隋书·炀帝纪上",
+      "资治通鉴·隋纪五"
+    ]
+  },
+  "people": [
+    "person_yang_guang"
+  ],
+  "factions": [],
+  "places": [
+    "place_luoyang",
+    "place_yuhang",
+    "place_zhuojun"
+  ],
+  "result": "605 年开通济渠并营建东京（后改称东都）；608 年开永济渠；610 年穿江南河。三渠前后五年，分段开修，连接旧有水系。隋代文献分别称通济渠、永济渠、江南河，“大运河”是后世的合称。",
+  "importance": "这个故事让孩子知道，一项大工程往往不是一年完成的，也不是地图上一条笔直的线。隋朝分段修通济渠、永济渠、江南河，很多地方是在旧水道的基础上挖深、连接；后来的人把它们合称为大运河。同时，修河用了很多人力，让孩子理解大工程有作用，也有代价。读历史还要注意名称的变化：隋书叫通济渠、永济渠、江南河，不叫大运河。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "通济渠、永济渠、江南河分别是哪一年修的？",
+    "605 年除了开通济渠，隋炀帝还下令做了什么？",
+    "永济渠的北端到哪里？江南河的南端到哪里？",
+    "为什么说大运河不是一年挖成、也不是一条直线？",
+    "“大运河”这个名字是隋朝当时就有的吗？隋书里怎么称呼它们？"
+  ],
+  "map_plan_id": "map_plan_605_ce_sui_yang_di_xiu_da_yun_he",
+  "child_story_id": "story_sui_yang_di_xiu_da_yun_he_age7",
+  "parent_note_id": "note_sui_yang_di_xiu_da_yun_he_605"
+}

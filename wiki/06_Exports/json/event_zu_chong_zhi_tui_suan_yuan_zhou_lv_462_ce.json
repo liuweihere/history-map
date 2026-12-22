@@ -1,0 +1,48 @@
+{
+  "id": "event_zu_chong_zhi_tui_suan_yuan_zhou_lv_462_ce",
+  "title": "祖冲之推算圆周率",
+  "year": 462,
+  "period": "南北朝",
+  "era": "魏晋篇",
+  "type": "invention",
+  "review_status": "draft",
+  "source_refs": [
+    "source_zu_chong_zhi_tui_suan_yuan_zhou_lv_historical_digest",
+    "source_zu_chong_zhi_tui_suan_yuan_zhou_lv_child_retelling",
+    "隋书·律历志上"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_zu_chong_zhi_tui_suan_yuan_zhou_lv_child_retelling",
+      "source_zu_chong_zhi_tui_suan_yuan_zhou_lv_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/462-祖冲之推算圆周率-史料提要.md",
+      "kids-narration/462-祖冲之推算圆周率-小星星讲述.md"
+    ],
+    "bibliography": [
+      "隋书·律历志上"
+    ]
+  },
+  "people": [
+    "person_zu_chong_zhi"
+  ],
+  "factions": [],
+  "places": [
+    "place_jiankang",
+    "place_jingkou"
+  ],
+  "result": "祖冲之算出圆周率在 3.1415926 与 3.1415927 之间，并给出密率 355/113、约率 22/7。他所著的《缀术》后来失传；圆周率的数值却经《隋书·律历志上》保存下来，被后世反复称引。",
+  "importance": "这个故事让孩子认识一位耐心的数学家：他不满足于大概的“3”，而是一步步算到更精确的范围。孩子也能学到一个重要的读史习惯：把前人的贡献说清楚，不把刘徽的割圆术张冠李戴给祖冲之。日期不确定时，故事也不假装知道确年，而是把“462 年只是代表年”的话讲明白。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "祖冲之算出的圆周率在哪两个数之间？",
+    "密率和约率分别是多少？它们表示什么？",
+    "割圆术是谁的方法？为什么不能说是祖冲之发明的？",
+    "462 年是祖冲之算出圆周率的确切年份吗？我们为什么用它作代表年？",
+    "你觉得祖冲之为什么要把一个数算得那么细？"
+  ],
+  "map_plan_id": "map_plan_462_ce_zu_chong_zhi_tui_suan_yuan_zhou_lv",
+  "child_story_id": "story_zu_chong_zhi_tui_suan_yuan_zhou_lv_age7",
+  "parent_note_id": "note_zu_chong_zhi_tui_suan_yuan_zhou_lv_462"
+}

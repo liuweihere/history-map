@@ -1,0 +1,242 @@
+{
+  "story_id": "story_064_xiao_dao_cheng_jian_nan_qi",
+  "tags": [
+    "人物",
+    "山河/都城",
+    "制度/战事"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 479,
+    "label": "萧道成建南齐",
+    "lesson": "朝代更替要看真正的权力与民心"
+  },
+  "event": {
+    "id": "event_xiao_dao_cheng_jian_nan_qi_479_ce",
+    "title": "萧道成建南齐",
+    "type": "court",
+    "year": 479,
+    "result": "479 年四月萧道成即皇帝位，改元建元，国号齐，史称南齐；封宋顺帝刘准为汝阴王。同年五月汝阴王薨，追谥宋顺帝。南齐建立后，褚渊为司徒，王敬则任中领军，后为南兖州刺史。萧道成在 482 年去世，谥高帝。",
+    "importance": "这个故事让孩子看到，南朝四个朝代一个接一个地更换，很多次都披着「禅让」的外衣。萧道成建立南齐，不是宋顺帝心甘情愿把皇位送给他，而是萧道成已经掌握了军队和朝政。宋顺帝刘准年纪很小，被将军王敬则带兵迎请出宫时哭着说「愿后身世世勿复生天王家」，这句话让后人看见皇位背后的无奈。读历史时，既要看隆重的仪式，也要看仪式背后真实的人。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_xiao_dao_cheng_jian_nan_qi_child_retelling",
+      "source_xiao_dao_cheng_jian_nan_qi_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/479-萧道成建南齐-史料提要.md",
+      "kids-narration/479-萧道成建南齐-小星星讲述.md"
+    ],
+    "bibliography": [
+      "南齐书·高帝纪"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_chu_yuan",
+      "name": "褚渊",
+      "role": "刘宋末重臣"
+    },
+    {
+      "id": "person_liu_zhun",
+      "name": "刘准",
+      "role": "刘宋末代皇帝"
+    },
+    {
+      "id": "person_wang_jingze",
+      "name": "王敬则",
+      "role": "南朝齐将领"
+    },
+    {
+      "id": "person_xiao_daocheng",
+      "name": "萧道成",
+      "role": "南朝齐开国皇帝"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_jiankang",
+      "name": "建康",
+      "certainty": "high",
+      "lat": 32.06,
+      "lng": 118.8,
+      "map_label": "建康"
+    }
+  ],
+  "child_story": {
+    "id": "story_xiao_dao_cheng_jian_nan_qi_age7",
+    "title": "萧道成建南齐：小皇帝让出皇位"
+  },
+  "panel": {
+    "child_spotlight": "先找到地图上的建康（今江苏南京），刘宋末年的权臣萧道成就在这里受禅称帝。",
+    "year_tags": [
+      "南齐建元元年（479）",
+      "典故·受禅建齐"
+    ],
+    "map_focus": [
+      "找到地图上的建康（今江苏南京）：刘宋都城，也是南齐都城。",
+      "找一找南郊与宫城：一边是萧道成设坛称帝，一边是宋顺帝下诏让位。",
+      "想一想：宋顺帝刘准为什么不愿意离开皇宫？「禅让」真的是他自愿的吗？"
+    ],
+    "reading_keys": [
+      {
+        "label": "刘宋末路",
+        "value": "萧道成平定刘休范、沈攸之，掌握军政大权"
+      },
+      {
+        "label": "顺帝禅位",
+        "value": "479 年四月辛卯，宋顺帝刘准下诏禅位"
+      },
+      {
+        "label": "南郊即位",
+        "value": "甲午，萧道成即皇帝位于南郊，改元建元"
+      },
+      {
+        "label": "南齐建立",
+        "value": "国号齐，史称南齐，封宋顺帝为汝阴王"
+      }
+    ],
+    "memory_anchors": [
+      "改升明三年为建元元年。",
+      "封宋帝为汝阴王。",
+      "受终之礼，一依唐虞故事。"
+    ],
+    "parent_prompt": [
+      "萧道成建立的国家叫什么？都城在哪里？",
+      "宋顺帝刘准后来被封为什么王？他的结局怎样？",
+      "褚渊和王敬则分别在受禅中做了什么？",
+      "宋顺帝说「愿后身世世勿复生天王家」，你觉得他为什么这样说？",
+      "南齐和北齐是同一个国家吗？为什么容易弄混？"
+    ],
+    "source_boundary": [
+      "《南齐书》是南朝梁萧子显所撰正史；本包 source_refs 只列《南齐书·高帝纪》。「受禅」是权臣代位的仪式语言，不能写成宋顺帝自愿让位。",
+      "《资治通鉴·齐纪一》记宋顺帝不愿出宫、逃于佛盖之下，王敬则勒兵殿庭以板舆迎帝，帝泣曰「愿后身世世勿复生天王家」。这段话不见于《南齐书·高帝纪》，是后世史书的补充记载，只作家长说明的史料补记，不作正文主源。",
+      "《南齐书·高帝纪下》只记汝阴王「薨」，后世史书多说刘准被杀；家长说明要注明这一区别。",
+      "本故事不是《三国演义》一类演义，没有虚构的三国人物对白。",
+      "南齐（479—502）与北齐（550—577）不是同一政权；本故事只讲南齐。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "刘宋末路",
+      "value": "刘宋末年皇室内乱，萧道成掌握军政大权"
+    },
+    {
+      "label": "苍梧被废",
+      "value": "477 年苍梧王被杀，萧道成迎立宋顺帝刘准"
+    },
+    {
+      "label": "齐公齐王",
+      "value": "萧道成受封齐公、齐王，权倾朝野"
+    },
+    {
+      "label": "顺帝禅位",
+      "value": "479 年四月辛卯，宋顺帝下诏禅位于齐"
+    },
+    {
+      "label": "南郊即位",
+      "value": "甲午，萧道成即皇帝位于南郊，改元建元"
+    },
+    {
+      "label": "受禅仪节",
+      "value": "褚渊奉玺绶劝进，王敬则带兵殿庭迎帝"
+    },
+    {
+      "label": "南齐建立",
+      "value": "国号齐，史称南齐，封宋顺帝为汝阴王"
+    },
+    {
+      "label": "以古鉴今",
+      "value": "受禅是仪式，小皇帝刘准的眼泪让人看见权力的另一面"
+    }
+  ],
+  "scene": {
+    "deck": "建康宫城内外，宋顺帝下诏让位，萧道成在南郊设坛称帝，改元建元，南齐开始。",
+    "map_headline": "建康南郊 萧道成建齐",
+    "map_headline_en": "Xiao Daocheng Establishes the Southern Qi in Jiankang",
+    "meta_label": "受禅建齐，改元建元",
+    "caption": "示意图：建康取今江苏南京，南郊设坛与宫中短路线均为示意，不定位精确坛址。本故事据《南齐书·高帝纪》；《资治通鉴·齐纪一》所记宋顺帝之语不见于《南齐书·高帝纪》，详见家长说明。",
+    "overlay_boundary": null,
+    "bounds": [
+      116,
+      29.5,
+      121.5,
+      34.5
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "建康 · 刘宋都城与南齐都城",
+        "left": "58%",
+        "top": "30%"
+      },
+      {
+        "kind": "region",
+        "label": "南郊设坛受禅",
+        "left": "20%",
+        "top": "62%"
+      },
+      {
+        "kind": "region",
+        "label": "宫城 · 宋顺帝让位",
+        "left": "38%",
+        "top": "46%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "建康 · 南郊设坛受禅"
+      },
+      {
+        "key": "route",
+        "label": "建康宫中短路线（示意）"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_jiankang",
+        "subtitle": "南郊设坛 · 改元建元",
+        "kind": "capital"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Xiao Daocheng in Jiankang"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                118.785,
+                32.062
+              ],
+              [
+                118.8,
+                32.055
+              ],
+              [
+                118.815,
+                32.048
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_479_ce_xiao_dao_cheng_jian_nan_qi",
+    "display_type": "place_story",
+    "certainty": "high"
+  }
+}

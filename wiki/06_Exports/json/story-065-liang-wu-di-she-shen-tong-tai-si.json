@@ -1,0 +1,228 @@
+{
+  "story_id": "story_065_liang_wu_di_she_shen_tong_tai_si",
+  "tags": [
+    "人物",
+    "山河/都城",
+    "典故"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 527,
+    "label": "梁武帝舍身同泰寺",
+    "lesson": "有信仰也要记得自己的责任"
+  },
+  "event": {
+    "id": "event_liang_wu_di_she_shen_tong_tai_si_527_ce",
+    "title": "梁武帝舍身同泰寺",
+    "type": "daily",
+    "year": 527,
+    "result": "527 年三月舍身，甲戌还宫，赦天下，改元大通。此后梁武帝又多次在同泰寺举行佛事；529 年与 547 年群臣以钱一亿万奉赎，546 年同泰寺发生火灾。549 年，侯景之乱中梁武帝去世，南朝梁由盛转衰。",
+    "importance": "这个故事让孩子认识一位很特别的皇帝：他非常喜欢佛教，愿意走进寺院「舍身」。同时也要让孩子明白，舍身不是拿火烧自己，而是把自己交给寺院、为寺众做事。一个人喜欢一件事是好事，但如果他是一个国家的皇帝，就还要记得自己治理国家的责任。读这个故事，还可以练习一件事：古书里每一年记的事不一样，不能把后来的细节提前安到前面去。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_liang_wu_di_she_shen_tong_tai_si_child_retelling",
+      "source_liang_wu_di_she_shen_tong_tai_si_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/527-梁武帝舍身同泰寺-史料提要.md",
+      "kids-narration/527-梁武帝舍身同泰寺-小星星讲述.md"
+    ],
+    "bibliography": [
+      "梁书·武帝纪下"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_xiao_yan",
+      "name": "萧衍",
+      "role": "南朝梁开国皇帝"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_jiankang",
+      "name": "建康",
+      "certainty": "high",
+      "lat": 32.06,
+      "lng": 118.8,
+      "map_label": "建康"
+    }
+  ],
+  "child_story": {
+    "id": "story_liang_wu_di_she_shen_tong_tai_si_age7",
+    "title": "梁武帝舍身同泰寺：皇帝走进寺院"
+  },
+  "panel": {
+    "child_spotlight": "先找到地图上的建康（今江苏南京），再找同泰寺的位置；梁武帝就在这里舍身。",
+    "year_tags": [
+      "南朝梁大通元年（527）",
+      "典故·舍身同泰寺"
+    ],
+    "map_focus": [
+      "找到地图上的建康（今江苏南京）：南朝梁的都城。",
+      "找一找同泰寺：梁武帝在这里舍身，后来又回到宫中。",
+      "想一想：皇帝走进寺院「舍身」，是把自己交给寺院做事，还是拿火烧自己？"
+    ],
+    "reading_keys": [
+      {
+        "label": "同泰古寺",
+        "value": "同泰寺在建康城内，一般认为在今南京鸡鸣寺一带"
+      },
+      {
+        "label": "527 舍身",
+        "value": "普通八年三月辛未，梁武帝舆驾幸同泰寺舍身"
+      },
+      {
+        "label": "三日还宫",
+        "value": "甲戌还宫，赦天下，改元大通"
+      },
+      {
+        "label": "后来奉赎",
+        "value": "529、547 年再幸同泰寺舍身，公卿以钱一亿万奉赎"
+      }
+    ],
+    "memory_anchors": [
+      "三月辛未，舆驾幸同泰寺舍身。",
+      "甲戌，还宫，赦天下，改元。",
+      "舍身入寺，不是自焚。"
+    ],
+    "parent_prompt": [
+      "梁武帝在哪一年第一次到同泰寺舍身？",
+      "「舍身」是什么意思？是把自己烧掉吗？",
+      "527 年那次舍身，古书里有没有写大臣用多少钱把他赎回去？",
+      "529 年和 547 年，大臣们用什么办法把皇帝赎回去？",
+      "546 年同泰寺发生了什么？这一年古书里有没有写「舍身」？",
+      "你觉得皇帝应该怎样安排自己信佛和治理国家的时间？"
+    ],
+    "source_boundary": [
+      "《梁书》是唐代姚思廉所撰正史。本包 source_refs 只列《梁书·武帝纪下》；《南史》《资治通鉴》以及佛教史传中的相关叙述只作背景，不作前台典出。",
+      "「舍身」不是自焚。它是把自己舍入寺院、表示愿为寺众执役，后世常说「为寺奴」；不要讲成拿火烧自己。527 年的本纪只记舍身、还宫、赦天下、改元，没有写奉赎。",
+      "年份不能混：527 年是第一次舍身，也是本包主年；529 年、547 年条才有「公卿以下/公卿等以钱一亿万奉赎」；546 年条记同泰寺大会、讲经、法会与寺灾，未用「舍身」二字。传统上常把这几次并称梁武帝舍身同泰寺，但讲述时要按年份说明。",
+      "梁武帝晚年遇侯景之乱，549 年去世；这是 527 年舍身之后二十多年的事，不要提前混在一起讲。",
+      "本故事不是《三国演义》一类演义，没有虚构的三国人物对白。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "梁武崇佛",
+      "value": "梁武帝萧衍崇信佛教，在建康建同泰寺"
+    },
+    {
+      "label": "初幸同泰",
+      "value": "普通八年（527）三月辛未，舆驾幸同泰寺舍身"
+    },
+    {
+      "label": "舍身何意",
+      "value": "舍身是舍入寺院、为寺众执役，不是自焚"
+    },
+    {
+      "label": "三日还宫",
+      "value": "甲戌还宫，赦天下，改元大通"
+    },
+    {
+      "label": "再幸奉赎",
+      "value": "529、547 年再幸同泰寺舍身，公卿以钱一亿万奉赎"
+    },
+    {
+      "label": "同泰法会",
+      "value": "546 年同泰寺大会、讲经、法会，当夜寺灾"
+    },
+    {
+      "label": "史笔有别",
+      "value": "527 年条未载赎钱，不能把 529、547 细节当作 527 原事"
+    },
+    {
+      "label": "信仰责任",
+      "value": "信佛是个人选择，皇帝还要记得治理国家的责任"
+    }
+  ],
+  "scene": {
+    "deck": "建康城里的同泰寺，梁武帝走进寺院舍身；几天后他回到皇宫，赦天下，改元大通。",
+    "map_headline": "建康同泰寺 舍身佛寺",
+    "map_headline_en": "Emperor Wu of Liang Offers Himself at Tongtai Temple",
+    "meta_label": "舆驾幸同泰寺舍身",
+    "caption": "示意图：建康取今江苏南京，同泰寺方位一般认为在今南京鸡鸣寺一带，寺址与宫中短路线均为示意，不定位精确寺址。本故事据《梁书·武帝纪下》；527 年条未载赎钱，529、547 年条才有「一亿万钱奉赎」，详见家长说明。",
+    "overlay_boundary": null,
+    "bounds": [
+      116,
+      29.5,
+      121.5,
+      34.5
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "建康 · 南朝梁都城",
+        "left": "58%",
+        "top": "30%"
+      },
+      {
+        "kind": "region",
+        "label": "同泰寺 · 今南京鸡鸣寺一带",
+        "left": "22%",
+        "top": "62%"
+      },
+      {
+        "kind": "region",
+        "label": "台城 · 梁武帝宫城",
+        "left": "38%",
+        "top": "46%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "建康 · 同泰寺舍身"
+      },
+      {
+        "key": "route",
+        "label": "建康城中短路线（示意）"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_jiankang",
+        "subtitle": "同泰寺 · 梁武帝舍身",
+        "kind": "capital"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Emperor Wu of Liang at Tongtai Temple"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                118.785,
+                32.062
+              ],
+              [
+                118.8,
+                32.055
+              ],
+              [
+                118.815,
+                32.048
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_527_ce_liang_wu_di_she_shen_tong_tai_si",
+    "display_type": "place_story",
+    "certainty": "high"
+  }
+}

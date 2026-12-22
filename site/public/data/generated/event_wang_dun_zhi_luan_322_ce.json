@@ -1,0 +1,51 @@
+{
+  "id": "event_wang_dun_zhi_luan_322_ce",
+  "title": "王敦之乱",
+  "year": 322,
+  "period": "东晋",
+  "era": "魏晋篇",
+  "type": "war",
+  "review_status": "draft",
+  "source_refs": [
+    "source_wang_dun_zhi_luan_historical_digest",
+    "source_wang_dun_zhi_luan_child_retelling",
+    "晋书·王敦传",
+    "晋书·明帝纪"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_wang_dun_zhi_luan_child_retelling",
+      "source_wang_dun_zhi_luan_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/322-王敦之乱-史料提要.md",
+      "kids-narration/322-王敦之乱-小星星讲述.md"
+    ],
+    "bibliography": [
+      "晋书·明帝纪",
+      "晋书·王敦传"
+    ]
+  },
+  "people": [
+    "person_si_ma_rui",
+    "person_wang_dao",
+    "person_wang_dun"
+  ],
+  "factions": [],
+  "places": [
+    "place_jiankang",
+    "place_wuchang"
+  ],
+  "result": "王敦之乱从 322 年持续到 324 年。明帝平定王敦后，王氏家族仍由王导主持朝政，东晋渡过了一次严重的统治危机；但东晋的军政格局并未彻底稳定。",
+  "importance": "孩子可以从地图上看到，王敦从武昌顺长江东下，直抵都城建康，这说明长江既是一条交通大道，也是军事要道。故事还让孩子认识「权力要有边界」：功劳再大，也不能凭手里的兵权压过朝廷；而皇帝猜疑功臣、只靠身边人，也会让矛盾越来越大。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "王敦为什么能从武昌起兵，一路打到都城建康？他手里有什么？",
+    "晋元帝面对王敦攻入都城，说了什么？你觉得他心里是什么感受？",
+    "王敦和王导是兄弟，王导有没有参加叛乱？后来谁带兵平定了王敦？",
+    "功劳很大的人，能不能因为自己有兵权就不听朝廷的？为什么？"
+  ],
+  "map_plan_id": "map_plan_322_ce_wang_dun_zhi_luan",
+  "child_story_id": "story_wang_dun_zhi_luan_age7",
+  "parent_note_id": "note_wang_dun_zhi_luan_322"
+}

@@ -1,0 +1,50 @@
+{
+  "id": "event_ba_wang_zhi_luan_300_ce",
+  "title": "八王之乱",
+  "year": 300,
+  "period": "西晋",
+  "era": "魏晋篇",
+  "type": "war",
+  "review_status": "draft",
+  "source_refs": [
+    "source_ba_wang_zhi_luan_historical_digest",
+    "source_ba_wang_zhi_luan_child_retelling",
+    "晋书·惠帝纪"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_ba_wang_zhi_luan_child_retelling",
+      "source_ba_wang_zhi_luan_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/300-八王之乱-史料提要.md",
+      "kids-narration/300-八王之乱-小星星讲述.md"
+    ],
+    "bibliography": [
+      "晋书·惠帝纪"
+    ]
+  },
+  "people": [
+    "person_jia_nan_feng",
+    "person_si_ma_lun",
+    "person_si_ma_yue",
+    "person_si_ma_zhong"
+  ],
+  "factions": [],
+  "places": [
+    "place_luoyang"
+  ],
+  "result": "八王之乱从 291 年持续到 306 年，前后约十六年。306 年惠帝去世，晋怀帝即位，西晋朝廷已元气大伤；不久北方战乱扩大，西晋在 316 年灭亡。",
+  "importance": "孩子可以从「八个王爷抢权力」看到，一个国家的内部如果失去规矩，亲人之间也会为了权力打起来。它上接 290 年惠帝即位、291 年贾后专权，下连 313 年祖逖闻鸡起舞和 317 年衣冠南渡，是理解西晋为什么很快衰落、东晋为什么会在江南建立的重要背景。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "八王之乱发生在哪个朝代？大约从哪一年到哪一年？持续了多久？",
+    "这八个王爷是谁？他们争夺的是什么？",
+    "300 年发生了什么事，让诸王的争斗变得更激烈？",
+    "为什么王爷们打内战，最后受苦的却是普通百姓？",
+    "如果你生活在那时的洛阳，你最希望大人们停止做什么？"
+  ],
+  "map_plan_id": "map_plan_300_ce_ba_wang_zhi_luan",
+  "child_story_id": "story_ba_wang_zhi_luan_age7",
+  "parent_note_id": "note_ba_wang_zhi_luan_300"
+}

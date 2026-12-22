@@ -1,5 +1,4 @@
 .next/
-.next-build/
 .next-cache-backup-*/
 node_modules/
 out/

@@ -1,0 +1,47 @@
+{
+  "id": "event_chang_chou_liang_sha_431_ce",
+  "title": "唱筹量沙",
+  "year": 431,
+  "period": "南北朝",
+  "era": "魏晋篇",
+  "type": "war",
+  "review_status": "draft",
+  "source_refs": [
+    "source_chang_chou_liang_sha_historical_digest",
+    "source_chang_chou_liang_sha_child_retelling",
+    "南史·檀道济传"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_chang_chou_liang_sha_child_retelling",
+      "source_chang_chou_liang_sha_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/431-唱筹量沙-史料提要.md",
+      "kids-narration/431-唱筹量沙-小星星讲述.md"
+    ],
+    "bibliography": [
+      "南史·檀道济传"
+    ]
+  },
+  "people": [
+    "person_tan_daoji"
+  ],
+  "factions": [],
+  "places": [
+    "place_licheng"
+  ],
+  "result": "魏军停止追击，宋军全军而返；檀道济虽未收复河南，却雄名大振。此后檀道济进司空，镇守寻阳。元嘉十三年（436），檀道济被召入朝，遭收捕杀害，诸子同时被害；他临死投帻说「乃坏汝万里长城」。",
+  "importance": "故事让孩子看到，在非常危险的时刻，冷静和想办法可以救很多人。檀道济没有粮食，却用一座座沙堆稳住了局面，保全了士兵。也要和孩子说清楚：这是战场上的计策，目的是让敌人判断错误，保护自己的军队；在平常生活里，我们仍然要诚实，不能因为古人骗过敌人，就学会对身边的人撒谎。读这个故事，还可以让孩子知道，历史书有不同的写法，有的写得很详细，有的只记结果。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "檀道济为什么要在夜里量沙？",
+    "「唱筹」是什么意思？在沙堆上撒一点米有什么用？",
+    "魏军第二天为什么不再追赶宋军？",
+    "檀道济用沙子骗过敌人，救了自己的士兵。你觉得这和平时撒谎一样吗？为什么？",
+    "《宋书》没有写唱筹量沙，只写了什么？这说明读历史时要注意什么？"
+  ],
+  "map_plan_id": "map_plan_431_ce_chang_chou_liang_sha",
+  "child_story_id": "story_chang_chou_liang_sha_age7",
+  "parent_note_id": "note_chang_chou_liang_sha_431"
+}

@@ -1,0 +1,245 @@
+{
+  "story_id": "story_059_gui_yuan_tian_ju",
+  "tags": [
+    "人物",
+    "典故"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 406,
+    "label": "归园田居",
+    "lesson": "生活里不只有做官，种地看山也可以是一种选择"
+  },
+  "event": {
+    "id": "event_gui_yuan_tian_ju_406_ce",
+    "title": "归园田居",
+    "type": "daily",
+    "year": 406,
+    "result": "陶渊明回到柴桑，躬耕自足，写下《归去来兮辞》与《归园田居五首》等作品，成为田园诗的代表诗人。年份虽有异说，但他的田园诗影响了一代代读者。",
+    "importance": "六七岁的孩子可以从故事里认识一个「愿意自己下地种豆」的诗人：他辞官不是不想做事，而是不愿意为了微薄俸禄去讨好别人。孩子也可以借《归园田居》里的「种豆南山下」「带月荷锄归」想象田地里的劳作，知道写诗不一定要写很大的道理，普通一天的辛苦也可以很美。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_gui_yuan_tian_ju_child_retelling",
+      "source_gui_yuan_tian_ju_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/406-归园田居-史料提要.md",
+      "kids-narration/406-归园田居-小星星讲述.md"
+    ],
+    "bibliography": [
+      "晋书·隐逸传·陶潜"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_tao_yuan_ming",
+      "name": "陶渊明",
+      "role": "诗人"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_chaisang",
+      "name": "柴桑",
+      "certainty": "high",
+      "lat": 29.61,
+      "lng": 115.9,
+      "map_label": "柴桑"
+    },
+    {
+      "id": "place_pengze",
+      "name": "彭泽",
+      "certainty": "high",
+      "lat": 29.9,
+      "lng": 116.55,
+      "map_label": "彭泽"
+    }
+  ],
+  "child_story": {
+    "id": "story_gui_yuan_tian_ju_age7",
+    "title": "归园田居：把官印放下，把锄头拿起"
+  },
+  "panel": {
+    "child_spotlight": "先找到地图右边的彭泽（今江西彭泽），那是陶渊明当官的地方；再顺着路线向左下方找到柴桑（今江西九江），那是他的家乡。",
+    "year_tags": [
+      "东晋义熙二年（406年）",
+      "诗题·归园田居"
+    ],
+    "map_focus": [
+      "找到地图右边的彭泽（今江西彭泽）：陶渊明在这里做彭泽令。",
+      "顺路线向左下方找到柴桑（今江西九江）：陶渊明辞官后回到的家乡。",
+      "找一找南山（庐山）的方向：诗里的「种豆南山下」就在柴桑附近。"
+    ],
+    "reading_keys": [
+      {
+        "label": "彭泽辞官",
+        "value": "郡遣督邮至县，陶渊明不愿束带拜见"
+      },
+      {
+        "label": "解印归田",
+        "value": "「吾不能为五斗米折腰，拳拳事乡里小人邪」"
+      },
+      {
+        "label": "柴桑种豆",
+        "value": "回到柴桑，写下「种豆南山下」"
+      },
+      {
+        "label": "田园诗成",
+        "value": "《归园田居》把农事写成了诗"
+      }
+    ],
+    "memory_anchors": [
+      "吾不能为五斗米折腰，拳拳事乡里小人邪！",
+      "种豆南山下，草盛豆苗稀。",
+      "晨兴理荒秽，带月荷锄归。"
+    ],
+    "parent_prompt": [
+      "陶渊明为什么辞掉彭泽县令的官职？「五斗米」和「折腰」是什么意思？",
+      "他回到柴桑以后做了什么？《归园田居》里写了哪些农活？",
+      "如果你有一份很喜欢的工作，但上司要你经常讨好别人，你会怎么选择？",
+      "「种豆南山下，草盛豆苗稀」让你想到了什么画面？"
+    ],
+    "source_boundary": [
+      "《晋书·隐逸传·陶潜》是正史；《归园田居五首》是诗歌作品，不是史传，诗中的「三十年」等年数有校勘异说，不宜当成年谱硬数据。",
+      "年份有异说：《晋书》系于义熙二年（406），《宋书·隐逸传》与《归去来兮辞》序（乙巳岁十一月）则指向义熙元年（405）。本包按任务要求保留时间线原定 406 年，certainty 标 medium，家长可以据《晋书》向孩子说明。",
+      "「不为五斗米折腰」在《晋书》与《宋书》中都有相应记载；本包正文从《晋书》。",
+      "本故事不是演义，没有《三国演义》式的虚构对白；「种豆南山下」等诗句是陶渊明自己的文学作品。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "不愿折腰",
+      "value": "郡遣督邮至县，陶渊明不愿束带拜见"
+    },
+    {
+      "label": "解印去县",
+      "value": "「吾不能为五斗米折腰，拳拳事乡里小人邪」"
+    },
+    {
+      "label": "归去来兮",
+      "value": "陶渊明离开彭泽，赋《归去来兮辞》"
+    },
+    {
+      "label": "回到柴桑",
+      "value": "他回到故里柴桑，亲自下田耕作"
+    },
+    {
+      "label": "开荒南野",
+      "value": "《归园田居》写「开荒南野际，守拙归园田」"
+    },
+    {
+      "label": "种豆南山",
+      "value": "「种豆南山下，草盛豆苗稀」"
+    },
+    {
+      "label": "带月荷锄",
+      "value": "「晨兴理荒秽，带月荷锄归」"
+    },
+    {
+      "label": "田园诗成",
+      "value": "《归园田居》成为田园诗的代表作"
+    }
+  ],
+  "scene": {
+    "deck": "在彭泽，陶渊明把官印解下来；往西南回到柴桑，他拿起锄头，在南山下种豆写诗。",
+    "map_headline": "彭泽到柴桑 归园田居",
+    "map_headline_en": "Returning to the Fields",
+    "meta_label": "不为五斗米折腰",
+    "caption": "示意图：彭泽取今江西九江彭泽县，柴桑取今江西九江柴桑区；南山按底本注指庐山，在柴桑之南。年份从时间线原定 406 年；《晋书·隐逸传·陶潜》作义熙二年解印去县，《宋书》作义熙元年，详见家长说明。",
+    "overlay_boundary": null,
+    "bounds": [
+      113.4,
+      27.5,
+      118.9,
+      32.2
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "柴桑 · 归园田居",
+        "left": "38%",
+        "top": "58%"
+      },
+      {
+        "kind": "region",
+        "label": "彭泽 · 不为五斗米折腰",
+        "right": "18%",
+        "top": "28%"
+      },
+      {
+        "kind": "region",
+        "label": "南山 · 庐山",
+        "left": "46%",
+        "top": "76%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "柴桑 · 陶渊明归耕田园、写下《归园田居》"
+      },
+      {
+        "key": "uprising",
+        "label": "彭泽 · 陶渊明辞官解印处"
+      },
+      {
+        "key": "route",
+        "label": "彭泽—柴桑归乡示意线"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_chaisang",
+        "subtitle": "归耕柴桑、写《归园田居》",
+        "kind": "capital"
+      },
+      {
+        "place_id": "place_pengze",
+        "subtitle": "彭泽令解印辞官处",
+        "kind": "uprising"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Tao Yuanming Returns from Pengze to Chaisang"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                116.55,
+                29.9
+              ],
+              [
+                116.3,
+                29.83
+              ],
+              [
+                116.08,
+                29.72
+              ],
+              [
+                115.9,
+                29.61
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_406_ce_gui_yuan_tian_ju",
+    "display_type": "person_journey",
+    "certainty": "medium"
+  }
+}

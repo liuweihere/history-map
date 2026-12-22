@@ -1,0 +1,232 @@
+{
+  "story_id": "story_061_liu_yu_jian_song",
+  "tags": [
+    "人物",
+    "山河/都城",
+    "制度/战事"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 420,
+    "label": "刘裕建宋",
+    "lesson": "皇位交接的仪式背后是实力与人心"
+  },
+  "event": {
+    "id": "event_liu_yu_jian_song_420_ce",
+    "title": "刘裕建宋",
+    "type": "court",
+    "year": 420,
+    "result": "刘裕即宋武帝，改元永初；东晋灭亡，刘宋建立，南北朝开始。晋恭帝被降封为零陵王，421 年去世；《宋书》记为零陵王薨，后世多认为是为刘裕所杀。刘裕在 422 年去世。",
+    "importance": "这个故事让孩子看到朝代更替的一个真实样子：皇位不是凭空交给谁的，而是由掌握军队和朝政的人决定。所谓受禅、禅让听起来很客气，其实常常只是把权力交接包装成礼仪。读历史时，要把书上漂亮的仪式语言和当时的真实力量对比放在一起看。对六七岁的孩子来说，不必讲权谋细节，只需知道东晋结束了，刘裕建立了新的宋朝。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_liu_yu_jian_song_child_retelling",
+      "source_liu_yu_jian_song_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/420-刘裕建宋-史料提要.md",
+      "kids-narration/420-刘裕建宋-小星星讲述.md"
+    ],
+    "bibliography": [
+      "宋书·武帝纪下"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_liu_yu",
+      "name": "刘裕",
+      "role": "南朝宋开国皇帝"
+    },
+    {
+      "id": "person_si_ma_dewen",
+      "name": "司马德文",
+      "role": "东晋末代皇帝"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_jiankang",
+      "name": "建康",
+      "certainty": "high",
+      "lat": 32.06,
+      "lng": 118.8,
+      "map_label": "建康"
+    }
+  ],
+  "child_story": {
+    "id": "story_liu_yu_jian_song_age7",
+    "title": "刘裕建宋：东晋之后的宋朝"
+  },
+  "panel": {
+    "child_spotlight": "先找到地图上的建康（今江苏南京），东晋末年刘裕就在这里受禅称帝。",
+    "year_tags": [
+      "南朝宋永初元年（420）",
+      "典故·受禅建宋"
+    ],
+    "map_focus": [
+      "找到地图上的建康（今江苏南京）：东晋都城，也是刘宋都城。",
+      "找一找南郊：刘裕在这里设坛受禅，柴燎告天。",
+      "想一想：晋恭帝把皇位让给刘裕，是真的愿意，还是刘裕已经掌握了大权？"
+    ],
+    "reading_keys": [
+      {
+        "label": "南郊设坛",
+        "value": "420 年六月丁卯，刘裕在南郊设坛即皇帝位"
+      },
+      {
+        "label": "改元永初",
+        "value": "大赦天下，改晋元熙二年为永初元年"
+      },
+      {
+        "label": "国号宋",
+        "value": "刘裕建立刘宋，东晋结束"
+      },
+      {
+        "label": "封零陵王",
+        "value": "晋恭帝司马德文被封为零陵王"
+      }
+    ],
+    "memory_anchors": [
+      "永初元年夏六月丁卯，设坛于南郊，即皇帝位。",
+      "礼毕，备法驾幸建康宫，临太极前殿。",
+      "改晋元熙二年为永初元年。"
+    ],
+    "parent_prompt": [
+      "刘裕在南郊做了什么？他把年号改成了什么？",
+      "「禅让」在故事里是真的把皇位让出来吗？刘裕当时已经掌握了什么？",
+      "晋恭帝后来被封为什么王？《宋书》是怎么记录他去世的？",
+      "刘裕建立的「宋」和后来赵匡胤建立的「宋」一样吗？",
+      "如果你是当时的大臣，看到皇帝「让位」，你会怎么想？"
+    ],
+    "source_boundary": [
+      "「受禅」是正史中的仪式语言，本质是权臣代位。不能把它讲成晋恭帝心甘情愿的和平让位。",
+      "晋恭帝 421 年遇害，是后世史书的通行说法；《宋书·武帝纪下》只记「零陵王薨」，这是正史的讳笔。家长可以告诉孩子：古书有时只写「去世」，不写死因；我们可以据其他史料判断，但要说明依据。",
+      "本故事与《太平广记》等小说无关，也不是《三国演义》一类演义；不要把刘裕与三国人物混在一起。",
+      "420 年刘裕代晋正是陶渊明写《桃花源记》（421）的时代背景，但两篇故事是两个独立故事，请不要把桃花源的情节讲进刘裕建宋。",
+      "刘裕建立的宋朝，史称「刘宋」或「南朝宋」，与后来赵匡胤建立的「宋朝」不是同一个王朝。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "权臣崛起",
+      "value": "刘裕以军功起家，北伐灭南燕、后秦，受封宋公、宋王"
+    },
+    {
+      "label": "晋室衰微",
+      "value": "东晋末年皇室衰弱，刘裕掌握军政大权"
+    },
+    {
+      "label": "南郊设坛",
+      "value": "420 年六月丁卯，刘裕在建康南郊设坛即皇帝位"
+    },
+    {
+      "label": "改元永初",
+      "value": "大赦天下，改晋元熙二年为永初元年，国号宋"
+    },
+    {
+      "label": "封王零陵",
+      "value": "晋恭帝司马德文被封为零陵王"
+    },
+    {
+      "label": "受禅形式",
+      "value": "皇帝下禅位诏，刘裕「三让」后接受，仪式背后是实力"
+    },
+    {
+      "label": "东晋结束",
+      "value": "刘宋建立，南朝开始，晋恭帝 421 年去世"
+    },
+    {
+      "label": "以古鉴今",
+      "value": "皇位交接的仪式背后，是人心与实力的较量"
+    }
+  ],
+  "scene": {
+    "deck": "建康南郊设起祭天的坛台，东晋的将军接过皇位，改元永初，建立南朝第一个王朝。",
+    "map_headline": "建康南郊 刘裕受禅",
+    "map_headline_en": "Liu Yu Establishes the Song Dynasty in Jiankang",
+    "meta_label": "受禅建宋，改元永初",
+    "caption": "示意图：建康取今江苏南京，南郊设坛与宫中路线均为示意，不定位精确坛址。本故事据《宋书·武帝纪下》；晋恭帝 421 年之死《宋书》只书「零陵王薨」，详见家长说明。",
+    "overlay_boundary": null,
+    "bounds": [
+      116,
+      29.5,
+      121.5,
+      34.5
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "建康 · 东晋都城与刘宋都城",
+        "left": "58%",
+        "top": "30%"
+      },
+      {
+        "kind": "region",
+        "label": "南郊设坛受禅",
+        "left": "20%",
+        "top": "62%"
+      },
+      {
+        "kind": "region",
+        "label": "太极前殿 · 改元永初",
+        "left": "38%",
+        "top": "46%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "建康 · 南郊设坛受禅"
+      },
+      {
+        "key": "route",
+        "label": "建康城中短路线（示意）"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_jiankang",
+        "subtitle": "南郊设坛 · 改元永初",
+        "kind": "capital"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Liu Yu in Jiankang"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                118.785,
+                32.062
+              ],
+              [
+                118.8,
+                32.055
+              ],
+              [
+                118.815,
+                32.048
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_420_ce_liu_yu_jian_song",
+    "display_type": "place_story",
+    "certainty": "high"
+  }
+}

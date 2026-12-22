@@ -1,0 +1,48 @@
+{
+  "id": "event_yang_jian_cheng_di_jian_sui_581_ce",
+  "title": "杨坚称帝建隋",
+  "year": 581,
+  "period": "隋",
+  "era": "魏晋篇",
+  "type": "court",
+  "review_status": "draft",
+  "source_refs": [
+    "source_yang_jian_cheng_di_jian_sui_historical_digest",
+    "source_yang_jian_cheng_di_jian_sui_child_retelling",
+    "隋书·高祖纪上"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_yang_jian_cheng_di_jian_sui_child_retelling",
+      "source_yang_jian_cheng_di_jian_sui_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/581-杨坚称帝建隋-史料提要.md",
+      "kids-narration/581-杨坚称帝建隋-小星星讲述.md"
+    ],
+    "bibliography": [
+      "隋书·高祖纪上"
+    ]
+  },
+  "people": [
+    "person_yang_jian",
+    "person_yu_wen_chan"
+  ],
+  "factions": [],
+  "places": [
+    "place_chang_an"
+  ],
+  "result": "581 年二月甲子，杨坚受禅称帝，改元开皇，建立隋朝；北周静帝宇文阐被封为介国公，北周结束。581 年只是隋朝建立，南北统一要到 589 年灭陈，是另一件事。",
+  "importance": "这个故事帮助孩子理解朝代更替不只是换一个国号。受禅的礼仪看起来很客气，但杨坚在登基前已经掌握军政大权。也要记住时间的先后：581 年隋朝建立，589 年才统一南北，两件事不能混在一起。读历史时，要把仪式上的说法和当时的真实力量放在一起看。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "581 年，北周哪位小皇帝下诏把皇位让给杨坚？",
+    "杨坚在哪一年、哪座宫殿即皇帝位？他改的年号是什么？",
+    "杨坚称帝后，周静帝宇文阐被封为什么？",
+    "“受禅”看起来是礼貌让位，杨坚在受禅前已经掌握了什么？",
+    "581 年隋朝建立后，南方还有哪个朝代？南北统一要到哪一年？"
+  ],
+  "map_plan_id": "map_plan_581_ce_yang_jian_cheng_di_jian_sui",
+  "child_story_id": "story_yang_jian_cheng_di_jian_sui_age7",
+  "parent_note_id": "note_yang_jian_cheng_di_jian_sui_581"
+}

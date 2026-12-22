@@ -1,0 +1,47 @@
+{
+  "id": "event_gui_yuan_tian_ju_406_ce",
+  "title": "归园田居",
+  "year": 406,
+  "period": "东晋",
+  "era": "魏晋篇",
+  "type": "daily",
+  "review_status": "draft",
+  "source_refs": [
+    "source_gui_yuan_tian_ju_historical_digest",
+    "source_gui_yuan_tian_ju_child_retelling",
+    "晋书·隐逸传·陶潜"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_gui_yuan_tian_ju_child_retelling",
+      "source_gui_yuan_tian_ju_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/406-归园田居-史料提要.md",
+      "kids-narration/406-归园田居-小星星讲述.md"
+    ],
+    "bibliography": [
+      "晋书·隐逸传·陶潜"
+    ]
+  },
+  "people": [
+    "person_tao_yuan_ming"
+  ],
+  "factions": [],
+  "places": [
+    "place_chaisang",
+    "place_pengze"
+  ],
+  "result": "陶渊明回到柴桑，躬耕自足，写下《归去来兮辞》与《归园田居五首》等作品，成为田园诗的代表诗人。年份虽有异说，但他的田园诗影响了一代代读者。",
+  "importance": "六七岁的孩子可以从故事里认识一个「愿意自己下地种豆」的诗人：他辞官不是不想做事，而是不愿意为了微薄俸禄去讨好别人。孩子也可以借《归园田居》里的「种豆南山下」「带月荷锄归」想象田地里的劳作，知道写诗不一定要写很大的道理，普通一天的辛苦也可以很美。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "陶渊明为什么辞掉彭泽县令的官职？「五斗米」和「折腰」是什么意思？",
+    "他回到柴桑以后做了什么？《归园田居》里写了哪些农活？",
+    "如果你有一份很喜欢的工作，但上司要你经常讨好别人，你会怎么选择？",
+    "「种豆南山下，草盛豆苗稀」让你想到了什么画面？"
+  ],
+  "map_plan_id": "map_plan_406_ce_gui_yuan_tian_ju",
+  "child_story_id": "story_gui_yuan_tian_ju_age7",
+  "parent_note_id": "note_gui_yuan_tian_ju_406"
+}

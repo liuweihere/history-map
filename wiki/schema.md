@@ -273,18 +273,18 @@ source_refs: []
 
 如果事件页或地图页引用了新人物、地点、势力，LLM 只补必要实体页，不得为了“看起来完整”过度扩写无关实体。
 
-### 6. 注册导出器
+### 6. 声明 story_id（自动发现）
 
 这一步是硬约束。
 
-如果一个故事已经写完 story bundle 页面，LLM 还必须同步修改 `scripts/export-history-data.ts` 中的 `STORY_CONFIGS`。
+故事包不再注册到 `scripts/export-history-data.ts` 的 `STORY_CONFIGS`；知识编译器会自动发现事件页。新故事必须在 `event` 页 frontmatter 声明唯一的 `story_id: story_<NNN>_<拼音>`。
 
 否则这个故事不会进入 `06_Exports/json/`，站点也不会显示它。
 
 因此：
 
-- 写完故事页但不注册导出器，任务不算完成
-- 只更新时间线但不注册导出器，任务不算完成
+- 写完故事页但 `event` 页未声明 `story_id`，任务不算完成
+- 只更新时间线但 `event` 页未声明 `story_id`，任务不算完成
 - 只生成 JSON 草稿但不把页面接回 wiki，任务也不算完成
 
 ### 7. 完整后再点亮 `recorded`
@@ -294,7 +294,7 @@ source_refs: []
 1. raw source 已补齐到可用程度
 2. canonical source 页已建立
 3. event / map-layer / child-story / parent-note 已完成
-4. `STORY_CONFIGS` 已注册
+4. `event` 页 frontmatter 已声明唯一 `story_id`
 5. 导出脚本可成功运行
 
 ### 8. 导出与同步

@@ -1,0 +1,225 @@
+{
+  "story_id": "story_060_chuan_shen_zhao_shi",
+  "tags": [
+    "人物",
+    "典故"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 364,
+    "label": "传神写照",
+    "lesson": "画人最重要的是画出神采；观察细节才能抓住特点"
+  },
+  "event": {
+    "id": "event_chuan_shen_zhao_shi_364_ce",
+    "title": "传神写照",
+    "type": "daily",
+    "year": 364,
+    "result": "顾恺之的「传神写照」成为画论名言；后世把「传神写照」用来形容文艺作品生动地表现人物的神情。顾恺之本人被称为「画绝、才绝、痴绝」，传世有《洛神赋图》《女史箴图》等摹本。",
+    "importance": "六七岁的孩子画画时，常常先画头、手和衣服，最后才画眼睛。这个故事正好可以提醒孩子：有时候最关键的，恰恰是一双眼睛、一个很小的细节。顾恺之为了画出人物的神采，愿意等上几年再点眼睛，也告诉孩子观察和耐心的重要。家长还可以和孩子聊一聊：为什么同样的脸庞，眼睛不一样，看起来就像换了一个人？"
+  },
+  "sources": {
+    "page_ids": [
+      "source_chuan_shen_zhao_shi_child_retelling",
+      "source_chuan_shen_zhao_shi_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/364-传神写照-史料提要.md",
+      "kids-narration/364-传神写照-小星星讲述.md"
+    ],
+    "bibliography": [
+      "晋书·顾恺之传",
+      "世说新语·巧艺"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_gu_kai_zhi",
+      "name": "顾恺之",
+      "role": "画家"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_jiankang",
+      "name": "建康",
+      "certainty": "high",
+      "lat": 32.06,
+      "lng": 118.8,
+      "map_label": "建康"
+    }
+  ],
+  "child_story": {
+    "id": "story_chuan_shen_zhao_shi_age7",
+    "title": "传神写照：眼睛里的神采"
+  },
+  "panel": {
+    "child_spotlight": "先找到地图上的建康（今江苏南京），东晋大画家顾恺之就在这座城里画画。",
+    "year_tags": [
+      "东晋兴宁年间（约364年）",
+      "典故·传神写照"
+    ],
+    "map_focus": [
+      "找到地图上的建康（今江苏南京）：东晋都城，顾恺之在这里活动。",
+      "想一想瓦官寺：传说顾恺之在这里画了维摩诘像，并要为画像点睛。",
+      "找一找「眼睛」：如果一幅画只差眼睛没点，你觉得它算画完了吗？"
+    ],
+    "reading_keys": [
+      {
+        "label": "数年不点",
+        "value": "顾恺之画人，常常几年不点眼珠"
+      },
+      {
+        "label": "传神写照",
+        "value": "「四体妍蚩，本无关于妙处；传神写照，正在阿堵中」"
+      },
+      {
+        "label": "颊上三毛",
+        "value": "给裴楷画像，颊上添三毛，观者觉得更有神"
+      },
+      {
+        "label": "瓦官点睛",
+        "value": "传说他在瓦官寺画维摩诘像，点睛之日观者云集"
+      }
+    ],
+    "memory_anchors": [
+      "四体妍蚩，本无关于妙处；传神写照，正在阿堵中。",
+      "颊上益三毛",
+      "看画者寻之，定觉益三毛如有神明"
+    ],
+    "parent_prompt": [
+      "顾恺之画人物时，为什么常常不点眼睛？他说人物的神采在哪里？",
+      "他给裴楷画像时，在脸颊上添了什么？为什么？",
+      "瓦官寺的故事里，顾恺之画好画像后做了什么？这个故事为什么带点传说色彩？",
+      "你画人物时，最看重哪个部位？为什么？"
+    ],
+    "source_boundary": [
+      "《世说新语》是南朝宋刘义庆编的志人笔记小说，《巧艺》所记带有文学加工；《晋书》是唐代所修正史，但《顾恺之传》也吸收了一些人物轶事。讲述时可以说「古书里记了这样一个故事」。",
+      "瓦官寺点睛传说来自后代画史所引《京师寺记》，不是《晋书·顾恺之传》原文；《京师寺记》带有志怪、寺记性质，学界对其可信度有讨论。本包把它作为故事增强，不作为正史事实。",
+      "顾恺之画人点睛、颊上三毛都无确切年份；本包取瓦官寺「兴宁中」初建（363—365）的 364 年作叙事代表年，certainty 标 medium。",
+      "「传神写照」在文献中有异文，本包从通行本。本故事不是《三国演义》一类演义，没有虚构的三国人物对白。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "东晋画家",
+      "value": "顾恺之擅长人物画，时称才绝、画绝、痴绝"
+    },
+    {
+      "label": "不点目精",
+      "value": "他画人常常几年不点眼珠"
+    },
+    {
+      "label": "人问其故",
+      "value": "别人问他为什么，他答「传神写照，正在阿堵中」"
+    },
+    {
+      "label": "阿堵之中",
+      "value": "四肢美丑不是关键，神采就在眼睛里"
+    },
+    {
+      "label": "颊上三毛",
+      "value": "给裴楷画像，颊上添三毛，观者觉得更有神明"
+    },
+    {
+      "label": "瓦官点睛",
+      "value": "传说他在建康瓦官寺画维摩诘像，点睛之日观者云集"
+    },
+    {
+      "label": "画论流传",
+      "value": "「传神写照」成为人物画的重要命题"
+    },
+    {
+      "label": "观察细节",
+      "value": "画出神采，要靠细心观察人物的特点"
+    }
+  ],
+  "scene": {
+    "deck": "建康城里有一位大画家，他画人总是不急着点眼睛；他说，人物的神采就在这双眼睛里。",
+    "map_headline": "建康瓦官寺 传神写照",
+    "map_headline_en": "Capturing the Spirit in Jiankang",
+    "meta_label": "传神写照，正在阿堵中",
+    "caption": "示意图：建康取今江苏南京，瓦官寺以城中短路线示意，并非精确寺址。主年份取兴宁中瓦官寺初置之 364 年为代表；本事据《世说新语·巧艺》《晋书·顾恺之传》，瓦官寺传说见后代画史所引《京师寺记》，详见家长说明。",
+    "overlay_boundary": null,
+    "bounds": [
+      116,
+      29.5,
+      121.5,
+      34.5
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "建康 · 东晋都城",
+        "left": "58%",
+        "top": "30%"
+      },
+      {
+        "kind": "region",
+        "label": "瓦官寺 · 点睛传说",
+        "left": "24%",
+        "top": "60%"
+      },
+      {
+        "kind": "disturbance",
+        "label": "传神写照，正在阿堵中",
+        "left": "36%",
+        "top": "46%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "建康 · 顾恺之画画与瓦官寺传说"
+      },
+      {
+        "key": "route",
+        "label": "建康城中短路线（示意）"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_jiankang",
+        "subtitle": "顾恺之传神写照与瓦官寺传说",
+        "kind": "capital"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Gu Kaizhi in Jiankang"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                118.785,
+                32.062
+              ],
+              [
+                118.8,
+                32.055
+              ],
+              [
+                118.815,
+                32.048
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_364_ce_chuan_shen_zhao_shi",
+    "display_type": "place_story",
+    "certainty": "medium"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "event_li_dao_yuan_zhuan_xie_shui_jing_zhu_515_ce",
+  "title": "郦道元撰写《水经注》",
+  "year": 515,
+  "period": "南北朝",
+  "era": "魏晋篇",
+  "type": "cultural_exchange",
+  "review_status": "draft",
+  "source_refs": [
+    "source_li_dao_yuan_zhuan_xie_shui_jing_zhu_historical_digest",
+    "source_li_dao_yuan_zhuan_xie_shui_jing_zhu_child_retelling",
+    "水经注·原序",
+    "魏书·酷吏传·郦道元传"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_li_dao_yuan_zhuan_xie_shui_jing_zhu_child_retelling",
+      "source_li_dao_yuan_zhuan_xie_shui_jing_zhu_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/515-郦道元撰写《水经注》-史料提要.md",
+      "kids-narration/515-郦道元撰写《水经注》-小星星讲述.md"
+    ],
+    "bibliography": [
+      "水经注·原序",
+      "魏书·酷吏传·郦道元传"
+    ]
+  },
+  "people": [
+    "person_li_dao_yuan"
+  ],
+  "factions": [],
+  "places": [
+    "place_luoyang"
+  ],
+  "result": "《水经注》四十卷流传后世，成为中国地理学的重要经典。郦道元在 527 年遇害，但他“历览奇书”“撰注水经四十卷”的工作，让这部书保存了大量古代地理与历史文化资料。",
+  "importance": "这个故事让孩子知道，给一本书作注也可以成为伟大的工作。郦道元不是走马观花，而是查找图籍、问询水道、记录沿途见闻。故事也提醒孩子：读书要看清“注”和“撰”的区别，不能把《水经》的作者说成郦道元；遇到没有定论的年份，要诚实地说“这是代表年”。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "郦道元的字是什么？他是哪朝人？",
+    "《水经注》是郦道元写的，还是他给《水经》作的注？",
+    "《魏书》说《水经注》有多少卷？",
+    "郦道元在哪一年、什么地方遇害？",
+    "515 年是《水经注》成书的确切年份吗？"
+  ],
+  "map_plan_id": "map_plan_515_ce_li_dao_yuan_zhuan_xie_shui_jing_zhu",
+  "child_story_id": "story_li_dao_yuan_zhuan_xie_shui_jing_zhu_age7",
+  "parent_note_id": "note_li_dao_yuan_zhuan_xie_shui_jing_zhu_515"
+}

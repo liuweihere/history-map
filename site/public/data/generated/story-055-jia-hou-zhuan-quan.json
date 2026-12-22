@@ -1,0 +1,230 @@
+{
+  "story_id": "story_055_jia_hou_zhuan_quan",
+  "tags": [
+    "人物",
+    "制度/战事"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 291,
+    "label": "贾后专权",
+    "lesson": "权力要靠制度约束，用假命令夺权会埋下大乱"
+  },
+  "event": {
+    "id": "event_jia_hou_zhuan_quan_291_ce",
+    "title": "贾后专权",
+    "type": "court",
+    "year": 291,
+    "result": "贾后从 291 年起实际掌控西晋朝政，直到 300 年被赵王司马伦等矫诏废黜并杀害。她死后，赵王伦一度篡位，各地宗室诸王纷纷起兵，西晋进入长期混战。",
+    "importance": "六七岁的孩子可以从这里认识一个道理：权力不能只靠耍聪明、借别人的手来抢，更不能假借规则的名义排除异己。皇后的命令为什么有人听？因为她借着皇帝的名义；可是当假诏书成为习惯，国家就失去了稳定的规矩。这个故事也为后面的八王之乱提供了一个清楚的起点。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_jia_hou_zhuan_quan_child_retelling",
+      "source_jia_hou_zhuan_quan_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/291-贾后专权-史料提要.md",
+      "kids-narration/291-贾后专权-小星星讲述.md"
+    ],
+    "bibliography": [
+      "晋书·后妃传·惠贾皇后",
+      "晋书·惠帝纪"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_jia_nan_feng",
+      "name": "贾南风",
+      "role": "晋惠帝皇后"
+    },
+    {
+      "id": "person_si_ma_zhong",
+      "name": "司马衷",
+      "role": "晋惠帝"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_luoyang",
+      "name": "洛阳",
+      "certainty": "high",
+      "lat": 34.66,
+      "lng": 112.45,
+      "map_label": "洛阳"
+    }
+  ],
+  "child_story": {
+    "id": "story_jia_hou_zhuan_quan_age7",
+    "title": "贾后专权：假借皇帝名义的皇后"
+  },
+  "panel": {
+    "child_spotlight": "先找到地图中央的洛阳，这里是西晋的都城；贾后夺权的宫廷故事，就发生在这座都城。",
+    "year_tags": [
+      "西晋元康元年（291年）",
+      "贾后专权"
+    ],
+    "map_focus": [
+      "找到地图中央的洛阳：这是西晋都城，也是晋惠帝与贾后生活的宫城所在。",
+      "想一想金墉城：被废的皇太后被迁到洛阳城西北的金墉城。",
+      "说一说「假诏书」：如果一个人假借别人的名义下命令，会发生什么？"
+    ],
+    "reading_keys": [
+      {
+        "label": "杨骏辅政",
+        "value": "晋武帝去世后，杨骏以太傅身份辅政"
+      },
+      {
+        "label": "矫诏除杨",
+        "value": "贾后联合楚王司马玮，借皇帝名义诛杨骏"
+      },
+      {
+        "label": "废黜太后",
+        "value": "贾后又矫诏废皇太后为庶人，徙于金墉城"
+      },
+      {
+        "label": "借王杀王",
+        "value": "她借楚王玮之手杀汝南王亮与卫瓘，再杀楚王玮"
+      }
+    ],
+    "memory_anchors": [
+      "贾后矫诏废皇太后为庶人，徙于金墉城",
+      "贾后矫诏使楚王玮杀太宰、汝南王亮",
+      "遂专制天下，威服内外"
+    ],
+    "parent_prompt": [
+      "贾后为什么能假借皇帝的名义发号施令？她先后除掉了哪些大臣和王爷？",
+      "她为什么要借楚王司马玮的手？事情办完后，她又是怎么对待楚王的？",
+      "贾后杀杨骏后，西晋真的变得更安定了吗？后来发生了什么？",
+      "在班级或家里，如果有人假借别人的名义下命令，大家应该怎么办？"
+    ],
+    "source_boundary": [
+      "本故事据《晋书》本纪与后妃传改写；《晋书》是唐代所修正史，不是演义小说。",
+      "《晋书·后妃传》带有明显褒贬，也记有宫闱私事与传闻；这些不适合原样讲给六至七岁儿童，本包只取她夺权、专权的政治主线。",
+      "「贾后专权」是后人对这段局面的概括，原典用「专制天下」；当时朝政仍受宗室诸王和朝臣牵制，不能理解成她一个人完全掌控一切。",
+      "贾后后来在 300 年被赵王伦等废杀，这一结局在本故事中只作收束交代，详细过程见 300 年八王之乱。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "武帝托孤",
+      "value": "290 年晋武帝去世，惠帝即位，杨骏辅政"
+    },
+    {
+      "label": "皇后争权",
+      "value": "贾南风不愿杨骏独掌朝政，暗中联合楚王玮"
+    },
+    {
+      "label": "矫诏诛杨",
+      "value": "291 年三月，贾后假借皇帝名义杀杨骏"
+    },
+    {
+      "label": "废黜太后",
+      "value": "她又矫诏废皇太后为庶人，徙于金墉城"
+    },
+    {
+      "label": "任用亲人",
+      "value": "贾后让亲族掌握要职，朝中议论纷纷"
+    },
+    {
+      "label": "借刀杀王",
+      "value": "六月借楚王玮之手杀汝南王亮与卫瓘"
+    },
+    {
+      "label": "再杀楚王",
+      "value": "贾后又以楚王玮擅自杀人为名，将玮除掉"
+    },
+    {
+      "label": "大权独揽",
+      "value": "《晋书》说她「专制天下」，为日后大乱埋下伏笔"
+    }
+  ],
+  "scene": {
+    "deck": "洛阳宫城里，皇帝坐在宝座上，皇后贾南风却借着皇帝的名义，一步步把朝政大权握到自己手里。",
+    "map_headline": "洛阳宫中 贾后掌权",
+    "map_headline_en": "Empress Jia Takes Power in Luoyang",
+    "meta_label": "贾后专权",
+    "caption": "示意图：洛阳取今河南洛阳一带，宫城与金墉城以短路线示意，并非精确宫址。典出《晋书·惠帝纪》《晋书·后妃传·惠贾皇后》，主年份取永平元年（291）。",
+    "overlay_boundary": null,
+    "bounds": [
+      110,
+      32.2,
+      114.9,
+      37
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "西晋都城 · 洛阳",
+        "left": "58%",
+        "top": "28%"
+      },
+      {
+        "kind": "region",
+        "label": "金墉城 · 洛阳城西北",
+        "left": "22%",
+        "top": "40%"
+      },
+      {
+        "kind": "disturbance",
+        "label": "贾后专权",
+        "left": "40%",
+        "top": "56%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "洛阳 · 贾后专权的西晋宫廷"
+      },
+      {
+        "key": "route",
+        "label": "洛阳宫廷短路线（示意）"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_luoyang",
+        "subtitle": "西晋都城 · 贾后夺权",
+        "kind": "capital"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Empress Jia in the Luoyang Palace"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                112.435,
+                34.662
+              ],
+              [
+                112.45,
+                34.655
+              ],
+              [
+                112.465,
+                34.648
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_291_ce_jia_hou_zhuan_quan",
+    "display_type": "place_story",
+    "certainty": "high"
+  }
+}

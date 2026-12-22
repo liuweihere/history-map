@@ -1,0 +1,225 @@
+{
+  "story_id": "story_069_jia_si_xie_yu_qi_min_yao_shu",
+  "tags": [
+    "人物",
+    "器物/发明"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 533,
+    "label": "贾思勰与《齐民要术》",
+    "lesson": "向有经验的人请教，再把经验记下来"
+  },
+  "event": {
+    "id": "event_jia_si_xie_yu_qi_min_yao_shu_533_ce",
+    "title": "贾思勰与《齐民要术》",
+    "type": "invention",
+    "year": 533,
+    "result": "《齐民要术》九十二篇、十卷流传后世，成为中国农学的重要经典。贾思勰的生平没有完整保存下来，但他的书保存了大量古代农业生产知识，后世农书常引用它。",
+    "importance": "这个故事让孩子知道，种田的学问也是大学问。贾思勰不只在书斋里抄书，还向有经验的人请教，再把经验记下来。也要知道，他的生平我们了解得很少，不能替他编故事；但一本书可以帮我们记住一个人。读的时候还要把话说准：《齐民要术》是“现存最早最完整的农书”，不是“最早的农书”。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_jia_si_xie_yu_qi_min_yao_shu_child_retelling",
+      "source_jia_si_xie_yu_qi_min_yao_shu_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/533-贾思勰与《齐民要术》-史料提要.md",
+      "kids-narration/533-贾思勰与《齐民要术》-小星星讲述.md"
+    ],
+    "bibliography": [
+      "齐民要术·序"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_jia_si_xie",
+      "name": "贾思勰",
+      "role": "北魏高阳太守"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_gaoyang",
+      "name": "高阳郡",
+      "certainty": "low",
+      "lat": 36.82,
+      "lng": 118.3,
+      "map_label": "高阳郡"
+    }
+  ],
+  "child_story": {
+    "id": "story_jia_si_xie_yu_qi_min_yao_shu_age7",
+    "title": "贾思勰与《齐民要术》：向老农请教的大书"
+  },
+  "panel": {
+    "child_spotlight": "先找到地图上的高阳郡（今山东淄博临淄一带，另有今河北高阳一说），这是贾思勰任太守的地方。",
+    "year_tags": [
+      "北魏永熙二年（533，代表年）",
+      "农学·齐民要术"
+    ],
+    "map_focus": [
+      "找到地图上的高阳郡示意点（本图取今山东淄博临淄一带）：这是贾思勰署名自称的官职所在地。",
+      "看一看地图注记：高阳郡治所尚有异说，另有今河北高阳一说。",
+      "想一想：一位太守为什么要向老农请教种田的方法？"
+    ],
+    "reading_keys": [
+      {
+        "label": "史无专传",
+        "value": "贾思勰生平多不详"
+      },
+      {
+        "label": "自序署名",
+        "value": "后魏高阳太守贾思勰撰"
+      },
+      {
+        "label": "采捃经传",
+        "value": "兼及歌谣，询之老成"
+      },
+      {
+        "label": "九十二篇",
+        "value": "全书十卷，起自耕农，终于醯醢"
+      },
+      {
+        "label": "农书瑰宝",
+        "value": "现存最早最完整的古代农书"
+      }
+    ],
+    "memory_anchors": [
+      "后魏高阳太守贾思勰撰。",
+      "今采捃经传，爰及歌谣，询之老成，验之行事。",
+      "起自耕农，终于醯、醢，资生之业，靡不毕书。"
+    ],
+    "parent_prompt": [
+      "贾思勰做过什么官？史书有没有给他写传记？",
+      "他写《齐民要术》时，向谁请教？怎样检验经验？",
+      "《齐民要术》有多少篇、多少卷？",
+      "为什么说它是“现存最早最完整的农书”，而不是“最早的农书”？",
+      "高阳郡到底在哪里？为什么地图要说这是一个有异说的地点？"
+    ],
+    "source_boundary": [
+      "《齐民要术》不是历史演义，也不是小说，是一部农书；本包所依据的“自序”是贾思勰本人所写的序，不是后人编的故事。",
+      "成书年没有定论，一般推定约在 533—544 年间；533 年只是本包取的代表年，certainty 标 low。不要把 533 年说成确切的成书年。",
+      "高阳郡地望有今山东淄博临淄与今河北高阳等异说；本包地图取临淄说示意，并在注记中说明异说。高阳是郡名，不能简单等同于今天的某一个县。",
+      "史书无贾思勰传，他的出生、家世、仕履和轶事都没有可靠记载；故事里不能替他编“小时候如何”的情节。",
+      "《齐民要术》是中国现存最早最完整的古代农书，不是“中国最早的农书”。在它之前已有农学知识与农书传统，讲的时候要保留“现存”“最完整”这两个限定。",
+      "版本中除作者自序外，还有后人李焘的序；李焘序是宋代人的话，不是贾思勰自述，不能混用。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "后世高阳",
+      "value": "贾思勰任北魏高阳太守"
+    },
+    {
+      "label": "史无专传",
+      "value": "生平多不详，只能据自序署名"
+    },
+    {
+      "label": "采集文献",
+      "value": "采捃经传，兼及歌谣"
+    },
+    {
+      "label": "请教老成",
+      "value": "询问有经验的老人，验之行事"
+    },
+    {
+      "label": "成书要术",
+      "value": "写成九十二篇、十卷的农书"
+    },
+    {
+      "label": "起自耕农",
+      "value": "从耕种写到酿造，内容广泛"
+    },
+    {
+      "label": "农书瑰宝",
+      "value": "现存最早最完整的古代农书"
+    },
+    {
+      "label": "署名传世",
+      "value": "后魏高阳太守贾思勰撰"
+    }
+  ],
+  "scene": {
+    "deck": "一位高阳太守采集经传、询问老农，把种田的学问写成了九十二篇的《齐民要术》。",
+    "map_headline": "高阳郡 贾思勰写农书",
+    "map_headline_en": "Jia Sixie and the Qimin Yaoshu",
+    "meta_label": "高阳太守，现存农书",
+    "caption": "示意图：高阳郡治所取今山东淄博临淄一带推断，另存今河北高阳一说；图中短路线为示意，不定位精确衙署。本故事据《齐民要术·序》；成书年无定论，533 为约 533—544 年间的代表年。",
+    "overlay_boundary": null,
+    "bounds": [
+      116,
+      34.3,
+      120.6,
+      39.2
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "高阳郡 · 贾思勰任太守处（今山东临淄，一说河北高阳）",
+        "left": "52%",
+        "top": "38%"
+      },
+      {
+        "kind": "region",
+        "label": "《齐民要术》· 九十二篇",
+        "left": "24%",
+        "top": "64%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "高阳郡 · 贾思勰任太守处"
+      },
+      {
+        "key": "route",
+        "label": "高阳郡城中短路线（示意）"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_gaoyang",
+        "subtitle": "高阳郡 · 贾思勰任太守处",
+        "kind": "capital"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Gaoyang Commandery in Linzi"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                118.285,
+                36.822
+              ],
+              [
+                118.3,
+                36.815
+              ],
+              [
+                118.315,
+                36.808
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_533_ce_jia_si_xie_yu_qi_min_yao_shu",
+    "display_type": "invention_origin",
+    "certainty": "low"
+  }
+}

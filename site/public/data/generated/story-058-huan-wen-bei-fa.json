@@ -1,0 +1,258 @@
+{
+  "story_id": "story_058_huan_wen_bei_fa",
+  "tags": [
+    "人物",
+    "典故"
+  ],
+  "review_status": "draft",
+  "narration_status": "placeholder",
+  "timeline": {
+    "year": 354,
+    "label": "桓温北伐",
+    "lesson": "有真才实学的人，即使穿得朴素也让人敬重；做事要看清时机"
+  },
+  "event": {
+    "id": "event_huan_wen_bei_fa_354_ce",
+    "title": "桓温北伐",
+    "type": "march",
+    "year": 354,
+    "result": "桓温这次北伐没有收复长安，因军粮不继而退兵；王猛没有随他南归，后来辅佐前秦苻坚。桓温此后在 356 年、369 年又发动北伐，369 年望柳感叹「木犹如此」是另一则故事。",
+    "importance": "六七岁的孩子可以从地图上看清这次北伐的路线：从江陵出发，经襄阳、淅川、蓝田，一直走到长安附近的灞上。故事里的王猛穿着粗布衣服、身上带着虱子，却能从容谈论天下大事，让孩子知道真正有学问、有胆识的人，不一定穿得华丽。桓温因缺粮退兵也提醒孩子：做大事不仅要看目标，还要看准备是否充分。"
+  },
+  "sources": {
+    "page_ids": [
+      "source_huan_wen_bei_fa_child_retelling",
+      "source_huan_wen_bei_fa_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/354-桓温北伐-史料提要.md",
+      "kids-narration/354-桓温北伐-小星星讲述.md"
+    ],
+    "bibliography": [
+      "晋书·苻坚载记下",
+      "晋书·桓温传",
+      "资治通鉴·卷九十九"
+    ]
+  },
+  "people": [
+    {
+      "id": "person_huan_wen",
+      "name": "桓温",
+      "role": "东晋大司马"
+    },
+    {
+      "id": "person_wang_meng",
+      "name": "王猛",
+      "role": "前秦名相"
+    }
+  ],
+  "factions": [],
+  "places": [
+    {
+      "id": "place_bashang",
+      "name": "灞上",
+      "certainty": "medium",
+      "lat": 34.28,
+      "lng": 109.06,
+      "map_label": "灞上"
+    },
+    {
+      "id": "place_jiangling",
+      "name": "江陵",
+      "certainty": "high",
+      "lat": 30.35,
+      "lng": 112.19,
+      "map_label": "江陵"
+    }
+  ],
+  "child_story": {
+    "id": "story_huan_wen_bei_fa_age7",
+    "title": "桓温北伐：一边捉虱子一边谈天下"
+  },
+  "panel": {
+    "child_spotlight": "先找到地图下方的江陵（今湖北荆州），桓温从这里带兵出发；再沿着路线向左上方找到灞上（今陕西西安东），那是他离长安最近的地方。",
+    "year_tags": [
+      "东晋永和十年（354年）",
+      "北伐·灞上"
+    ],
+    "map_focus": [
+      "找到地图下方的江陵（今湖北荆州）：桓温北伐的出发地。",
+      "沿路线经过襄阳、淅川、蓝田，找到左上方的灞上（今陕西西安东）：晋军到达的最远处。",
+      "在灞上旁边找一找长安：桓温离长安很近，却没有渡灞水继续前进。"
+    ],
+    "reading_keys": [
+      {
+        "label": "四万步骑",
+        "value": "354 年桓温从江陵出发北伐前秦"
+      },
+      {
+        "label": "水陆并进",
+        "value": "水军经襄阳、南乡，步兵经淅川、武关"
+      },
+      {
+        "label": "灞上迎军",
+        "value": "关中父老持牛酒迎接，说「不图今日复见官军」"
+      },
+      {
+        "label": "王猛求见",
+        "value": "王猛扪虱而谈，指出长安咫尺而不渡灞水"
+      }
+    ],
+    "memory_anchors": [
+      "不图今日复见官军！",
+      "桓温入关，猛被褐而诣之，一面谈当世之事，扪虱而言，旁若无人。",
+      "长安咫尺而不渡灞水"
+    ],
+    "parent_prompt": [
+      "桓温北伐从哪里出发？最后到了哪里？离长安还有多远？",
+      "关中父老见到晋军时为什么哭了？他们说了什么？",
+      "王猛来见桓温时是什么样子？他说桓温为什么不渡灞水？",
+      "桓温为什么退兵？如果给养充足，故事会不会不一样？",
+      "「扪虱而谈」现在常用来形容什么样的人？"
+    ],
+    "source_boundary": [
+      "本故事据《晋书》《资治通鉴》改写，属于正史与编年史记载；没有采用《三国演义》或其他演义的虚构对白。",
+      "「扪虱而谈」出自《晋书·苻坚载记下》，不是后人编出来的成语故事；王猛后来成为前秦苻坚的丞相，不要把他和东晋的桓温混成同一阵营。",
+      "354 年这次是桓温第一次北伐；他后来在 356 年、369 年还有北伐。369 年桓温路过金城望柳感叹「木犹如此」，是另一则轶事，已有独立故事包，不与本包重复。",
+      "王猛说「长安咫尺而不渡灞水」是当时人的判断，不等于桓温完全不想进攻；退兵的直接原因是军粮不济。",
+      "「灞上」是长安以东灞水一带的泛称，具体位置说法不一，地图只取今西安灞桥一带作示意。"
+    ]
+  },
+  "narration_flow": [
+    {
+      "label": "江陵出师",
+      "value": "354 年桓温率四万步骑从江陵出发"
+    },
+    {
+      "label": "水陆并进",
+      "value": "水军经襄阳、南乡，步兵经淅川、武关"
+    },
+    {
+      "label": "蓝田大战",
+      "value": "四月桓温与秦兵战于蓝田"
+    },
+    {
+      "label": "进抵灞上",
+      "value": "晋军推进到长安以东的灞上"
+    },
+    {
+      "label": "父老迎军",
+      "value": "关中百姓持牛酒迎接，感泣「不图今日复见官军」"
+    },
+    {
+      "label": "王猛求见",
+      "value": "王猛穿粗布衣服来见，扪虱而谈天下事"
+    },
+    {
+      "label": "扪虱谈兵",
+      "value": "王猛问桓温为何长安咫尺而不渡灞水"
+    },
+    {
+      "label": "缺粮退兵",
+      "value": "苻健芟苗清野，晋军缺粮，桓温收三千余户而还"
+    }
+  ],
+  "scene": {
+    "deck": "从江陵到灞上，桓温带着四万大军一路向北；在离长安不远的地方，来了一个穿粗布衣服、一边捉虱子一边谈天下大事的人。",
+    "map_headline": "江陵到灞上 桓温北伐",
+    "map_headline_en": "Huan Wen's Northern Expedition",
+    "meta_label": "桓温北伐",
+    "caption": "示意图：江陵取今湖北荆州，灞上取今陕西西安灞水一带（具体遗址说法不一）；路线经襄阳、淅川、蓝田作示意。典出《晋书·桓温传》《晋书·苻坚载记下》，系年参《资治通鉴》卷九十九。",
+    "overlay_boundary": null,
+    "bounds": [
+      106.2,
+      27.8,
+      115.2,
+      37
+    ],
+    "annotations": [
+      {
+        "kind": "region",
+        "label": "江陵 · 荆州治所",
+        "left": "18%",
+        "top": "72%"
+      },
+      {
+        "kind": "region",
+        "label": "长安 · 前秦都城",
+        "left": "22%",
+        "top": "38%"
+      },
+      {
+        "kind": "disturbance",
+        "label": "王猛扪虱而谈",
+        "left": "45%",
+        "top": "26%"
+      }
+    ],
+    "legend": [
+      {
+        "key": "capital",
+        "label": "灞上 · 桓温进抵、王猛求见之处"
+      },
+      {
+        "key": "uprising",
+        "label": "江陵 · 桓温北伐出发地"
+      },
+      {
+        "key": "route",
+        "label": "江陵—襄阳—淅川—蓝田—灞上示意线"
+      }
+    ],
+    "markers": [
+      {
+        "place_id": "place_bashang",
+        "subtitle": "桓温进抵灞上、王猛求见",
+        "kind": "capital"
+      },
+      {
+        "place_id": "place_jiangling",
+        "subtitle": "桓温北伐出发地",
+        "kind": "uprising"
+      }
+    ],
+    "geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "id": "story-route",
+            "kind": "route",
+            "title": "Huan Wen from Jiangling to Bashang"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                112.19,
+                30.35
+              ],
+              [
+                112.12,
+                32.01
+              ],
+              [
+                111.48,
+                33.14
+              ],
+              [
+                109.32,
+                34.15
+              ],
+              [
+                109.05,
+                34.27
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "map_plan": {
+    "id": "map_plan_354_ce_huan_wen_bei_fa",
+    "display_type": "march_corridor",
+    "certainty": "high"
+  }
+}

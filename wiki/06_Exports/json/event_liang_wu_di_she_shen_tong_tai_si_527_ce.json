@@ -1,0 +1,48 @@
+{
+  "id": "event_liang_wu_di_she_shen_tong_tai_si_527_ce",
+  "title": "梁武帝舍身同泰寺",
+  "year": 527,
+  "period": "南北朝",
+  "era": "魏晋篇",
+  "type": "daily",
+  "review_status": "draft",
+  "source_refs": [
+    "source_liang_wu_di_she_shen_tong_tai_si_historical_digest",
+    "source_liang_wu_di_she_shen_tong_tai_si_child_retelling",
+    "梁书·武帝纪下"
+  ],
+  "sources": {
+    "page_ids": [
+      "source_liang_wu_di_she_shen_tong_tai_si_child_retelling",
+      "source_liang_wu_di_she_shen_tong_tai_si_historical_digest"
+    ],
+    "raw_files": [
+      "historical-digests/527-梁武帝舍身同泰寺-史料提要.md",
+      "kids-narration/527-梁武帝舍身同泰寺-小星星讲述.md"
+    ],
+    "bibliography": [
+      "梁书·武帝纪下"
+    ]
+  },
+  "people": [
+    "person_xiao_yan"
+  ],
+  "factions": [],
+  "places": [
+    "place_jiankang"
+  ],
+  "result": "527 年三月舍身，甲戌还宫，赦天下，改元大通。此后梁武帝又多次在同泰寺举行佛事；529 年与 547 年群臣以钱一亿万奉赎，546 年同泰寺发生火灾。549 年，侯景之乱中梁武帝去世，南朝梁由盛转衰。",
+  "importance": "这个故事让孩子认识一位很特别的皇帝：他非常喜欢佛教，愿意走进寺院「舍身」。同时也要让孩子明白，舍身不是拿火烧自己，而是把自己交给寺院、为寺众做事。一个人喜欢一件事是好事，但如果他是一个国家的皇帝，就还要记得自己治理国家的责任。读这个故事，还可以练习一件事：古书里每一年记的事不一样，不能把后来的细节提前安到前面去。",
+  "child_summary": "儿童口述记录位。当前为占位状态，待孩子真实讲述后回填转写内容。",
+  "questions": [
+    "梁武帝在哪一年第一次到同泰寺舍身？",
+    "「舍身」是什么意思？是把自己烧掉吗？",
+    "527 年那次舍身，古书里有没有写大臣用多少钱把他赎回去？",
+    "529 年和 547 年，大臣们用什么办法把皇帝赎回去？",
+    "你觉得皇帝应该怎样安排自己信佛和治理国家的时间？",
+    "为什么说读历史要分清 527 年和 529 年的记载？"
+  ],
+  "map_plan_id": "map_plan_527_ce_liang_wu_di_she_shen_tong_tai_si",
+  "child_story_id": "story_liang_wu_di_she_shen_tong_tai_si_age7",
+  "parent_note_id": "note_liang_wu_di_she_shen_tong_tai_si_527"
+}
