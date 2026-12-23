@@ -29,6 +29,7 @@ import { loadStoryMapReference, storyMapStatusText } from "../lib/story-map-refe
 import { trustedStoryPlaces, storyRouteCollection } from "../lib/story-map-layers.js";
 import { buildActiveFootprintLeg } from "../lib/footprint-layers.js";
 import { createStageSession } from "../lib/stage-session";
+import { OldMapsTimeline } from "./oldmaps-timeline";
 
 /** 「公元220年」/「公元前202年」：阶段信息一行用语。 */
 function formatYearCN(year) {
@@ -108,6 +109,8 @@ export function ExplorationStage({
   const inStory = snap.mode === "story" && Boolean(storyId);
   const inFootprint = snap.mode === "footprint" && Boolean(activePerson);
   const footprintStop = snap.drawer.footprint?.activeStop ?? null;
+  const [timelineStyle, setTimelineStyle] = useState("bands");
+  const isRulerTimeline = timelineStyle === "ruler";
 
   // 注册实时探索现场读取器：顶栏星槎或舞台内部离开探索态时统一采集相机与滚动位置
   useEffect(() => session.registerExploreReader(() => ({
@@ -412,7 +415,11 @@ export function ExplorationStage({
     !mapSnapshot;
 
   return (
-    <div className="exploration-stage exploration-stage--search">
+    <div
+      className={`exploration-stage exploration-stage--search${
+        isRulerTimeline ? " exploration-stage--ruler" : ""
+      }`}
+    >
       <div className="exploration-stage__map">
         {index ? (
           <ExplorationMapStage
@@ -489,21 +496,38 @@ export function ExplorationStage({
           open={snap.phaseInfoOpen}
           onOpenChange={session.setPhaseInfoOpen}
         />
+
+        {isRulerTimeline ? (
+          <OldMapsTimeline
+            index={index}
+            milestones={milestones}
+            selectedYear={displayYear}
+            locked={snap.timeline.locked}
+            lockNote={snap.timeline.lockNote}
+            ariaValueText={snap.timeline.ariaValueText}
+            onYearChange={session.setYear}
+            onPhaseStep={(direction) => session.stepPhase(direction, index)}
+            onSwitchMode={() => setTimelineStyle("bands")}
+          />
+        ) : null}
       </div>
 
       {drawer}
 
-      <DynastyTimeline
-        index={index}
-        milestones={milestones}
-        selectedYear={displayYear}
-        locked={snap.timeline.locked}
-        leadingSlot={timelineLeading}
-        lockNote={snap.timeline.lockNote}
-        ariaValueText={snap.timeline.ariaValueText}
-        onYearChange={session.setYear}
-        onPhaseStep={(direction) => session.stepPhase(direction, index)}
-      />
+      {!isRulerTimeline ? (
+        <DynastyTimeline
+          index={index}
+          milestones={milestones}
+          selectedYear={displayYear}
+          locked={snap.timeline.locked}
+          leadingSlot={timelineLeading}
+          lockNote={snap.timeline.lockNote}
+          ariaValueText={snap.timeline.ariaValueText}
+          onYearChange={session.setYear}
+          onPhaseStep={(direction) => session.stepPhase(direction, index)}
+          onSwitchMode={() => setTimelineStyle("ruler")}
+        />
+      ) : null}
     </div>
   );
 }

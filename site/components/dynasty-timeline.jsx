@@ -47,7 +47,7 @@ import {
  *   按钮均不提交年份；显示真实故事年份（范围外不经 clampYear 伪装为边界年）
  * @param {string|null} lockNote  锁定说明（读屏经 aria-describedby 可读）
  */
-export function DynastyTimeline({ index, milestones, selectedYear, onYearChange, onPhaseStep, locked = false, lockNote = null, ariaValueText = null, leadingSlot = null }) {
+export function DynastyTimeline({ index, milestones, selectedYear, onYearChange, onPhaseStep, locked = false, lockNote = null, ariaValueText = null, leadingSlot = null, onSwitchMode = null }) {
   const trackRef = useRef(null);
   const [inputValue, setInputValue] = useState("");
   const [inputError, setInputError] = useState("");
@@ -198,6 +198,17 @@ export function DynastyTimeline({ index, milestones, selectedYear, onYearChange,
         </button>
       </div>
 
+      {onSwitchMode ? (
+        <button
+          type="button"
+          className="dynasty-timeline__mode-btn"
+          onClick={onSwitchMode}
+          aria-label="切换为精密年份标尺"
+          title="切换为精密年份标尺（OldMapsOnline 风格）"
+        >
+          ⇄ 精尺
+        </button>
+      ) : null}
       {leadingSlot ? (
         <div className="dynasty-timeline__leading" style={{ flex: "0 0 auto" }}>
           {leadingSlot}

@@ -1179,3 +1179,83 @@ test("T21.1/ADR 0019 先秦长河：战国前渲染两条无快照朝代带（�
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(changes.at(-1), -770, "点击春秋带跳至 -770");
 });
+
+test("双模式时间轴切换：DynastyTimeline「⇄ 精尺」与 OldMapsTimeline（原地输年+▲▼±1+手柄◀▶±10+锁定态）", async () => {
+  const { createElement } = await import("react");
+  const { DynastyTimeline } = await import("../components/dynasty-timeline.jsx");
+  const { OldMapsTimeline } = await import("../components/oldmaps-timeline.jsx");
+
+  // 1. DynastyTimeline 切换按钮独立于 .dynasty-timeline__btn
+  let switchedToRuler = false;
+  const bandsView = await render(
+    createElement(DynastyTimeline, {
+      index: MOCK_INDEX,
+      milestones: null,
+      selectedYear: 220,
+      onYearChange: () => {},
+      onPhaseStep: () => {},
+      onSwitchMode: () => { switchedToRuler = true; },
+    }),
+  );
+  const modeBtn = bandsView.document.querySelector(".dynasty-timeline__mode-btn");
+  assert.ok(modeBtn, "朝代色带模式下渲染「⇄ 精尺」按钮");
+  assert.match(modeBtn.textContent, /精尺/);
+  modeBtn.click();
+  assert.equal(switchedToRuler, true, "点击「⇄ 精尺」触发切换");
+
+  // 2. OldMapsTimeline 交互（居中年牌、原地输年、▲▼ ±1、手柄 ◀▶ ±10、⇄ 朝代带）
+  const changes = [];
+  let switchedToBands = false;
+  const rulerView = await render(
+    createElement(OldMapsTimeline, {
+      index: MOCK_INDEX,
+      milestones: null,
+      selectedYear: 220,
+      onYearChange: (y) => changes.push(y),
+      onPhaseStep: () => {},
+      onSwitchMode: () => { switchedToBands = true; },
+    }),
+  );
+  const doc = rulerView.document;
+  const pill = doc.querySelector(".oldmaps-timeline__pill");
+  assert.ok(pill, "居中朱红年牌存在");
+  assert.match(pill.textContent, /公元 220 年/);
+
+  // 手柄左右箭步进 ±10 年
+  doc.querySelector(".oldmaps-timeline__arrow--prev").click();
+  doc.querySelector(".oldmaps-timeline__arrow--next").click();
+  await new Promise((r) => setTimeout(r, 10));
+  assert.deepEqual(changes, [210, 230], "手柄 ◀ / ▶ 步进 ±10 年");
+
+  // 点开年牌 -> ▲ / ▼ 微调 ±1 年
+  pill.click();
+  await new Promise((r) => setTimeout(r, 10));
+  assert.ok(doc.querySelector(".oldmaps-timeline__editor"), "点击年牌原地展开精确输入");
+  doc.querySelector(".oldmaps-timeline__micro[aria-label='加 1 年']").click();
+  doc.querySelector(".oldmaps-timeline__micro[aria-label='减 1 年']").click();
+  await new Promise((r) => setTimeout(r, 10));
+  assert.deepEqual(changes.slice(-2), [221, 219], "▲ / ▼ 微调 ±1 年");
+
+  // 切回朝代带
+  doc.querySelector(".oldmaps-timeline__mode-btn").click();
+  assert.equal(switchedToBands, true, "点击「⇄ 朝代带」触发切回");
+
+  // 3. 锁定态禁用输入与显示锁语
+  const lockedView = await render(
+    createElement(OldMapsTimeline, {
+      index: MOCK_INDEX,
+      milestones: null,
+      selectedYear: -202,
+      locked: true,
+      lockNote: "故事发生的时间：已锁定",
+      ariaValueText: "前202（故事发生的时间，已锁定）",
+      onYearChange: () => {},
+    }),
+  );
+  assert.equal(lockedView.document.querySelector(".oldmaps-timeline__pill").disabled, true);
+  assert.match(lockedView.document.querySelector(".oldmaps-timeline__lock-note").textContent, /故事发生的时间/);
+  assert.equal(
+    lockedView.document.querySelector(".oldmaps-timeline__track").getAttribute("aria-valuetext"),
+    "前202（故事发生的时间，已锁定）",
+  );
+});
