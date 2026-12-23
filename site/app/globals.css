@@ -3116,10 +3116,6 @@ button {
   grid-column: 1 / -1;
   grid-row: 1;
 }
-.exploration-stage--ruler .exploration-phase-card,
-.exploration-stage--ruler .exploration-pre403-notice {
-  bottom: 126px;
-}
 
 .oldmaps-timeline {
   position: absolute;
@@ -3336,22 +3332,6 @@ button {
   color: #554c40;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-.oldmaps-timeline__dot {
-  position: absolute;
-  top: 11px;
-  width: 9px;
-  height: 9px;
-  margin-left: -4.5px;
-  padding: 0;
-  border-radius: 50%;
-  border: 1.5px solid #fffaf0;
-  background: rgba(168, 43, 17, 0.58);
-  cursor: pointer;
-  z-index: 2;
-}
-.oldmaps-timeline__dot:disabled {
-  cursor: not-allowed;
 }
 .oldmaps-timeline__handle {
   position: absolute;
@@ -4292,6 +4272,14 @@ button {
 
 .history-map-attribution {
   transition: right 0.24s ease;
+}
+
+.exploration-stage--search.exploration-stage--ruler .exploration-phase-card {
+  bottom: 138px;
+}
+
+.exploration-stage--ruler .history-map-attribution {
+  bottom: 118px;
 }
 
 @media (min-width: 721px) {

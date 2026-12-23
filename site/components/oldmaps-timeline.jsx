@@ -38,7 +38,6 @@ function formatInputHintYear(year) {
  */
 export function OldMapsTimeline({
   index,
-  milestones,
   selectedYear,
   onYearChange,
   onPhaseStep,
@@ -61,22 +60,6 @@ export function OldMapsTimeline({
   const ticks = useMemo(() => buildRulerTicks(), []);
   const progress = yearToRulerProgress(year);
   const pct = `${(progress * 100).toFixed(3)}%`;
-
-  const milestoneDots = useMemo(() => {
-    const out = [];
-    const seen = new Set();
-    for (const f of milestones?.features ?? []) {
-      const p = f?.properties ?? {};
-      if (!Number.isInteger(p.year) || p.year === 0) continue;
-      if (p.year < TIMELINE_MIN_YEAR || p.year > JIANGSHAN_MAX_YEAR) continue;
-      const dotPct = yearToRulerProgress(p.year) * 100;
-      const bucket = Math.round(dotPct * 2);
-      if (seen.has(bucket)) continue;
-      seen.add(bucket);
-      out.push({ year: p.year, pct: dotPct, headline: p.headline ?? "" });
-    }
-    return out;
-  }, [milestones]);
 
   useEffect(() => {
     if (locked && editing) {
@@ -303,23 +286,6 @@ export function OldMapsTimeline({
                 </div>
               ))}
             </div>
-
-            {milestoneDots.map((dot) => (
-              <button
-                key={dot.year}
-                type="button"
-                className="oldmaps-timeline__dot"
-                style={{ left: `${dot.pct.toFixed(3)}%` }}
-                disabled={locked}
-                title={`${formatYear(dot.year)} · ${dot.headline}`}
-                aria-label={`${formatYear(dot.year)} ${dot.headline}`}
-                onPointerDown={(e) => e.stopPropagation()}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  commitYear(dot.year);
-                }}
-              />
-            ))}
 
             <div className="oldmaps-timeline__handle" style={{ left: pct }}>
               <button

@@ -340,3 +340,45 @@ for (const [vw, vh] of LAYOUT_VIEWPORTS) {
     }
   });
 }
+
+test("回归门 精密标尺（前477）：pre403 轻提示不纵向拉伸、示意舆图不压标尺、标尺基线无杂点且无横向溢出", async () => {
+  const { page, errors } = await openPage(1440, 900);
+  try {
+    await clickSel(page, ".dynasty-timeline__mode-btn");
+    await page.waitForSelector(".oldmaps-timeline__track");
+    const box = await page.$eval(".oldmaps-timeline__track", (el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.x, y: r.y, w: r.width, h: r.height };
+    });
+    await page.mouse.click(box.x + box.w * 0.2, box.y + box.h / 2);
+    await page.waitForSelector(".exploration-pre403-notice");
+
+    const metrics = await page.evaluate(() => {
+      const rect = (sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) };
+      };
+      return {
+        scrollW: document.documentElement.scrollWidth,
+        innerW: window.innerWidth,
+        pre403: rect(".exploration-pre403-notice"),
+        phaseCard: rect(".exploration-phase-card"),
+        ruler: rect(".oldmaps-timeline"),
+        dotCount: document.querySelectorAll(".oldmaps-timeline__dot").length,
+      };
+    });
+
+    assert.ok(metrics.pre403 && metrics.pre403.h <= 48, `pre403 轻提示不应被纵向拉伸：${JSON.stringify(metrics.pre403)}`);
+    assert.ok(
+      metrics.phaseCard && metrics.ruler && metrics.phaseCard.y + metrics.phaseCard.h <= metrics.ruler.y + 18,
+      `示意舆图按钮应位于精密标尺上方：phaseCard=${JSON.stringify(metrics.phaseCard)}, ruler=${JSON.stringify(metrics.ruler)}`,
+    );
+    assert.equal(metrics.dotCount, 0, `精密标尺基线不应堆叠杂点：dotCount=${metrics.dotCount}`);
+    assert.ok(metrics.scrollW <= metrics.innerW, `无横向溢出：scrollW=${metrics.scrollW}, innerW=${metrics.innerW}`);
+    assert.deepEqual(errors, [], "无页面错误");
+  } finally {
+    await page.close();
+  }
+});
